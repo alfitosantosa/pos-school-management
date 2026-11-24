@@ -17,11 +17,13 @@ services:
     restart: unless-stopped
 
     ports:
-      - "${PORT}:${PORT}"
+      # PORT dipakai untuk interpolasi compose, jadi harus ada di file yang
+      # dibaca compose (--env-file / .env / shell), BUKAN hanya di env_file service.
+      - "${PORT:?PORT belum di-set -- tambahkan PORT ke .env.production (atau .env)}:${PORT:?PORT belum di-set}"
 
     environment:
       - NODE_ENV=production
-      - PORT=${PORT}
+      - PORT=${PORT:?PORT belum di-set}
       - HOSTNAME=0.0.0.0
       - NEXT_TELEMETRY_DISABLED=1
 
@@ -38,7 +40,7 @@ services:
           memory: 4G # Turunkan dari 2G
 
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:${PORT}/api/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:${PORT:?PORT belum di-set}/api/health"]
       interval: 30s
       timeout: 10s
       retries: 3
