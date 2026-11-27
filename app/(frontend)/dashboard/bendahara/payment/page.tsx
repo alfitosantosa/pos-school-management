@@ -179,7 +179,7 @@ async function exportToExcel(
             timeStyle: "short",
           })
         : "-",
-      "Tanggal Bayar": item.createdAt
+      "Tanggal Input": item.createdAt
         ? new Date(item.createdAt).toLocaleDateString("id-ID")
         : "-",
       "Jatuh Tempo": item.dueDate
@@ -275,7 +275,7 @@ async function exportToExcel(
       { wch: 18 }, // Jumlah (Rp)
       { wch: 14 }, // Status
       { wch: 14 }, // Tanggal Transfer
-      { wch: 14 }, // Tanggal Bayar
+      { wch: 14 }, // Tanggal Input
       { wch: 14 }, // Jatuh Tempo
       { wch: 16 }, // Bank
       { wch: 24 }, // Nama Rekening
@@ -352,7 +352,7 @@ const paymentSchema = z.object({
   accountBankId: z.string().min(1, "Rekening bank wajib dipilih"),
   month: z.string().min(1, "Bulan wajib dipilih"),
   status: z.string().min(1, "Status wajib dipilih"),
-  paymentDate: z.string().min(1, "Tanggal bayar wajib diisi"),
+  paymentDate: z.string().min(1, "Tanggal Input wajib diisi"),
   transferDate: z.string().optional(),
   dueDate: z.string().optional(),
   receiptNumber: z.string().min(1, "Nomor kwitansi wajib diisi"),
@@ -861,7 +861,7 @@ function PaymentFormDialog({
           {/* Payment Date & Due Date */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="paymentDate">Tanggal Bayar</Label>
+              <Label htmlFor="paymentDate">Tanggal Input</Label>
               <Input
                 id="paymentDate"
                 type="date"

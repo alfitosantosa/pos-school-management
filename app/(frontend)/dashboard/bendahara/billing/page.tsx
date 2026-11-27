@@ -867,7 +867,7 @@ function BillingDataTable({ majorData }: { majorData: { id: string; name: string
     },
     {
       accessorKey: "updatedAt",
-      header: "Update / Tanggal Bayar",
+      header: "Update / Tanggal Input",
       cell: ({ row }) => {
         return <div className="text-xs">{new Date(row.getValue("updatedAt")).toLocaleString("id-ID")}</div>;
       },
