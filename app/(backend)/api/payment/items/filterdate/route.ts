@@ -13,7 +13,10 @@ export async function GET(request: NextRequest) {
   const skuType = request.nextUrl.searchParams.get("skuType");
 
   if (!fromdate || !todate) {
-    return NextResponse.json({ error: "Missing fromdate or todate query parameters" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Missing fromdate or todate query parameters" },
+      { status: 400 },
+    );
   }
 
   try {
@@ -26,7 +29,7 @@ export async function GET(request: NextRequest) {
 
     // Build where clause dynamically
     const whereClause: Record<string, unknown> = {
-      createdAt: {
+      updatedAt: {
         gte: startDate,
         lte: endDate,
       },
