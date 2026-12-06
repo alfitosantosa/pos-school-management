@@ -1,6 +1,84 @@
 import { apiGet } from "@/lib/apiClients";
 import { PaymentItemsTypes } from "@/app/(types)";
+import type { PaginationResponse } from "@/lib/pagination";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+
+export type PaymentItemsPageResponse = PaginationResponse<PaymentItemsTypes> & {
+  summary: {
+    totalItems: number;
+    paidCount: number;
+    unpaidCount: number;
+    totalSubtotal: number;
+  };
+};
+
+function toDateRange(fromdate?: Date, todate?: Date) {
+  if (!fromdate || !todate) return null;
+  const from = new Date(fromdate);
+  const to = new Date(todate);
+  from.setHours(0, 0, 0, 0);
+  to.setHours(23, 59, 59, 999);
+  const format = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  return { from: format(from), to: format(to) };
+}
+
+export const usePaymentsItemsByDatePaginated = ({
+  fromdate,
+  todate,
+  majorId,
+  page,
+  limit,
+  search,
+  classId,
+  isPaid,
+  skuType,
+  month,
+  year,
+  sortBy,
+  sortDir,
+}: {
+  fromdate?: Date;
+  todate?: Date;
+  majorId?: string;
+  page: number;
+  limit: number;
+  search?: string;
+  classId?: string;
+  isPaid?: boolean;
+  skuType?: string;
+  month?: string;
+  year?: string;
+  sortBy?: string;
+  sortDir?: "asc" | "desc";
+}) => {
+  const range = toDateRange(fromdate, todate);
+
+  return useQuery({
+    queryKey: ["payments-items-by-date", "paginated", range?.from, range?.to, majorId, page, limit, search, classId, isPaid, skuType, month, year, sortBy, sortDir],
+    queryFn: async () => {
+      const params: Record<string, string | number | boolean> = {
+        fromdate: range!.from,
+        todate: range!.to,
+        page,
+        limit,
+      };
+      if (majorId) params.majorId = majorId;
+      if (search) params.search = search;
+      if (classId) params.classId = classId;
+      if (isPaid !== undefined) params.isPaid = isPaid;
+      if (skuType) params.skuType = skuType;
+      if (month) params.month = month;
+      if (year) params.year = year;
+      if (sortBy) params.sortBy = sortBy;
+      if (sortDir) params.sortDir = sortDir;
+
+      const response = await apiGet<PaymentItemsPageResponse>("/api/payment/items/filterdate", { params });
+      return response.data;
+    },
+    enabled: !!range,
+    placeholderData: keepPreviousData,
+  });
+};
 
 export const usePaymentsItemsByDate = ({ fromdate, todate, majorId, status, isPaid, skuType }: { fromdate?: Date; todate?: Date; majorId?: string; status?: string; isPaid?: boolean; skuType?: string }) => {
   // Format tanggal ke YYYY-MM-DD menggunakan timezone lokal

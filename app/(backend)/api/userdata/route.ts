@@ -57,8 +57,10 @@
 //   @@map("users")
 // }
 
+import { createPaginationResponse, extractPaginationParams } from "@/lib/pagination";
 import { handlePrismaError } from "@/lib/errorHandlerBackend";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@/prisma/generated/client";
 import { NextRequest, NextResponse } from "next/server";
 
 function replaceUndefinedWithNull<T>(value: T): T {
@@ -81,22 +83,95 @@ function replaceUndefinedWithNull<T>(value: T): T {
   return (value === undefined ? (null as unknown as T) : value) as T;
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const users = await prisma.userData.findMany({
-      include: {
-        role: true,
-        class: true,
-        major: true,
-        academicYear: true,
-        user: true,
-        tahfidzGroup: true,
-      },
-      orderBy: {
-        name: "asc",
-      },
-    });
-    return NextResponse.json(users);
+    const { searchParams } = new URL(request.url);
+
+    // `page` opts into the paginated shape `{ data, pagination }`.
+    // Legacy callers (form dropdowns, violations) still get the full array.
+    if (!searchParams.has("page")) {
+      const users = await prisma.userData.findMany({
+        include: {
+          role: true,
+          class: true,
+          major: true,
+          academicYear: true,
+          user: true,
+          tahfidzGroup: true,
+        },
+        orderBy: {
+          name: "asc",
+        },
+      });
+      return NextResponse.json(users);
+    }
+
+    const { page, limit, skip } = extractPaginationParams(searchParams);
+
+    const search = searchParams.get("search")?.trim();
+    const role = searchParams.get("role")?.trim();
+    const className = searchParams.get("class")?.trim();
+    const major = searchParams.get("major")?.trim();
+    const tahfidzGroup = searchParams.get("tahfidzGroup")?.trim();
+
+    const where: Prisma.UserDataWhereInput = {
+      ...(search
+        ? {
+            OR: [
+              { name: { contains: search, mode: "insensitive" } },
+              { email: { contains: search, mode: "insensitive" } },
+            ],
+          }
+        : {}),
+      ...(role ? { role: { name: role } } : {}),
+      ...(className ? { class: { name: className } } : {}),
+      ...(major ? { major: { name: major } } : {}),
+      ...(tahfidzGroup ? { tahfidzGroup: { name: tahfidzGroup } } : {}),
+    };
+
+    const sortDir: Prisma.SortOrder = searchParams.get("sortDir") === "desc" ? "desc" : "asc";
+    const orderBy = ((): Prisma.UserDataOrderByWithRelationInput => {
+      switch (searchParams.get("sortBy")) {
+        case "role":
+          return { role: { name: sortDir } };
+        case "class":
+          return { class: { name: sortDir } };
+        case "major":
+          return { major: { name: sortDir } };
+        case "tahfidzGroup":
+          return { tahfidzGroup: { name: sortDir } };
+        case "email":
+          return { email: sortDir };
+        case "status":
+          return { status: sortDir };
+        case "userId":
+          return { userId: sortDir };
+        case "avatarUrl":
+          return { avatarUrl: sortDir };
+        default:
+          return { name: sortDir };
+      }
+    })();
+
+    const [users, total] = await prisma.$transaction([
+      prisma.userData.findMany({
+        where,
+        include: {
+          role: true,
+          class: true,
+          major: true,
+          academicYear: true,
+          user: true,
+          tahfidzGroup: true,
+        },
+        orderBy,
+        skip,
+        take: limit,
+      }),
+      prisma.userData.count({ where }),
+    ]);
+
+    return NextResponse.json(createPaginationResponse(users, total, page, limit));
   } catch (error) {
     return handlePrismaError(error);
   }

@@ -1,6 +1,75 @@
 import { PaymentData } from "@/app/(types)";
 import { apiGet } from "@/lib/apiClients";
+import type { PaginationResponse } from "@/lib/pagination";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+
+export type PaymentsPageResponse = PaginationResponse<PaymentData> & {
+  summary: {
+    totalPayments: number;
+    paidCount: number;
+    pendingCount: number;
+    totalPaid: number;
+  };
+};
+
+function toDateRange(fromdate?: Date, todate?: Date) {
+  if (!fromdate || !todate) return null;
+  const from = new Date(fromdate);
+  const to = new Date(todate);
+  from.setHours(0, 0, 0, 0);
+  to.setHours(23, 59, 59, 999);
+  const format = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  return { from: format(from), to: format(to) };
+}
+
+export const usePaymentsByDatePaginated = ({
+  fromdate,
+  todate,
+  majorId,
+  page,
+  limit,
+  search,
+  status,
+  month,
+  sortBy,
+  sortDir,
+}: {
+  fromdate?: Date;
+  todate?: Date;
+  majorId?: string;
+  page: number;
+  limit: number;
+  search?: string;
+  status?: string;
+  month?: string;
+  sortBy?: string;
+  sortDir?: "asc" | "desc";
+}) => {
+  const range = toDateRange(fromdate, todate);
+
+  return useQuery({
+    queryKey: ["payments-by-date", "paginated", range?.from, range?.to, majorId, page, limit, search, status, month, sortBy, sortDir],
+    queryFn: async () => {
+      const params: Record<string, string | number> = {
+        fromdate: range!.from,
+        todate: range!.to,
+        page,
+        limit,
+      };
+      if (majorId) params.majorId = majorId;
+      if (search) params.search = search;
+      if (status) params.status = status;
+      if (month) params.month = month;
+      if (sortBy) params.sortBy = sortBy;
+      if (sortDir) params.sortDir = sortDir;
+
+      const response = await apiGet<PaymentsPageResponse>("/api/payment/filterdate", { params });
+      return response.data;
+    },
+    enabled: !!range,
+    placeholderData: keepPreviousData,
+  });
+};
 
 export const usePaymentsByDate = ({ fromdate, todate, majorId }: { fromdate?: Date; todate?: Date; majorId?: string }) => {
   // Format tanggal ke YYYY-MM-DD menggunakan timezone lokal

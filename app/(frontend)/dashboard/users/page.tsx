@@ -1,12 +1,13 @@
 "use client";
 
 import { useGetClasses } from "@/app/(hooks)/hooks/Classes/useClass";
+import { useGetMajors } from "@/app/(hooks)/hooks/Majors/useMajors";
+import { useGetRoles } from "@/app/(hooks)/hooks/Roles/useRoles";
 import { useGetTahfidzGroup } from "@/app/(hooks)/hooks/TahfidzGroup/useTahfidzGroup";
-import { useGetBetterAuth } from "@/app/(hooks)/hooks/Users/useBetterAuth";
-import { useGetUsers } from "@/app/(hooks)/hooks/Users/useUsers";
+import { useGetUsersPaginated } from "@/app/(hooks)/hooks/Users/useUsers";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import unauthorized from "@/app/unauthorized";
-import { BetterAuthUser, DeleteUserBulkDialog, DeleteUserDialog, UserData, UserFormDialog } from "@/components/dialog/DialogUser";
+import { DeleteUserBulkDialog, DeleteUserDialog, UserData, UserFormDialog } from "@/components/dialog/DialogUser";
 import Loading from "@/components/loading";
 import { DataTablePageSize } from "@/components/ui/data-table-page-size";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +17,7 @@ import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMe
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useSession } from "@/lib/authClients";
-import { ColumnDef, ColumnFiltersState, flexRender, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, SortingState, useReactTable, VisibilityState } from "@tanstack/react-table";
+import { ColumnDef, flexRender, getCoreRowModel, PaginationState, SortingState, useReactTable, VisibilityState } from "@tanstack/react-table";
 import { ArrowUpDown, BookOpen, ChevronDown, GraduationCap, Image as ImageIcon, Mail, MoreHorizontal, Pencil, Plus, Shield, Trash2, User } from "lucide-react";
 import Image from "next/image";
 import * as React from "react";
@@ -26,11 +27,13 @@ import * as React from "react";
 // Dashboard Component - Only rendered after role verification
 function UserDashboard() {
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+  const [pagination, setPagination] = React.useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
 
   // Filter selections
+  const [searchInput, setSearchInput] = React.useState("");
+  const [search, setSearch] = React.useState("");
   const [roleSelection, setRoleSelection] = React.useState<string | null>(null);
   const [classSelection, setClassSelection] = React.useState<string | null>(null);
   const [tahfidzGroupSelection, setTahfidzGroupSelection] = React.useState<string | null>(null);
@@ -43,34 +46,51 @@ function UserDashboard() {
   const [deleteBulkDialogOpen, setDeleteBulkDialogOpen] = React.useState(false);
   const [selectedUser, setSelectedUser] = React.useState<UserData | null>(null);
 
-  // Fetch data with proper error handling
-  const { data: usersData = [], isLoading, refetch, error } = useGetUsers();
-  const { data: betterAuthUsers = [] } = useGetBetterAuth();
+  // Debounce search so each keystroke does not hit the API.
+  React.useEffect(() => {
+    const timeout = setTimeout(() => setSearch(searchInput), 300);
+    return () => clearTimeout(timeout);
+  }, [searchInput]);
 
-  // Helper function to get betterAuth user info
-  const getBetterAuthUserInfo = React.useCallback(
-    (userId: string): BetterAuthUser | undefined => {
-      return betterAuthUsers.find((user: any) => user.id === userId);
-    },
-    [betterAuthUsers],
-  );
+  // Any filter/sort change invalidates the current page index.
+  React.useEffect(() => {
+    setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }));
+  }, [search, roleSelection, classSelection, tahfidzGroupSelection, majorSelection, sorting]);
 
-  // Get unique values for filters
-  const uniqueRoles = React.useMemo(() => {
-    return Array.from(new Set(usersData.map((user) => user.role?.name).filter(Boolean)));
-  }, [usersData]);
+  // Fetch only the current page from the API.
+  const {
+    data: usersPage,
+    isLoading,
+    isFetching,
+    refetch,
+    error,
+  } = useGetUsersPaginated({
+    page: pagination.pageIndex + 1,
+    limit: pagination.pageSize,
+    search: search || undefined,
+    role: roleSelection || undefined,
+    className: classSelection || undefined,
+    major: majorSelection || undefined,
+    tahfidzGroup: tahfidzGroupSelection || undefined,
+    sortBy: sorting[0]?.id,
+    sortDir: sorting[0]?.desc ? "desc" : "asc",
+  });
 
-  const uniqueClasses = React.useMemo(() => {
-    return Array.from(new Set(usersData.map((user) => user.class?.name).filter(Boolean)));
-  }, [usersData]);
+  const usersData = usersPage?.data ?? [];
+  const totalUsers = usersPage?.pagination.total ?? 0;
+  const pageCount = usersPage?.pagination.pages ?? 0;
+
+  // Deleting the last row of the last page can leave the index out of range.
+  React.useEffect(() => {
+    if (pageCount > 0 && pagination.pageIndex >= pageCount) {
+      setPagination((prev) => ({ ...prev, pageIndex: pageCount - 1 }));
+    }
+  }, [pageCount, pagination.pageIndex]);
 
   const { data: classesData, isLoading: isLoadingClasses } = useGetClasses();
-
   const { data: tahfidzGroupsData, isLoading: isLoadingTahfidzGroups } = useGetTahfidzGroup();
-
-  const uniqueMajors = React.useMemo(() => {
-    return Array.from(new Set(usersData.map((user) => user.major?.name).filter(Boolean)));
-  }, [usersData]);
+  const { data: rolesData, isLoading: isLoadingRoles } = useGetRoles();
+  const { data: majorsData, isLoading: isLoadingMajors } = useGetMajors();
 
   // Define columns with useMemo to prevent recreation
   const columns = React.useMemo<ColumnDef<UserData>[]>(
@@ -129,19 +149,6 @@ function UserDashboard() {
           }
           return <Badge variant="secondary">{role.name}</Badge>;
         },
-        sortingFn: (rowA, rowB) => {
-          const roleA = rowA.original.role?.name || "";
-          const roleB = rowB.original.role?.name || "";
-          return roleA.localeCompare(roleB);
-        },
-        filterFn: (row, columnId, filterValue) => {
-          if (typeof filterValue === "function") {
-            return filterValue(row);
-          }
-          if (!filterValue) return true;
-          const role = row.original.role;
-          return role?.name === filterValue;
-        },
       },
       {
         accessorKey: "email",
@@ -174,19 +181,6 @@ function UserDashboard() {
           const classData = row.original.class;
           return <div>{classData?.name || "-"}</div>;
         },
-        sortingFn: (rowA, rowB) => {
-          const classA = rowA.original.class?.name || "";
-          const classB = rowB.original.class?.name || "";
-          return classA.localeCompare(classB);
-        },
-        filterFn: (row, columnId, filterValue) => {
-          if (typeof filterValue === "function") {
-            return filterValue(row);
-          }
-          if (!filterValue) return true;
-          const classData = row.original.class;
-          return classData?.name === filterValue;
-        },
       },
       {
         accessorKey: "tahfidzGroup",
@@ -203,19 +197,6 @@ function UserDashboard() {
           const tahfidzGroupData = row.original.tahfidzGroup;
           return <div>{tahfidzGroupData?.name || "-"}</div>;
         },
-        sortingFn: (rowA, rowB) => {
-          const tahfidzA = rowA.original.tahfidzGroup?.name || "";
-          const tahfidzB = rowB.original.tahfidzGroup?.name || "";
-          return tahfidzA.localeCompare(tahfidzB);
-        },
-        filterFn: (row, columnId, filterValue) => {
-          if (typeof filterValue === "function") {
-            return filterValue(row);
-          }
-          if (!filterValue) return true;
-          const tahfidzGroupData = row.original.tahfidzGroup;
-          return tahfidzGroupData?.name === filterValue;
-        },
       },
       {
         accessorKey: "major",
@@ -231,19 +212,6 @@ function UserDashboard() {
         cell: ({ row }) => {
           const major = row.original.major;
           return <div>{major?.name || "-"}</div>;
-        },
-        sortingFn: (rowA, rowB) => {
-          const majorA = rowA.original.major?.name || "";
-          const majorB = rowB.original.major?.name || "";
-          return majorA.localeCompare(majorB);
-        },
-        filterFn: (row, columnId, filterValue) => {
-          if (typeof filterValue === "function") {
-            return filterValue(row);
-          }
-          if (!filterValue) return true;
-          const major = row.original.major;
-          return major?.name === filterValue;
         },
       },
       {
@@ -310,14 +278,6 @@ function UserDashboard() {
             </div>
           );
         },
-        sortingFn: (rowA, rowB) => {
-          const userIdA = rowA.original.userId || "";
-          const userIdB = rowB.original.userId || "";
-          // Sort: linked items first, then empty
-          if (!userIdA && userIdB) return 1;
-          if (userIdA && !userIdB) return -1;
-          return userIdA.localeCompare(userIdB);
-        },
       },
       {
         id: "actions",
@@ -363,77 +323,28 @@ function UserDashboard() {
         },
       },
     ],
-    [getBetterAuthUserInfo, setSelectedUser, setEditDialogOpen, setDeleteDialogOpen],
+    [setSelectedUser, setEditDialogOpen, setDeleteDialogOpen],
   );
 
-  // Initialize table
+  // Server-side pagination: the table only holds the current page.
   const table = useReactTable({
     data: usersData,
     columns: columns as unknown as ColumnDef<(typeof usersData)[number]>[],
+    manualPagination: true,
+    manualSorting: true,
+    pageCount,
+    onPaginationChange: setPagination,
     onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
     state: {
+      pagination,
       sorting,
-      columnFilters,
       columnVisibility,
       rowSelection,
     },
   });
-
-  // Filter handlers
-  const handleRoleFilter = React.useCallback(
-    (roleName: string | null) => {
-      setRoleSelection(roleName);
-      if (roleName) {
-        table.getColumn("role")?.setFilterValue(roleName);
-      } else {
-        table.getColumn("role")?.setFilterValue("");
-      }
-    },
-    [table],
-  );
-
-  const handleClassFilter = React.useCallback(
-    (className: string | null) => {
-      setClassSelection(className);
-      if (className) {
-        table.getColumn("class")?.setFilterValue(className);
-      } else {
-        table.getColumn("class")?.setFilterValue("");
-      }
-    },
-    [table],
-  );
-
-  const handleTahfidzGroupFilter = React.useCallback(
-    (tahfidzGroupName: string | null) => {
-      setTahfidzGroupSelection(tahfidzGroupName);
-      if (tahfidzGroupName) {
-        table.getColumn("tahfidzGroup")?.setFilterValue(tahfidzGroupName);
-      } else {
-        table.getColumn("tahfidzGroup")?.setFilterValue("");
-      }
-    },
-    [table],
-  );
-
-  const handleMajorFilter = React.useCallback(
-    (majorName: string | null) => {
-      setMajorSelection(majorName);
-      if (majorName) {
-        table.getColumn("major")?.setFilterValue(majorName);
-      } else {
-        table.getColumn("major")?.setFilterValue("");
-      }
-    },
-    [table],
-  );
 
   const handleSuccess = React.useCallback(async () => {
     try {
@@ -467,14 +378,13 @@ function UserDashboard() {
   }, []);
 
   const handleBulkDeleteClick = React.useCallback(() => {
-    const selectedRows = table.getFilteredSelectedRowModel().rows;
-    if (selectedRows.length > 0) {
+    if (table.getSelectedRowModel().rows.length > 0) {
       setDeleteBulkDialogOpen(true);
     }
   }, [table]);
 
   // Loading state
-  if (isLoading || isLoadingClasses || isLoadingTahfidzGroups) {
+  if (isLoading || isLoadingClasses || isLoadingTahfidzGroups || isLoadingRoles || isLoadingMajors) {
     return <Loading />;
   }
 
@@ -498,7 +408,7 @@ function UserDashboard() {
 
       <div className="flex items-start justify-between py-4 gap-4 flex-wrap">
         <div className="flex items-center gap-2 flex-wrap">
-          <Input placeholder="Cari nama user..." value={(table.getColumn("name")?.getFilterValue() as string) ?? ""} onChange={(event) => table.getColumn("name")?.setFilterValue(event.target.value)} className="max-w-sm" />
+          <Input placeholder="Cari nama user..." value={searchInput} onChange={(event) => setSearchInput(event.target.value)} className="max-w-sm" />
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -508,11 +418,11 @@ function UserDashboard() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => handleRoleFilter(null)}>Semua Role</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setRoleSelection(null)}>Semua Role</DropdownMenuItem>
               <DropdownMenuSeparator />
-              {uniqueRoles.map((roleName) => (
-                <DropdownMenuItem key={String(roleName)} onClick={() => handleRoleFilter(roleName as string)}>
-                  {roleName as string}
+              {rolesData?.map((role) => (
+                <DropdownMenuItem key={role.id} onClick={() => setRoleSelection(role.name)}>
+                  {role.name}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
@@ -526,11 +436,11 @@ function UserDashboard() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => handleClassFilter(null)}>Semua Kelas</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setClassSelection(null)}>Semua Kelas</DropdownMenuItem>
               <DropdownMenuSeparator />
-              {classesData?.map((className: any) => (
-                <DropdownMenuItem key={String(className?.name)} onClick={() => handleClassFilter(className?.name as string)}>
-                  {className?.name as string}
+              {classesData?.map((classData) => (
+                <DropdownMenuItem key={classData.id} onClick={() => setClassSelection(classData.name)}>
+                  {classData.name}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
@@ -544,11 +454,11 @@ function UserDashboard() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => handleTahfidzGroupFilter(null)}>Semua Tahfidz Group</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setTahfidzGroupSelection(null)}>Semua Tahfidz Group</DropdownMenuItem>
               <DropdownMenuSeparator />
-              {tahfidzGroupsData?.map((tahfidzGroupName: any) => (
-                <DropdownMenuItem key={String(tahfidzGroupName?.name)} onClick={() => handleTahfidzGroupFilter(tahfidzGroupName?.name as string)}>
-                  {tahfidzGroupName?.name as string}
+              {tahfidzGroupsData?.map((tahfidzGroup) => (
+                <DropdownMenuItem key={tahfidzGroup.id} onClick={() => setTahfidzGroupSelection(tahfidzGroup.name)}>
+                  {tahfidzGroup.name}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
@@ -562,11 +472,11 @@ function UserDashboard() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => handleMajorFilter(null)}>Semua Branch</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setMajorSelection(null)}>Semua Branch</DropdownMenuItem>
               <DropdownMenuSeparator />
-              {uniqueMajors.map((majorName) => (
-                <DropdownMenuItem key={String(majorName)} onClick={() => handleMajorFilter(majorName as string)}>
-                  {majorName as string}
+              {majorsData?.map((major) => (
+                <DropdownMenuItem key={major.id} onClick={() => setMajorSelection(major.name)}>
+                  {major.name}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
@@ -610,10 +520,10 @@ function UserDashboard() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {table.getFilteredSelectedRowModel().rows.length > 0 && (
+          {table.getSelectedRowModel().rows.length > 0 && (
             <Button variant="destructive" onClick={handleBulkDeleteClick} className="flex items-center gap-2">
               <Trash2 className="h-4 w-4" />
-              Hapus {table.getFilteredSelectedRowModel().rows.length} User
+              Hapus {table.getSelectedRowModel().rows.length} User
             </Button>
           )}
 
@@ -624,7 +534,7 @@ function UserDashboard() {
         </div>
       </div>
 
-      <div className="rounded-md border">
+      <div className={`rounded-md border transition-opacity ${isFetching ? "opacity-60" : ""}`}>
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -656,10 +566,13 @@ function UserDashboard() {
 
       <div className="flex items-center justify-end space-x-2 py-4">
         <div className="flex flex-1 items-center gap-3 text-sm text-muted-foreground">
-          <span>{table.getFilteredSelectedRowModel().rows.length} dari {table.getFilteredRowModel().rows.length} baris dipilih.</span>
+          <span>{table.getSelectedRowModel().rows.length} dari {totalUsers} baris dipilih.</span>
           <DataTablePageSize table={table} />
         </div>
-        <div className="space-x-2">
+        <div className="flex items-center space-x-2">
+          <span className="text-sm text-muted-foreground">
+            Halaman {pagination.pageIndex + 1} dari {Math.max(pageCount, 1)}
+          </span>
           <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
             Sebelumnya
           </Button>

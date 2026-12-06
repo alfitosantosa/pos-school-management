@@ -7,7 +7,7 @@ import {
   useDeletePayment,
   useUpdatePayment,
 } from "@/app/(hooks)/hooks/Payments/usePayment";
-import { usePaymentsByDate } from "@/app/(hooks)/hooks/Payments/usePaymentByDate";
+import { usePaymentsByDatePaginated } from "@/app/(hooks)/hooks/Payments/usePaymentByDate";
 import {
   usePaymentItemsSetPaid,
   usePaymentItemsUnpaidStudent,
@@ -78,12 +78,9 @@ import { errorHandlerFrontend } from "@/lib/errorHandlerFrontend";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ColumnDef,
-  ColumnFiltersState,
   flexRender,
   getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
+  PaginationState,
   SortingState,
   useReactTable,
   VisibilityState,
@@ -1287,13 +1284,15 @@ function PaymentDataTable({
   );
 
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    [],
-  );
+  const [pagination, setPagination] = React.useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: 10,
+  });
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
-  const [globalFilter, setGlobalFilter] = React.useState<string>("");
+  const [searchInput, setSearchInput] = React.useState<string>("");
+  const [search, setSearch] = React.useState<string>("");
   const [statusFilter, setStatusFilter] = React.useState<string>("all");
   const [monthFilter, setMonthFilter] = React.useState<string>("all");
   const [expandedRows, setExpandedRows] = React.useState<Set<string>>(
@@ -1310,45 +1309,63 @@ function PaymentDataTable({
 
   const majorId = userDataMajor.id;
 
-  // Query hooks
+  // Debounce search so each keystroke does not hit the API.
+  React.useEffect(() => {
+    const timeout = setTimeout(() => setSearch(searchInput), 300);
+    return () => clearTimeout(timeout);
+  }, [searchInput]);
+
+  // Any filter/sort/date change invalidates the current page index.
+  React.useEffect(() => {
+    setPagination((prev) =>
+      prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
+    );
+  }, [
+    search,
+    statusFilter,
+    monthFilter,
+    dateRange?.from,
+    dateRange?.to,
+    sorting,
+  ]);
+
+  // Fetch only the current page from the API.
   const {
-    data: payments = [],
+    data: paymentsPage,
     isLoading,
+    isFetching,
     refetch,
-  } = usePaymentsByDate({
+  } = usePaymentsByDatePaginated({
     fromdate: dateRange?.from,
     todate: dateRange?.to,
     majorId: undefined, // ✅ FIX: Pass majorId directly (undefined is OK)
+    page: pagination.pageIndex + 1,
+    limit: pagination.pageSize,
+    search: search || undefined,
+    status: statusFilter !== "all" ? statusFilter : undefined,
+    month: monthFilter !== "all" ? monthFilter : undefined,
+    sortBy: sorting[0]?.id,
+    sortDir: sorting[0]?.desc ? "desc" : "asc",
   });
+
+  const payments = paymentsPage?.data ?? [];
+  const summary = paymentsPage?.summary ?? {
+    totalPayments: 0,
+    paidCount: 0,
+    pendingCount: 0,
+    totalPaid: 0,
+  };
+  const pageCount = paymentsPage?.pagination.pages ?? 0;
+
+  // Deleting the last row of the last page can leave the index out of range.
+  React.useEffect(() => {
+    if (pageCount > 0 && pagination.pageIndex >= pageCount) {
+      setPagination((prev) => ({ ...prev, pageIndex: pageCount - 1 }));
+    }
+  }, [pageCount, pagination.pageIndex]);
+
   const { data: allStudents = [] } = useGetStudents();
   const { data: allAccountBanks = [] } = useGetAccountBank();
-
-  // Callback hooks
-  const globalFilterFn = React.useCallback(
-    (
-      row: import("@tanstack/react-table").Row<PaymentData>,
-      _: string,
-      filterValue: string,
-    ) => {
-      if (!filterValue) return true;
-      const p = row.original;
-      const text = [
-        p.student?.name,
-        p.major?.name,
-        p.accountBank?.accountName,
-        p.accountBank?.accountBank,
-        p.receiptNumber,
-        p.month,
-        p.status,
-        p.notes,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-      return text.includes(filterValue.toLowerCase());
-    },
-    [],
-  );
 
   const toggleExpand = React.useCallback((id: string) => {
     setExpandedRows((prev) => {
@@ -1471,10 +1488,6 @@ function PaymentDataTable({
         cell: ({ row }) => (
           <Badge variant="outline">{row.getValue("month")}</Badge>
         ),
-        filterFn: (row, _id, value) => {
-          if (value === "all") return true;
-          return row.original.month === value;
-        },
       },
       {
         accessorKey: "amount",
@@ -1498,10 +1511,6 @@ function PaymentDataTable({
         accessorKey: "status",
         header: "Status",
         cell: ({ row }) => <StatusBadge status={row.getValue("status")} />,
-        filterFn: (row, _id, value) => {
-          if (value === "all") return true;
-          return row.original.status === value;
-        },
       },
       {
         id: "major",
@@ -1664,44 +1673,26 @@ function PaymentDataTable({
   const table = useReactTable({
     data: payments,
     columns,
+    manualPagination: true,
+    manualSorting: true,
+    pageCount,
+    onPaginationChange: setPagination,
     onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
-    globalFilterFn,
-    onGlobalFilterChange: setGlobalFilter,
     state: {
+      pagination,
       sorting,
-      columnFilters,
       columnVisibility,
       rowSelection,
-      globalFilter,
     },
   });
 
-  React.useEffect(() => {
-    table
-      .getColumn("status")
-      ?.setFilterValue(statusFilter !== "all" ? statusFilter : undefined);
-  }, [statusFilter, table]);
-
-  React.useEffect(() => {
-    table
-      .getColumn("month")
-      ?.setFilterValue(monthFilter !== "all" ? monthFilter : undefined);
-  }, [monthFilter, table]);
-
   if (isLoading) return <Loading />;
 
-  const filteredRows = table.getFilteredRowModel().rows;
-  const totalPayments = payments.length;
-  const totalPaid = filteredRows
-    .filter((r) => r.original.status === "paid")
-    .reduce((sum, r) => sum + parseFloat(String(r.original.amount)), 0);
+  const totalPayments = summary.totalPayments;
+  const totalPaid = summary.totalPaid;
 
   const columnLabels: Record<string, string> = {
     student: "Siswa",
@@ -1718,7 +1709,7 @@ function PaymentDataTable({
 
   // ✅ Include dateRange in active filter detection
   const hasActiveFilter =
-    globalFilter ||
+    searchInput ||
     statusFilter !== "all" ||
     monthFilter !== "all" ||
     dateRange;
@@ -1734,8 +1725,8 @@ function PaymentDataTable({
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Cari siswa, kwitansi, bulan..."
-              value={globalFilter ?? ""}
-              onChange={(e) => setGlobalFilter(e.target.value)}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
               className="max-w-sm pl-8"
             />
           </div>
@@ -1774,11 +1765,10 @@ function PaymentDataTable({
               variant="outline"
               size="sm"
               onClick={() => {
-                setGlobalFilter("");
+                setSearchInput("");
                 setStatusFilter("all");
                 setMonthFilter("all");
                 handleResetDateRange();
-                table.resetColumnFilters();
               }}
             >
               <X className="mr-2 h-4 w-4" />
@@ -1837,12 +1827,12 @@ function PaymentDataTable({
       {hasActiveFilter && (
         <div className="flex items-center space-x-2 py-2 flex-wrap gap-y-1">
           <span className="text-sm text-muted-foreground">Filter aktif:</span>
-          {globalFilter && (
+          {searchInput && (
             <Badge variant="secondary" className="gap-1">
-              Pencarian: {globalFilter}
+              Pencarian: {searchInput}
               <X
                 className="h-3 w-3 cursor-pointer"
-                onClick={() => setGlobalFilter("")}
+                onClick={() => setSearchInput("")}
               />
             </Badge>
           )}
@@ -1868,7 +1858,7 @@ function PaymentDataTable({
       )}
 
       {/* Table */}
-      <div className="rounded-md border w-full overflow-hidden">
+      <div className={`rounded-md border w-full overflow-hidden transition-opacity ${isFetching ? "opacity-60" : ""}`}>
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((hg) => (
@@ -1930,11 +1920,10 @@ function PaymentDataTable({
                         variant="outline"
                         size="sm"
                         onClick={() => {
-                          setGlobalFilter("");
+                          setSearchInput("");
                           setStatusFilter("all");
                           setMonthFilter("all");
                           handleResetDateRange();
-                          table.resetColumnFilters();
                         }}
                       >
                         Reset Filter
@@ -1952,20 +1941,14 @@ function PaymentDataTable({
       <div className="flex items-center justify-between space-x-2 py-4">
         <div className="flex-1 flex items-center gap-3 text-sm text-muted-foreground">
           <span>
-            {table.getFilteredSelectedRowModel().rows.length} dari{" "}
-            {filteredRows.length} baris dipilih.
-            {filteredRows.length !== totalPayments && (
-              <span className="ml-2">
-                (difilter dari {totalPayments} total)
-              </span>
-            )}
+            {table.getSelectedRowModel().rows.length} dari {totalPayments}{" "}
+            baris dipilih.
           </span>
           <DataTablePageSize table={table} />
         </div>
         <div className="flex items-center space-x-2">
           <p className="text-sm font-medium">
-            Halaman {table.getState().pagination.pageIndex + 1} dari{" "}
-            {table.getPageCount()}
+            Halaman {pagination.pageIndex + 1} dari {Math.max(pageCount, 1)}
           </p>
           <div className="space-x-2">
             <Button
@@ -1996,29 +1979,20 @@ function PaymentDataTable({
             <h3 className="font-semibold">Total Transaksi</h3>
           </div>
           <p className="text-2xl font-bold mt-2">{totalPayments}</p>
-          {filteredRows.length !== totalPayments && (
-            <p className="text-sm text-muted-foreground">
-              ({filteredRows.length} terfilter)
-            </p>
-          )}
         </div>
         <div className="bg-card rounded-lg border p-4">
           <div className="flex items-center space-x-2">
             <BadgeCheck className="h-5 w-5 text-green-600" />
             <h3 className="font-semibold">Lunas</h3>
           </div>
-          <p className="text-2xl font-bold mt-2">
-            {filteredRows.filter((r) => r.original.status === "paid").length}
-          </p>
+          <p className="text-2xl font-bold mt-2">{summary.paidCount}</p>
         </div>
         <div className="bg-card rounded-lg border p-4">
           <div className="flex items-center space-x-2">
             <Clock className="h-5 w-5 text-yellow-500" />
             <h3 className="font-semibold">Menunggu</h3>
           </div>
-          <p className="text-2xl font-bold mt-2">
-            {filteredRows.filter((r) => r.original.status === "pending").length}
-          </p>
+          <p className="text-2xl font-bold mt-2">{summary.pendingCount}</p>
         </div>
         <div className="bg-card rounded-lg border p-4">
           <div className="flex items-center space-x-2">
