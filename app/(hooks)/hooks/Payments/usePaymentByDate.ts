@@ -22,6 +22,34 @@ function toDateRange(fromdate?: Date, todate?: Date) {
   return { from: format(from), to: format(to) };
 }
 
+export type PaymentsFilters = {
+  fromdate?: Date;
+  todate?: Date;
+  majorId?: string;
+  search?: string;
+  status?: string;
+  month?: string;
+  sortBy?: string;
+  sortDir?: "asc" | "desc";
+};
+
+function buildFilterParams(filters: PaymentsFilters) {
+  const range = toDateRange(filters.fromdate, filters.todate);
+  if (!range) return null;
+
+  const params: Record<string, string | number> = {
+    fromdate: range.from,
+    todate: range.to,
+  };
+  if (filters.majorId) params.majorId = filters.majorId;
+  if (filters.search) params.search = filters.search;
+  if (filters.status) params.status = filters.status;
+  if (filters.month) params.month = filters.month;
+  if (filters.sortBy) params.sortBy = filters.sortBy;
+  if (filters.sortDir) params.sortDir = filters.sortDir;
+  return params;
+}
+
 export const usePaymentsByDatePaginated = ({
   fromdate,
   todate,
@@ -33,35 +61,15 @@ export const usePaymentsByDatePaginated = ({
   month,
   sortBy,
   sortDir,
-}: {
-  fromdate?: Date;
-  todate?: Date;
-  majorId?: string;
-  page: number;
-  limit: number;
-  search?: string;
-  status?: string;
-  month?: string;
-  sortBy?: string;
-  sortDir?: "asc" | "desc";
-}) => {
+}: PaymentsFilters & { page: number; limit: number }) => {
   const range = toDateRange(fromdate, todate);
 
   return useQuery({
     queryKey: ["payments-by-date", "paginated", range?.from, range?.to, majorId, page, limit, search, status, month, sortBy, sortDir],
     queryFn: async () => {
-      const params: Record<string, string | number> = {
-        fromdate: range!.from,
-        todate: range!.to,
-        page,
-        limit,
-      };
-      if (majorId) params.majorId = majorId;
-      if (search) params.search = search;
-      if (status) params.status = status;
-      if (month) params.month = month;
-      if (sortBy) params.sortBy = sortBy;
-      if (sortDir) params.sortDir = sortDir;
+      const params = buildFilterParams({ fromdate, todate, majorId, search, status, month, sortBy, sortDir })!;
+      params.page = page;
+      params.limit = limit;
 
       const response = await apiGet<PaymentsPageResponse>("/api/payment/filterdate", { params });
       return response.data;
@@ -70,6 +78,21 @@ export const usePaymentsByDatePaginated = ({
     placeholderData: keepPreviousData,
   });
 };
+
+/**
+ * Export must follow the table filters, not just the visible page.
+ * Without `page`, the API returns every matching row.
+ */
+export async function fetchAllPaymentsForExport(filters: PaymentsFilters): Promise<PaymentData[]> {
+  const params = buildFilterParams(filters);
+  if (!params) throw new Error("Rentang tanggal wajib diisi");
+
+  const response = await apiGet<PaymentData[]>("/api/payment/filterdate", { params });
+  if (!Array.isArray(response.data)) {
+    throw new Error((response.data as { error?: string } | null)?.error ?? "Gagal memuat data export");
+  }
+  return response.data;
+}
 
 export const usePaymentsByDate = ({ fromdate, todate, majorId }: { fromdate?: Date; todate?: Date; majorId?: string }) => {
   // Format tanggal ke YYYY-MM-DD menggunakan timezone lokal

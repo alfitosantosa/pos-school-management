@@ -2,7 +2,7 @@
 
 import { useGetClassByIdMajor } from "@/app/(hooks)/hooks/Classes/useGetClassById";
 import { useCreatePaymentItems, useDeletePaymentItems, usePaymentItemsUnpaidStudent, useUpdatePaymentItems } from "@/app/(hooks)/hooks/Payments/usePaymentItems";
-import { usePaymentsItemsByDatePaginated } from "@/app/(hooks)/hooks/Payments/usePaymentItemsByDate";
+import { fetchAllPaymentItemsForExport, usePaymentsItemsByDatePaginated } from "@/app/(hooks)/hooks/Payments/usePaymentItemsByDate";
 import { useGetPaymentTypeByIdMajor } from "@/app/(hooks)/hooks/Payments/usePaymentType";
 import { useGetStudentByIdMajor } from "@/app/(hooks)/hooks/Users/useGetStudentById";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
@@ -1077,8 +1077,26 @@ function BillingDataTable({
           <Button
             onClick={async () => {
               setIsExporting(true);
-              await exportToExcel(paymentItems as PaymentItemData[]);
-              setIsExporting(false);
+              try {
+                const exportData = await fetchAllPaymentItemsForExport({
+                  fromdate: dateRange?.from,
+                  todate: dateRange?.to,
+                  majorId: undefined,
+                  search: search || undefined,
+                  classId: classFilter !== "all" ? classFilter : undefined,
+                  skuType: skuFilter !== "all" ? skuFilter : undefined,
+                  isPaid: paidFilter === "all" ? undefined : paidFilter === "paid",
+                  month: monthFilter !== "all" ? String(MONTH_NUMBER[monthFilter]) : undefined,
+                  year: yearFilter !== "all" ? yearFilter : undefined,
+                  sortBy: sorting[0]?.id,
+                  sortDir: sorting[0]?.desc ? "desc" : "asc",
+                });
+                await exportToExcel(exportData as PaymentItemData[]);
+              } catch (error: unknown) {
+                toast.error(error instanceof Error ? error.message : "Gagal menyiapkan data export");
+              } finally {
+                setIsExporting(false);
+              }
             }}
             disabled={isExporting}
             className="bg-green-600 hover:bg-green-700 text-white"

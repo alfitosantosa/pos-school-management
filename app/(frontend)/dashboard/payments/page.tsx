@@ -7,7 +7,7 @@ import {
   useDeletePayment,
   useUpdatePayment,
 } from "@/app/(hooks)/hooks/Payments/usePayment";
-import { usePaymentsByDatePaginated } from "@/app/(hooks)/hooks/Payments/usePaymentByDate";
+import { fetchAllPaymentsForExport, usePaymentsByDatePaginated } from "@/app/(hooks)/hooks/Payments/usePaymentByDate";
 import {
   usePaymentItemsSetPaid,
   usePaymentItemsUnpaidStudent,
@@ -1803,8 +1803,23 @@ function PaymentDataTable({
           <Button
             onClick={async () => {
               setIsExporting(true);
-              await exportToExcel(payments);
-              setIsExporting(false);
+              try {
+                const exportData = await fetchAllPaymentsForExport({
+                  fromdate: dateRange?.from,
+                  todate: dateRange?.to,
+                  majorId: undefined,
+                  search: search || undefined,
+                  status: statusFilter !== "all" ? statusFilter : undefined,
+                  month: monthFilter !== "all" ? monthFilter : undefined,
+                  sortBy: sorting[0]?.id,
+                  sortDir: sorting[0]?.desc ? "desc" : "asc",
+                });
+                await exportToExcel(exportData);
+              } catch (error: unknown) {
+                toast.error(error instanceof Error ? error.message : "Gagal menyiapkan data export");
+              } finally {
+                setIsExporting(false);
+              }
             }}
             disabled={isExporting}
             className="bg-green-600 hover:bg-green-700 text-white"
