@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.claude
+.kiro
+.vscode
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+.DS_Store
+Dockerfile.old
+prd-costexpanse
+auth-info.json

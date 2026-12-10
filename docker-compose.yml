@@ -5,6 +5,7 @@ services:
       dockerfile: Dockerfile
       args:
         - NODE_ENV=production
+        - PORT=${PORT:-3000}
       # PENTING: Tambahkan ini untuk cleanup build cache
       cache_from:
         - ${COMPOSE_PROJECT_NAME}-web:latest
@@ -12,7 +13,7 @@ services:
       labels:
         - "com.docker.compose.project=${COMPOSE_PROJECT_NAME}-web"
 
-    image: ${COMPOSE_PROJECT_NAME}-web:latest
+    image: ${REGISTRY:-registry.santosatech.id}/${COMPOSE_PROJECT_NAME}/web:${TAG:-latest}
     container_name: ${COMPOSE_PROJECT_NAME}-web-app
     restart: unless-stopped
 

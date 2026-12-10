@@ -43,6 +43,10 @@ const nextConfig: NextConfig = {
           protocol: "https",
           hostname: "file.santosatechid.cloud",
         },
+        {
+          protocol: "https",
+          hostname: "file.santosatech.id",
+        },
       ],
 
       formats: ["image/avif", "image/webp"],

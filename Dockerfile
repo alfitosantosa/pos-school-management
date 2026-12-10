@@ -42,6 +42,8 @@ FROM oven/bun:latest AS runner
 
 WORKDIR /app
 
+ARG PORT=3000
+
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=$PORT \
