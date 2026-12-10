@@ -37,14 +37,6 @@ const nextConfig: NextConfig = {
         },
         {
           protocol: "https",
-          hostname: "file.pasarjaya.cloud",
-        },
-        {
-          protocol: "https",
-          hostname: "file.santosatechid.cloud",
-        },
-        {
-          protocol: "https",
           hostname: "file.santosatech.id",
         },
       ],
@@ -93,7 +85,8 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
       { protocol: "https", hostname: "icons.veryicon.com" },
       { protocol: "https", hostname: "file.pasarjaya.cloud" },
-      { protocol: "https", hostname: "file.santosatechid.cloud" },
+     
+       { protocol: "https", hostname: "file.santosatech.id" },
     ],
     formats: ["image/avif", "image/webp"],
     dangerouslyAllowSVG: true,
