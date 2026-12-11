@@ -86,7 +86,19 @@ export const ModelName = {
   TahfidzRecord: 'TahfidzRecord',
   SurahQuran: 'SurahQuran',
   TeacherAttendance: 'TeacherAttendance',
-  TahfidzGroup: 'TahfidzGroup'
+  TahfidzGroup: 'TahfidzGroup',
+  ExpenseRequest: 'ExpenseRequest',
+  ExpenseItem: 'ExpenseItem',
+  ExpenseApproval: 'ExpenseApproval',
+  ExpenseDisbursement: 'ExpenseDisbursement',
+  ExpenseReceipt: 'ExpenseReceipt',
+  ExpenseSettlement: 'ExpenseSettlement',
+  ExpenseLpj: 'ExpenseLpj',
+  ExpenseAttachment: 'ExpenseAttachment',
+  ExpenseAuditLog: 'ExpenseAuditLog',
+  ExpenseNotification: 'ExpenseNotification',
+  ExpenseSetting: 'ExpenseSetting',
+  ExpenseCounter: 'ExpenseCounter'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -704,6 +716,179 @@ export const TahfidzGroupScalarFieldEnum = {
 } as const
 
 export type TahfidzGroupScalarFieldEnum = (typeof TahfidzGroupScalarFieldEnum)[keyof typeof TahfidzGroupScalarFieldEnum]
+
+
+export const ExpenseRequestScalarFieldEnum = {
+  id: 'id',
+  number: 'number',
+  name: 'name',
+  purpose: 'purpose',
+  category: 'category',
+  unit: 'unit',
+  neededDate: 'neededDate',
+  totalRequested: 'totalRequested',
+  totalApproved: 'totalApproved',
+  status: 'status',
+  lpjDueDate: 'lpjDueDate',
+  treasurerId: 'treasurerId',
+  treasurerName: 'treasurerName',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExpenseRequestScalarFieldEnum = (typeof ExpenseRequestScalarFieldEnum)[keyof typeof ExpenseRequestScalarFieldEnum]
+
+
+export const ExpenseItemScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  name: 'name',
+  qty: 'qty',
+  unitPrice: 'unitPrice'
+} as const
+
+export type ExpenseItemScalarFieldEnum = (typeof ExpenseItemScalarFieldEnum)[keyof typeof ExpenseItemScalarFieldEnum]
+
+
+export const ExpenseApprovalScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  approverId: 'approverId',
+  approverName: 'approverName',
+  approverRole: 'approverRole',
+  decision: 'decision',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type ExpenseApprovalScalarFieldEnum = (typeof ExpenseApprovalScalarFieldEnum)[keyof typeof ExpenseApprovalScalarFieldEnum]
+
+
+export const ExpenseDisbursementScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  amount: 'amount',
+  transferDate: 'transferDate',
+  bank: 'bank',
+  accountName: 'accountName',
+  accountNumber: 'accountNumber',
+  recordedById: 'recordedById',
+  recordedByName: 'recordedByName',
+  createdAt: 'createdAt'
+} as const
+
+export type ExpenseDisbursementScalarFieldEnum = (typeof ExpenseDisbursementScalarFieldEnum)[keyof typeof ExpenseDisbursementScalarFieldEnum]
+
+
+export const ExpenseReceiptScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  date: 'date',
+  description: 'description',
+  category: 'category',
+  amount: 'amount',
+  vendor: 'vendor',
+  status: 'status',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type ExpenseReceiptScalarFieldEnum = (typeof ExpenseReceiptScalarFieldEnum)[keyof typeof ExpenseReceiptScalarFieldEnum]
+
+
+export const ExpenseSettlementScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  type: 'type',
+  amount: 'amount',
+  date: 'date',
+  method: 'method',
+  createdAt: 'createdAt'
+} as const
+
+export type ExpenseSettlementScalarFieldEnum = (typeof ExpenseSettlementScalarFieldEnum)[keyof typeof ExpenseSettlementScalarFieldEnum]
+
+
+export const ExpenseLpjScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  status: 'status',
+  totalDisbursed: 'totalDisbursed',
+  totalReceipts: 'totalReceipts',
+  totalChange: 'totalChange',
+  difference: 'difference',
+  checklist: 'checklist',
+  note: 'note',
+  submittedAt: 'submittedAt',
+  verifiedById: 'verifiedById',
+  verifiedByName: 'verifiedByName',
+  verifiedAt: 'verifiedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExpenseLpjScalarFieldEnum = (typeof ExpenseLpjScalarFieldEnum)[keyof typeof ExpenseLpjScalarFieldEnum]
+
+
+export const ExpenseAttachmentScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  receiptId: 'receiptId',
+  disbursementId: 'disbursementId',
+  settlementId: 'settlementId',
+  kind: 'kind',
+  key: 'key',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  size: 'size',
+  createdAt: 'createdAt',
+  expenseSettlementId: 'expenseSettlementId'
+} as const
+
+export type ExpenseAttachmentScalarFieldEnum = (typeof ExpenseAttachmentScalarFieldEnum)[keyof typeof ExpenseAttachmentScalarFieldEnum]
+
+
+export const ExpenseAuditLogScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  userId: 'userId',
+  userName: 'userName',
+  action: 'action',
+  detail: 'detail',
+  before: 'before',
+  after: 'after',
+  createdAt: 'createdAt'
+} as const
+
+export type ExpenseAuditLogScalarFieldEnum = (typeof ExpenseAuditLogScalarFieldEnum)[keyof typeof ExpenseAuditLogScalarFieldEnum]
+
+
+export const ExpenseNotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  message: 'message',
+  link: 'link',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ExpenseNotificationScalarFieldEnum = (typeof ExpenseNotificationScalarFieldEnum)[keyof typeof ExpenseNotificationScalarFieldEnum]
+
+
+export const ExpenseSettingScalarFieldEnum = {
+  key: 'key',
+  value: 'value'
+} as const
+
+export type ExpenseSettingScalarFieldEnum = (typeof ExpenseSettingScalarFieldEnum)[keyof typeof ExpenseSettingScalarFieldEnum]
+
+
+export const ExpenseCounterScalarFieldEnum = {
+  period: 'period',
+  last: 'last'
+} as const
+
+export type ExpenseCounterScalarFieldEnum = (typeof ExpenseCounterScalarFieldEnum)[keyof typeof ExpenseCounterScalarFieldEnum]
 
 
 export const SortOrder = {

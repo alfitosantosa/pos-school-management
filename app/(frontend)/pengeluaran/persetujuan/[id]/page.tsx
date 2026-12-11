@@ -1,0 +1,206 @@
+"use client";
+
+import { useDecideExpenseRequest, useExpenseRequest, useExpenseRequests } from "@/app/(hooks)/hooks/Expense/useExpense";
+import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
+import type { ExpenseDecision } from "@/app/(types)/types/expense-types";
+import Loading from "@/components/loading";
+import {
+  Button,
+  Card,
+  CardTitle,
+  Field,
+  Money,
+  PageHeader,
+  SectionEmpty,
+  SoftBadge,
+  StatusBadge,
+  TextArea,
+} from "@/components/expense/ui";
+import { formatRupiah } from "@/lib/expense/money";
+import { useSession } from "@/lib/authClients";
+import { cn } from "@/lib/utils";
+import { useParams, useRouter } from "next/navigation";
+import * as React from "react";
+import { toast } from "sonner";
+
+const APPROVER_ROLES = ["admin", "super admin", "head of school", "direktur"];
+
+const formatDate = (value?: string | null) =>
+  value ? new Date(value).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "-";
+
+export default function KeputusanPersetujuanPage() {
+  const router = useRouter();
+  const { id } = useParams<{ id: string }>();
+  const { data: session, isPending } = useSession();
+  const { data: userData, isLoading: isLoadingUser } = useGetUserByIdBetterAuth(session?.user?.id as string);
+  const { data: detail, isLoading } = useExpenseRequest(id);
+  const queue = useExpenseRequests({ status: "SUBMITTED", limit: 20 });
+  const decide = useDecideExpenseRequest();
+
+  const [note, setNote] = React.useState("");
+  const [pendingDecision, setPendingDecision] = React.useState<ExpenseDecision | null>(null);
+
+  React.useEffect(() => {
+    setNote("");
+  }, [id]);
+
+  const canAct = APPROVER_ROLES.includes((userData?.role?.name ?? "").toLowerCase());
+
+  const handleDecision = async (decision: ExpenseDecision) => {
+    if (decision !== "APPROVED" && !note.trim()) {
+      return toast.error(decision === "REJECTED" ? "Alasan penolakan wajib diisi" : "Catatan revisi wajib diisi");
+    }
+    setPendingDecision(decision);
+    try {
+      await decide.mutateAsync({ id, decision, note: note.trim() || undefined });
+      toast.success(
+        decision === "APPROVED" ? "Pengajuan disetujui" : decision === "REJECTED" ? "Pengajuan ditolak" : "Pengajuan dikembalikan untuk revisi",
+      );
+      router.push("/pengeluaran/persetujuan");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Gagal menyimpan keputusan");
+    } finally {
+      setPendingDecision(null);
+    }
+  };
+
+  if (isPending || isLoadingUser) return <Loading />;
+
+  const rows = queue.data?.data ?? [];
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Keputusan persetujuan" description="Tinjau rincian pengajuan, lalu setujui, minta revisi, atau tolak dengan alasan." />
+
+      <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+        <Card>
+          <div className="p-6 pb-3">
+            <CardTitle>Antrean persetujuan</CardTitle>
+            <p className="mt-1.5 text-xs text-zinc-500">{queue.data?.pagination.total ?? 0} pengajuan menunggu</p>
+          </div>
+          <div className="border-t border-zinc-200 p-4">
+            {queue.isLoading ? (
+              <p className="px-2 py-4 text-sm text-zinc-500">Memuat antrean…</p>
+            ) : rows.length === 0 ? (
+              <SectionEmpty title="Tidak ada antrean" description="Semua pengajuan sudah diputuskan." />
+            ) : (
+              <div className="space-y-1">
+                {rows.map((row) => {
+                  const active = row.id === id;
+                  return (
+                    <button
+                      key={row.id}
+                      type="button"
+                      onClick={() => router.push(`/pengeluaran/persetujuan/${row.id}`)}
+                      className={cn(
+                        "w-full rounded-lg px-3 py-3 text-left transition",
+                        active ? "bg-zinc-100" : "hover:bg-zinc-50",
+                      )}
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-[13px] font-medium text-zinc-900">{row.number}</span>
+                        <StatusBadge status={row.status} />
+                      </div>
+                      <p className="mt-1.5 truncate text-sm text-zinc-900">{row.name}</p>
+                      <p className="mt-0.5 text-xs text-zinc-500">
+                        {row.treasurerName} · {formatRupiah(row.totalRequested)}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </Card>
+
+        <Card className="p-6">
+          {isLoading || !detail ? (
+            <p className="py-10 text-center text-sm text-zinc-500">{isLoading ? "Memuat pengajuan…" : "Pengajuan tidak ditemukan."}</p>
+          ) : (
+            <>
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-xs text-zinc-500">{detail.number}</p>
+                  <h2 className="mt-1 text-[20px] font-semibold leading-tight text-zinc-950">{detail.name}</h2>
+                  <p className="mt-2 text-xs text-zinc-500">
+                    Diajukan {detail.treasurerName} · {formatDate(detail.createdAt)}
+                  </p>
+                </div>
+                <StatusBadge status={detail.status} />
+              </div>
+
+              <div className="my-5 h-px bg-zinc-200" />
+
+              <div className="grid grid-cols-[minmax(0,1fr)_72px_150px] gap-3 px-1 pb-2 text-xs text-zinc-500">
+                <span>Item</span>
+                <span>Qty</span>
+                <span className="text-right">Subtotal</span>
+              </div>
+              <div className="divide-y divide-zinc-100">
+                {detail.items.map((item) => (
+                  <div key={item.id} className="grid grid-cols-[minmax(0,1fr)_72px_150px] items-center gap-3 py-3">
+                    <span className="text-sm text-zinc-900">{item.name}</span>
+                    <span className="text-sm text-zinc-900 tabular-nums">{item.qty}</span>
+                    <Money value={item.subtotal} className="text-right text-sm text-zinc-900" />
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-5 flex items-center justify-between border-t border-zinc-200 pt-4 text-sm">
+                <span className="text-zinc-500">Total diajukan</span>
+                <Money value={detail.totalRequested} className="text-[15px] font-semibold text-zinc-950" />
+              </div>
+
+              <div className="my-5 h-px bg-zinc-200" />
+
+              {canAct && detail.status === "SUBMITTED" ? (
+                <>
+                  <Field label="Catatan untuk pemohon">
+                    <TextArea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Tulis alasan bila menolak atau minta revisi…" />
+                  </Field>
+                  <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+                    <Button
+                      type="button"
+                      variant="danger"
+                      loading={pendingDecision === "REJECTED"}
+                      disabled={decide.isPending}
+                      onClick={() => handleDecision("REJECTED")}
+                    >
+                      Tolak
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      loading={pendingDecision === "REVISION"}
+                      disabled={decide.isPending}
+                      onClick={() => handleDecision("REVISION")}
+                    >
+                      Minta revisi
+                    </Button>
+                    <Button
+                      type="button"
+                      loading={pendingDecision === "APPROVED"}
+                      disabled={decide.isPending}
+                      onClick={() => handleDecision("APPROVED")}
+                    >
+                      Setujui
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <div className="rounded-lg bg-zinc-50 p-4 text-sm text-zinc-600">
+                  <SoftBadge tone="warning">{canAct ? "Sudah diputuskan" : "Tidak dapat mengakses"}</SoftBadge>
+                  <p className="mt-2">
+                    {canAct
+                      ? "Pengajuan ini tidak lagi menunggu keputusan."
+                      : "Hanya Admin, Super Admin, Head Of School, atau Direktur yang dapat memutuskan pengajuan."}
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+}

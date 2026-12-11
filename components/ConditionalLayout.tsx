@@ -9,9 +9,12 @@ import InstallButton from "./installButton";
 
 const AUTH_ROUTES = ["/auth/sign-in", "/auth/sign-up", "/auth/register", "/landing"];
 
+// Cost-expense module renders its own sidebar + header, per the Figcraft workflow.
+const SELF_CHROMED_ROUTES = ["/pengeluaran"];
+
 export default function ConditionalLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isAuthPage = AUTH_ROUTES.some((route) => pathname.startsWith(route));
+  const isAuthPage = AUTH_ROUTES.some((route) => pathname.startsWith(route)) || SELF_CHROMED_ROUTES.some((route) => pathname.startsWith(route));
 
   if (isAuthPage) {
     // Render tanpa sidebar, navbar, footer - fullscreen bersih

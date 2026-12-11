@@ -1,0 +1,262 @@
+// Shared types for the Pengeluaran Dana (cost expense) module.
+
+export type ExpenseStatus =
+  | "DRAFT"
+  | "SUBMITTED"
+  | "NEED_REVISION"
+  | "APPROVED"
+  | "REJECTED"
+  | "DISBURSED"
+  | "IN_USE"
+  | "LPJ_SUBMITTED"
+  | "LPJ_REVISION"
+  | "COMPLETED"
+  | "CANCELLED";
+
+export type ExpenseDecision = "APPROVED" | "REJECTED" | "REVISION";
+export type ReceiptStatus = "PENDING" | "VALID" | "NEED_FIX";
+export type LpjStatus = "DRAFT" | "SUBMITTED" | "REVISION" | "APPROVED";
+export type SettlementType = "RETURN_CHANGE" | "SHORTFALL";
+export type AttachmentKind = "SUPPORT" | "TRANSFER" | "RECEIPT" | "RETURN";
+
+export interface ExpenseRegister {
+  id: string;
+  number: string;
+  createdAt: string;
+}
+
+export interface ExpenseUser {
+  id: string;
+  name: string;
+  role: string;
+}
+
+export interface ExpenseItem {
+  id: string;
+  name: string;
+  qty: number;
+  unitPrice: string;
+  subtotal: string;
+}
+
+export interface ExpenseAttachment {
+  id: string;
+  kind: AttachmentKind;
+  key: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
+  url: string;
+  createdAt: string;
+}
+
+export interface ExpenseApproval {
+  id: string;
+  approverId: string;
+  approverName: string;
+  approverRole: string;
+  decision: ExpenseDecision;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface ExpenseDisbursement {
+  id: string;
+  amount: string;
+  transferDate: string;
+  bank: string;
+  accountName: string;
+  accountNumber: string;
+  recordedById: string;
+  recordedByName: string;
+  createdAt: string;
+  attachments: ExpenseAttachment[];
+}
+
+export interface ExpenseReceipt {
+  id: string;
+  date: string;
+  description: string;
+  category: string;
+  amount: string;
+  vendor: string | null;
+  status: ReceiptStatus;
+  note: string | null;
+  createdAt: string;
+  attachments: ExpenseAttachment[];
+}
+
+export interface ExpenseSettlement {
+  id: string;
+  type: SettlementType;
+  amount: string;
+  date: string;
+  method: string | null;
+  createdAt: string;
+  attachments: ExpenseAttachment[];
+}
+
+export interface ExpenseLpj {
+  id: string;
+  status: LpjStatus;
+  totalDisbursed: string;
+  totalReceipts: string;
+  totalChange: string;
+  difference: string;
+  checklist: string[];
+  note: string | null;
+  submittedAt: string | null;
+  verifiedById: string | null;
+  verifiedByName: string | null;
+  verifiedAt: string | null;
+}
+
+export interface ExpenseTotals {
+  requested: string;
+  approved: string;
+  disbursed: string;
+  receipts: string;
+  change: string;
+  shortfall: string;
+  remaining: string;
+}
+
+export interface ExpenseTimelineEntry {
+  label: string;
+  at: string;
+  by: string;
+  note?: string | null;
+}
+
+export interface ExpenseRequestDetail {
+  id: string;
+  number: string;
+  name: string;
+  purpose: string | null;
+  category: string;
+  unit: string;
+  neededDate: string;
+  totalRequested: string;
+  totalApproved: string | null;
+  status: ExpenseStatus;
+  lpjDueDate: string | null;
+  treasurerId: string;
+  treasurerName: string;
+  createdAt: string;
+  updatedAt: string;
+  items: ExpenseItem[];
+  approvals: ExpenseApproval[];
+  disbursements: ExpenseDisbursement[];
+  receipts: ExpenseReceipt[];
+  settlements: ExpenseSettlement[];
+  lpj: ExpenseLpj | null;
+  attachments: ExpenseAttachment[];
+  totals: ExpenseTotals;
+  timeline: ExpenseTimelineEntry[];
+}
+
+export interface ExpenseRequestRow {
+  id: string;
+  number: string;
+  name: string;
+  category: string;
+  unit: string;
+  treasurerName: string;
+  neededDate: string;
+  totalRequested: string;
+  totalApproved: string | null;
+  disbursed: string;
+  receipts: string;
+  change: string;
+  lpjStatus: LpjStatus | null;
+  status: ExpenseStatus;
+  lpjDueDate: string | null;
+  createdAt: string;
+}
+
+export type ExpenseListResponse = import("@/lib/pagination").PaginationResponse<ExpenseRequestRow> & {
+  summary?: ExpenseSummary;
+};
+
+export interface ExpenseInputItem {
+  name: string;
+  qty: number;
+  unitPrice: number;
+}
+
+export interface ExpenseAttachmentInput {
+  kind: AttachmentKind;
+  key: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
+}
+
+export interface ExpenseRequestInput {
+  name: string;
+  purpose?: string;
+  category: string;
+  unit: string;
+  neededDate: string;
+  items: ExpenseInputItem[];
+  attachments?: ExpenseAttachmentInput[];
+  submit?: boolean;
+}
+
+export interface ExpenseDecisionInput {
+  decision: ExpenseDecision;
+  note?: string;
+  totalApproved?: number;
+}
+
+export interface ExpenseDisbursementInput {
+  amount: number;
+  transferDate: string;
+  bank: string;
+  accountName: string;
+  accountNumber: string;
+  attachment?: ExpenseAttachmentInput;
+}
+
+export interface ExpenseReceiptInput {
+  date: string;
+  description: string;
+  category: string;
+  amount: number;
+  vendor?: string;
+  attachment: ExpenseAttachmentInput;
+}
+
+export interface ExpenseSettlementInput {
+  type: SettlementType;
+  amount: number;
+  date: string;
+  method?: string;
+  attachment?: ExpenseAttachmentInput;
+}
+
+export interface ExpenseLpjInput {
+  totalChange: number;
+  checklist: string[];
+  note?: string;
+  submit: boolean;
+}
+
+export interface ExpenseSummary {
+  totalRequested: string;
+  totalDisbursed: string;
+  totalReceipts: string;
+  totalUnaccounted: string;
+  overdueLpj: number;
+  pendingApprovals: number;
+  needsVerification: number;
+  counts: Record<string, number>;
+}
+
+export interface ExpenseUploadResult {
+  key: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
+  url: string;
+}

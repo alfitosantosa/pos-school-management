@@ -1,0 +1,92 @@
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { NextRequest } from "next/server";
+
+export interface ExpenseActor {
+  id: string; // UserData id (falls back to auth user id)
+  userId: string;
+  name: string;
+  role: string;
+  rawRole: string;
+}
+
+import { EXPENSE_APPROVER_ROLES as APPROVER_ROLES, EXPENSE_TREASURER_ROLES as TREASURER_ROLES } from "./constants";
+const DIRECTOR_ROLES = ["head of school", "direktur", "director"];
+const SUPER_ROLES = ["admin", "super admin", "admin bendahara"];
+
+const norm = (value?: string | null) => (value ?? "").trim().toLowerCase();
+
+export function isTreasurer(actor: ExpenseActor) {
+  return TREASURER_ROLES.includes(norm(actor.role));
+}
+
+export function canApprove(actor: ExpenseActor) {
+  return APPROVER_ROLES.includes(norm(actor.role));
+}
+
+export function isDirector(actor: ExpenseActor) {
+  return DIRECTOR_ROLES.includes(norm(actor.role));
+}
+
+export function isSuper(actor: ExpenseActor) {
+  return SUPER_ROLES.includes(norm(actor.role));
+}
+
+export class ExpenseAuthError extends Error {
+  status: number;
+  constructor(message: string, status = 403) {
+    super(message);
+    this.status = status;
+  }
+}
+
+/** Resolve the signed-in user into an actor. Throws 401 when there is no session. */
+export async function getExpenseActor(request: NextRequest): Promise<ExpenseActor> {
+  const session = await auth.api.getSession({ headers: request.headers });
+  if (!session?.user) throw new ExpenseAuthError("Sesi tidak ditemukan", 401);
+
+  const userData = await prisma.userData.findFirst({
+    where: { userId: session.user.id },
+    include: { role: true },
+  });
+
+  const role = userData?.role?.name || session.user.role || "user";
+  return {
+    id: userData?.id || session.user.id,
+    userId: session.user.id,
+    name: userData?.name || session.user.name || session.user.email || "Pengguna",
+    role,
+    rawRole: role,
+  };
+}
+
+export function requireTreasurer(actor: ExpenseActor) {
+  if (!isTreasurer(actor)) throw new ExpenseAuthError("Hanya Bendahara yang dapat melakukan aksi ini");
+}
+
+export function requireApprover(actor: ExpenseActor) {
+  if (!canApprove(actor)) throw new ExpenseAuthError("Hanya Admin Bendahara atau Direktur yang dapat melakukan aksi ini");
+}
+
+export function requireSuper(actor: ExpenseActor) {
+  if (!isSuper(actor)) throw new ExpenseAuthError("Hanya Admin yang dapat melakukan aksi ini");
+}
+
+/** Treasurer sees own requests; approvers see all. */
+export function visibilityFilter(actor: ExpenseActor): { treasurerId?: string } {
+  return canApprove(actor) ? {} : { treasurerId: actor.id };
+}
+
+/** Approval threshold: requests above it need a Direktur decision. */
+export async function approvalThreshold(): Promise<number> {
+  const setting = await prisma.expenseSetting.findUnique({ where: { key: "approvalThreshold" } });
+  const parsed = Number(setting?.value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 5_000_000;
+}
+
+/** Days allowed between disbursement and LPJ submission. */
+export async function lpjDueDays(): Promise<number> {
+  const setting = await prisma.expenseSetting.findUnique({ where: { key: "lpjDueDays" } });
+  const parsed = Number(setting?.value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 7;
+}

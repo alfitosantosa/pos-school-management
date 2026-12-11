@@ -1,0 +1,273 @@
+"use client";
+
+import { uploadExpenseFile } from "@/app/(hooks)/hooks/Expense/useExpense";
+import {
+  AttachmentKind,
+  ExpenseAttachment,
+  ExpenseAttachmentInput,
+  ExpenseStatus,
+  LpjStatus,
+  ReceiptStatus,
+} from "@/app/(types)/types/expense-types";
+import { EXPENSE_STATUS_LABEL, EXPENSE_STATUS_STYLE, LPJ_STATUS_LABEL, RECEIPT_STATUS_LABEL, RECEIPT_STATUS_STYLE } from "@/lib/expense/constants";
+import { formatRupiah } from "@/lib/expense/money";
+import { cn } from "@/lib/utils";
+import { Check, FileText, Loader2, Upload } from "lucide-react";
+import * as React from "react";
+import { toast } from "sonner";
+
+export function Money({ value, className }: { value: string | number | null | undefined; className?: string }) {
+  return <span className={cn("tabular-nums", className)}>{formatRupiah(value)}</span>;
+}
+
+export function StatusBadge({ status, className }: { status: ExpenseStatus; className?: string }) {
+  return (
+    <span className={cn("inline-flex h-[22px] items-center rounded-md px-2.5 text-[12px] font-medium", EXPENSE_STATUS_STYLE[status], className)}>
+      {EXPENSE_STATUS_LABEL[status]}
+    </span>
+  );
+}
+
+export function LpjBadge({ status }: { status: LpjStatus | null }) {
+  if (!status) return <span className="text-xs text-zinc-400">—</span>;
+  const style =
+    status === "APPROVED" ? "bg-emerald-50 text-emerald-700" : status === "REVISION" ? "bg-red-50 text-red-700" : status === "SUBMITTED" ? "bg-amber-50 text-amber-700" : "bg-zinc-100 text-zinc-700";
+  return <span className={cn("inline-flex h-[22px] items-center rounded-md px-2.5 text-[12px] font-medium", style)}>{LPJ_STATUS_LABEL[status]}</span>;
+}
+
+export function ReceiptBadge({ status }: { status: ReceiptStatus }) {
+  return (
+    <span className={cn("inline-flex h-[22px] items-center rounded-md px-2.5 text-[12px] font-medium", RECEIPT_STATUS_STYLE[status])}>
+      {RECEIPT_STATUS_LABEL[status]}
+    </span>
+  );
+}
+
+export function SoftBadge({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "neutral" | "success" | "warning" | "danger" | "dark" }) {
+  const tones = {
+    neutral: "bg-zinc-100 text-zinc-700",
+    success: "bg-emerald-50 text-emerald-700",
+    warning: "bg-amber-50 text-amber-700",
+    danger: "bg-red-50 text-red-700",
+    dark: "bg-zinc-900 text-zinc-50",
+  };
+  return <span className={cn("inline-flex h-[22px] items-center rounded-md px-2.5 text-[12px] font-medium", tones[tone])}>{children}</span>;
+}
+
+export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-6">
+      <div className="min-w-0">
+        <h1 className="text-[29px] font-semibold leading-tight tracking-tight text-zinc-950">{title}</h1>
+        {description ? <p className="mt-1.5 max-w-[560px] text-sm leading-relaxed text-zinc-500">{description}</p> : null}
+      </div>
+      {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+    </div>
+  );
+}
+
+export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
+  return <div className={cn("rounded-xl border border-zinc-200 bg-white", className)}>{children}</div>;
+}
+
+export function CardTitle({ children }: { children: React.ReactNode }) {
+  return <h2 className="text-[15px] font-semibold text-zinc-950">{children}</h2>;
+}
+
+export function DataRow({ label, value, strong }: { label: string; value: React.ReactNode; strong?: boolean }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
+      <span className="text-zinc-500">{label}</span>
+      <span className={cn("text-zinc-900", strong && "text-[15px] font-semibold")}>{value}</span>
+    </div>
+  );
+}
+
+const fieldClass =
+  "h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus-visible:border-zinc-400 focus-visible:ring-2 focus-visible:ring-zinc-100 disabled:bg-zinc-50";
+
+export function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-[13px] font-medium text-zinc-900">{label}</span>
+      {children}
+      {hint ? <span className="mt-1 block text-xs text-zinc-500">{hint}</span> : null}
+    </label>
+  );
+}
+
+export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
+  return <input {...props} className={cn(fieldClass, props.className)} />;
+}
+
+export function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea {...props} className={cn(fieldClass, "h-auto min-h-[84px] py-2.5", props.className)} />;
+}
+
+export function SelectInput(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return <select {...props} className={cn(fieldClass, "pr-8", props.className)} />;
+}
+
+export function Button({
+  variant = "primary",
+  className,
+  loading,
+  children,
+  ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "outline" | "danger" | "ghost"; loading?: boolean }) {
+  const variants = {
+    primary: "bg-zinc-900 text-zinc-50 hover:bg-zinc-800",
+    outline: "border border-zinc-200 bg-white text-zinc-900 hover:bg-zinc-50",
+    danger: "bg-red-500 text-white hover:bg-red-600",
+    ghost: "text-zinc-600 hover:bg-zinc-100",
+  };
+  return (
+    <button
+      {...props}
+      disabled={props.disabled || loading}
+      className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60", variants[variant], className)}
+    >
+      {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+      {children}
+    </button>
+  );
+}
+
+export function SectionEmpty({ title, description }: { title: string; description?: string }) {
+  return (
+    <div className="flex flex-col items-center gap-1 rounded-xl border border-dashed border-zinc-200 px-6 py-12 text-center">
+      <p className="text-sm font-medium text-zinc-900">{title}</p>
+      {description ? <p className="text-sm text-zinc-500">{description}</p> : null}
+    </div>
+  );
+}
+
+export function UploadField({
+  label,
+  hint,
+  kind,
+  value,
+  onChange,
+  required,
+}: {
+  label: string;
+  hint?: string;
+  kind: AttachmentKind;
+  value?: ExpenseAttachmentInput | null;
+  onChange: (value: ExpenseAttachmentInput | null) => void;
+  required?: boolean;
+}) {
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = React.useState(false);
+
+  const handleFile = async (file?: File | null) => {
+    if (!file) return;
+    setBusy(true);
+    try {
+      const uploaded = await uploadExpenseFile(file);
+      onChange({ kind, key: uploaded.key, fileName: uploaded.fileName, mimeType: uploaded.mimeType, size: uploaded.size });
+      toast.success("File terunggah");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Gagal mengunggah file");
+    } finally {
+      setBusy(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  };
+
+  return (
+    <div>
+      <div className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50 px-5 py-6 text-center">
+        <p className="text-[13px] font-medium text-zinc-900">{label}</p>
+        <p className="mt-1 text-xs text-zinc-500">{hint ?? "JPG, PNG, atau PDF · maks 10 MB"}</p>
+        <input ref={inputRef} type="file" accept="image/jpeg,image/png,application/pdf" className="hidden" onChange={(e) => handleFile(e.target.files?.[0])} />
+        <Button type="button" variant="outline" className="mt-3 h-8 text-xs" onClick={() => inputRef.current?.click()} loading={busy}>
+          <Upload className="h-3.5 w-3.5" /> {value ? "Ganti file" : "Pilih file"}
+        </Button>
+        {required && !value ? <p className="mt-2 text-xs text-amber-700">Wajib diunggah</p> : null}
+      </div>
+      {value ? <FileRow name={value.fileName} size={value.size} mimeType={value.mimeType} uploaded onRemove={() => onChange(null)} /> : null}
+    </div>
+  );
+}
+
+export function formatFileSize(size: number) {
+  if (size >= 1024 * 1024) return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.round(size / 1024)} KB`;
+}
+
+export function FileRow({
+  name,
+  size,
+  mimeType,
+  url,
+  uploaded,
+  onRemove,
+  badge,
+}: {
+  name: string;
+  size?: number;
+  mimeType?: string;
+  url?: string;
+  uploaded?: boolean;
+  onRemove?: () => void;
+  badge?: React.ReactNode;
+}) {
+  const ext = (mimeType ?? name).split(/[/.]/).pop()?.toUpperCase();
+  return (
+    <div className="mt-2 flex h-12 items-center gap-3 rounded-lg border border-zinc-200 bg-white px-3">
+      <span className="flex h-8 w-8 items-center justify-center rounded-md bg-zinc-100 text-zinc-500">
+        <FileText className="h-4 w-4" />
+      </span>
+      <div className="min-w-0 flex-1">
+        {url ? (
+          <a href={url} target="_blank" rel="noreferrer" className="block truncate text-[13px] font-medium text-zinc-900 hover:underline">
+            {name}
+          </a>
+        ) : (
+          <p className="truncate text-[13px] font-medium text-zinc-900">{name}</p>
+        )}
+        <p className="text-xs text-zinc-500">
+          {size ? formatFileSize(size) : ""}
+          {size && ext ? " · " : ""}
+          {ext}
+        </p>
+      </div>
+      {badge ?? (uploaded ? <SoftBadge tone="success">Terunggah</SoftBadge> : null)}
+      {onRemove ? (
+        <button type="button" onClick={onRemove} className="text-xs text-zinc-500 hover:text-zinc-900">
+          Hapus
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+export function AttachmentList({ attachments }: { attachments: ExpenseAttachment[] }) {
+  if (!attachments.length) return <p className="text-sm text-zinc-500">Belum ada lampiran.</p>;
+  return (
+    <div className="space-y-2">
+      {attachments.map((file) => (
+        <FileRow key={file.id} name={file.fileName} size={file.size} mimeType={file.mimeType} url={file.url} badge={<SoftBadge tone="success">Terunggah</SoftBadge>} />
+      ))}
+    </div>
+  );
+}
+
+export function CheckRow({ checked, onChange, children }: { checked: boolean; onChange: (checked: boolean) => void; children: React.ReactNode }) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 rounded-lg px-1 py-2.5 text-sm text-zinc-900">
+      <span
+        onClick={(e) => {
+          e.preventDefault();
+          onChange(!checked);
+        }}
+        className={cn("mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border", checked ? "border-zinc-900 bg-zinc-900 text-white" : "border-zinc-300 bg-white")}
+      >
+        {checked ? <Check className="h-3 w-3" /> : null}
+      </span>
+      <input type="checkbox" className="sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      {children}
+    </label>
+  );
+}

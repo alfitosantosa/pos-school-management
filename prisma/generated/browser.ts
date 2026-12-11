@@ -197,3 +197,63 @@ export type TeacherAttendance = Prisma.TeacherAttendanceModel
  * 
  */
 export type TahfidzGroup = Prisma.TahfidzGroupModel
+/**
+ * Model ExpenseRequest
+ * 
+ */
+export type ExpenseRequest = Prisma.ExpenseRequestModel
+/**
+ * Model ExpenseItem
+ * 
+ */
+export type ExpenseItem = Prisma.ExpenseItemModel
+/**
+ * Model ExpenseApproval
+ * 
+ */
+export type ExpenseApproval = Prisma.ExpenseApprovalModel
+/**
+ * Model ExpenseDisbursement
+ * 
+ */
+export type ExpenseDisbursement = Prisma.ExpenseDisbursementModel
+/**
+ * Model ExpenseReceipt
+ * 
+ */
+export type ExpenseReceipt = Prisma.ExpenseReceiptModel
+/**
+ * Model ExpenseSettlement
+ * 
+ */
+export type ExpenseSettlement = Prisma.ExpenseSettlementModel
+/**
+ * Model ExpenseLpj
+ * 
+ */
+export type ExpenseLpj = Prisma.ExpenseLpjModel
+/**
+ * Model ExpenseAttachment
+ * 
+ */
+export type ExpenseAttachment = Prisma.ExpenseAttachmentModel
+/**
+ * Model ExpenseAuditLog
+ * 
+ */
+export type ExpenseAuditLog = Prisma.ExpenseAuditLogModel
+/**
+ * Model ExpenseNotification
+ * 
+ */
+export type ExpenseNotification = Prisma.ExpenseNotificationModel
+/**
+ * Model ExpenseSetting
+ * 
+ */
+export type ExpenseSetting = Prisma.ExpenseSettingModel
+/**
+ * Model ExpenseCounter
+ * 
+ */
+export type ExpenseCounter = Prisma.ExpenseCounterModel

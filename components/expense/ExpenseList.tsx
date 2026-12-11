@@ -1,0 +1,158 @@
+"use client";
+
+import { useExpenseRequests } from "@/app/(hooks)/hooks/Expense/useExpense";
+import type { ExpenseRequestRow } from "@/app/(types)/types/expense-types";
+import { Button, Card, Money, PageHeader, SectionEmpty, StatusBadge } from "@/components/expense/ui";
+import { Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import * as React from "react";
+
+const dateFmt = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+
+export interface ExpenseListProps {
+  title: string;
+  description?: string;
+  statuses?: string;
+  basePath: string;
+  actionLabel?: string;
+  emptyText?: string;
+  showCreate?: boolean;
+  initialSearch?: string;
+}
+
+export function ExpenseList({ title, description, statuses, basePath, emptyText, showCreate, initialSearch }: ExpenseListProps) {
+  const router = useRouter();
+  const [page, setPage] = React.useState(1);
+  const [search, setSearch] = React.useState(initialSearch ?? "");
+  const [term, setTerm] = React.useState(initialSearch ?? "");
+
+  const { data, isLoading, isFetching } = useExpenseRequests({
+    page,
+    limit: 20,
+    search: term || undefined,
+    status: statuses,
+  });
+
+  const rows: ExpenseRequestRow[] = data?.data ?? [];
+  const pagination = data?.pagination;
+  const totalPages = pagination?.pages ?? 1;
+
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      setTerm(search.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={title}
+        description={description}
+        actions={
+          showCreate ? (
+            <Button onClick={() => router.push("/pengeluaran/pengajuan/baru")}>Pengajuan baru</Button>
+          ) : null
+        }
+      />
+
+      <Card>
+        <div className="flex items-center justify-between gap-4 border-b border-zinc-200 px-5 py-3">
+          <div className="flex items-center gap-2 text-[13px] text-zinc-500">
+            <span>{pagination?.total ?? 0} pengajuan</span>
+            {isFetching ? <span className="text-zinc-400">memuat…</span> : null}
+          </div>
+          <label className="flex h-9 w-64 items-center gap-2 rounded-lg border border-zinc-200 px-2.5">
+            <Search className="h-3.5 w-3.5 text-zinc-400" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari nomor atau nama…"
+              className="w-full bg-transparent text-[13px] outline-none placeholder:text-zinc-400"
+            />
+          </label>
+        </div>
+
+        {isLoading ? (
+          <div className="space-y-2 p-5">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="h-11 animate-pulse rounded-lg bg-zinc-100" />
+            ))}
+          </div>
+        ) : rows.length === 0 ? (
+          <div className="p-5">
+            <SectionEmpty
+              title={emptyText ?? "Belum ada pengajuan"}
+              description={term ? "Coba kata kunci lain." : "Pengajuan baru akan muncul di sini."}
+            />
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[960px] text-left text-[13px]">
+              <thead>
+                <tr className="border-b border-zinc-200 text-[12px] text-zinc-500">
+                  <th className="px-5 py-3 font-medium">Nomor</th>
+                  <th className="px-3 py-3 font-medium">Nama request</th>
+                  <th className="px-3 py-3 font-medium">Bendahara</th>
+                  <th className="px-3 py-3 text-right font-medium">Diajukan</th>
+                  <th className="px-3 py-3 text-right font-medium">Disetujui</th>
+                  <th className="px-3 py-3 text-right font-medium">Dicairkan</th>
+                  <th className="px-3 py-3 text-right font-medium">Dipakai</th>
+                  <th className="px-5 py-3 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr
+                    key={row.id}
+                    onClick={() => router.push(`${basePath}/${row.id}`)}
+                    className="cursor-pointer border-b border-zinc-100 last:border-0 hover:bg-zinc-50"
+                  >
+                    <td className="px-5 py-3 tabular-nums text-zinc-500">{row.number}</td>
+                    <td className="px-3 py-3">
+                      <p className="font-medium text-zinc-900">{row.name}</p>
+                      <p className="text-[12px] text-zinc-500">
+                        {row.unit} · {dateFmt.format(new Date(row.neededDate))}
+                      </p>
+                    </td>
+                    <td className="px-3 py-3 text-zinc-700">{row.treasurerName}</td>
+                    <td className="px-3 py-3 text-right">
+                      <Money value={row.totalRequested} />
+                    </td>
+                    <td className="px-3 py-3 text-right">
+                      {row.totalApproved ? <Money value={row.totalApproved} /> : <span className="text-zinc-400">—</span>}
+                    </td>
+                    <td className="px-3 py-3 text-right">
+                      <Money value={row.disbursed} />
+                    </td>
+                    <td className="px-3 py-3 text-right">
+                      <Money value={row.receipts} />
+                    </td>
+                    <td className="px-5 py-3">
+                      <StatusBadge status={row.status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between gap-4 border-t border-zinc-200 px-5 py-3 text-[13px]">
+          <span className="text-zinc-500">
+            Halaman {pagination?.page ?? page} dari {totalPages}
+          </span>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+              Sebelumnya
+            </Button>
+            <Button variant="outline" disabled={!pagination?.hasMore} onClick={() => setPage((p) => p + 1)}>
+              Berikutnya
+            </Button>
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+}

@@ -106,22 +106,22 @@ model UserData {
   isActive                Boolean                @default(true)
   createdAt               DateTime?              @default(now())
   updatedAt               DateTime?              @updatedAt
-  tahfidzGroupId           String?
+  tahfidzGroupId          String?
   Announcements           Announcement[]
   studentSubmissions      AssignmentSubmission[] @relation("StudentSubmission")
   teacherAssignments      Assignment[]           @relation("TeacherAssignment")
   attendances             Attendance[]           @relation("StudentAttendance")
   DashboardContents       DashboardContent[]
   grades                  Grade[]                @relation("StudentGrade")
-  notifications            Notification[]
-  paymentItems            PaymentItems[]         
-  paymentItemsRoutine     PaymentItemsRoutine[]  
+  notifications           Notification[]
+  paymentItems            PaymentItems[]
+  paymentItemsRoutine     PaymentItemsRoutine[]
   PaymentCreated          Payment[]              @relation("CreatedPayment")
   payments                Payment[]              @relation("StudentPayment")
   reportCards             ReportCard[]           @relation("StudentReportCard")
   schedules               Schedule[]             @relation("TeacherSchedule")
-  tahfidzRecords           TahfidzRecord[]        @relation("TahfidzStudent")
-  tahfidzRecordsAsTeacher  TahfidzRecord[]        @relation("TahfidzTeacher")
+  tahfidzRecords          TahfidzRecord[]        @relation("TahfidzStudent")
+  tahfidzRecordsAsTeacher TahfidzRecord[]        @relation("TahfidzTeacher")
   createdAttendances      TeacherAttendance[]    @relation("CreatedAttendance")
   teacherAttendances      TeacherAttendance[]    @relation("TeacherAttendance")
   academicYear            AcademicYear?          @relation("UserAcademicYear", fields: [academicYearId], references: [id])
@@ -320,22 +320,22 @@ model Violation {
 }
 
 model PaymentType {
-  id              String         @id @default(cuid())
-  name            String
-  description     String
-  amount          Decimal
-  isMonthly       Boolean        @default(false)
-  isActive        Boolean        @default(true)
-  isFixedAmount   Boolean
-  isFixedQuantity Boolean
-  quantity        Float
-  subtotal        Decimal
-  owner           String
-  majorId         String
-  skuType         String
-  paymentItems           PaymentItems[]
-  paymentItemsRoutine    PaymentItemsRoutine[]
-  major           Major          @relation(fields: [majorId], references: [id])
+  id                  String                @id @default(cuid())
+  name                String
+  description         String
+  amount              Decimal
+  isMonthly           Boolean               @default(false)
+  isActive            Boolean               @default(true)
+  isFixedAmount       Boolean
+  isFixedQuantity     Boolean
+  quantity            Float
+  subtotal            Decimal
+  owner               String
+  majorId             String
+  skuType             String
+  paymentItems        PaymentItems[]
+  paymentItemsRoutine PaymentItemsRoutine[]
+  major               Major                 @relation(fields: [majorId], references: [id])
 
   @@index([majorId])
   @@index([owner])
@@ -367,7 +367,6 @@ model PaymentItems {
   @@index([isPaid])
   @@map("payment_items")
 }
-
 
 model PaymentItemsRoutine {
   id            String      @id @default(uuid())
@@ -401,7 +400,6 @@ model PaymentSubmission {
   @@index([createdAt])
   @@map("payment_submissions")
 }
-
 
 model Payment {
   id                 String              @id @default(cuid())
@@ -775,4 +773,204 @@ model TahfidzGroup {
 
   @@index([grade])
   @@map("tahfidz_groups")
+}
+
+// =====================================================
+// PENGELUARAN DANA (COST EXPENSE)
+// =====================================================
+
+model ExpenseRequest {
+  id             String    @id @default(cuid())
+  number         String    @unique
+  name           String
+  purpose        String?
+  category       String
+  unit           String
+  neededDate     DateTime
+  totalRequested Decimal   @db.Decimal(15, 2)
+  totalApproved  Decimal?  @db.Decimal(15, 2)
+  status         String    @default("DRAFT")
+  lpjDueDate     DateTime?
+  treasurerId    String
+  treasurerName  String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  items         ExpenseItem[]
+  approvals     ExpenseApproval[]
+  disbursements ExpenseDisbursement[]
+  receipts      ExpenseReceipt[]
+  settlements   ExpenseSettlement[]
+  attachments   ExpenseAttachment[]
+  auditLogs     ExpenseAuditLog[]
+  lpj           ExpenseLpj?
+
+  @@index([status])
+  @@index([treasurerId])
+  @@index([createdAt])
+  @@map("expense_requests")
+}
+
+model ExpenseItem {
+  id        String         @id @default(cuid())
+  requestId String
+  request   ExpenseRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  name      String
+  qty       Int
+  unitPrice Decimal        @db.Decimal(15, 2)
+
+  @@index([requestId])
+  @@map("expense_items")
+}
+
+model ExpenseApproval {
+  id           String         @id @default(cuid())
+  requestId    String
+  request      ExpenseRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  approverId   String
+  approverName String
+  approverRole String
+  decision     String
+  note         String?
+  createdAt    DateTime       @default(now())
+
+  @@index([requestId])
+  @@map("expense_approvals")
+}
+
+model ExpenseDisbursement {
+  id             String         @id @default(cuid())
+  requestId      String
+  request        ExpenseRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  amount         Decimal        @db.Decimal(15, 2)
+  transferDate   DateTime
+  bank           String
+  accountName    String
+  accountNumber  String
+  recordedById   String
+  recordedByName String
+  createdAt      DateTime       @default(now())
+
+  @@index([requestId])
+  @@map("expense_disbursements")
+}
+
+model ExpenseReceipt {
+  id          String         @id @default(cuid())
+  requestId   String
+  request     ExpenseRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  date        DateTime
+  description String
+  category    String
+  amount      Decimal        @db.Decimal(15, 2)
+  vendor      String?
+  status      String         @default("PENDING")
+  note        String?
+  createdAt   DateTime       @default(now())
+
+  attachments ExpenseAttachment[]
+
+  @@index([requestId])
+  @@map("expense_receipts")
+}
+
+model ExpenseSettlement {
+  id        String         @id @default(cuid())
+  requestId String
+  request   ExpenseRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  type      String
+  amount    Decimal        @db.Decimal(15, 2)
+  date      DateTime
+  method    String?
+  createdAt DateTime       @default(now())
+
+  attachments ExpenseAttachment[]
+
+  @@index([requestId])
+  @@map("expense_settlements")
+}
+
+model ExpenseLpj {
+  id             String         @id @default(cuid())
+  requestId      String         @unique
+  request        ExpenseRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  status         String         @default("DRAFT")
+  totalDisbursed Decimal        @db.Decimal(15, 2)
+  totalReceipts  Decimal        @db.Decimal(15, 2)
+  totalChange    Decimal        @db.Decimal(15, 2)
+  difference     Decimal        @db.Decimal(15, 2)
+  checklist      String[]
+  note           String?
+  submittedAt    DateTime?
+  verifiedById   String?
+  verifiedByName String?
+  verifiedAt     DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@map("expense_lpj")
+}
+
+model ExpenseAttachment {
+  id                  String             @id @default(cuid())
+  requestId           String
+  request             ExpenseRequest     @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  receiptId           String?
+  receipt             ExpenseReceipt?    @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  disbursementId      String?
+  settlementId        String?
+  kind                String
+  key                 String             @unique
+  fileName            String
+  mimeType            String
+  size                Int
+  createdAt           DateTime           @default(now())
+  expenseSettlement   ExpenseSettlement? @relation(fields: [expenseSettlementId], references: [id])
+  expenseSettlementId String?
+
+  @@index([requestId])
+  @@index([receiptId])
+  @@map("expense_attachments")
+}
+
+model ExpenseAuditLog {
+  id        String         @id @default(cuid())
+  requestId String
+  request   ExpenseRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  userId    String
+  userName  String
+  action    String
+  detail    String?
+  before    Json?
+  after     Json?
+  createdAt DateTime       @default(now())
+
+  @@index([requestId])
+  @@map("expense_audit_logs")
+}
+
+model ExpenseNotification {
+  id        String    @id @default(cuid())
+  userId    String
+  message   String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("expense_notifications")
+}
+
+model ExpenseSetting {
+  key   String @id
+  value String
+
+  @@map("expense_settings")
+}
+
+model ExpenseCounter {
+  period String @id
+  last   Int    @default(0)
+
+  @@map("expense_counters")
 }
