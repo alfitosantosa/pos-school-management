@@ -17,13 +17,14 @@ import {
   TextArea,
 } from "@/components/expense/ui";
 import { formatRupiah } from "@/lib/expense/money";
+import { EXPENSE_APPROVER_ROLES, hasExpenseRole } from "@/lib/expense/constants";
 import { useSession } from "@/lib/authClients";
 import { cn } from "@/lib/utils";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
 
-const APPROVER_ROLES = ["admin", "super admin", "head of school", "direktur"];
+
 
 const formatDate = (value?: string | null) =>
   value ? new Date(value).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "-";
@@ -44,7 +45,7 @@ export default function KeputusanPersetujuanPage() {
     setNote("");
   }, [id]);
 
-  const canAct = APPROVER_ROLES.includes((userData?.role?.name ?? "").toLowerCase());
+  const canAct = hasExpenseRole(userData?.role?.name, EXPENSE_APPROVER_ROLES);
 
   const handleDecision = async (decision: ExpenseDecision) => {
     if (decision !== "APPROVED" && !note.trim()) {

@@ -74,5 +74,17 @@ export const EXPENSE_ADMIN_ROLES = ["admin", "admin bendahara", "super admin"];
 
 export const hasExpenseRole = (role: string | undefined | null, roles: string[]) => roles.includes((role ?? "").trim().toLowerCase());
 
+/** Which roles may open each module page. */
+export const EXPENSE_PAGE_ROLES = {
+  pengajuan: EXPENSE_TREASURER_ROLES,
+  persetujuan: EXPENSE_APPROVER_ROLES,
+  pencairan: EXPENSE_APPROVER_ROLES,
+  bon: EXPENSE_TREASURER_ROLES,
+  lpj: EXPENSE_TREASURER_ROLES,
+  verifikasi: EXPENSE_APPROVER_ROLES,
+  laporan: [...EXPENSE_TREASURER_ROLES, ...EXPENSE_APPROVER_ROLES],
+  pengaturan: EXPENSE_ADMIN_ROLES,
+} as const;
+
 export const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024; // 10 MB, PRD §10
 export const ALLOWED_ATTACHMENT_TYPES = ["image/jpeg", "image/png", "application/pdf"];

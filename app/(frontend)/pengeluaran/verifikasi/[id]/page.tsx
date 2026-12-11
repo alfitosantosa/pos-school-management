@@ -17,7 +17,7 @@ import {
   SoftBadge,
   TextArea,
 } from "@/components/expense/ui";
-import { EXPENSE_CHECKLIST } from "@/lib/expense/constants";
+import { EXPENSE_APPROVER_ROLES, EXPENSE_CHECKLIST, hasExpenseRole } from "@/lib/expense/constants";
 import { useSession } from "@/lib/authClients";
 import { cn } from "@/lib/utils";
 import { FileText } from "lucide-react";
@@ -25,7 +25,7 @@ import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
 
-const APPROVER_ROLES = ["admin", "super admin", "head of school", "direktur"];
+
 
 const formatShortDate = (value: string) =>
   new Date(value).toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit" });
@@ -44,7 +44,7 @@ export default function VerifikasiPage() {
   );
   const [pendingDecision, setPendingDecision] = React.useState<ExpenseDecision | null>(null);
 
-  const canAct = APPROVER_ROLES.includes((userData?.role?.name ?? "").toLowerCase());
+  const canAct = hasExpenseRole(userData?.role?.name, EXPENSE_APPROVER_ROLES);
   const decidable = detail?.status === "LPJ_SUBMITTED";
   const allChecked = EXPENSE_CHECKLIST.every((item) => checks[item]);
 

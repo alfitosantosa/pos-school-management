@@ -1,6 +1,7 @@
 "use client";
 
 import { ExpenseList } from "@/components/expense/ExpenseList";
+import { EXPENSE_PAGE_ROLES } from "@/lib/expense/constants";
 
 export default function VerifikasiPage() {
   return (
@@ -10,6 +11,7 @@ export default function VerifikasiPage() {
       statuses="LPJ_SUBMITTED"
       basePath="/pengeluaran/verifikasi"
       emptyText="Tidak ada LPJ menunggu verifikasi"
+      roles={EXPENSE_PAGE_ROLES.verifikasi}
     />
   );
 }

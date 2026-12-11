@@ -1,8 +1,11 @@
 "use client";
 
 import { useExpenseRequests } from "@/app/(hooks)/hooks/Expense/useExpense";
+import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import type { ExpenseRequestRow } from "@/app/(types)/types/expense-types";
-import { Button, Card, Money, PageHeader, SectionEmpty, StatusBadge } from "@/components/expense/ui";
+import { Button, Card, Money, PageHeader, SectionEmpty, SoftBadge, StatusBadge } from "@/components/expense/ui";
+import { EXPENSE_TREASURER_ROLES, hasExpenseRole } from "@/lib/expense/constants";
+import { useSession } from "@/lib/authClients";
 import { AlertTriangle, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
@@ -21,10 +24,14 @@ export interface ExpenseListProps {
   emptyText?: string;
   showCreate?: boolean;
   initialSearch?: string;
+  roles?: readonly string[];
 }
 
-export function ExpenseList({ title, description, statuses, basePath, emptyText, showCreate, initialSearch }: ExpenseListProps) {
+export function ExpenseList({ title, description, statuses, basePath, emptyText, showCreate, initialSearch, roles }: ExpenseListProps) {
   const router = useRouter();
+  const { data: session } = useSession();
+  const { data: userData, isLoading: isLoadingRole } = useGetUserByIdBetterAuth(session?.user?.id as string);
+  const role = userData?.role?.name;
   const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState(initialSearch ?? "");
   const [term, setTerm] = React.useState(initialSearch ?? "");
@@ -36,6 +43,8 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
     status: statuses,
   });
 
+  const forbidden = !isLoadingRole && !!roles && !hasExpenseRole(role, [...roles]);
+  const canCreate = showCreate && hasExpenseRole(role, EXPENSE_TREASURER_ROLES);
   const rows: ExpenseRequestRow[] = data?.data ?? [];
   const pagination = data?.pagination;
   const totalPages = pagination?.pages ?? 1;
@@ -48,13 +57,25 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
     return () => clearTimeout(timer);
   }, [search]);
 
+  if (forbidden) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title={title} description={description} />
+        <Card className="p-8 text-center">
+          <SoftBadge tone="warning">Tidak dapat mengakses</SoftBadge>
+          <p className="mt-3 text-sm text-zinc-600">Halaman ini tidak tersedia untuk peran Anda.</p>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
         title={title}
         description={description}
         actions={
-          showCreate ? (
+          canCreate ? (
             <Button onClick={() => router.push("/pengeluaran/pengajuan/baru")}>Pengajuan baru</Button>
           ) : null
         }

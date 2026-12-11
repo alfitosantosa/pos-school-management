@@ -20,14 +20,14 @@ import {
   UploadField,
 } from "@/components/expense/ui";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { EXPENSE_CATEGORIES } from "@/lib/expense/constants";
+import { EXPENSE_APPROVER_ROLES, EXPENSE_CATEGORIES, hasExpenseRole } from "@/lib/expense/constants";
 import { formatRupiah, parseRupiahInput } from "@/lib/expense/money";
 import { useSession } from "@/lib/authClients";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
 
-const APPROVER_ROLES = ["admin", "super admin", "head of school", "direktur"];
+
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -66,7 +66,7 @@ export default function BonPage() {
   const [refundProof, setRefundProof] = React.useState<ExpenseAttachmentInput | null>(null);
 
   const canTreasurer = (userData?.role?.name ?? "").toLowerCase() === "bendahara";
-  const canApprove = APPROVER_ROLES.includes((userData?.role?.name ?? "").toLowerCase());
+  const canApprove = hasExpenseRole(userData?.role?.name, EXPENSE_APPROVER_ROLES);
   const canRecord = canTreasurer && !!detail && ["DISBURSED", "IN_USE", "LPJ_REVISION"].includes(detail.status);
   const receipts = detail?.receipts ?? [];
   const receiptFiles = (detail?.attachments ?? []).filter((file) => file.kind === "RECEIPT");
