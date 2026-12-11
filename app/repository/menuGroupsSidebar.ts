@@ -114,6 +114,11 @@ export const menuGroups: Record<string, MenuGroup[]> = {
           url: "/dashboard/expense",
           icon: "payment",
         },
+        {
+          title: "Grafik pengeluaran",
+          url: "/dashboard/expense/chart",
+          icon: "payment",
+        },
       ],
     },
 
@@ -207,6 +212,11 @@ export const menuGroups: Record<string, MenuGroup[]> = {
         {
           title: "Pengeluaran",
           url: "/dashboard/expense",
+          icon: "payment",
+        },
+        {
+          title: "Grafik pengeluaran",
+          url: "/dashboard/expense/chart",
           icon: "payment",
         },
       ],
@@ -427,6 +437,11 @@ export const menuGroups: Record<string, MenuGroup[]> = {
           url: "/dashboard/expense",
           icon: "payment",
         },
+        {
+          title: "Grafik pengeluaran",
+          url: "/dashboard/expense/chart",
+          icon: "payment",
+        },
       ],
     },
 
@@ -639,6 +654,11 @@ export const menuGroups: Record<string, MenuGroup[]> = {
         {
           title: "Pengeluaran",
           url: "/dashboard/expense",
+          icon: "payment",
+        },
+        {
+          title: "Grafik pengeluaran",
+          url: "/dashboard/expense/chart",
           icon: "payment",
         },
       ],

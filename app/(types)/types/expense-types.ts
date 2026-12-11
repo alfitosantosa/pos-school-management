@@ -308,3 +308,35 @@ export interface ExpenseReportFilters {
   search?: string;
   status?: string;
 }
+
+
+export interface ExpenseDashboardMonthRow {
+  year: number;
+  month: number;
+  requested: number;
+  disbursed: number;
+  receipts: number;
+  count: number;
+}
+
+export interface ExpenseDashboardUnitRow {
+  unit: string;
+  requested: number;
+  disbursed: number;
+  receipts: number;
+  count: number;
+}
+
+export interface ExpenseDashboardUnitMonthRow {
+  unit: string;
+  year: number;
+  month: number;
+  requested: number;
+}
+
+export interface ExpenseDashboardResult {
+  summary: { requested: number; approved: number; disbursed: number; receipts: number; count: number };
+  byMonth: ExpenseDashboardMonthRow[];
+  byUnit: ExpenseDashboardUnitRow[];
+  byUnitMonthly: ExpenseDashboardUnitMonthRow[];
+}

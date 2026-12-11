@@ -1,6 +1,7 @@
 "use client";
 
 import type {
+  ExpenseDashboardResult,
   ExpenseDecisionInput,
   ExpenseDisbursementInput,
   ExpenseLpjInput,
@@ -196,6 +197,30 @@ export const useUpdateExpenseSettings = () => {
       return response.data;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["expense-settings"] }),
+  });
+};
+
+const toDateParam = (date?: Date) => {
+  if (!date) return undefined;
+  const local = new Date(date);
+  return `${local.getFullYear()}-${String(local.getMonth() + 1).padStart(2, "0")}-${String(local.getDate()).padStart(2, "0")}`;
+};
+
+export const useExpenseDashboard = ({ from, to, unit }: { from?: Date; to?: Date; unit?: string }) => {
+  const fromParam = toDateParam(from);
+  const toParam = toDateParam(to);
+  return useQuery({
+    queryKey: ["expense-dashboard", fromParam, toParam, unit],
+    queryFn: async () => {
+      const params: Record<string, string> = {};
+      if (fromParam) params.from = fromParam;
+      if (toParam) params.to = toParam;
+      if (unit) params.unit = unit;
+      const response = await apiGet<ExpenseDashboardResult>("/api/expense/dashboard", { params });
+      if (response.status >= 400) throw readError(response.data);
+      return response.data;
+    },
+    enabled: !!fromParam && !!toParam,
   });
 };
 
