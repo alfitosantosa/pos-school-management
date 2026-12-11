@@ -1,0 +1,207 @@
+"use client";
+
+import { useDecideExpenseRequest, useExpenseRequest, useExpenseRequests } from "@/app/(hooks)/hooks/Expense/useExpense";
+import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
+import type { ExpenseDecision } from "@/app/(types)/types/expense-types";
+import Loading from "@/components/loading";
+import {
+  Button,
+  Card,
+  CardTitle,
+  Field,
+  Money,
+  PageHeader,
+  SectionEmpty,
+  SoftBadge,
+  StatusBadge,
+  TextArea,
+} from "@/components/expense/ui";
+import { formatRupiah } from "@/lib/expense/money";
+import { EXPENSE_APPROVER_ROLES, hasExpenseRole } from "@/lib/expense/constants";
+import { useSession } from "@/lib/authClients";
+import { cn } from "@/lib/utils";
+import { useParams, useRouter } from "next/navigation";
+import * as React from "react";
+import { toast } from "sonner";
+
+
+
+const formatDate = (value?: string | null) =>
+  value ? new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "-";
+
+export default function ApprovalDecisionPage() {
+  const router = useRouter();
+  const { id } = useParams<{ id: string }>();
+  const { data: session, isPending } = useSession();
+  const { data: userData, isLoading: isLoadingUser } = useGetUserByIdBetterAuth(session?.user?.id as string);
+  const { data: detail, isLoading } = useExpenseRequest(id);
+  const queue = useExpenseRequests({ status: "SUBMITTED", limit: 20 });
+  const decide = useDecideExpenseRequest();
+
+  const [note, setNote] = React.useState("");
+  const [pendingDecision, setPendingDecision] = React.useState<ExpenseDecision | null>(null);
+
+  React.useEffect(() => {
+    setNote("");
+  }, [id]);
+
+  const canAct = hasExpenseRole(userData?.role?.name, EXPENSE_APPROVER_ROLES);
+
+  const handleDecision = async (decision: ExpenseDecision) => {
+    if (decision !== "APPROVED" && !note.trim()) {
+      return toast.error(decision === "REJECTED" ? "Rejection reason is required" : "Revision note is required");
+    }
+    setPendingDecision(decision);
+    try {
+      await decide.mutateAsync({ id, decision, note: note.trim() || undefined });
+      toast.success(
+        decision === "APPROVED" ? "Request approved" : decision === "REJECTED" ? "Request rejected" : "Request returned for revision",
+      );
+      router.push("/dashboard/expense/approvals");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to save decision");
+    } finally {
+      setPendingDecision(null);
+    }
+  };
+
+  if (isPending || isLoadingUser) return <Loading />;
+
+  const rows = queue.data?.data ?? [];
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Approval decision" description="Review the request details, then approve, request a revision, or reject with a reason." />
+
+      <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+        <Card>
+          <div className="p-6 pb-3">
+            <CardTitle>Approval queue</CardTitle>
+            <p className="mt-1.5 text-xs text-zinc-500">{queue.data?.pagination.total ?? 0} requests pending</p>
+          </div>
+          <div className="border-t border-zinc-200 p-4">
+            {queue.isLoading ? (
+              <p className="px-2 py-4 text-sm text-zinc-500">Loading queue…</p>
+            ) : rows.length === 0 ? (
+              <SectionEmpty title="No queue" description="All requests have been decided." />
+            ) : (
+              <div className="space-y-1">
+                {rows.map((row) => {
+                  const active = row.id === id;
+                  return (
+                    <button
+                      key={row.id}
+                      type="button"
+                      onClick={() => router.push(`/dashboard/expense/approvals/${row.id}`)}
+                      className={cn(
+                        "w-full rounded-lg px-3 py-3 text-left transition",
+                        active ? "bg-zinc-100" : "hover:bg-zinc-50",
+                      )}
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-[13px] font-medium text-zinc-900">{row.number}</span>
+                        <StatusBadge status={row.status} />
+                      </div>
+                      <p className="mt-1.5 truncate text-sm text-zinc-900">{row.name}</p>
+                      <p className="mt-0.5 text-xs text-zinc-500">
+                        {row.treasurerName} · {formatRupiah(row.totalRequested)}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </Card>
+
+        <Card className="p-6">
+          {isLoading || !detail ? (
+            <p className="py-10 text-center text-sm text-zinc-500">{isLoading ? "Loading request…" : "Request not found."}</p>
+          ) : (
+            <>
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-xs text-zinc-500">{detail.number}</p>
+                  <h2 className="mt-1 text-[20px] font-semibold leading-tight text-zinc-950">{detail.name}</h2>
+                  <p className="mt-2 text-xs text-zinc-500">
+                    Submitted by {detail.treasurerName} · {formatDate(detail.createdAt)}
+                  </p>
+                </div>
+                <StatusBadge status={detail.status} />
+              </div>
+
+              <div className="my-5 h-px bg-zinc-200" />
+
+              <div className="grid grid-cols-[minmax(0,1fr)_72px_150px] gap-3 px-1 pb-2 text-xs text-zinc-500">
+                <span>Item</span>
+                <span>Qty</span>
+                <span className="text-right">Subtotal</span>
+              </div>
+              <div className="divide-y divide-zinc-100">
+                {detail.items.map((item) => (
+                  <div key={item.id} className="grid grid-cols-[minmax(0,1fr)_72px_150px] items-center gap-3 py-3">
+                    <span className="text-sm text-zinc-900">{item.name}</span>
+                    <span className="text-sm text-zinc-900 tabular-nums">{item.qty}</span>
+                    <Money value={item.subtotal} className="text-right text-sm text-zinc-900" />
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-5 flex items-center justify-between border-t border-zinc-200 pt-4 text-sm">
+                <span className="text-zinc-500">Total requested</span>
+                <Money value={detail.totalRequested} className="text-[15px] font-semibold text-zinc-950" />
+              </div>
+
+              <div className="my-5 h-px bg-zinc-200" />
+
+              {canAct && detail.status === "SUBMITTED" ? (
+                <>
+                  <Field label="Note for requester">
+                    <TextArea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Write a reason when rejecting or requesting a revision…" />
+                  </Field>
+                  <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+                    <Button
+                      type="button"
+                      variant="danger"
+                      loading={pendingDecision === "REJECTED"}
+                      disabled={decide.isPending}
+                      onClick={() => handleDecision("REJECTED")}
+                    >
+                      Reject
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      loading={pendingDecision === "REVISION"}
+                      disabled={decide.isPending}
+                      onClick={() => handleDecision("REVISION")}
+                    >
+                      Request revision
+                    </Button>
+                    <Button
+                      type="button"
+                      loading={pendingDecision === "APPROVED"}
+                      disabled={decide.isPending}
+                      onClick={() => handleDecision("APPROVED")}
+                    >
+                      Approve
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <div className="rounded-lg bg-zinc-50 p-4 text-sm text-zinc-600">
+                  <SoftBadge tone="warning">{canAct ? "Already decided" : "No access"}</SoftBadge>
+                  <p className="mt-2">
+                    {canAct
+                      ? "This request is no longer awaiting a decision."
+                      : "Only Admin, Super Admin, Head Of School, or Director can decide requests."}
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+}
