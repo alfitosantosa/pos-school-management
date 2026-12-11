@@ -70,6 +70,7 @@ export const EXPENSE_NAV = [
 
 export const EXPENSE_TREASURER_ROLES = ["bendahara", "treasurer"];
 export const EXPENSE_APPROVER_ROLES = ["admin", "admin bendahara", "super admin", "head of school", "direktur", "director"];
+export const EXPENSE_ADMIN_ROLES = ["admin", "admin bendahara", "super admin"];
 
 export const hasExpenseRole = (role: string | undefined | null, roles: string[]) => roles.includes((role ?? "").trim().toLowerCase());
 

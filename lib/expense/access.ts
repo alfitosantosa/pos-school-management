@@ -10,9 +10,8 @@ export interface ExpenseActor {
   rawRole: string;
 }
 
-import { EXPENSE_APPROVER_ROLES as APPROVER_ROLES, EXPENSE_TREASURER_ROLES as TREASURER_ROLES } from "./constants";
+import { EXPENSE_ADMIN_ROLES, EXPENSE_APPROVER_ROLES as APPROVER_ROLES, EXPENSE_TREASURER_ROLES as TREASURER_ROLES } from "./constants";
 const DIRECTOR_ROLES = ["head of school", "direktur", "director"];
-const SUPER_ROLES = ["admin", "super admin", "admin bendahara"];
 
 const norm = (value?: string | null) => (value ?? "").trim().toLowerCase();
 
@@ -29,7 +28,7 @@ export function isDirector(actor: ExpenseActor) {
 }
 
 export function isSuper(actor: ExpenseActor) {
-  return SUPER_ROLES.includes(norm(actor.role));
+  return EXPENSE_ADMIN_ROLES.includes(norm(actor.role));
 }
 
 export class ExpenseAuthError extends Error {

@@ -1,5 +1,6 @@
 "use client";
 
+import { exportLpjToPdf } from "@/app/(action)/createPDF/expense/expenseDocuments";
 import { useAddSettlement, useExpenseRequest, useSaveExpenseLpj } from "@/app/(hooks)/hooks/Expense/useExpense";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import type { ExpenseAttachmentInput } from "@/app/(types)/types/expense-types";
@@ -129,7 +130,17 @@ export default function LpjPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="LPJ & kembalian" description="Ringkasan dana, bon, dan kembalian disusun otomatis. Ajukan sekali untuk verifikasi." />
+      <PageHeader
+        title="LPJ & kembalian"
+        description="Ringkasan dana, bon, dan kembalian disusun otomatis. Ajukan sekali untuk verifikasi."
+        actions={
+          detail ? (
+            <Button variant="outline" onClick={() => exportLpjToPdf(detail)}>
+              <FileText className="h-4 w-4" /> Unduh PDF
+            </Button>
+          ) : null
+        }
+      />
 
       {detail?.lpj?.status === "REVISION" && detail.lpj.note ? (
         <div className="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">

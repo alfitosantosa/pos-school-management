@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useAddReceipt,
-  useAddSettlement,
-  useExpenseRequest,
-  useVerifyReceipt,
-} from "@/app/(hooks)/hooks/Expense/useExpense";
+import { useAddReceipt, useAddSettlement, useExpenseRequest, useExpenseSettings, useVerifyReceipt } from "@/app/(hooks)/hooks/Expense/useExpense";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import type { ExpenseAttachmentInput } from "@/app/(types)/types/expense-types";
 import Loading from "@/components/loading";
@@ -58,6 +53,8 @@ export default function BonPage() {
   const { data: session, isPending } = useSession();
   const { data: userData, isLoading: isLoadingUser } = useGetUserByIdBetterAuth(session?.user?.id as string);
   const { data: detail, isLoading } = useExpenseRequest(id);
+  const { data: settings } = useExpenseSettings();
+  const categories = settings?.categories?.length ? settings.categories : EXPENSE_CATEGORIES;
   const addReceipt = useAddReceipt();
   const verifyReceipt = useVerifyReceipt();
   const addSettlement = useAddSettlement();
@@ -312,7 +309,7 @@ export default function BonPage() {
               <Field label="Kategori">
                 <SelectInput value={form.category} onChange={(e) => setForm((prev) => ({ ...prev, category: e.target.value }))}>
                   <option value="">Pilih kategori</option>
-                  {EXPENSE_CATEGORIES.map((category) => (
+                  {categories.map((category) => (
                     <option key={category} value={category}>
                       {category}
                     </option>

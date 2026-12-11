@@ -2,9 +2,11 @@
 
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import { signOut, useSession } from "@/lib/authClients";
+import { EXPENSE_ADMIN_ROLES, hasExpenseRole } from "@/lib/expense/constants";
 import { cn } from "@/lib/utils";
 import {
   ArrowLeftRight,
+  BarChart3,
   ClipboardList,
   FileCheck2,
   LayoutDashboard,
@@ -12,6 +14,7 @@ import {
   Receipt,
   ScrollText,
   Search,
+  Settings,
   ShieldCheck,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
@@ -25,9 +28,13 @@ const NAV = [
   { title: "Bon & Nota", url: "/pengeluaran/bon", segment: "bon", icon: Receipt },
   { title: "LPJ", url: "/pengeluaran/lpj", segment: "lpj", icon: ScrollText },
   { title: "Verifikasi", url: "/pengeluaran/verifikasi", segment: "verifikasi", icon: FileCheck2 },
+  { title: "Laporan", url: "/pengeluaran/laporan", segment: "laporan", icon: BarChart3 },
+  { title: "Pengaturan", url: "/pengeluaran/pengaturan", segment: "pengaturan", icon: Settings, adminOnly: true },
 ];
 
 const SECTION_LABEL: Record<string, string> = {
+  laporan: "Laporan",
+  pengaturan: "Pengaturan",
   pengajuan: "Pengajuan",
   persetujuan: "Persetujuan",
   pencairan: "Pencairan",
@@ -68,7 +75,7 @@ export default function PengeluaranLayout({ children }: { children: React.ReactN
         </div>
 
         <nav className="mt-4 space-y-0.5 px-3">
-          {NAV.map((item) => {
+          {NAV.filter((item) => !("adminOnly" in item) || !item.adminOnly || hasExpenseRole(userData?.role?.name, EXPENSE_ADMIN_ROLES)).map((item) => {
             const active = item.segment ? section === item.segment : pathname === "/pengeluaran";
             const Icon = item.icon;
             return (

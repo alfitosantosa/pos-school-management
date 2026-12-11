@@ -1,6 +1,6 @@
 "use client";
 
-import { useCreateExpenseRequest } from "@/app/(hooks)/hooks/Expense/useExpense";
+import { useCreateExpenseRequest, useExpenseSettings } from "@/app/(hooks)/hooks/Expense/useExpense";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import type { ExpenseAttachmentInput } from "@/app/(types)/types/expense-types";
 import Loading from "@/components/loading";
@@ -56,6 +56,8 @@ export default function PengajuanBaruPage() {
   const { data: session, isPending } = useSession();
   const { data: userData, isLoading: isLoadingUser } = useGetUserByIdBetterAuth(session?.user?.id as string);
   const create = useCreateExpenseRequest();
+  const { data: settings } = useExpenseSettings();
+  const categories = settings?.categories?.length ? settings.categories : EXPENSE_CATEGORIES;
 
   const [name, setName] = React.useState("");
   const [category, setCategory] = React.useState("");
@@ -141,7 +143,7 @@ export default function PengajuanBaruPage() {
               <Field label="Kategori">
                 <SelectInput value={category} onChange={(e) => setCategory(e.target.value)}>
                   <option value="">Pilih kategori</option>
-                  {EXPENSE_CATEGORIES.map((value) => (
+                  {categories.map((value) => (
                     <option key={value} value={value}>
                       {value}
                     </option>

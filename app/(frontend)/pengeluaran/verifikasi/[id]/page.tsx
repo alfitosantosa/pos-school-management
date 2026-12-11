@@ -1,5 +1,6 @@
 "use client";
 
+import { exportLpjToPdf } from "@/app/(action)/createPDF/expense/expenseDocuments";
 import { useDecideExpenseLpj, useExpenseRequest } from "@/app/(hooks)/hooks/Expense/useExpense";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import type { ExpenseDecision } from "@/app/(types)/types/expense-types";
@@ -19,6 +20,7 @@ import {
 import { EXPENSE_CHECKLIST } from "@/lib/expense/constants";
 import { useSession } from "@/lib/authClients";
 import { cn } from "@/lib/utils";
+import { FileText } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
@@ -66,7 +68,17 @@ export default function VerifikasiPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Verifikasi & selesai" description="Cocokkan bon dan kembalian. Bila lengkap, satu klik menutup pengajuan." />
+      <PageHeader
+        title="Verifikasi & selesai"
+        description="Cocokkan bon dan kembalian. Bila lengkap, satu klik menutup pengajuan."
+        actions={
+          detail ? (
+            <Button variant="outline" onClick={() => exportLpjToPdf(detail)}>
+              <FileText className="h-4 w-4" /> Unduh LPJ
+            </Button>
+          ) : null
+        }
+      />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Card className="p-6">

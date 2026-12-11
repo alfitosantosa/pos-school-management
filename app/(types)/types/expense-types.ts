@@ -260,3 +260,49 @@ export interface ExpenseUploadResult {
   size: number;
   url: string;
 }
+
+export interface ExpenseSettings {
+  approvalThreshold: number;
+  lpjDueDays: number;
+  blockOnOverdueLpj: boolean;
+  categories: string[];
+}
+
+export interface ExpenseReportRow {
+  id: string;
+  number: string;
+  name: string;
+  category: string;
+  unit: string;
+  treasurerName: string;
+  status: string;
+  createdAt: string;
+  requested: number;
+  approved: number;
+  disbursed: number;
+  receipts: number;
+  change: number;
+  remaining: number;
+}
+
+export interface ExpenseReportResult {
+  rows: ExpenseReportRow[];
+  summary: {
+    count: number;
+    requested: number;
+    approved: number;
+    disbursed: number;
+    receipts: number;
+    change: number;
+    remaining: number;
+  };
+  filters: { from: string | null; to: string | null; unit: string | null; category: string | null };
+}
+
+export interface ExpenseReportFilters {
+  from?: string;
+  to?: string;
+  unit?: string;
+  category?: string;
+  search?: string;
+}

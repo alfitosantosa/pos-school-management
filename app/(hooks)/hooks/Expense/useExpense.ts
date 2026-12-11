@@ -7,7 +7,10 @@ import type {
   ExpenseListResponse,
   ExpenseReceiptInput,
   ExpenseRequestDetail,
+  ExpenseReportFilters,
+  ExpenseReportResult,
   ExpenseRequestInput,
+  ExpenseSettings,
   ExpenseSettlementInput,
   ExpenseSummary,
   ExpenseUploadResult,
@@ -171,4 +174,43 @@ export const useDecideExpenseLpj = () =>
     const response = await apiPut<MutResponse>(`/api/expense/requests/${id}/lpj`, input);
     if (response.status >= 400 || !response.data.success) throw readError(response.data);
     return response.data.data;
+  });
+
+export const useExpenseSettings = () =>
+  useQuery({
+    queryKey: ["expense-settings"],
+    queryFn: async () => {
+      const response = await apiGet<ExpenseSettings>("/api/expense/settings");
+      if (response.status >= 400) throw readError(response.data);
+      return response.data;
+    },
+    staleTime: 1000 * 60 * 5,
+  });
+
+export const useUpdateExpenseSettings = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: Partial<ExpenseSettings>) => {
+      const response = await apiPut<ExpenseSettings>("/api/expense/settings", input);
+      if (response.status >= 400) throw readError(response.data);
+      return response.data;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["expense-settings"] }),
+  });
+};
+
+export const useExpenseReport = (filters: ExpenseReportFilters) =>
+  useQuery({
+    queryKey: ["expense-report", filters],
+    queryFn: async () => {
+      const params: Record<string, string> = {};
+      if (filters.from) params.from = filters.from;
+      if (filters.to) params.to = filters.to;
+      if (filters.unit) params.unit = filters.unit;
+      if (filters.category) params.category = filters.category;
+      if (filters.search) params.search = filters.search;
+      const response = await apiGet<ExpenseReportResult>("/api/expense/reports", { params });
+      if (response.status >= 400) throw readError(response.data);
+      return response.data;
+    },
   });

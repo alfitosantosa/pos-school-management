@@ -15,6 +15,7 @@ import { prisma } from "@/lib/prisma";
 import { createPaginationResponse, extractPaginationParams } from "@/lib/pagination";
 import { approvalThreshold, canApprove, ExpenseActor, ExpenseAuthError, isDirector, isTreasurer, requireApprover, requireTreasurer, visibilityFilter } from "./access";
 import { lpjDueDays } from "./access";
+import { hasOverdueLpj } from "./reminders";
 import { money } from "./money";
 
 const decimal = (value: number) => new Prisma.Decimal(money(value));
@@ -399,6 +400,7 @@ export async function getSummary(actor: ExpenseActor): Promise<ExpenseSummary> {
 
 export async function createRequest(actor: ExpenseActor, input: ExpenseRequestInput) {
   requireTreasurer(actor);
+  if (await hasOverdueLpj(actor.id)) throw new ExpenseAuthError("Tidak dapat membuat pengajuan baru: masih ada LPJ yang melewati batas waktu", 403);
   if (!input.name?.trim()) throw new ExpenseAuthError("Nama kegiatan wajib diisi", 400);
   if (!input.items?.length) throw new ExpenseAuthError("Minimal satu item pengajuan", 400);
   if (!input.neededDate) throw new ExpenseAuthError("Tanggal dibutuhkan wajib diisi", 400);
@@ -467,6 +469,7 @@ export async function updateRequest(actor: ExpenseActor, id: string, input: Expe
 
 export async function submitRequest(actor: ExpenseActor, id: string) {
   requireTreasurer(actor);
+  if (await hasOverdueLpj(actor.id)) throw new ExpenseAuthError("Tidak dapat mengajukan: masih ada LPJ yang melewati batas waktu", 403);
   const existing = await loadRequest(id);
   assertVisible(actor, existing);
   assertMutable(existing.status);

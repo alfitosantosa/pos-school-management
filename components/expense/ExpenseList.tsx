@@ -3,11 +3,14 @@
 import { useExpenseRequests } from "@/app/(hooks)/hooks/Expense/useExpense";
 import type { ExpenseRequestRow } from "@/app/(types)/types/expense-types";
 import { Button, Card, Money, PageHeader, SectionEmpty, StatusBadge } from "@/components/expense/ui";
-import { Search } from "lucide-react";
+import { AlertTriangle, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
 const dateFmt = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+
+const isOverdue = (row: ExpenseRequestRow) =>
+  !!row.lpjDueDate && new Date(row.lpjDueDate) < new Date() && !["COMPLETED", "CANCELLED"].includes(row.status);
 
 export interface ExpenseListProps {
   title: string;
@@ -130,7 +133,14 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
                       <Money value={row.receipts} />
                     </td>
                     <td className="px-5 py-3">
-                      <StatusBadge status={row.status} />
+                      <div className="flex items-center gap-2">
+                        <StatusBadge status={row.status} />
+                        {isOverdue(row) ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700">
+                            <AlertTriangle className="h-3 w-3" /> LPJ terlambat
+                          </span>
+                        ) : null}
+                      </div>
                     </td>
                   </tr>
                 ))}
