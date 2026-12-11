@@ -209,6 +209,7 @@ export const useExpenseReport = (filters: ExpenseReportFilters) =>
       if (filters.unit) params.unit = filters.unit;
       if (filters.category) params.category = filters.category;
       if (filters.search) params.search = filters.search;
+      if (filters.status) params.status = filters.status;
       const response = await apiGet<ExpenseReportResult>("/api/expense/reports", { params });
       if (response.status >= 400) throw readError(response.data);
       return response.data;

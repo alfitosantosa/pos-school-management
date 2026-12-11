@@ -4,10 +4,12 @@ import { exportExpenseReportToExcel } from "@/app/(action)/createExcel/expense/e
 import { exportExpenseReportToPdf } from "@/app/(action)/createPDF/expense/expenseDocuments";
 import { useExpenseReport, useExpenseSettings } from "@/app/(hooks)/hooks/Expense/useExpense";
 import { useGetMajors } from "@/app/(hooks)/hooks/Majors/useMajors";
+import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import type { ExpenseReportFilters } from "@/app/(types)/types/expense-types";
 import { Button, Card, Money, PageHeader, SectionEmpty, SoftBadge, StatusBadge, TextInput } from "@/components/expense/ui";
 import Loading from "@/components/loading";
-import { EXPENSE_UNITS } from "@/lib/expense/constants";
+import { EXPENSE_APPROVER_ROLES, EXPENSE_UNITS, hasExpenseRole } from "@/lib/expense/constants";
+import { useSession } from "@/lib/authClients";
 import { formatRupiah } from "@/lib/expense/money";
 import { Download, FileSpreadsheet, FileText, Search } from "lucide-react";
 import * as React from "react";
@@ -18,6 +20,9 @@ const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short
 export default function ExpenseReportsPage() {
   const { data: settings } = useExpenseSettings();
   const { data: majors } = useGetMajors();
+  const { data: session } = useSession();
+  const { data: userData } = useGetUserByIdBetterAuth(session?.user?.id as string);
+  const canFilterUnit = hasExpenseRole(userData?.role?.name, EXPENSE_APPROVER_ROLES);
   const units = majors?.length ? majors.map((major) => major.name) : [...EXPENSE_UNITS];
   const [from, setFrom] = React.useState("");
   const [to, setTo] = React.useState("");
@@ -25,6 +30,8 @@ export default function ExpenseReportsPage() {
   const [category, setCategory] = React.useState("");
   const [search, setSearch] = React.useState("");
   const [term, setTerm] = React.useState("");
+  const [page, setPage] = React.useState(1);
+  const PAGE_SIZE = 20;
 
   React.useEffect(() => {
     const timer = setTimeout(() => setTerm(search.trim()), 300);
@@ -35,6 +42,13 @@ export default function ExpenseReportsPage() {
   const { data: report, isLoading, isFetching } = useExpenseReport(filters);
   const rows = report?.rows ?? [];
   const summary = report?.summary;
+  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pageRows = rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  React.useEffect(() => {
+    setPage(1);
+  }, [from, to, unit, category, term]);
 
   const handleExcel = () => {
     if (!report) return toast.error("Data not ready yet");
@@ -75,17 +89,19 @@ export default function ExpenseReportsPage() {
                 To
                 <TextInput type="date" value={to} onChange={(e) => setTo(e.target.value)} className="mt-1" />
               </label>
-              <label className="block text-xs text-zinc-500">
-                Unit
-                <select value={unit} onChange={(e) => setUnit(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus-visible:border-zinc-400">
-                  <option value="">All units</option>
-                  {units.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {canFilterUnit ? (
+                <label className="block text-xs text-zinc-500">
+                  Unit
+                  <select value={unit} onChange={(e) => setUnit(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus-visible:border-zinc-400">
+                    <option value="">All units</option>
+                    {units.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
               <label className="block text-xs text-zinc-500">
                 Category
                 <select value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus-visible:border-zinc-400">
@@ -139,7 +155,7 @@ export default function ExpenseReportsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map((row) => (
+                    {pageRows.map((row) => (
                       <tr key={row.id} className="border-b border-zinc-100 last:border-0">
                         <td className="whitespace-nowrap px-5 py-3 font-medium text-zinc-900">{row.number}</td>
                         <td className="px-3 py-3 text-zinc-900">{row.name}</td>
@@ -179,6 +195,22 @@ export default function ExpenseReportsPage() {
                 </table>
               </div>
             )}
+
+            {rows.length > PAGE_SIZE ? (
+              <div className="flex items-center justify-between gap-4 border-t border-zinc-200 px-5 py-3 text-[13px]">
+                <span className="text-zinc-500">
+                  Page {currentPage} of {pageCount} · {rows.length} rows
+                </span>
+                <div className="flex items-center gap-2">
+                  <Button variant="outline" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
+                    Previous
+                  </Button>
+                  <Button variant="outline" disabled={currentPage >= pageCount} onClick={() => setPage(currentPage + 1)}>
+                    Next
+                  </Button>
+                </div>
+              </div>
+            ) : null}
           </Card>
         </div>
 

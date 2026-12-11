@@ -1,4 +1,4 @@
-import { ExpenseActor, visibilityFilter } from "./access";
+import { canApprove, ExpenseActor, visibilityFilter } from "./access";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/prisma/generated/client";
 import { money } from "./money";
@@ -48,9 +48,11 @@ export async function reportExpenseRequests(actor: ExpenseActor, searchParams: U
     if (to) (where.createdAt as Prisma.DateTimeFilter).lte = new Date(`${to}T23:59:59.999Z`);
   }
   const unit = searchParams.get("unit");
-  if (unit) where.unit = unit;
+  if (unit && canApprove(actor)) where.unit = unit;
   const category = searchParams.get("category");
   if (category) where.category = category;
+  const status = searchParams.get("status");
+  if (status) where.status = status.includes(",") ? { in: status.split(",") } : status;
   const search = searchParams.get("search")?.trim();
   if (search) where.OR = [{ name: { contains: search, mode: "insensitive" } }, { number: { contains: search, mode: "insensitive" } }, { treasurerName: { contains: search, mode: "insensitive" } }];
 

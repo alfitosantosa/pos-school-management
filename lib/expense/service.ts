@@ -278,8 +278,10 @@ async function loadRequest(id: string) {
   return request;
 }
 
-function assertVisible(actor: ExpenseActor, request: { treasurerId: string }) {
-  if (!canApprove(actor) && request.treasurerId !== actor.id) {
+function assertVisible(actor: ExpenseActor, request: { treasurerId: string; unit: string }) {
+  if (canApprove(actor)) return;
+  const sameUnit = !!actor.unit && request.unit === actor.unit;
+  if (!sameUnit && request.treasurerId !== actor.id) {
     throw new ExpenseAuthError("You are not allowed to access this request", 403);
   }
 }
@@ -301,7 +303,7 @@ export async function listRequests(actor: ExpenseActor, searchParams: URLSearchP
   const category = searchParams.get("category");
   if (category) where.category = category;
   const unit = searchParams.get("unit");
-  if (unit) where.unit = unit;
+  if (unit && canApprove(actor)) where.unit = unit;
 
   const sortBy = searchParams.get("sortBy") ?? "createdAt";
   const sortDir: Prisma.SortOrder = searchParams.get("sortDir") === "asc" ? "asc" : "desc";

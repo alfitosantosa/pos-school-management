@@ -305,4 +305,5 @@ export interface ExpenseReportFilters {
   unit?: string;
   category?: string;
   search?: string;
+  status?: string;
 }

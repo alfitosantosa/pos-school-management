@@ -1,13 +1,16 @@
 "use client";
 
-import { useExpenseRequests } from "@/app/(hooks)/hooks/Expense/useExpense";
+import { useExpenseReport, useExpenseRequests } from "@/app/(hooks)/hooks/Expense/useExpense";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import { useGetMajors } from "@/app/(hooks)/hooks/Majors/useMajors";
 import type { ExpenseRequestRow } from "@/app/(types)/types/expense-types";
 import { Button, Card, Money, PageHeader, SectionEmpty, SoftBadge, StatusBadge } from "@/components/expense/ui";
-import { EXPENSE_APPROVER_ROLES, EXPENSE_TREASURER_ROLES, hasExpenseRole } from "@/lib/expense/constants";
+import { EXPENSE_APPROVER_ROLES, EXPENSE_STATUS_LABEL, EXPENSE_TREASURER_ROLES, hasExpenseRole } from "@/lib/expense/constants";
+import { exportExpenseReportToExcel } from "@/app/(action)/createExcel/expense/exportExpense";
+import { exportExpenseReportToPdf } from "@/app/(action)/createPDF/expense/expenseDocuments";
 import { useSession } from "@/lib/authClients";
-import { AlertTriangle, Search } from "lucide-react";
+import { AlertTriangle, FileSpreadsheet, FileText, Search } from "lucide-react";
+import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
@@ -37,22 +40,40 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
   const [search, setSearch] = React.useState(initialSearch ?? "");
   const [term, setTerm] = React.useState(initialSearch ?? "");
   const [unit, setUnit] = React.useState("");
+  const [status, setStatus] = React.useState("");
   const { data: majors } = useGetMajors();
 
+  const effectiveStatus = status || statuses;
   const { data, isLoading, isFetching } = useExpenseRequests({
     page,
     limit: 20,
     search: term || undefined,
-    status: statuses,
+    status: effectiveStatus,
+    unit: unit || undefined,
+  });
+  const { data: report, isFetching: isExporting } = useExpenseReport({
+    search: term || undefined,
+    status: effectiveStatus,
     unit: unit || undefined,
   });
 
   const canFilterUnit = hasExpenseRole(role, EXPENSE_APPROVER_ROLES);
+  const canFilterStatus = !statuses;
+
+  const handleExcel = () => {
+    if (!report?.rows.length) return toast.error("No data to export");
+    exportExpenseReportToExcel(report);
+  };
+
+  const handlePdf = () => {
+    if (!report?.rows.length) return toast.error("No data to export");
+    exportExpenseReportToPdf(report);
+  };
   const forbidden = !isLoadingRole && !!roles && !hasExpenseRole(role, [...roles]);
   const canCreate = showCreate && hasExpenseRole(role, EXPENSE_TREASURER_ROLES);
   const rows: ExpenseRequestRow[] = data?.data ?? [];
   const pagination = data?.pagination;
-  const totalPages = pagination?.pages ?? 1;
+  const totalPages = Math.max(1, pagination?.pages ?? 1);
 
   React.useEffect(() => {
     const timer = setTimeout(() => {
@@ -80,9 +101,15 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
         title={title}
         description={description}
         actions={
-          canCreate ? (
-            <Button onClick={() => router.push("/dashboard/expense/requests/new")}>New request</Button>
-          ) : null
+          <>
+            <Button variant="outline" onClick={handleExcel} disabled={isExporting || !report?.rows.length}>
+              <FileSpreadsheet className="h-4 w-4" /> Excel
+            </Button>
+            <Button variant="outline" onClick={handlePdf} disabled={isExporting || !report?.rows.length}>
+              <FileText className="h-4 w-4" /> PDF
+            </Button>
+            {canCreate ? <Button onClick={() => router.push("/dashboard/expense/requests/new")}>New request</Button> : null}
+          </>
         }
       />
 
@@ -93,6 +120,23 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
             {isFetching ? <span className="text-zinc-400">loading…</span> : null}
           </div>
           <div className="flex items-center gap-2">
+            {canFilterStatus ? (
+              <select
+                value={status}
+                onChange={(e) => {
+                  setStatus(e.target.value);
+                  setPage(1);
+                }}
+                className="h-9 rounded-lg border border-zinc-200 bg-white px-2.5 text-[13px] text-zinc-900 outline-none"
+              >
+                <option value="">All statuses</option>
+                {Object.entries(EXPENSE_STATUS_LABEL).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            ) : null}
             {canFilterUnit ? (
               <select
                 value={unit}
