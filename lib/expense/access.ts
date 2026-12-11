@@ -43,7 +43,7 @@ export class ExpenseAuthError extends Error {
 /** Resolve the signed-in user into an actor. Throws 401 when there is no session. */
 export async function getExpenseActor(request: NextRequest): Promise<ExpenseActor> {
   const session = await auth.api.getSession({ headers: request.headers });
-  if (!session?.user) throw new ExpenseAuthError("Sesi tidak ditemukan", 401);
+  if (!session?.user) throw new ExpenseAuthError("Session not found", 401);
 
   const userData = await prisma.userData.findFirst({
     where: { userId: session.user.id },
@@ -54,7 +54,7 @@ export async function getExpenseActor(request: NextRequest): Promise<ExpenseActo
   return {
     id: userData?.id || session.user.id,
     userId: session.user.id,
-    name: userData?.name || session.user.name || session.user.email || "Pengguna",
+    name: userData?.name || session.user.name || session.user.email || "User",
     role,
     rawRole: role,
     unit: userData?.major?.name ?? null,
@@ -62,24 +62,25 @@ export async function getExpenseActor(request: NextRequest): Promise<ExpenseActo
 }
 
 export function requireTreasurer(actor: ExpenseActor) {
-  if (!isTreasurer(actor)) throw new ExpenseAuthError("Hanya Bendahara yang dapat melakukan aksi ini");
+  if (!isTreasurer(actor)) throw new ExpenseAuthError("Only the Treasurer can perform this action");
 }
 
 export function requireApprover(actor: ExpenseActor) {
-  if (!canApprove(actor)) throw new ExpenseAuthError("Hanya Admin Bendahara atau Direktur yang dapat melakukan aksi ini");
+  if (!canApprove(actor)) throw new ExpenseAuthError("Only Admin Treasurer or Director can perform this action");
 }
 
 export function requireAdmin(actor: ExpenseActor) {
-  if (!isSuper(actor)) throw new ExpenseAuthError("Hanya Admin yang dapat mencatat pencairan dana");
+  if (!isSuper(actor)) throw new ExpenseAuthError("Only Admin can record fund disbursements");
 }
 
 export function requireSuper(actor: ExpenseActor) {
-  if (!isSuper(actor)) throw new ExpenseAuthError("Hanya Admin yang dapat melakukan aksi ini");
+  if (!isSuper(actor)) throw new ExpenseAuthError("Only Admin can perform this action");
 }
 
-/** Treasurer sees own requests; approvers see all. */
-export function visibilityFilter(actor: ExpenseActor): { treasurerId?: string } {
-  return canApprove(actor) ? {} : { treasurerId: actor.id };
+/** Treasurer sees only their own major's requests; approvers see every major. */
+export function visibilityFilter(actor: ExpenseActor): { unit?: string; treasurerId?: string } {
+  if (canApprove(actor)) return {};
+  return actor.unit ? { unit: actor.unit } : { treasurerId: actor.id };
 }
 
 /** Approval threshold: requests above it need a Direktur decision. */

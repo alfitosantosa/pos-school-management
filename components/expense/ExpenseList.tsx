@@ -2,15 +2,16 @@
 
 import { useExpenseRequests } from "@/app/(hooks)/hooks/Expense/useExpense";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
+import { useGetMajors } from "@/app/(hooks)/hooks/Majors/useMajors";
 import type { ExpenseRequestRow } from "@/app/(types)/types/expense-types";
 import { Button, Card, Money, PageHeader, SectionEmpty, SoftBadge, StatusBadge } from "@/components/expense/ui";
-import { EXPENSE_TREASURER_ROLES, hasExpenseRole } from "@/lib/expense/constants";
+import { EXPENSE_APPROVER_ROLES, EXPENSE_TREASURER_ROLES, hasExpenseRole } from "@/lib/expense/constants";
 import { useSession } from "@/lib/authClients";
 import { AlertTriangle, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
-const dateFmt = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 
 const isOverdue = (row: ExpenseRequestRow) =>
   !!row.lpjDueDate && new Date(row.lpjDueDate) < new Date() && !["COMPLETED", "CANCELLED"].includes(row.status);
@@ -35,14 +36,18 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
   const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState(initialSearch ?? "");
   const [term, setTerm] = React.useState(initialSearch ?? "");
+  const [unit, setUnit] = React.useState("");
+  const { data: majors } = useGetMajors();
 
   const { data, isLoading, isFetching } = useExpenseRequests({
     page,
     limit: 20,
     search: term || undefined,
     status: statuses,
+    unit: unit || undefined,
   });
 
+  const canFilterUnit = hasExpenseRole(role, EXPENSE_APPROVER_ROLES);
   const forbidden = !isLoadingRole && !!roles && !hasExpenseRole(role, [...roles]);
   const canCreate = showCreate && hasExpenseRole(role, EXPENSE_TREASURER_ROLES);
   const rows: ExpenseRequestRow[] = data?.data ?? [];
@@ -62,8 +67,8 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
       <div className="space-y-6">
         <PageHeader title={title} description={description} />
         <Card className="p-8 text-center">
-          <SoftBadge tone="warning">Tidak dapat mengakses</SoftBadge>
-          <p className="mt-3 text-sm text-zinc-600">Halaman ini tidak tersedia untuk peran Anda.</p>
+          <SoftBadge tone="warning">No access</SoftBadge>
+          <p className="mt-3 text-sm text-zinc-600">This page is not available for your role.</p>
         </Card>
       </div>
     );
@@ -76,7 +81,7 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
         description={description}
         actions={
           canCreate ? (
-            <Button onClick={() => router.push("/pengeluaran/pengajuan/baru")}>Pengajuan baru</Button>
+            <Button onClick={() => router.push("/dashboard/expense/requests/new")}>New request</Button>
           ) : null
         }
       />
@@ -84,18 +89,37 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
       <Card>
         <div className="flex items-center justify-between gap-4 border-b border-zinc-200 px-5 py-3">
           <div className="flex items-center gap-2 text-[13px] text-zinc-500">
-            <span>{pagination?.total ?? 0} pengajuan</span>
-            {isFetching ? <span className="text-zinc-400">memuat…</span> : null}
+            <span>{pagination?.total ?? 0} requests</span>
+            {isFetching ? <span className="text-zinc-400">loading…</span> : null}
           </div>
-          <label className="flex h-9 w-64 items-center gap-2 rounded-lg border border-zinc-200 px-2.5">
-            <Search className="h-3.5 w-3.5 text-zinc-400" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari nomor atau nama…"
-              className="w-full bg-transparent text-[13px] outline-none placeholder:text-zinc-400"
-            />
-          </label>
+          <div className="flex items-center gap-2">
+            {canFilterUnit ? (
+              <select
+                value={unit}
+                onChange={(e) => {
+                  setUnit(e.target.value);
+                  setPage(1);
+                }}
+                className="h-9 rounded-lg border border-zinc-200 bg-white px-2.5 text-[13px] text-zinc-900 outline-none"
+              >
+                <option value="">All units</option>
+                {(majors ?? []).map((item) => (
+                  <option key={item.id} value={item.name}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+            <label className="flex h-9 w-64 items-center gap-2 rounded-lg border border-zinc-200 px-2.5">
+              <Search className="h-3.5 w-3.5 text-zinc-400" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search number or name…"
+                className="w-full bg-transparent text-[13px] outline-none placeholder:text-zinc-400"
+              />
+            </label>
+          </div>
         </div>
 
         {isLoading ? (
@@ -107,8 +131,8 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
         ) : rows.length === 0 ? (
           <div className="p-5">
             <SectionEmpty
-              title={emptyText ?? "Belum ada pengajuan"}
-              description={term ? "Coba kata kunci lain." : "Pengajuan baru akan muncul di sini."}
+              title={emptyText ?? "No requests yet"}
+              description={term ? "Try another keyword." : "New requests will appear here."}
             />
           </div>
         ) : (
@@ -116,13 +140,14 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
             <table className="w-full min-w-[960px] text-left text-[13px]">
               <thead>
                 <tr className="border-b border-zinc-200 text-[12px] text-zinc-500">
-                  <th className="px-5 py-3 font-medium">Nomor</th>
-                  <th className="px-3 py-3 font-medium">Nama request</th>
-                  <th className="px-3 py-3 font-medium">Bendahara</th>
-                  <th className="px-3 py-3 text-right font-medium">Diajukan</th>
-                  <th className="px-3 py-3 text-right font-medium">Disetujui</th>
-                  <th className="px-3 py-3 text-right font-medium">Dicairkan</th>
-                  <th className="px-3 py-3 text-right font-medium">Dipakai</th>
+                  <th className="px-5 py-3 font-medium">Number</th>
+                  <th className="px-3 py-3 font-medium">Request name</th>
+                  <th className="px-3 py-3 font-medium">Unit</th>
+                  <th className="px-3 py-3 font-medium">Treasurer</th>
+                  <th className="px-3 py-3 text-right font-medium">Requested</th>
+                  <th className="px-3 py-3 text-right font-medium">Approved</th>
+                  <th className="px-3 py-3 text-right font-medium">Disbursed</th>
+                  <th className="px-3 py-3 text-right font-medium">Used</th>
                   <th className="px-5 py-3 font-medium">Status</th>
                 </tr>
               </thead>
@@ -136,10 +161,9 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
                     <td className="px-5 py-3 tabular-nums text-zinc-500">{row.number}</td>
                     <td className="px-3 py-3">
                       <p className="font-medium text-zinc-900">{row.name}</p>
-                      <p className="text-[12px] text-zinc-500">
-                        {row.unit} · {dateFmt.format(new Date(row.neededDate))}
-                      </p>
+                      <p className="text-[12px] text-zinc-500">{dateFmt.format(new Date(row.neededDate))}</p>
                     </td>
+                    <td className="px-3 py-3 text-zinc-700">{row.unit}</td>
                     <td className="px-3 py-3 text-zinc-700">{row.treasurerName}</td>
                     <td className="px-3 py-3 text-right">
                       <Money value={row.totalRequested} />
@@ -158,7 +182,7 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
                         <StatusBadge status={row.status} />
                         {isOverdue(row) ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700">
-                            <AlertTriangle className="h-3 w-3" /> LPJ terlambat
+                            <AlertTriangle className="h-3 w-3" /> LPJ overdue
                           </span>
                         ) : null}
                       </div>
@@ -172,14 +196,14 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
 
         <div className="flex items-center justify-between gap-4 border-t border-zinc-200 px-5 py-3 text-[13px]">
           <span className="text-zinc-500">
-            Halaman {pagination?.page ?? page} dari {totalPages}
+            Page {pagination?.page ?? page} of {totalPages}
           </span>
           <div className="flex items-center gap-2">
             <Button variant="outline" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
-              Sebelumnya
+              Previous
             </Button>
             <Button variant="outline" disabled={!pagination?.hasMore} onClick={() => setPage((p) => p + 1)}>
-              Berikutnya
+              Next
             </Button>
           </div>
         </div>

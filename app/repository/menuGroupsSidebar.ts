@@ -107,18 +107,18 @@ export const menuGroups: Record<string, MenuGroup[]> = {
     },
 
     {
-      title: "Pengeluaran",
+      title: "Expenses",
       items: [
         {
-          title: "Pengeluaran Dana",
-          url: "/pengeluaran",
+          title: "Expense",
+          url: "/dashboard/expense",
           icon: "payment",
         },
       ],
     },
 
     {
-      title: "Pemasukan",
+      title: "Income",
       items: [
         {
           title: "Jenis Tagihan",
@@ -202,11 +202,11 @@ export const menuGroups: Record<string, MenuGroup[]> = {
     },
 
     {
-      title: "Pengeluaran",
+      title: "Expenses",
       items: [
         {
-          title: "Pengeluaran Dana",
-          url: "/pengeluaran",
+          title: "Expense",
+          url: "/dashboard/expense",
           icon: "payment",
         },
       ],
@@ -420,18 +420,18 @@ export const menuGroups: Record<string, MenuGroup[]> = {
     },
 
     {
-      title: "Pengeluaran",
+      title: "Expenses",
       items: [
         {
-          title: "Pengeluaran Dana",
-          url: "/pengeluaran",
+          title: "Expense",
+          url: "/dashboard/expense",
           icon: "payment",
         },
       ],
     },
 
     {
-      title: "Pemasukan",
+      title: "Income",
       items: [
         {
           title: "Jenis Tagihan",
@@ -634,18 +634,18 @@ export const menuGroups: Record<string, MenuGroup[]> = {
     },
 
     {
-      title: "Pengeluaran",
+      title: "Expenses",
       items: [
         {
-          title: "Pengeluaran Dana",
-          url: "/pengeluaran",
+          title: "Expense",
+          url: "/dashboard/expense",
           icon: "payment",
         },
       ],
     },
 
     {
-      title: "Pemasukan",
+      title: "Income",
       items: [
         {
           title: "Pembayaran",

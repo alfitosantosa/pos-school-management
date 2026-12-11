@@ -42,11 +42,11 @@ export async function updateExpenseSettings(actor: ExpenseActor, input: Partial<
   requireSuper(actor);
 
   if (input.approvalThreshold !== undefined) {
-    if (!Number.isFinite(input.approvalThreshold) || input.approvalThreshold < 0) throw new ExpenseAuthError("Batas persetujuan tidak valid", 400);
+    if (!Number.isFinite(input.approvalThreshold) || input.approvalThreshold < 0) throw new ExpenseAuthError("Invalid approval threshold", 400);
     await prisma.expenseSetting.upsert({ where: { key: "approvalThreshold" }, create: { key: "approvalThreshold", value: String(input.approvalThreshold) }, update: { value: String(input.approvalThreshold) } });
   }
   if (input.lpjDueDays !== undefined) {
-    if (!Number.isFinite(input.lpjDueDays) || input.lpjDueDays <= 0) throw new ExpenseAuthError("Batas waktu LPJ tidak valid", 400);
+    if (!Number.isFinite(input.lpjDueDays) || input.lpjDueDays <= 0) throw new ExpenseAuthError("Invalid LPJ deadline", 400);
     await prisma.expenseSetting.upsert({ where: { key: "lpjDueDays" }, create: { key: "lpjDueDays", value: String(input.lpjDueDays) }, update: { value: String(input.lpjDueDays) } });
   }
   if (input.blockOnOverdueLpj !== undefined) {
@@ -54,7 +54,7 @@ export async function updateExpenseSettings(actor: ExpenseActor, input: Partial<
   }
   if (input.categories !== undefined) {
     const categories = input.categories.map((name) => name.trim()).filter(Boolean);
-    if (!categories.length) throw new ExpenseAuthError("Minimal satu kategori", 400);
+    if (!categories.length) throw new ExpenseAuthError("At least one category is required", 400);
     await prisma.expenseSetting.upsert({ where: { key: "categories" }, create: { key: "categories", value: JSON.stringify(categories) }, update: { value: JSON.stringify(categories) } });
   }
 

@@ -16,14 +16,14 @@ export async function sendLpjReminders(now = new Date()) {
 
   let notified = 0;
   for (const request of overdue) {
-    const link = `/pengeluaran/lpj/${request.id}`;
+    const link = `/dashboard/expense/lpj/${request.id}`;
     const already = await prisma.expenseNotification.findFirst({ where: { link, createdAt: { gte: startOfDay } } });
     if (already) continue;
 
     const treasurer = await prisma.userData.findUnique({ where: { id: request.treasurerId }, select: { userId: true } });
     if (treasurer?.userId) {
       await prisma.expenseNotification.create({
-        data: { userId: treasurer.userId, link, message: `LPJ ${request.number} melewati batas waktu. Segera ajukan pertanggungjawaban.` },
+        data: { userId: treasurer.userId, link, message: `LPJ ${request.number} is overdue. Submit the expense report immediately.` },
       });
       notified += 1;
     }

@@ -26,5 +26,5 @@ rules
 
 .zed
 
-# Runtime uploads (pengeluaran dana)
+# Runtime uploads (expense module)
 /uploads/

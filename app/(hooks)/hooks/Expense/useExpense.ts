@@ -22,7 +22,7 @@ type MutResponse<T = unknown> = { success: boolean; data: T; message?: string };
 
 const readError = (payload: unknown) => {
   const message = (payload as { message?: string; error?: string } | null)?.message ?? (payload as { error?: string } | null)?.error;
-  return new Error(message || "Terjadi kesalahan");
+  return new Error(message || "Something went wrong");
 };
 
 /** Upload one file (JPG/PNG/PDF, max 10 MB). Returns the attachment metadata to send with the owning action. */

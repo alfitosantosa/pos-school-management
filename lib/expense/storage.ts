@@ -23,10 +23,10 @@ export class ExpenseFileError extends Error {}
 
 export async function storeUpload(file: File): Promise<StoredFile> {
   if (!ALLOWED_ATTACHMENT_TYPES.includes(file.type)) {
-    throw new ExpenseFileError("Format file harus JPG, PNG, atau PDF");
+    throw new ExpenseFileError("File format must be JPG, PNG, or PDF");
   }
   if (file.size > MAX_ATTACHMENT_SIZE) {
-    throw new ExpenseFileError("Ukuran file maksimal 10 MB");
+    throw new ExpenseFileError("Maximum file size is 10 MB");
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
