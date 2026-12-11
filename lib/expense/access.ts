@@ -8,6 +8,7 @@ export interface ExpenseActor {
   name: string;
   role: string;
   rawRole: string;
+  unit: string | null;
 }
 
 import { EXPENSE_ADMIN_ROLES, EXPENSE_APPROVER_ROLES as APPROVER_ROLES, EXPENSE_TREASURER_ROLES as TREASURER_ROLES } from "./constants";
@@ -46,7 +47,7 @@ export async function getExpenseActor(request: NextRequest): Promise<ExpenseActo
 
   const userData = await prisma.userData.findFirst({
     where: { userId: session.user.id },
-    include: { role: true },
+    include: { role: true, major: true },
   });
 
   const role = userData?.role?.name || session.user.role || "user";
@@ -56,6 +57,7 @@ export async function getExpenseActor(request: NextRequest): Promise<ExpenseActo
     name: userData?.name || session.user.name || session.user.email || "Pengguna",
     role,
     rawRole: role,
+    unit: userData?.major?.name ?? null,
   };
 }
 

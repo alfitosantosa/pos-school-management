@@ -3,6 +3,7 @@
 import { exportExpenseReportToExcel } from "@/app/(action)/createExcel/expense/exportExpense";
 import { exportExpenseReportToPdf } from "@/app/(action)/createPDF/expense/expenseDocuments";
 import { useExpenseReport, useExpenseSettings } from "@/app/(hooks)/hooks/Expense/useExpense";
+import { useGetMajors } from "@/app/(hooks)/hooks/Majors/useMajors";
 import type { ExpenseReportFilters } from "@/app/(types)/types/expense-types";
 import { Button, Card, Money, PageHeader, SectionEmpty, SoftBadge, StatusBadge, TextInput } from "@/components/expense/ui";
 import Loading from "@/components/loading";
@@ -16,6 +17,8 @@ const dateFmt = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short
 
 export default function LaporanPengeluaranPage() {
   const { data: settings } = useExpenseSettings();
+  const { data: majors } = useGetMajors();
+  const units = majors?.length ? majors.map((major) => major.name) : [...EXPENSE_UNITS];
   const [from, setFrom] = React.useState("");
   const [to, setTo] = React.useState("");
   const [unit, setUnit] = React.useState("");
@@ -76,7 +79,7 @@ export default function LaporanPengeluaranPage() {
                 Unit
                 <select value={unit} onChange={(e) => setUnit(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus-visible:border-zinc-400">
                   <option value="">Semua unit</option>
-                  {EXPENSE_UNITS.map((item) => (
+                  {units.map((item) => (
                     <option key={item} value={item}>
                       {item}
                     </option>

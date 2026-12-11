@@ -70,6 +70,10 @@ export default function PengajuanBaruPage() {
 
   const total = items.reduce((sum, item) => sum + Number(item.qty || 0) * parseRupiahInput(item.price), 0);
   const canAct = (userData?.role?.name ?? "").toLowerCase() === "bendahara";
+  const ownUnit = userData?.major?.name ?? "";
+  React.useEffect(() => {
+    if (ownUnit) setUnit(ownUnit);
+  }, [ownUnit]);
   const loading = isPending || isLoadingUser;
 
   const updateItem = (key: number, patch: Partial<ItemRow>) =>
@@ -150,15 +154,19 @@ export default function PengajuanBaruPage() {
                   ))}
                 </SelectInput>
               </Field>
-              <Field label="Unit / sekolah">
-                <SelectInput value={unit} onChange={(e) => setUnit(e.target.value)}>
-                  <option value="">Pilih unit</option>
-                  {EXPENSE_UNITS.map((value) => (
-                    <option key={value} value={value}>
-                      {value}
-                    </option>
-                  ))}
-                </SelectInput>
+              <Field label="Unit / sekolah" hint={ownUnit ? "Terkunci ke unit akun Anda." : undefined}>
+                {ownUnit ? (
+                  <TextInput value={ownUnit} readOnly disabled />
+                ) : (
+                  <SelectInput value={unit} onChange={(e) => setUnit(e.target.value)}>
+                    <option value="">Pilih unit</option>
+                    {EXPENSE_UNITS.map((value) => (
+                      <option key={value} value={value}>
+                        {value}
+                      </option>
+                    ))}
+                  </SelectInput>
+                )}
               </Field>
             </div>
 

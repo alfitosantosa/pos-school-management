@@ -408,6 +408,10 @@ export async function createRequest(actor: ExpenseActor, input: ExpenseRequestIn
   const total = input.items.reduce((sum, item) => sum + money(item.qty * item.unitPrice), 0);
   if (total <= 0) throw new ExpenseAuthError("Total pengajuan harus lebih dari 0", 400);
 
+  // Each major only submits for itself; admins keep all units visible.
+  const unit = actor.unit || input.unit;
+  if (!unit) throw new ExpenseAuthError("Unit/sekolah wajib diisi", 400);
+
   const created = await prisma.$transaction(async (tx) => {
     const number = await nextNumber(tx);
     const request = await tx.expenseRequest.create({
@@ -416,7 +420,7 @@ export async function createRequest(actor: ExpenseActor, input: ExpenseRequestIn
         name: input.name.trim(),
         purpose: input.purpose?.trim() || null,
         category: input.category,
-        unit: input.unit,
+        unit,
         neededDate: new Date(input.neededDate),
         totalRequested: decimal(total),
         status: input.submit ? "SUBMITTED" : "DRAFT",
@@ -444,6 +448,8 @@ export async function updateRequest(actor: ExpenseActor, id: string, input: Expe
   const total = input.items.reduce((sum, item) => sum + money(item.qty * item.unitPrice), 0);
   if (!input.items.length || total <= 0) throw new ExpenseAuthError("Rincian item tidak valid", 400);
 
+  const unit = actor.unit || input.unit;
+
   await prisma.$transaction(async (tx) => {
     await tx.expenseItem.deleteMany({ where: { requestId: id } });
     await tx.expenseRequest.update({
@@ -452,7 +458,7 @@ export async function updateRequest(actor: ExpenseActor, id: string, input: Expe
         name: input.name.trim(),
         purpose: input.purpose?.trim() || null,
         category: input.category,
-        unit: input.unit,
+        unit,
         neededDate: new Date(input.neededDate),
         totalRequested: decimal(total),
         status: input.submit ? "SUBMITTED" : existing.status,
