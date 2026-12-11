@@ -18,7 +18,7 @@ import {
   UploadField,
 } from "@/components/expense/ui";
 import { formatRupiah, parseRupiahInput } from "@/lib/expense/money";
-import { EXPENSE_APPROVER_ROLES, hasExpenseRole } from "@/lib/expense/constants";
+import { EXPENSE_ADMIN_ROLES, hasExpenseRole } from "@/lib/expense/constants";
 import { useSession } from "@/lib/authClients";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
@@ -56,7 +56,7 @@ export default function PencairanPage() {
   const approved = Number(detail?.totalApproved ?? detail?.totalRequested ?? 0);
   const disbursed = Number(detail?.totals.disbursed ?? 0);
   const remaining = Math.max(0, approved - disbursed);
-  const canAct = hasExpenseRole(userData?.role?.name, EXPENSE_APPROVER_ROLES);
+  const canAct = hasExpenseRole(userData?.role?.name, EXPENSE_ADMIN_ROLES);
   const editable = canAct && detail?.status === "APPROVED" && remaining > 0;
 
   React.useEffect(() => {

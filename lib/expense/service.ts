@@ -13,7 +13,7 @@ import {
 import { Prisma } from "@/prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import { createPaginationResponse, extractPaginationParams } from "@/lib/pagination";
-import { approvalThreshold, canApprove, ExpenseActor, ExpenseAuthError, isDirector, isTreasurer, requireApprover, requireTreasurer, visibilityFilter } from "./access";
+import { approvalThreshold, canApprove, ExpenseActor, ExpenseAuthError, isDirector, isTreasurer, requireAdmin, requireApprover, requireTreasurer, visibilityFilter } from "./access";
 import { lpjDueDays } from "./access";
 import { hasOverdueLpj } from "./reminders";
 import { money } from "./money";
@@ -518,7 +518,7 @@ export async function decideRequest(actor: ExpenseActor, id: string, input: Expe
 }
 
 export async function recordDisbursement(actor: ExpenseActor, id: string, input: ExpenseDisbursementInput) {
-  requireApprover(actor);
+  requireAdmin(actor);
   const existing = await loadRequest(id);
   assertMutable(existing.status);
   if (existing.status !== "APPROVED") throw new ExpenseAuthError("Dana hanya dapat dicairkan untuk pengajuan yang disetujui", 400);

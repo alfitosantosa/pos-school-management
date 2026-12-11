@@ -67,6 +67,10 @@ export function requireApprover(actor: ExpenseActor) {
   if (!canApprove(actor)) throw new ExpenseAuthError("Hanya Admin Bendahara atau Direktur yang dapat melakukan aksi ini");
 }
 
+export function requireAdmin(actor: ExpenseActor) {
+  if (!isSuper(actor)) throw new ExpenseAuthError("Hanya Admin yang dapat mencatat pencairan dana");
+}
+
 export function requireSuper(actor: ExpenseActor) {
   if (!isSuper(actor)) throw new ExpenseAuthError("Hanya Admin yang dapat melakukan aksi ini");
 }

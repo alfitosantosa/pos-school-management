@@ -78,7 +78,7 @@ export const hasExpenseRole = (role: string | undefined | null, roles: string[])
 export const EXPENSE_PAGE_ROLES = {
   pengajuan: EXPENSE_TREASURER_ROLES,
   persetujuan: EXPENSE_APPROVER_ROLES,
-  pencairan: EXPENSE_APPROVER_ROLES,
+  pencairan: EXPENSE_ADMIN_ROLES,
   bon: EXPENSE_TREASURER_ROLES,
   lpj: EXPENSE_TREASURER_ROLES,
   verifikasi: EXPENSE_APPROVER_ROLES,
