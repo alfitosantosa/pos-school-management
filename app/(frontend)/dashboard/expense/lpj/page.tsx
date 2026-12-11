@@ -7,10 +7,10 @@ export default function LpjPage() {
   return (
     <ExpenseList
       title="LPJ"
-      description="Prepare accountability from recorded receipts."
+      description="Susun pertanggungjawaban dari bon yang sudah dicatat."
       statuses="DISBURSED,IN_USE,LPJ_REVISION,LPJ_SUBMITTED"
       basePath="/dashboard/expense/lpj"
-      emptyText="No LPJs to prepare yet"
+      emptyText="Belum ada LPJ yang perlu disusun"
       roles={EXPENSE_PAGE_ROLES.lpj}
     />
   );

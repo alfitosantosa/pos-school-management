@@ -1,5 +1,6 @@
 "use client";
 
+import { categoryLabel } from "@/lib/expense/constants";
 import type { ExpenseReportResult, ExpenseRequestDetail } from "@/app/(types)/types/expense-types";
 import { formatRupiah } from "@/lib/expense/money";
 import { Document, Page, pdf, StyleSheet, Text, View } from "@react-pdf/renderer";
@@ -12,7 +13,7 @@ const INSTITUTION = {
 };
 
 const dateLabel = (value: string | null | undefined) =>
-  value ? new Date(value).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" }) : "-";
+  value ? new Date(value).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" }) : "-";
 
 const S = StyleSheet.create({
   page: { padding: 28, fontSize: 8.5, fontFamily: "Helvetica", color: "#18181b" },
@@ -53,92 +54,92 @@ const LpjDocument = ({ detail }: { detail: ExpenseRequestDetail }) => (
         <Text style={S.school}>{INSTITUTION.name}</Text>
         <Text style={S.address}>{INSTITUTION.address}</Text>
       </View>
-      <Text style={S.title}>EXPENSE REPORT (LPJ)</Text>
+      <Text style={S.title}>LAPORAN PENGELUARAN (LPJ)</Text>
       <Text style={S.subtitle}>{detail.number}</Text>
 
       <View style={S.metaRow}>
-        <Text style={S.metaLabel}>Activity name</Text>
+        <Text style={S.metaLabel}>Nama kegiatan</Text>
         <Text>{detail.name}</Text>
       </View>
       <View style={S.metaRow}>
-        <Text style={S.metaLabel}>Treasurer</Text>
+        <Text style={S.metaLabel}>Bendahara</Text>
         <Text>{detail.treasurerName}</Text>
       </View>
       <View style={S.metaRow}>
-        <Text style={S.metaLabel}>Unit / category</Text>
+        <Text style={S.metaLabel}>Unit / kategori</Text>
         <Text>
-          {detail.unit} · {detail.category}
+          {detail.unit} · {categoryLabel(detail.category)}
         </Text>
       </View>
       <View style={S.metaRow}>
-        <Text style={S.metaLabel}>LPJ deadline</Text>
+        <Text style={S.metaLabel}>Tenggat LPJ</Text>
         <Text>{dateLabel(detail.lpjDueDate)}</Text>
       </View>
       {detail.purpose ? (
         <View style={S.metaRow}>
-          <Text style={S.metaLabel}>Purpose</Text>
+          <Text style={S.metaLabel}>Tujuan</Text>
           <Text>{detail.purpose}</Text>
         </View>
       ) : null}
 
       <View style={S.section}>
-        <Text style={S.sectionTitle}>Fund summary</Text>
+        <Text style={S.sectionTitle}>Ringkasan dana</Text>
         <View style={S.totalsRow}>
-          <Text>Disbursed funds</Text>
+          <Text>Dana dicairkan</Text>
           <Text style={S.totalsStrong}>{formatRupiah(detail.totals.disbursed)}</Text>
         </View>
         <View style={S.totalsRow}>
-          <Text>Total receipts</Text>
+          <Text>Total bon</Text>
           <Text style={S.totalsStrong}>{formatRupiah(detail.totals.receipts)}</Text>
         </View>
         <View style={S.totalsRow}>
-          <Text>Change deposited</Text>
+          <Text>Kembalian disetor</Text>
           <Text style={S.totalsStrong}>{formatRupiah(detail.totals.change)}</Text>
         </View>
         {Number(detail.totals.shortfall) > 0 ? (
           <View style={S.totalsRow}>
-            <Text>Shortfall (reimbursement)</Text>
+            <Text>Kekurangan (ganti rugi)</Text>
             <Text style={S.totalsStrong}>{formatRupiah(detail.totals.shortfall)}</Text>
           </View>
         ) : null}
         <View style={S.divider} />
         <View style={S.totalsRow}>
-          <Text style={S.totalsStrong}>Difference</Text>
+          <Text style={S.totalsStrong}>Selisih</Text>
           <Text style={S.totalsStrong}>{formatRupiah(detail.totals.remaining)}</Text>
         </View>
       </View>
 
       <View style={S.section}>
-        <Text style={S.sectionTitle}>Receipt details ({detail.receipts.length})</Text>
+        <Text style={S.sectionTitle}>Rincian bon ({detail.receipts.length})</Text>
         <View style={S.tableHead}>
           <Text style={[S.cellHead, S.colNo]}>No</Text>
-          <Text style={[S.cellHead, S.colDate]}>Date</Text>
-          <Text style={[S.cellHead, S.colDesc]}>Description</Text>
-          <Text style={[S.cellHead, S.colVendor]}>Store</Text>
-          <Text style={[S.cellHead, S.colAmount]}>Amount</Text>
+          <Text style={[S.cellHead, S.colDate]}>Tanggal</Text>
+          <Text style={[S.cellHead, S.colDesc]}>Keterangan</Text>
+          <Text style={[S.cellHead, S.colVendor]}>Toko</Text>
+          <Text style={[S.cellHead, S.colAmount]}>Nominal</Text>
         </View>
         {detail.receipts.map((receipt, index) => (
           <View key={receipt.id} style={S.tableRow}>
             <Text style={S.colNo}>{index + 1}</Text>
-            <Text style={S.colDate}>{new Date(receipt.date).toLocaleDateString("en-GB")}</Text>
+            <Text style={S.colDate}>{new Date(receipt.date).toLocaleDateString("id-ID")}</Text>
             <Text style={S.colDesc}>{receipt.description}</Text>
             <Text style={S.colVendor}>{receipt.vendor ?? "-"}</Text>
             <Text style={S.colAmount}>{formatRupiah(receipt.amount)}</Text>
           </View>
         ))}
         <View style={[S.totalsRow, { marginTop: 4 }]}>
-          <Text style={S.totalsStrong}>Total receipts</Text>
+          <Text style={S.totalsStrong}>Total bon</Text>
           <Text style={S.totalsStrong}>{formatRupiah(detail.totals.receipts)}</Text>
         </View>
       </View>
 
       {detail.settlements.length ? (
         <View style={S.section}>
-          <Text style={S.sectionTitle}>Change / shortfall</Text>
+          <Text style={S.sectionTitle}>Kembalian / kekurangan</Text>
           {detail.settlements.map((settlement) => (
             <View key={settlement.id} style={S.totalsRow}>
               <Text>
-                {settlement.type === "RETURN_CHANGE" ? "Change deposited" : "Shortfall"} · {dateLabel(settlement.date)} {settlement.method ? `· ${settlement.method}` : ""}
+                {settlement.type === "RETURN_CHANGE" ? "Kembalian disetor" : "Kekurangan"} · {dateLabel(settlement.date)} {settlement.method ? `· ${settlement.method}` : ""}
               </Text>
               <Text>{formatRupiah(settlement.amount)}</Text>
             </View>
@@ -147,7 +148,7 @@ const LpjDocument = ({ detail }: { detail: ExpenseRequestDetail }) => (
       ) : null}
 
       <View style={S.section}>
-        <Text style={S.sectionTitle}>Receipt attachments</Text>
+        <Text style={S.sectionTitle}>Lampiran bon</Text>
         {detail.attachments.filter((file) => file.kind === "RECEIPT").length ? (
           detail.attachments
             .filter((file) => file.kind === "RECEIPT")
@@ -157,17 +158,17 @@ const LpjDocument = ({ detail }: { detail: ExpenseRequestDetail }) => (
               </Text>
             ))
         ) : (
-          <Text style={S.muted}>No receipt attachments yet.</Text>
+          <Text style={S.muted}>Belum ada lampiran bon.</Text>
         )}
       </View>
 
       <View style={S.signatureRow}>
         <View style={S.signBox}>
-          <Text>Treasurer</Text>
+          <Text>Bendahara</Text>
           <Text style={S.signName}>{detail.treasurerName}</Text>
         </View>
         <View style={S.signBox}>
-          <Text>Admin Treasurer</Text>
+          <Text>Bendahara Admin</Text>
           <Text style={S.signName}>{"......................................"}</Text>
         </View>
       </View>
@@ -183,21 +184,21 @@ const ReportDocument = ({ report }: { report: ExpenseReportResult }) => (
         <Text style={S.school}>{INSTITUTION.name}</Text>
         <Text style={S.address}>{INSTITUTION.address}</Text>
       </View>
-      <Text style={S.title}>EXPENSE REPORT</Text>
+      <Text style={S.title}>LAPORAN PENGELUARAN</Text>
       <Text style={S.subtitle}>
-        {report.filters.unit ?? "All units"} · {report.filters.category ?? "All categories"} · {dateLabel(report.filters.from)} to {dateLabel(report.filters.to)}
+        {report.filters.unit ?? "Semua unit"} · {report.filters.category ?? "Semua kategori"} · {dateLabel(report.filters.from)} sampai {dateLabel(report.filters.to)}
       </Text>
 
       <View style={S.tableHead}>
         <Text style={[S.cellHead, { width: "4%" }]}>No</Text>
-        <Text style={[S.cellHead, { width: "11%" }]}>Number</Text>
-        <Text style={[S.cellHead, { width: "22%" }]}>Request name</Text>
-        <Text style={[S.cellHead, { width: "13%" }]}>Treasurer</Text>
-        <Text style={[S.cellHead, S.reportColAmount]}>Requested</Text>
-        <Text style={[S.cellHead, S.reportColAmount]}>Disbursed</Text>
-        <Text style={[S.cellHead, S.reportColAmount]}>Used</Text>
-        <Text style={[S.cellHead, S.reportColAmount]}>Change</Text>
-        <Text style={[S.cellHead, S.reportColAmount]}>Remaining</Text>
+        <Text style={[S.cellHead, { width: "11%" }]}>Nomor</Text>
+        <Text style={[S.cellHead, { width: "22%" }]}>Nama pengajuan</Text>
+        <Text style={[S.cellHead, { width: "13%" }]}>Bendahara</Text>
+        <Text style={[S.cellHead, S.reportColAmount]}>Diajukan</Text>
+        <Text style={[S.cellHead, S.reportColAmount]}>Dicairkan</Text>
+        <Text style={[S.cellHead, S.reportColAmount]}>Terpakai</Text>
+        <Text style={[S.cellHead, S.reportColAmount]}>Kembalian</Text>
+        <Text style={[S.cellHead, S.reportColAmount]}>Sisa</Text>
         <Text style={[S.cellHead, { width: "10%" }]}>Status</Text>
       </View>
       {report.rows.map((row, index) => (
@@ -215,7 +216,7 @@ const ReportDocument = ({ report }: { report: ExpenseReportResult }) => (
         </View>
       ))}
       <View style={[S.totalsRow, { marginTop: 6 }]}>
-        <Text style={S.totalsStrong}>Total ({report.summary.count} requests)</Text>
+        <Text style={S.totalsStrong}>Total ({report.summary.count} pengajuan)</Text>
         <Text style={S.totalsStrong}>
           {formatRupiah(report.summary.requested)} · {formatRupiah(report.summary.disbursed)} · {formatRupiah(report.summary.receipts)} · {formatRupiah(report.summary.change)} · {formatRupiah(report.summary.remaining)}
         </Text>
@@ -238,9 +239,9 @@ export async function exportLpjToPdf(detail: ExpenseRequestDetail) {
   try {
     const blob = await pdf(<LpjDocument detail={detail} />).toBlob();
     download(blob, `LPJ-${detail.number.replace(/\//g, "-")}.pdf`);
-    toast.success("LPJ downloaded successfully");
+    toast.success("LPJ berhasil diunduh");
   } catch (error) {
-    toast.error(`Failed to create PDF: ${error instanceof Error ? error.message : "unknown"}`);
+    toast.error(`Gagal membuat PDF: ${error instanceof Error ? error.message : "tidak diketahui"}`);
   }
 }
 
@@ -248,9 +249,9 @@ export async function exportLpjToPdf(detail: ExpenseRequestDetail) {
 export async function exportExpenseReportToPdf(report: ExpenseReportResult) {
   try {
     const blob = await pdf(<ReportDocument report={report} />).toBlob();
-    download(blob, `Expense-Report-${new Date().toISOString().slice(0, 10)}.pdf`);
-    toast.success("Report exported to PDF");
+    download(blob, `Laporan-Pengeluaran-${new Date().toISOString().slice(0, 10)}.pdf`);
+    toast.success("Laporan diekspor ke PDF");
   } catch (error) {
-    toast.error(`Failed to create PDF: ${error instanceof Error ? error.message : "unknown"}`);
+    toast.error(`Gagal membuat PDF: ${error instanceof Error ? error.message : "tidak diketahui"}`);
   }
 }

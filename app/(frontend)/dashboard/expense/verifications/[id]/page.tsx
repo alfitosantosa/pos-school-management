@@ -28,7 +28,7 @@ import { toast } from "sonner";
 
 
 const formatShortDate = (value: string) =>
-  new Date(value).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" });
+  new Date(value).toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit" });
 
 export default function ExpenseVerificationsPage() {
   const router = useRouter();
@@ -49,16 +49,16 @@ export default function ExpenseVerificationsPage() {
   const allChecked = EXPENSE_CHECKLIST.every((item) => checks[item]);
 
   const handleDecision = async (decision: "APPROVED" | "REVISION") => {
-    if (decision === "REVISION" && !note.trim()) return toast.error("A note is required to return the LPJ");
-    if (decision === "APPROVED" && !allChecked) return toast.error("Check all items before completing");
+    if (decision === "REVISION" && !note.trim()) return toast.error("Catatan wajib diisi untuk mengembalikan LPJ");
+    if (decision === "APPROVED" && !allChecked) return toast.error("Centang semua item sebelum menyelesaikan");
 
     setPendingDecision(decision);
     try {
       await decide.mutateAsync({ id, decision, note: note.trim() || undefined });
-      toast.success(decision === "APPROVED" ? "LPJ verified and request completed" : "LPJ returned with a note");
+      toast.success(decision === "APPROVED" ? "LPJ terverifikasi dan pengajuan selesai" : "LPJ dikembalikan dengan catatan");
       router.push("/dashboard/expense/verifications");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to save verification decision");
+      toast.error(error instanceof Error ? error.message : "Gagal menyimpan keputusan verifikasi");
     } finally {
       setPendingDecision(null);
     }
@@ -69,12 +69,12 @@ export default function ExpenseVerificationsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Verify & complete"
-        description="Match receipts and change. When complete, one click closes the request."
+        title="Verifikasi & selesaikan"
+        description="Cocokkan bon dan kembalian. Kalau sudah pas, satu klik menutup pengajuan."
         actions={
           detail ? (
             <Button variant="outline" onClick={() => exportLpjToPdf(detail)}>
-              <FileText className="h-4 w-4" /> Download LPJ
+              <FileText className="h-4 w-4" /> Unduh LPJ
             </Button>
           ) : null
         }
@@ -83,26 +83,26 @@ export default function ExpenseVerificationsPage() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Card className="p-6">
           {isLoading || !detail ? (
-            <p className="py-10 text-center text-sm text-zinc-500">{isLoading ? "Loading request…" : "Request not found."}</p>
+            <p className="py-10 text-center text-sm text-zinc-500">{isLoading ? "Memuat pengajuan…" : "Pengajuan tidak ditemukan."}</p>
           ) : (
             <>
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-lg bg-zinc-50 p-3">
-                  <p className="text-xs text-zinc-500">Disbursed funds</p>
+                  <p className="text-xs text-zinc-500">Dana dicairkan</p>
                   <Money value={detail.totals.disbursed} className="mt-1 block text-sm font-semibold text-zinc-900" />
                 </div>
                 <div className="rounded-lg bg-zinc-50 p-3">
-                  <p className="text-xs text-zinc-500">Total receipts</p>
+                  <p className="text-xs text-zinc-500">Total bon</p>
                   <Money value={detail.totals.receipts} className="mt-1 block text-sm font-semibold text-zinc-900" />
                 </div>
                 <div className="rounded-lg bg-zinc-50 p-3">
-                  <p className="text-xs text-zinc-500">Change</p>
+                  <p className="text-xs text-zinc-500">Kembalian</p>
                   <Money value={detail.totals.change} className="mt-1 block text-sm font-semibold text-zinc-900" />
                 </div>
               </div>
 
               <div className="my-5 h-px bg-zinc-200" />
-              <CardTitle>Verification checklist</CardTitle>
+              <CardTitle>Ceklis verifikasi</CardTitle>
               <div className="mt-3 space-y-0.5">
                 {EXPENSE_CHECKLIST.map((item) => (
                   <CheckRow key={item} checked={!!checks[item]} onChange={(checked) => setChecks((prev) => ({ ...prev, [item]: checked }))}>
@@ -112,19 +112,19 @@ export default function ExpenseVerificationsPage() {
               </div>
 
               <div className="my-5 h-px bg-zinc-200" />
-              <Field label="Note (if returned)">
-                <TextArea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Write a note for the treasurer…" />
+              <Field label="Catatan (jika dikembalikan)">
+                <TextArea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Tulis catatan untuk bendahara…" />
               </Field>
 
               {!canAct ? (
                 <div className="mt-5 rounded-lg bg-zinc-50 p-4 text-sm text-zinc-600">
-                  <SoftBadge tone="warning">No access</SoftBadge>
-                  <p className="mt-2">Only Admin, Super Admin, Head Of School, or Director can verify LPJs.</p>
+                  <SoftBadge tone="warning">Tidak punya akses</SoftBadge>
+                  <p className="mt-2">Hanya Admin, Super Admin, Kepala Sekolah, atau Direktur yang bisa memverifikasi LPJ.</p>
                 </div>
               ) : !decidable ? (
                 <div className="mt-5 rounded-lg bg-zinc-50 p-4 text-sm text-zinc-600">
-                  <SoftBadge tone="warning">No LPJ awaiting</SoftBadge>
-                  <p className="mt-2">LPJ can only be verified after it is submitted by the Treasurer.</p>
+                  <SoftBadge tone="warning">Tidak ada LPJ</SoftBadge>
+                  <p className="mt-2">LPJ hanya bisa diverifikasi setelah diajukan oleh Bendahara.</p>
                 </div>
               ) : (
                 <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
@@ -136,7 +136,7 @@ export default function ExpenseVerificationsPage() {
                     disabled={decide.isPending}
                     onClick={() => handleDecision("REVISION")}
                   >
-                    Return with note
+                    Kembalikan dengan catatan
                   </Button>
                   <Button
                     type="button"
@@ -145,7 +145,7 @@ export default function ExpenseVerificationsPage() {
                     disabled={decide.isPending}
                     onClick={() => handleDecision("APPROVED")}
                   >
-                    Verify & complete
+                    Verifikasi & selesaikan
                   </Button>
                 </div>
               )}
@@ -154,10 +154,10 @@ export default function ExpenseVerificationsPage() {
         </Card>
 
         <Card className="p-6">
-          <CardTitle>Status history</CardTitle>
+          <CardTitle>Riwayat status</CardTitle>
           <div className="mt-4 space-y-5">
             {(detail?.timeline ?? []).length === 0 ? (
-              <p className="text-sm text-zinc-500">No history yet.</p>
+              <p className="text-sm text-zinc-500">Belum ada riwayat.</p>
             ) : (
               detail?.timeline.map((entry, index) => (
                 <div key={`${entry.label}-${entry.at}-${index}`} className="flex gap-3">

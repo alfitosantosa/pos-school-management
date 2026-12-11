@@ -3,12 +3,13 @@
 import { useExpenseRequest } from "@/app/(hooks)/hooks/Expense/useExpense";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import { AttachmentList, Button, Card, CardTitle, DataRow, Money, PageHeader, SectionEmpty, StatusBadge } from "@/components/expense/ui";
+import { categoryLabel } from "@/lib/expense/constants";
 import { useSession } from "@/lib/authClients";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
 
-const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-const dateTimeFmt = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const dateFmt = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+const dateTimeFmt = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const APPROVERS = ["Admin", "Super Admin", "Head Of School", "Direktur"];
 
 export default function RequestDetailPage() {
@@ -26,11 +27,11 @@ export default function RequestDetailPage() {
   const actions = React.useMemo(() => {
     if (!detail) return [];
     const list: { label: string; href: string }[] = [];
-    if (detail.status === "SUBMITTED" && isApprover) list.push({ label: "Open approval", href: `/dashboard/expense/approvals/${detail.id}` });
-    if (detail.status === "APPROVED" && isApprover) list.push({ label: "Record disbursement", href: `/dashboard/expense/disbursements/${detail.id}` });
-    if ((detail.status === "DISBURSED" || detail.status === "IN_USE") && isTreasurer) list.push({ label: "Record receipts", href: `/dashboard/expense/receipts/${detail.id}` });
-    if ((detail.status === "IN_USE" || detail.status === "LPJ_REVISION") && isTreasurer) list.push({ label: "Prepare LPJ", href: `/dashboard/expense/lpj/${detail.id}` });
-    if (detail.status === "LPJ_SUBMITTED" && isApprover) list.push({ label: "Verify LPJ", href: `/dashboard/expense/verifications/${detail.id}` });
+    if (detail.status === "SUBMITTED" && isApprover) list.push({ label: "Buka persetujuan", href: `/dashboard/expense/approvals/${detail.id}` });
+    if (detail.status === "APPROVED" && isApprover) list.push({ label: "Catat pencairan", href: `/dashboard/expense/disbursements/${detail.id}` });
+    if ((detail.status === "DISBURSED" || detail.status === "IN_USE") && isTreasurer) list.push({ label: "Catat bon & nota", href: `/dashboard/expense/receipts/${detail.id}` });
+    if ((detail.status === "IN_USE" || detail.status === "LPJ_REVISION") && isTreasurer) list.push({ label: "Siapkan LPJ", href: `/dashboard/expense/lpj/${detail.id}` });
+    if (detail.status === "LPJ_SUBMITTED" && isApprover) list.push({ label: "Verifikasi LPJ", href: `/dashboard/expense/verifications/${detail.id}` });
     return list;
   }, [detail, isApprover, isTreasurer]);
 
@@ -47,7 +48,7 @@ export default function RequestDetailPage() {
   }
 
   if (isError || !detail) {
-    return <SectionEmpty title="Request not found" description="The data may have been deleted or the link is invalid." />;
+    return <SectionEmpty title="Pengajuan tidak ditemukan" description="Data mungkin sudah dihapus atau tautannya tidak valid." />;
   }
 
   return (
@@ -61,34 +62,34 @@ export default function RequestDetailPage() {
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-4">
           <Card className="p-6">
-            <CardTitle>Request details</CardTitle>
+            <CardTitle>Detail pengajuan</CardTitle>
             <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
               <div>
-                <p className="text-[12px] text-zinc-500">Treasurer</p>
+                <p className="text-[12px] text-zinc-500">Bendahara</p>
                 <p className="mt-1 text-zinc-900">{detail.treasurerName}</p>
               </div>
               <div>
-                <p className="text-[12px] text-zinc-500">Unit / school</p>
+                <p className="text-[12px] text-zinc-500">Unit / sekolah</p>
                 <p className="mt-1 text-zinc-900">{detail.unit}</p>
               </div>
               <div>
-                <p className="text-[12px] text-zinc-500">Category</p>
-                <p className="mt-1 text-zinc-900">{detail.category}</p>
+                <p className="text-[12px] text-zinc-500">Kategori</p>
+                <p className="mt-1 text-zinc-900">{categoryLabel(detail.category)}</p>
               </div>
               <div>
-                <p className="text-[12px] text-zinc-500">Needed date</p>
+                <p className="text-[12px] text-zinc-500">Tanggal dibutuhkan</p>
                 <p className="mt-1 text-zinc-900">{dateFmt.format(new Date(detail.neededDate))}</p>
               </div>
             </div>
 
             <div className="my-5 border-t border-zinc-200" />
 
-            <CardTitle>Line items</CardTitle>
+            <CardTitle>Rincian item</CardTitle>
             <table className="mt-3 w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-zinc-200 text-[12px] text-zinc-500">
                   <th className="py-2 font-medium">Item</th>
-                  <th className="py-2 text-center font-medium">Qty</th>
+                  <th className="py-2 text-center font-medium">Jumlah</th>
                   <th className="py-2 text-right font-medium">Subtotal</th>
                 </tr>
               </thead>
@@ -118,16 +119,16 @@ export default function RequestDetailPage() {
             {detail.purpose ? (
               <>
                 <div className="my-5 border-t border-zinc-200" />
-                <CardTitle>Purpose</CardTitle>
+                <CardTitle>Tujuan</CardTitle>
                 <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-zinc-600">{detail.purpose}</p>
               </>
             ) : null}
 
             <div className="my-5 border-t border-zinc-200" />
-            <CardTitle>Attachment</CardTitle>
+            <CardTitle>Lampiran</CardTitle>
             <div className="mt-3">
               {detail.attachments.length === 0 ? (
-                <p className="text-sm text-zinc-500">No attachments.</p>
+                <p className="text-sm text-zinc-500">Belum ada lampiran.</p>
               ) : (
                 <AttachmentList attachments={detail.attachments} />
               )}
@@ -135,7 +136,7 @@ export default function RequestDetailPage() {
           </Card>
 
           <Card className="p-6">
-            <CardTitle>History</CardTitle>
+            <CardTitle>Riwayat</CardTitle>
             <ol className="mt-4 space-y-4">
               {detail.timeline.map((entry, index) => (
                 <li key={`${entry.label}-${index}`} className="flex gap-3">
@@ -154,14 +155,14 @@ export default function RequestDetailPage() {
         </div>
 
         <Card className="p-6">
-          <CardTitle>Summary</CardTitle>
+          <CardTitle>Ringkasan</CardTitle>
           <div className="mt-3 divide-y divide-zinc-100">
-            <DataRow label="Submitted" value={<Money value={detail.totals.requested} />} />
-            <DataRow label="Approved" value={<Money value={detail.totals.approved} />} />
-            <DataRow label="Disbursed" value={<Money value={detail.totals.disbursed} />} />
-            <DataRow label="Used" value={<Money value={detail.totals.receipts} />} />
-            <DataRow label="Change" value={<Money value={detail.totals.change} />} />
-            <DataRow label="Remaining" strong value={<Money value={detail.totals.remaining} />} />
+            <DataRow label="Diajukan" value={<Money value={detail.totals.requested} />} />
+            <DataRow label="Disetujui" value={<Money value={detail.totals.approved} />} />
+            <DataRow label="Dicairkan" value={<Money value={detail.totals.disbursed} />} />
+            <DataRow label="Terpakai" value={<Money value={detail.totals.receipts} />} />
+            <DataRow label="Kembalian" value={<Money value={detail.totals.change} />} />
+            <DataRow label="Sisa" strong value={<Money value={detail.totals.remaining} />} />
           </div>
           <div className="mt-4 flex items-center justify-between">
             <span className="text-[13px] text-zinc-500">Status</span>

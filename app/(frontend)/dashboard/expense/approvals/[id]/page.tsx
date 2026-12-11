@@ -27,7 +27,7 @@ import { toast } from "sonner";
 
 
 const formatDate = (value?: string | null) =>
-  value ? new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "-";
+  value ? new Date(value).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "-";
 
 export default function ApprovalDecisionPage() {
   const router = useRouter();
@@ -49,17 +49,17 @@ export default function ApprovalDecisionPage() {
 
   const handleDecision = async (decision: ExpenseDecision) => {
     if (decision !== "APPROVED" && !note.trim()) {
-      return toast.error(decision === "REJECTED" ? "Rejection reason is required" : "Revision note is required");
+      return toast.error(decision === "REJECTED" ? "Alasan penolakan wajib diisi" : "Catatan revisi wajib diisi");
     }
     setPendingDecision(decision);
     try {
       await decide.mutateAsync({ id, decision, note: note.trim() || undefined });
       toast.success(
-        decision === "APPROVED" ? "Request approved" : decision === "REJECTED" ? "Request rejected" : "Request returned for revision",
+        decision === "APPROVED" ? "Pengajuan disetujui" : decision === "REJECTED" ? "Pengajuan ditolak" : "Pengajuan dikembalikan untuk revisi",
       );
       router.push("/dashboard/expense/approvals");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to save decision");
+      toast.error(error instanceof Error ? error.message : "Gagal menyimpan keputusan");
     } finally {
       setPendingDecision(null);
     }
@@ -71,19 +71,19 @@ export default function ApprovalDecisionPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Approval decision" description="Review the request details, then approve, request a revision, or reject with a reason." />
+      <PageHeader title="Keputusan persetujuan" description="Tinjau detail pengajuan, lalu setujui, minta revisi, atau tolak dengan alasan." />
 
       <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
         <Card>
           <div className="p-6 pb-3">
-            <CardTitle>Approval queue</CardTitle>
-            <p className="mt-1.5 text-xs text-zinc-500">{queue.data?.pagination.total ?? 0} requests pending</p>
+            <CardTitle>Antrean persetujuan</CardTitle>
+            <p className="mt-1.5 text-xs text-zinc-500">{queue.data?.pagination.total ?? 0} pengajuan menunggu</p>
           </div>
           <div className="border-t border-zinc-200 p-4">
             {queue.isLoading ? (
-              <p className="px-2 py-4 text-sm text-zinc-500">Loading queue…</p>
+              <p className="px-2 py-4 text-sm text-zinc-500">Memuat antrean…</p>
             ) : rows.length === 0 ? (
-              <SectionEmpty title="No queue" description="All requests have been decided." />
+              <SectionEmpty title="Antrean kosong" description="Semua pengajuan sudah diputuskan." />
             ) : (
               <div className="space-y-1">
                 {rows.map((row) => {
@@ -116,7 +116,7 @@ export default function ApprovalDecisionPage() {
 
         <Card className="p-6">
           {isLoading || !detail ? (
-            <p className="py-10 text-center text-sm text-zinc-500">{isLoading ? "Loading request…" : "Request not found."}</p>
+            <p className="py-10 text-center text-sm text-zinc-500">{isLoading ? "Memuat pengajuan…" : "Pengajuan tidak ditemukan."}</p>
           ) : (
             <>
               <div className="flex items-start justify-between gap-4">
@@ -124,7 +124,7 @@ export default function ApprovalDecisionPage() {
                   <p className="text-xs text-zinc-500">{detail.number}</p>
                   <h2 className="mt-1 text-[20px] font-semibold leading-tight text-zinc-950">{detail.name}</h2>
                   <p className="mt-2 text-xs text-zinc-500">
-                    Submitted by {detail.treasurerName} · {formatDate(detail.createdAt)}
+                    Diajukan oleh {detail.treasurerName} · {formatDate(detail.createdAt)}
                   </p>
                 </div>
                 <StatusBadge status={detail.status} />
@@ -134,7 +134,7 @@ export default function ApprovalDecisionPage() {
 
               <div className="grid grid-cols-[minmax(0,1fr)_72px_150px] gap-3 px-1 pb-2 text-xs text-zinc-500">
                 <span>Item</span>
-                <span>Qty</span>
+                <span>Jumlah</span>
                 <span className="text-right">Subtotal</span>
               </div>
               <div className="divide-y divide-zinc-100">
@@ -148,7 +148,7 @@ export default function ApprovalDecisionPage() {
               </div>
 
               <div className="mt-5 flex items-center justify-between border-t border-zinc-200 pt-4 text-sm">
-                <span className="text-zinc-500">Total requested</span>
+                <span className="text-zinc-500">Total diajukan</span>
                 <Money value={detail.totalRequested} className="text-[15px] font-semibold text-zinc-950" />
               </div>
 
@@ -156,8 +156,8 @@ export default function ApprovalDecisionPage() {
 
               {canAct && detail.status === "SUBMITTED" ? (
                 <>
-                  <Field label="Note for requester">
-                    <TextArea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Write a reason when rejecting or requesting a revision…" />
+                  <Field label="Catatan untuk pemohon">
+                    <TextArea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Tulis alasan saat menolak atau minta revisi…" />
                   </Field>
                   <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
                     <Button
@@ -167,7 +167,7 @@ export default function ApprovalDecisionPage() {
                       disabled={decide.isPending}
                       onClick={() => handleDecision("REJECTED")}
                     >
-                      Reject
+                      Tolak
                     </Button>
                     <Button
                       type="button"
@@ -176,7 +176,7 @@ export default function ApprovalDecisionPage() {
                       disabled={decide.isPending}
                       onClick={() => handleDecision("REVISION")}
                     >
-                      Request revision
+                      Minta revisi
                     </Button>
                     <Button
                       type="button"
@@ -184,17 +184,17 @@ export default function ApprovalDecisionPage() {
                       disabled={decide.isPending}
                       onClick={() => handleDecision("APPROVED")}
                     >
-                      Approve
+                      Setujui
                     </Button>
                   </div>
                 </>
               ) : (
                 <div className="rounded-lg bg-zinc-50 p-4 text-sm text-zinc-600">
-                  <SoftBadge tone="warning">{canAct ? "Already decided" : "No access"}</SoftBadge>
+                  <SoftBadge tone="warning">{canAct ? "Sudah diputuskan" : "Tidak punya akses"}</SoftBadge>
                   <p className="mt-2">
                     {canAct
-                      ? "This request is no longer awaiting a decision."
-                      : "Only Admin, Super Admin, Head Of School, or Director can decide requests."}
+                      ? "Pengajuan ini sudah tidak menunggu keputusan."
+                      : "Hanya Admin, Super Admin, Kepala Sekolah, atau Direktur yang bisa memutuskan pengajuan."}
                   </p>
                 </div>
               )}

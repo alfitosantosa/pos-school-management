@@ -83,9 +83,9 @@ export default function LpjPage() {
   const handleSave = async (submit: boolean) => {
     if (!detail || locked) return;
     const change = parseRupiahInput(changeInput);
-    if (change < 0) return toast.error("Invalid change amount");
+    if (change < 0) return toast.error("Nominal kembalian tidak valid");
     if (outstandingChange > 0 && change > 0 && !proof) {
-      return toast.error("Proof of change deposit is required");
+      return toast.error("Bukti setor kembalian wajib diunggah");
     }
 
     try {
@@ -107,10 +107,10 @@ export default function LpjPage() {
         note: note.trim() || undefined,
         submit,
       });
-      toast.success(submit ? "LPJ submitted successfully" : "LPJ draft saved");
+      toast.success(submit ? "LPJ berhasil diajukan" : "Draf LPJ disimpan");
       router.push(submit ? `/dashboard/expense/verifications/${id}` : `/dashboard/expense/lpj/${id}`);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to save LPJ");
+      toast.error(error instanceof Error ? error.message : "Gagal menyimpan LPJ");
     }
   };
 
@@ -119,10 +119,10 @@ export default function LpjPage() {
   if (!canAct) {
     return (
       <div className="space-y-6">
-        <PageHeader title="LPJ & change" description="Fund, receipt, and change summaries are compiled automatically. Submit once for verification." />
+        <PageHeader title="LPJ & kembalian" description="Ringkasan dana, bon, dan kembalian disusun otomatis. Kirim sekali untuk verifikasi." />
         <Card className="p-8 text-center">
-          <SoftBadge tone="warning">No access</SoftBadge>
-          <p className="mt-3 text-sm text-zinc-600">Only the Treasurer can prepare and submit LPJs.</p>
+          <SoftBadge tone="warning">Tidak punya akses</SoftBadge>
+          <p className="mt-3 text-sm text-zinc-600">Hanya Bendahara yang bisa menyusun dan mengajukan LPJ.</p>
         </Card>
       </div>
     );
@@ -131,12 +131,12 @@ export default function LpjPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="LPJ & change"
-        description="Fund, receipt, and change summaries are compiled automatically. Submit once for verification."
+        title="LPJ & kembalian"
+        description="Ringkasan dana, bon, dan kembalian disusun otomatis. Kirim sekali untuk verifikasi."
         actions={
           detail ? (
             <Button variant="outline" onClick={() => exportLpjToPdf(detail)}>
-              <FileText className="h-4 w-4" /> Download PDF
+              <FileText className="h-4 w-4" /> Unduh PDF
             </Button>
           ) : null
         }
@@ -144,7 +144,7 @@ export default function LpjPage() {
 
       {detail?.lpj?.status === "REVISION" && detail.lpj.note ? (
         <div className="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">
-          <p className="font-medium">Verifier note</p>
+          <p className="font-medium">Catatan verifikator</p>
           <p className="mt-1">{detail.lpj.note}</p>
         </div>
       ) : null}
@@ -152,26 +152,26 @@ export default function LpjPage() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
           <Card className="p-6">
-            <CardTitle>Usage summary</CardTitle>
+            <CardTitle>Ringkasan pemakaian</CardTitle>
             <div className="mt-4">
-              <DataRow label="Disbursed funds" value={<Money value={disbursed} />} />
-              <DataRow label="Total receipts" value={<Money value={receiptsTotal} />} />
+              <DataRow label="Dana dicairkan" value={<Money value={disbursed} />} />
+              <DataRow label="Total bon" value={<Money value={receiptsTotal} />} />
               <div className="my-1 h-px bg-zinc-200" />
-              <DataRow label="Change" value={<Money value={computedChange} className="text-[15px] font-semibold" />} />
+              <DataRow label="Kembalian" value={<Money value={computedChange} className="text-[15px] font-semibold" />} />
             </div>
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <Field label="Change deposited">
+              <Field label="Kembalian disetor">
                 <RupiahInput value={changeInput} onChange={setChangeInput} placeholder="Rp 0" disabled={locked} />
               </Field>
-              <Field label="Method">
-                <TextInput value={method} onChange={(e) => setMethod(e.target.value)} placeholder="Transfer to foundation cash account" disabled={locked} />
+              <Field label="Cara">
+                <TextInput value={method} onChange={(e) => setMethod(e.target.value)} placeholder="Transfer ke kas yayasan" disabled={locked} />
               </Field>
             </div>
             <div className="mt-4">
               <UploadField
-                label="Upload change proof"
-                hint="JPG, PNG, or PDF · max 10 MB · required if there is change"
+                label="Unggah bukti kembalian"
+                hint="JPG, PNG, atau PDF · maks 10 MB · wajib jika ada kembalian"
                 kind="RETURN"
                 required
                 value={proof}
@@ -181,41 +181,41 @@ export default function LpjPage() {
           </Card>
 
           <Card className="p-6">
-            <CardTitle>LPJ documents</CardTitle>
+            <CardTitle>Dokumen LPJ</CardTitle>
             <div className="mt-4 divide-y divide-zinc-100">
               <div className="flex items-center gap-3 py-3">
                 <span className="flex h-8 w-8 items-center justify-center rounded-md bg-zinc-100 text-zinc-500">
                   <FileText className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm text-zinc-900">Receipt summary</p>
+                  <p className="text-sm text-zinc-900">Rekap bon</p>
                   <p className="text-xs text-zinc-500">
-                    {receipts.length} receipts, total {formatRupiah(receiptsTotal)}
+                    {receipts.length} bon, total {formatRupiah(receiptsTotal)}
                   </p>
                 </div>
-                <SoftBadge tone={receiptsComplete ? "success" : "warning"}>{receiptsComplete ? "Complete" : "Missing"}</SoftBadge>
+                <SoftBadge tone={receiptsComplete ? "success" : "warning"}>{receiptsComplete ? "Lengkap" : "Kurang"}</SoftBadge>
               </div>
               <div className="flex items-center gap-3 py-3">
                 <span className="flex h-8 w-8 items-center justify-center rounded-md bg-zinc-100 text-zinc-500">
                   <FileText className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm text-zinc-900">Change transfer proof</p>
+                  <p className="text-sm text-zinc-900">Bukti transfer kembalian</p>
                   <p className="text-xs text-zinc-500">
-                    {returnFiles.length ? returnFiles[0].fileName : "No proof uploaded yet"}
+                    {returnFiles.length ? returnFiles[0].fileName : "Belum ada bukti yang diunggah"}
                   </p>
                 </div>
-                <SoftBadge tone={returnFiles.length ? "success" : "warning"}>{returnFiles.length ? "Complete" : "Missing"}</SoftBadge>
+                <SoftBadge tone={returnFiles.length ? "success" : "warning"}>{returnFiles.length ? "Lengkap" : "Kurang"}</SoftBadge>
               </div>
               <div className="flex items-center gap-3 py-3">
                 <span className="flex h-8 w-8 items-center justify-center rounded-md bg-zinc-100 text-zinc-500">
                   <FileText className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm text-zinc-900">Receipt attachments</p>
-                  <p className="text-xs text-zinc-500">{receiptFiles.length} receipt files</p>
+                  <p className="text-sm text-zinc-900">Lampiran bon</p>
+                  <p className="text-xs text-zinc-500">{receiptFiles.length} file bon</p>
                 </div>
-                <SoftBadge tone={receiptFiles.length ? "success" : "warning"}>{receiptFiles.length ? "Complete" : "Missing"}</SoftBadge>
+                <SoftBadge tone={receiptFiles.length ? "success" : "warning"}>{receiptFiles.length ? "Lengkap" : "Kurang"}</SoftBadge>
               </div>
             </div>
           </Card>
@@ -223,30 +223,30 @@ export default function LpjPage() {
 
         <div>
           <Card className="sticky top-20 p-6">
-            <CardTitle>Final status</CardTitle>
+            <CardTitle>Status akhir</CardTitle>
             <div className="mt-4 flex items-center justify-between text-sm">
               <span className="text-zinc-500">Status</span>
               <LpjBadge status={detail?.lpj?.status ?? null} />
             </div>
             <p className="mt-3 text-sm leading-relaxed text-zinc-500">
               {detail?.status === "COMPLETED"
-                ? "The request is completed and closed."
+                ? "Pengajuan sudah selesai dan ditutup."
                 : detail?.status === "LPJ_SUBMITTED"
-                  ? "LPJ is awaiting verification by Admin Treasurer."
+                  ? "LPJ menunggu verifikasi dari Bendahara Admin."
                   : detail?.status === "LPJ_REVISION"
-                    ? "LPJ was returned. Fix it and submit again."
-                    : "Once submitted, the LPJ enters the Admin Treasurer verification queue."}
+                    ? "LPJ dikembalikan. Perbaiki lalu ajukan lagi."
+                    : "Setelah diajukan, LPJ masuk antrean verifikasi Bendahara Admin."}
             </p>
 
             <div className="my-4 h-px bg-zinc-200" />
 
             <div className="space-y-3">
-              <Field label="Note">
+              <Field label="Catatan">
                 <TextArea
                   className="min-h-[64px]"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  placeholder="Note for the verifier…"
+                  placeholder="Catatan untuk verifikator…"
                   disabled={locked}
                 />
               </Field>
@@ -257,7 +257,7 @@ export default function LpjPage() {
                 disabled={locked || addSettlement.isPending}
                 onClick={() => handleSave(true)}
               >
-                Submit LPJ
+                Ajukan LPJ
               </Button>
               <Button
                 type="button"
@@ -266,12 +266,12 @@ export default function LpjPage() {
                 disabled={locked || saveLpj.isPending || addSettlement.isPending}
                 onClick={() => handleSave(false)}
               >
-                Save draft
+                Simpan draf
               </Button>
             </div>
 
             <div className="my-4 h-px bg-zinc-200" />
-            <p className="mb-2 text-xs font-medium text-zinc-900">LPJ checklist</p>
+            <p className="mb-2 text-xs font-medium text-zinc-900">Ceklis LPJ</p>
             <div className="space-y-0.5">
               {EXPENSE_CHECKLIST.map((item) => (
                 <CheckRow key={item} checked={!!checks[item]} onChange={(checked) => setChecks((prev) => ({ ...prev, [item]: checked }))}>

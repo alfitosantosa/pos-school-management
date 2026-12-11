@@ -6,11 +6,11 @@ import { EXPENSE_PAGE_ROLES } from "@/lib/expense/constants";
 export default function DisbursementsPage() {
   return (
     <ExpenseList
-      title="Disbursements"
-      description="Approved requests ready for disbursement and monitoring."
+      title="Pencairan"
+      description="Pengajuan disetujui yang siap dicairkan dan dipantau."
       statuses="APPROVED,DISBURSED,IN_USE"
       basePath="/dashboard/expense/disbursements"
-      emptyText="No requests ready for disbursement"
+      emptyText="Belum ada pengajuan yang siap dicairkan"
       roles={EXPENSE_PAGE_ROLES.pencairan}
     />
   );

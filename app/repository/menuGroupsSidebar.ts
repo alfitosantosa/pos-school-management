@@ -107,10 +107,10 @@ export const menuGroups: Record<string, MenuGroup[]> = {
     },
 
     {
-      title: "Expenses",
+      title: "Pengeluaran",
       items: [
         {
-          title: "Expense",
+          title: "Pengeluaran",
           url: "/dashboard/expense",
           icon: "payment",
         },
@@ -202,10 +202,10 @@ export const menuGroups: Record<string, MenuGroup[]> = {
     },
 
     {
-      title: "Expenses",
+      title: "Pengeluaran",
       items: [
         {
-          title: "Expense",
+          title: "Pengeluaran",
           url: "/dashboard/expense",
           icon: "payment",
         },
@@ -420,10 +420,10 @@ export const menuGroups: Record<string, MenuGroup[]> = {
     },
 
     {
-      title: "Expenses",
+      title: "Pengeluaran",
       items: [
         {
-          title: "Expense",
+          title: "Pengeluaran",
           url: "/dashboard/expense",
           icon: "payment",
         },
@@ -634,10 +634,10 @@ export const menuGroups: Record<string, MenuGroup[]> = {
     },
 
     {
-      title: "Expenses",
+      title: "Pengeluaran",
       items: [
         {
-          title: "Expense",
+          title: "Pengeluaran",
           url: "/dashboard/expense",
           icon: "payment",
         },

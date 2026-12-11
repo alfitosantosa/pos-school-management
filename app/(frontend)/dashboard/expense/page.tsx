@@ -20,36 +20,36 @@ export default function ExpenseDashboardPage() {
   const { data: verifications } = useExpenseRequests({ status: "LPJ_SUBMITTED", limit: 5 });
 
   const stats = [
-    { label: "Submitted", value: summary?.totalRequested, hint: "Total requested amount" },
-    { label: "Disbursed", value: summary?.totalDisbursed, hint: "Funds transferred" },
-    { label: "Used", value: summary?.totalReceipts, hint: "Expenses recorded with receipts" },
-    { label: "Unaccounted", value: summary?.totalUnaccounted, hint: "Remaining funds in progress" },
+    { label: "Diajukan", value: summary?.totalRequested, hint: "Total dana yang diajukan" },
+    { label: "Dicairkan", value: summary?.totalDisbursed, hint: "Dana yang sudah ditransfer" },
+    { label: "Terpakai", value: summary?.totalReceipts, hint: "Pengeluaran yang tercatat dengan bon" },
+    { label: "Belum dipertanggungjawabkan", value: summary?.totalUnaccounted, hint: "Sisa dana yang masih berjalan" },
   ];
 
   const counters = [
-    { label: "LPJ overdue", value: summary?.overdueLpj ?? 0, icon: AlertTriangle, href: "/dashboard/expense/lpj" },
-    { label: "Pending approval", value: summary?.pendingApprovals ?? 0, icon: ShieldCheck, href: "/dashboard/expense/approvals" },
-    { label: "Needs verification", value: summary?.needsVerification ?? 0, icon: FileClock, href: "/dashboard/expense/verifications" },
+    { label: "LPJ terlambat", value: summary?.overdueLpj ?? 0, icon: AlertTriangle, href: "/dashboard/expense/lpj" },
+    { label: "Menunggu persetujuan", value: summary?.pendingApprovals ?? 0, icon: ShieldCheck, href: "/dashboard/expense/approvals" },
+    { label: "Menunggu verifikasi", value: summary?.needsVerification ?? 0, icon: FileClock, href: "/dashboard/expense/verifications" },
   ];
 
   const actions = [
-    ...(pending?.data ?? []).map((row) => ({ ...row, href: `/dashboard/expense/approvals/${row.id}`, kind: "Approval" })),
-    ...(verifications?.data ?? []).map((row) => ({ ...row, href: `/dashboard/expense/verifications/${row.id}`, kind: "LPJ verification" })),
+    ...(pending?.data ?? []).map((row) => ({ ...row, href: `/dashboard/expense/approvals/${row.id}`, kind: "Persetujuan" })),
+    ...(verifications?.data ?? []).map((row) => ({ ...row, href: `/dashboard/expense/verifications/${row.id}`, kind: "Verifikasi LPJ" })),
   ];
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Dashboard"
-        description="Summary of in-progress funds, approvals, and accountability in one view."
+        title="Beranda"
+        description="Ringkasan dana berjalan, persetujuan, dan pertanggungjawaban dalam satu tampilan."
         actions={
           <>
             <Button variant="outline" onClick={() => router.push("/dashboard/expense/requests")}>
-              All requests
+              Semua pengajuan
             </Button>
             {canCreate ? (
               <Button onClick={() => router.push("/dashboard/expense/requests/new")}>
-                <Plus className="h-4 w-4" /> New request
+                <Plus className="h-4 w-4" /> Pengajuan baru
               </Button>
             ) : null}
           </>
@@ -93,7 +93,7 @@ export default function ExpenseDashboardPage() {
 
       <Card>
         <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4">
-          <CardTitle>Needs action</CardTitle>
+          <CardTitle>Perlu tindakan</CardTitle>
           <span className="flex items-center gap-1.5 text-[12px] text-zinc-500">
             <ClipboardCheck className="h-3.5 w-3.5" />
             {actions.length} item
@@ -101,7 +101,7 @@ export default function ExpenseDashboardPage() {
         </div>
         {actions.length === 0 ? (
           <div className="p-5">
-            <SectionEmpty title="No pending actions" description="All requests and LPJs have been processed." />
+            <SectionEmpty title="Tidak ada tindakan" description="Semua pengajuan dan LPJ sudah diproses." />
           </div>
         ) : (
           <ul className="divide-y divide-zinc-100">

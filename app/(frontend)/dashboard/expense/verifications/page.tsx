@@ -6,11 +6,11 @@ import { EXPENSE_PAGE_ROLES } from "@/lib/expense/constants";
 export default function ExpenseVerificationsPage() {
   return (
     <ExpenseList
-      title="Verifications"
-      description="Review submitted LPJs before marking them complete."
+      title="Verifikasi"
+      description="Tinjau LPJ yang diajukan sebelum ditandai selesai."
       statuses="LPJ_SUBMITTED"
       basePath="/dashboard/expense/verifications"
-      emptyText="No LPJs awaiting verification"
+      emptyText="Tidak ada LPJ yang menunggu verifikasi"
       roles={EXPENSE_PAGE_ROLES.verifikasi}
     />
   );

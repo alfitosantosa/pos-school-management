@@ -1,17 +1,17 @@
 import type { ExpenseStatus, LpjStatus, ReceiptStatus } from "@/app/(types)/types/expense-types";
 
 export const EXPENSE_STATUS_LABEL: Record<ExpenseStatus, string> = {
-  DRAFT: "Draft",
-  SUBMITTED: "Pending",
-  NEED_REVISION: "Needs revision",
-  APPROVED: "Approved",
-  REJECTED: "Rejected",
-  DISBURSED: "Disbursed funds",
-  IN_USE: "In use",
-  LPJ_SUBMITTED: "LPJ submitted",
-  LPJ_REVISION: "LPJ revision",
-  COMPLETED: "Completed",
-  CANCELLED: "Cancelled",
+  DRAFT: "Draf",
+  SUBMITTED: "Menunggu",
+  NEED_REVISION: "Perlu revisi",
+  APPROVED: "Disetujui",
+  REJECTED: "Ditolak",
+  DISBURSED: "Dana dicairkan",
+  IN_USE: "Sedang dipakai",
+  LPJ_SUBMITTED: "LPJ diajukan",
+  LPJ_REVISION: "Revisi LPJ",
+  COMPLETED: "Selesai",
+  CANCELLED: "Dibatalkan",
 };
 
 export const EXPENSE_STATUS_STYLE: Record<ExpenseStatus, string> = {
@@ -29,16 +29,16 @@ export const EXPENSE_STATUS_STYLE: Record<ExpenseStatus, string> = {
 };
 
 export const LPJ_STATUS_LABEL: Record<LpjStatus, string> = {
-  DRAFT: "Draft",
-  SUBMITTED: "Pending verification",
-  REVISION: "Needs revision",
-  APPROVED: "Approved",
+  DRAFT: "Draf",
+  SUBMITTED: "Menunggu verifikasi",
+  REVISION: "Perlu revisi",
+  APPROVED: "Disetujui",
 };
 
 export const RECEIPT_STATUS_LABEL: Record<ReceiptStatus, string> = {
-  PENDING: "Pending",
-  VALID: "Validated",
-  NEED_FIX: "Needs fix",
+  PENDING: "Menunggu",
+  VALID: "Valid",
+  NEED_FIX: "Perlu diperbaiki",
 };
 
 export const RECEIPT_STATUS_STYLE: Record<ReceiptStatus, string> = {
@@ -48,13 +48,25 @@ export const RECEIPT_STATUS_STYLE: Record<ReceiptStatus, string> = {
 };
 
 export const EXPENSE_CHECKLIST = [
-  "Total receipts equal the disbursed funds",
-  "Every receipt has a note",
-  "Change has been deposited and proven",
-  "No expenses outside the request purpose",
+  "Total bon sama dengan dana yang dicairkan",
+  "Setiap bon punya nota",
+  "Sisa dana sudah disetor dan buktinya ada",
+  "Tidak ada pengeluaran di luar tujuan pengajuan",
 ] as const;
 
 export const EXPENSE_CATEGORIES = ["Operations", "Maintenance", "Office Supplies", "Events", "Transport", "Other"] as const;
+
+/** Display labels for the default (stored) category values. Custom values fall back to the raw value. */
+const EXPENSE_CATEGORY_LABEL: Record<string, string> = {
+  Operations: "Operasional",
+  Maintenance: "Perawatan",
+  "Office Supplies": "Alat tulis kantor",
+  Events: "Acara",
+  Transport: "Transportasi",
+  Other: "Lainnya",
+};
+
+export const categoryLabel = (value: string) => EXPENSE_CATEGORY_LABEL[value] ?? value;
 
 export const EXPENSE_UNITS = ["SDIT Rahmaniyah", "SMPIT Rahmaniyah", "SMAIT Rahmaniyah", "Yayasan"] as const;
 

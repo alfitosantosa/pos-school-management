@@ -66,12 +66,12 @@ export default function DisbursementsPage() {
 
   const handleRecord = async () => {
     if (!editable || !detail) return;
-    if (!bank.trim() || !accountName.trim() || !accountNumber.trim()) return toast.error("Complete the transfer details");
-    if (!transferDate) return toast.error("Transfer date is required");
+    if (!bank.trim() || !accountName.trim() || !accountNumber.trim()) return toast.error("Lengkapi data transfer");
+    if (!transferDate) return toast.error("Tanggal transfer wajib diisi");
     const nominal = parseRupiahInput(amount);
-    if (nominal <= 0) return toast.error("Disbursement amount must be greater than 0");
-    if (nominal > remaining) return toast.error("Disbursement amount exceeds the approved remaining balance");
-    if (!attachment) return toast.error("Transfer proof is required");
+    if (nominal <= 0) return toast.error("Nominal pencairan harus lebih dari 0");
+    if (nominal > remaining) return toast.error("Nominal pencairan melebihi sisa yang disetujui");
+    if (!attachment) return toast.error("Bukti transfer wajib diunggah");
 
     try {
       await record.mutateAsync({
@@ -83,10 +83,10 @@ export default function DisbursementsPage() {
         accountNumber: accountNumber.trim(),
         attachment,
       });
-      toast.success("Disbursement recorded successfully");
+      toast.success("Pencairan berhasil dicatat");
       router.push(`/dashboard/expense/receipts/${id}`);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to record disbursement");
+      toast.error(error instanceof Error ? error.message : "Gagal mencatat pencairan");
     }
   };
 
@@ -95,10 +95,10 @@ export default function DisbursementsPage() {
   if (!canAct) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Fund disbursement" description="Record the transfer once, proof is saved, remaining funds are calculated automatically." />
+        <PageHeader title="Pencairan dana" description="Catat transfer sekali, bukti tersimpan, sisa dana dihitung otomatis." />
         <Card className="p-8 text-center">
-          <SoftBadge tone="warning">No access</SoftBadge>
-          <p className="mt-3 text-sm text-zinc-600">Only Admin Treasurer or Director can record fund disbursements.</p>
+          <SoftBadge tone="warning">Tidak punya akses</SoftBadge>
+          <p className="mt-3 text-sm text-zinc-600">Hanya Bendahara Admin atau Direktur yang bisa mencatat pencairan dana.</p>
         </Card>
       </div>
     );
@@ -106,49 +106,49 @@ export default function DisbursementsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Fund disbursement" description="Record the transfer once, proof is saved, remaining funds are calculated automatically." />
+      <PageHeader title="Pencairan dana" description="Catat transfer sekali, bukti tersimpan, sisa dana dihitung otomatis." />
 
       {detail && detail.status !== "APPROVED" ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800">
-          Request status <StatusBadge status={detail.status} /> — disbursement can only be recorded after approval.
+          Status pengajuan <StatusBadge status={detail.status} /> — pencairan hanya bisa dicatat setelah disetujui.
         </div>
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Card className="p-6">
           {isLoading || !detail ? (
-            <p className="py-10 text-center text-sm text-zinc-500">{isLoading ? "Loading request…" : "Request not found."}</p>
+            <p className="py-10 text-center text-sm text-zinc-500">{isLoading ? "Memuat pengajuan…" : "Pengajuan tidak ditemukan."}</p>
           ) : (
             <>
-              <CardTitle>Transfer destination</CardTitle>
+              <CardTitle>Tujuan transfer</CardTitle>
               <div className="mt-5 space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Bank">
                     <TextInput value={bank} disabled={!editable} onChange={(e) => setBank(e.target.value)} placeholder="Bank Syariah Indonesia" />
                   </Field>
-                  <Field label="Account name">
+                  <Field label="Nama rekening">
                     <TextInput value={accountName} disabled={!editable} onChange={(e) => setAccountName(e.target.value)} placeholder="Yayasan Rahmaniyah" />
                   </Field>
                 </div>
-                <Field label="Account number">
+                <Field label="Nomor rekening">
                   <TextInput value={accountNumber} disabled={!editable} onChange={(e) => setAccountNumber(e.target.value)} placeholder="7 1234 5678 9" />
                 </Field>
               </div>
 
               <div className="my-6 h-px bg-zinc-200" />
-              <CardTitle>Disbursement details</CardTitle>
+              <CardTitle>Detail pencairan</CardTitle>
               <div className="mt-5 space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Transfer date">
+                  <Field label="Tanggal transfer">
                     <TextInput type="date" value={transferDate} disabled={!editable} onChange={(e) => setTransferDate(e.target.value)} />
                   </Field>
-                  <Field label="Amount">
+                  <Field label="Nominal">
                     <RupiahInput value={amount} onChange={setAmount} placeholder="Rp 0" disabled={!editable} />
                   </Field>
                 </div>
                 <UploadField
-                  label="Transfer proof"
-                  hint="JPG, PNG, or PDF · max 10 MB · required"
+                  label="Bukti transfer"
+                  hint="JPG, PNG, atau PDF · maks 10 MB · wajib"
                   kind="TRANSFER"
                   required
                   value={attachment}
@@ -161,12 +161,12 @@ export default function DisbursementsPage() {
 
         <div>
           <Card className="sticky top-20 p-6">
-            <CardTitle>Summary</CardTitle>
+            <CardTitle>Ringkasan</CardTitle>
             <div className="mt-5">
-              <DataRow label="Approved" value={<Money value={approved} />} />
-              <DataRow label="Already disbursed" value={<Money value={disbursed} />} />
+              <DataRow label="Disetujui" value={<Money value={approved} />} />
+              <DataRow label="Sudah dicairkan" value={<Money value={disbursed} />} />
               <div className="my-2 h-px bg-zinc-200" />
-              <DataRow label="Remaining" value={<Money value={remaining} className="text-[18px] font-semibold" />} />
+              <DataRow label="Sisa" value={<Money value={remaining} className="text-[18px] font-semibold" />} />
               <div className="mt-3 flex items-center justify-between text-sm">
                 <span className="text-zinc-500">Status</span>
                 {detail ? <StatusBadge status={detail.status} /> : <SoftBadge>—</SoftBadge>}
@@ -174,7 +174,7 @@ export default function DisbursementsPage() {
             </div>
             <div className="my-5 h-px bg-zinc-200" />
             <Button type="button" className="h-10 w-full" loading={record.isPending} disabled={!editable} onClick={handleRecord}>
-              {editable ? "Record disbursement" : "Cannot be disbursed"}
+              {editable ? "Catat pencairan" : "Tidak bisa dicairkan"}
             </Button>
           </Card>
         </div>

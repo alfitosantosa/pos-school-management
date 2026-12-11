@@ -166,9 +166,9 @@ export function UploadField({
     try {
       const uploaded = await uploadExpenseFile(file);
       onChange({ kind, key: uploaded.key, fileName: uploaded.fileName, mimeType: uploaded.mimeType, size: uploaded.size });
-      toast.success("File uploaded");
+      toast.success("File diunggah");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to upload file");
+      toast.error(error instanceof Error ? error.message : "Gagal mengunggah file");
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -179,12 +179,12 @@ export function UploadField({
     <div>
       <div className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50 px-5 py-6 text-center">
         <p className="text-[13px] font-medium text-zinc-900">{label}</p>
-        <p className="mt-1 text-xs text-zinc-500">{hint ?? "JPG, PNG, or PDF · max 10 MB"}</p>
+        <p className="mt-1 text-xs text-zinc-500">{hint ?? "JPG, PNG, atau PDF · maks 10 MB"}</p>
         <input ref={inputRef} type="file" accept="image/jpeg,image/png,application/pdf" className="hidden" onChange={(e) => handleFile(e.target.files?.[0])} />
         <Button type="button" variant="outline" className="mt-3 h-8 text-xs" onClick={() => inputRef.current?.click()} loading={busy}>
-          <Upload className="h-3.5 w-3.5" /> {value ? "Replace file" : "Choose file"}
+          <Upload className="h-3.5 w-3.5" /> {value ? "Ganti file" : "Pilih file"}
         </Button>
-        {required && !value ? <p className="mt-2 text-xs text-amber-700">Upload required</p> : null}
+        {required && !value ? <p className="mt-2 text-xs text-amber-700">Wajib diunggah</p> : null}
       </div>
       {value ? <FileRow name={value.fileName} size={value.size} mimeType={value.mimeType} uploaded onRemove={() => onChange(null)} /> : null}
     </div>
@@ -233,10 +233,10 @@ export function FileRow({
           {ext}
         </p>
       </div>
-      {badge ?? (uploaded ? <SoftBadge tone="success">Uploaded</SoftBadge> : null)}
+      {badge ?? (uploaded ? <SoftBadge tone="success">Terunggah</SoftBadge> : null)}
       {onRemove ? (
         <button type="button" onClick={onRemove} className="text-xs text-zinc-500 hover:text-zinc-900">
-          Remove
+          Hapus
         </button>
       ) : null}
     </div>
@@ -244,11 +244,11 @@ export function FileRow({
 }
 
 export function AttachmentList({ attachments }: { attachments: ExpenseAttachment[] }) {
-  if (!attachments.length) return <p className="text-sm text-zinc-500">No attachments.</p>;
+  if (!attachments.length) return <p className="text-sm text-zinc-500">Belum ada lampiran.</p>;
   return (
     <div className="space-y-2">
       {attachments.map((file) => (
-        <FileRow key={file.id} name={file.fileName} size={file.size} mimeType={file.mimeType} url={file.url} badge={<SoftBadge tone="success">Uploaded</SoftBadge>} />
+        <FileRow key={file.id} name={file.fileName} size={file.size} mimeType={file.mimeType} url={file.url} badge={<SoftBadge tone="success">Terunggah</SoftBadge>} />
       ))}
     </div>
   );

@@ -17,7 +17,7 @@ import {
   TextInput,
   UploadField,
 } from "@/components/expense/ui";
-import { EXPENSE_CATEGORIES, EXPENSE_UNITS } from "@/lib/expense/constants";
+import { EXPENSE_CATEGORIES, EXPENSE_UNITS, categoryLabel } from "@/lib/expense/constants";
 import { formatRupiah, parseRupiahInput } from "@/lib/expense/money";
 import { useSession } from "@/lib/authClients";
 import { Plus, Trash2 } from "lucide-react";
@@ -86,16 +86,16 @@ export default function NewRequestPage() {
   const removeItem = (key: number) => setItems((rows) => rows.filter((row) => row.key !== key));
 
   const handleCreate = async (submit: boolean) => {
-    if (!name.trim()) return toast.error("Activity name is required");
-    if (!category) return toast.error("Select a request category");
-    if (!unit) return toast.error("Select a unit / school");
-    if (!neededDate) return toast.error("Needed date is required");
+    if (!name.trim()) return toast.error("Nama kegiatan wajib diisi");
+    if (!category) return toast.error("Pilih kategori pengajuan");
+    if (!unit) return toast.error("Pilih unit / sekolah");
+    if (!neededDate) return toast.error("Tanggal dibutuhkan wajib diisi");
     const rows = items
       .map((item) => ({ name: item.name.trim(), qty: Number(item.qty || 0), unitPrice: parseRupiahInput(item.price) }))
       .filter((item) => item.name || item.unitPrice > 0);
-    if (!rows.length) return toast.error("Add at least one item");
+    if (!rows.length) return toast.error("Tambahkan minimal satu item");
     if (rows.some((item) => !item.name || item.qty <= 0 || item.unitPrice <= 0)) {
-      return toast.error("Complete the name, quantity, and unit price for each item");
+      return toast.error("Lengkapi nama, jumlah, dan harga satuan setiap item");
     }
 
     try {
@@ -109,10 +109,10 @@ export default function NewRequestPage() {
         attachments: attachment ? [attachment] : undefined,
         submit,
       });
-      toast.success(submit ? "Request submitted successfully" : "Request draft saved");
+      toast.success(submit ? "Pengajuan berhasil dikirim" : "Draf pengajuan disimpan");
       router.push(`/dashboard/expense/requests/${result.id}`);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to save request");
+      toast.error(error instanceof Error ? error.message : "Gagal menyimpan pengajuan");
     }
   };
 
@@ -121,10 +121,10 @@ export default function NewRequestPage() {
   if (!canAct) {
     return (
       <div className="space-y-6">
-        <PageHeader title="New request" description="Create a fund request for a unit or foundation activity." />
+        <PageHeader title="Pengajuan baru" description="Buat pengajuan dana untuk kegiatan unit atau yayasan." />
         <Card className="p-8 text-center">
-          <SoftBadge tone="warning">No access</SoftBadge>
-          <p className="mt-3 text-sm text-zinc-600">Only the Treasurer can create fund requests.</p>
+          <SoftBadge tone="warning">Tidak punya akses</SoftBadge>
+          <p className="mt-3 text-sm text-zinc-600">Hanya Bendahara yang bisa membuat pengajuan dana.</p>
         </Card>
       </div>
     );
@@ -132,34 +132,34 @@ export default function NewRequestPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="New request" description="Fill in brief details, attach proof, and submit. One page, no extra steps." />
+      <PageHeader title="Pengajuan baru" description="Isi data singkat, lampirkan bukti, lalu kirim. Satu halaman, tanpa langkah tambahan." />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Card className="p-6">
-          <CardTitle>Request information</CardTitle>
+          <CardTitle>Informasi pengajuan</CardTitle>
 
           <div className="mt-6 space-y-5">
-            <Field label="Activity name">
-              <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="Example: AC service for the teachers' room" />
+            <Field label="Nama kegiatan">
+              <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="Contoh: servis AC ruang guru" />
             </Field>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Category">
+              <Field label="Kategori">
                 <SelectInput value={category} onChange={(e) => setCategory(e.target.value)}>
-                  <option value="">Select category</option>
+                  <option value="">Pilih kategori</option>
                   {categories.map((value) => (
                     <option key={value} value={value}>
-                      {value}
+                      {categoryLabel(value)}
                     </option>
                   ))}
                 </SelectInput>
               </Field>
-              <Field label="Unit / school" hint={ownUnit ? "Locked to your account unit." : undefined}>
+              <Field label="Unit / sekolah" hint={ownUnit ? "Terkunci ke unit akun Anda." : undefined}>
                 {ownUnit ? (
                   <TextInput value={ownUnit} readOnly disabled />
                 ) : (
                   <SelectInput value={unit} onChange={(e) => setUnit(e.target.value)}>
-                    <option value="">Select unit</option>
+                    <option value="">Pilih unit</option>
                     {EXPENSE_UNITS.map((value) => (
                       <option key={value} value={value}>
                         {value}
@@ -170,45 +170,45 @@ export default function NewRequestPage() {
               </Field>
             </div>
 
-            <Field label="Needed date">
+            <Field label="Tanggal dibutuhkan">
               <TextInput type="date" value={neededDate} onChange={(e) => setNeededDate(e.target.value)} />
             </Field>
 
-            <Field label="Purpose">
-              <TextArea value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder="Why are these funds needed?" />
+            <Field label="Tujuan">
+              <TextArea value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder="Kenapa dana ini dibutuhkan?" />
             </Field>
           </div>
 
           <div className="my-6 h-px bg-zinc-200" />
 
           <div className="flex items-center justify-between">
-            <CardTitle>Line items</CardTitle>
+            <CardTitle>Rincian item</CardTitle>
             <Button type="button" variant="outline" className="h-8 text-xs" onClick={addItem}>
-              <Plus className="h-3.5 w-3.5" /> Add item
+              <Plus className="h-3.5 w-3.5" /> Tambah item
             </Button>
           </div>
 
           <div className="mt-3">
             <div className="grid grid-cols-[minmax(0,1fr)_72px_150px_120px_28px] items-center gap-3 px-1 py-2 text-xs text-zinc-500">
               <span>Item</span>
-              <span>Qty</span>
-              <span>Unit price</span>
+              <span>Jumlah</span>
+              <span>Harga satuan</span>
               <span>Subtotal</span>
               <span />
             </div>
             {items.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-zinc-200 px-4 py-6 text-center text-sm text-zinc-500">No items yet. Add a request item.</p>
+              <p className="rounded-lg border border-dashed border-zinc-200 px-4 py-6 text-center text-sm text-zinc-500">Belum ada item. Tambahkan item pengajuan.</p>
             ) : (
               <div className="divide-y divide-zinc-100">
                 {items.map((item) => {
                   const subtotal = Number(item.qty || 0) * parseRupiahInput(item.price);
                   return (
                     <div key={item.key} className="grid grid-cols-[minmax(0,1fr)_72px_150px_120px_28px] items-center gap-3 py-2">
-                      <TextInput value={item.name} onChange={(e) => updateItem(item.key, { name: e.target.value })} placeholder="Item name" />
+                      <TextInput value={item.name} onChange={(e) => updateItem(item.key, { name: e.target.value })} placeholder="Nama item" />
                       <TextInput type="number" min={1} value={item.qty} onChange={(e) => updateItem(item.key, { qty: e.target.value })} placeholder="1" />
                       <RupiahInput value={item.price} onChange={(value) => updateItem(item.key, { price: value })} placeholder="Rp 0" />
                       <span className="text-sm text-zinc-900 tabular-nums">{formatRupiah(subtotal)}</span>
-                      <button type="button" aria-label="Remove item" onClick={() => removeItem(item.key)} className="text-zinc-400 hover:text-red-600">
+                      <button type="button" aria-label="Hapus item" onClick={() => removeItem(item.key)} className="text-zinc-400 hover:text-red-600">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
@@ -221,8 +221,8 @@ export default function NewRequestPage() {
           <div className="my-6 h-px bg-zinc-200" />
 
           <UploadField
-            label="Attachment"
-            hint="Upload a budget plan or quotation (PDF/JPG, max 10 MB)"
+            label="Lampiran"
+            hint="Unggah rencana anggaran atau penawaran (PDF/JPG, maks 10 MB)"
             kind="SUPPORT"
             value={attachment}
             onChange={setAttachment}
@@ -231,7 +231,7 @@ export default function NewRequestPage() {
 
         <div>
           <Card className="sticky top-20 p-6">
-            <CardTitle>Summary</CardTitle>
+            <CardTitle>Ringkasan</CardTitle>
             <div className="mt-5 space-y-4">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-zinc-500">Total</span>
@@ -239,16 +239,16 @@ export default function NewRequestPage() {
               </div>
               <div className="flex items-center justify-between text-sm">
                 <span className="text-zinc-500">Status</span>
-                <SoftBadge>Draft</SoftBadge>
+                <SoftBadge>Draf</SoftBadge>
               </div>
             </div>
             <div className="my-5 h-px bg-zinc-200" />
             <div className="space-y-3">
               <Button type="button" className="h-10 w-full" loading={create.isPending} onClick={() => handleCreate(true)}>
-                Submit for approval
+                Ajukan persetujuan
               </Button>
               <Button type="button" variant="outline" className="h-10 w-full" disabled={create.isPending} onClick={() => handleCreate(false)}>
-                Save draft
+                Simpan draf
               </Button>
             </div>
           </Card>

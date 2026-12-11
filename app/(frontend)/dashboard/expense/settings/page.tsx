@@ -35,10 +35,10 @@ export default function PengaturanPengeluaranPage() {
   if (!canManage) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Settings" description="Approval threshold, LPJ deadline, and expense categories." />
+        <PageHeader title="Pengaturan" description="Batas persetujuan, tenggat LPJ, dan kategori pengeluaran." />
         <Card className="p-8 text-center">
-          <SoftBadge tone="warning">No access</SoftBadge>
-          <p className="mt-3 text-sm text-zinc-600">Only Admin can change settings.</p>
+          <SoftBadge tone="warning">Tidak punya akses</SoftBadge>
+          <p className="mt-3 text-sm text-zinc-600">Hanya Admin yang bisa mengubah pengaturan.</p>
         </Card>
       </div>
     );
@@ -51,27 +51,27 @@ export default function PengaturanPengeluaranPage() {
       .split(",")
       .map((item) => item.trim())
       .filter(Boolean);
-    if (thresholdValue < 0) return toast.error("Invalid approval threshold");
-    if (!Number.isFinite(days) || days <= 0) return toast.error("LPJ deadline must be more than 0 days");
-    if (!list.length) return toast.error("At least one category is required");
+    if (thresholdValue < 0) return toast.error("Batas persetujuan tidak valid");
+    if (!Number.isFinite(days) || days <= 0) return toast.error("Tenggat LPJ harus lebih dari 0 hari");
+    if (!list.length) return toast.error("Minimal satu kategori diperlukan");
 
     try {
       await update.mutateAsync({ approvalThreshold: thresholdValue, lpjDueDays: days, blockOnOverdueLpj: blockOverdue, categories: list });
-      toast.success("Settings saved");
+      toast.success("Pengaturan disimpan");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to save settings");
+      toast.error(error instanceof Error ? error.message : "Gagal menyimpan pengaturan");
     }
   };
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Settings" description="Approval threshold, LPJ deadline, and expense categories. Applies to all requests." />
+      <PageHeader title="Pengaturan" description="Batas persetujuan, tenggat LPJ, dan kategori pengeluaran. Berlaku untuk semua pengajuan." />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Card className="p-6">
-          <CardTitle>Approvals &amp; LPJ</CardTitle>
+          <CardTitle>Persetujuan &amp; LPJ</CardTitle>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
-            <Field label="Director threshold" hint="Requests above this amount must be decided by the Director.">
+            <Field label="Batas Direktur" hint="Pengajuan di atas nominal ini harus diputuskan Direktur.">
               <TextInput
                 inputMode="numeric"
                 value={threshold}
@@ -80,7 +80,7 @@ export default function PengaturanPengeluaranPage() {
                 onBlur={() => setThreshold(formatRupiah(parseRupiahInput(threshold)))}
               />
             </Field>
-            <Field label="LPJ deadline (days)" hint="Counted from the disbursement date.">
+            <Field label="Tenggat LPJ (hari)" hint="Dihitung dari tanggal pencairan.">
               <TextInput inputMode="numeric" value={dueDays} onChange={(e) => setDueDays(e.target.value)} />
             </Field>
           </div>
@@ -88,45 +88,45 @@ export default function PengaturanPengeluaranPage() {
           <label className="mt-5 flex items-start gap-3 rounded-lg border border-zinc-200 px-4 py-3 text-sm">
             <input type="checkbox" checked={blockOverdue} onChange={(e) => setBlockOverdue(e.target.checked)} className="mt-0.5 h-4 w-4 accent-zinc-900" />
             <span>
-              <span className="block font-medium text-zinc-900">Block new requests when an LPJ is overdue</span>
-              <span className="block text-xs text-zinc-500">The Treasurer cannot create new requests until overdue LPJs are completed.</span>
+              <span className="block font-medium text-zinc-900">Blokir pengajuan baru saat LPJ terlambat</span>
+              <span className="block text-xs text-zinc-500">Bendahara tidak bisa membuat pengajuan baru sampai LPJ yang terlambat selesai.</span>
             </span>
           </label>
 
           <div className="my-5 h-px bg-zinc-200" />
 
-          <CardTitle>Expense categories</CardTitle>
+          <CardTitle>Kategori pengeluaran</CardTitle>
           <div className="mt-4">
-            <Field label="Category list" hint="Separate with commas. These categories appear in the request and receipt forms.">
+            <Field label="Daftar kategori" hint="Pisahkan dengan koma. Kategori ini muncul di formulir pengajuan dan bon.">
               <TextArea value={categories} onChange={(e) => setCategories(e.target.value)} className="min-h-[80px]" />
             </Field>
           </div>
 
           <div className="mt-5 flex justify-end">
             <Button onClick={handleSave} loading={update.isPending}>
-              Save settings
+              Simpan pengaturan
             </Button>
           </div>
         </Card>
 
         <Card className="h-fit p-6">
-          <CardTitle>Summary</CardTitle>
+          <CardTitle>Ringkasan</CardTitle>
           <div className="mt-4 space-y-3 text-sm">
             <div className="flex items-center justify-between">
-              <span className="text-zinc-500">Director threshold</span>
+              <span className="text-zinc-500">Batas Direktur</span>
               <span className="font-medium text-zinc-900">{formatRupiah(parseRupiahInput(threshold))}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-zinc-500">LPJ deadline</span>
-              <span className="font-medium text-zinc-900">{dueDays || 0} days</span>
+              <span className="text-zinc-500">Tenggat LPJ</span>
+              <span className="font-medium text-zinc-900">{dueDays || 0} hari</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-zinc-500">Block overdue LPJ</span>
-              <SoftBadge tone={blockOverdue ? "dark" : "neutral"}>{blockOverdue ? "Enabled" : "Disabled"}</SoftBadge>
+              <span className="text-zinc-500">Blokir LPJ terlambat</span>
+              <SoftBadge tone={blockOverdue ? "dark" : "neutral"}>{blockOverdue ? "Aktif" : "Nonaktif"}</SoftBadge>
             </div>
           </div>
           <p className="mt-5 text-xs leading-relaxed text-zinc-500">
-            Requests above this threshold can only be decided by the Director. Admin Treasurer is sufficient for amounts below it.
+            Pengajuan di atas batas ini hanya bisa diputuskan Direktur. Untuk nominal di bawahnya, Bendahara Admin cukup.
           </p>
         </Card>
       </div>

@@ -1,13 +1,14 @@
 import type { ExpenseReportResult } from "@/app/(types)/types/expense-types";
+import { categoryLabel } from "@/lib/expense/constants";
 import { toast } from "sonner";
 import * as XLSX from "xlsx";
 
 const fmtDate = (value: string | null) =>
-  value ? new Date(value).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" }) : "-";
+  value ? new Date(value).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" }) : "-";
 
 const rangeLabel = (filters: ExpenseReportResult["filters"]) => {
-  if (!filters.from && !filters.to) return "All periods";
-  return `${fmtDate(filters.from)} to ${fmtDate(filters.to)}`;
+  if (!filters.from && !filters.to) return "Semua periode";
+  return `${fmtDate(filters.from)} sampai ${fmtDate(filters.to)}`;
 };
 
 /** FR-33: export the filtered report to Excel. */
@@ -19,7 +20,7 @@ export async function exportExpenseReportToExcel(report: ExpenseReportResult) {
       row.name,
       row.treasurerName,
       row.unit,
-      row.category,
+      categoryLabel(row.category),
       row.requested,
       row.approved,
       row.disbursed,
@@ -31,22 +32,22 @@ export async function exportExpenseReportToExcel(report: ExpenseReportResult) {
     ]);
 
     const header = [
-      ["Expense Report"],
-      [`Period: ${rangeLabel(report.filters)}`],
-      [`Unit: ${report.filters.unit ?? "All units"} · Category: ${report.filters.category ?? "All categories"}`],
-      [`Export Date: ${fmtDate(new Date().toISOString())}`],
+      ["Laporan Pengeluaran"],
+      [`Periode: ${rangeLabel(report.filters)}`],
+      [`Unit: ${report.filters.unit ?? "Semua unit"} · Kategori: ${report.filters.category ?? "Semua kategori"}`],
+      [`Tanggal ekspor: ${fmtDate(new Date().toISOString())}`],
       [],
-      ["No", "Number", "Request name", "Treasurer", "Unit", "Category", "Requested", "Approved", "Disbursed", "Used", "Change", "Remaining", "Status", "Date"],
+      ["No", "Nomor", "Nama pengajuan", "Bendahara", "Unit", "Kategori", "Diajukan", "Disetujui", "Dicairkan", "Terpakai", "Kembalian", "Sisa", "Status", "Tanggal"],
     ];
     const footer = [["", "", "", "", "", "Total", report.summary.requested, report.summary.approved, report.summary.disbursed, report.summary.receipts, report.summary.change, report.summary.remaining]];
 
     const sheet = XLSX.utils.aoa_to_sheet([...header, ...rows, ...footer]);
     sheet["!cols"] = [{ wch: 4 }, { wch: 16 }, { wch: 30 }, { wch: 18 }, { wch: 18 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 18 }];
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, sheet, "Expense Report");
-    XLSX.writeFile(workbook, `Expense-Report-${new Date().toISOString().slice(0, 10)}.xlsx`);
-    toast.success("Report exported to Excel");
+    XLSX.utils.book_append_sheet(workbook, sheet, "Laporan Pengeluaran");
+    XLSX.writeFile(workbook, `Laporan-Pengeluaran-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    toast.success("Laporan diekspor ke Excel");
   } catch (error) {
-    toast.error(`Failed to export Excel: ${error instanceof Error ? error.message : "unknown"}`);
+    toast.error(`Gagal mengekspor Excel: ${error instanceof Error ? error.message : "tidak diketahui"}`);
   }
 }

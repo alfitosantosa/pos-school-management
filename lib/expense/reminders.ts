@@ -23,7 +23,7 @@ export async function sendLpjReminders(now = new Date()) {
     const treasurer = await prisma.userData.findUnique({ where: { id: request.treasurerId }, select: { userId: true } });
     if (treasurer?.userId) {
       await prisma.expenseNotification.create({
-        data: { userId: treasurer.userId, link, message: `LPJ ${request.number} is overdue. Submit the expense report immediately.` },
+        data: { userId: treasurer.userId, link, message: `LPJ ${request.number} sudah terlambat. Segera kirim laporan pertanggungjawaban.` },
       });
       notified += 1;
     }

@@ -8,8 +8,8 @@ export default function ExpenseRequestsPage() {
   const searchParams = useSearchParams();
   return (
     <ExpenseList
-      title="Requests"
-      description="All fund requests, from draft to completed."
+      title="Pengajuan"
+      description="Semua pengajuan dana, dari draf sampai selesai."
       basePath="/dashboard/expense/requests"
       showCreate
       initialSearch={searchParams.get("q") ?? ""}

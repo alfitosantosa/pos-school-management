@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
-const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+const dateFmt = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" });
 
 const isOverdue = (row: ExpenseRequestRow) =>
   !!row.lpjDueDate && new Date(row.lpjDueDate) < new Date() && !["COMPLETED", "CANCELLED"].includes(row.status);
@@ -61,12 +61,12 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
   const canFilterStatus = !statuses;
 
   const handleExcel = () => {
-    if (!report?.rows.length) return toast.error("No data to export");
+    if (!report?.rows.length) return toast.error("Belum ada data untuk diekspor");
     exportExpenseReportToExcel(report);
   };
 
   const handlePdf = () => {
-    if (!report?.rows.length) return toast.error("No data to export");
+    if (!report?.rows.length) return toast.error("Belum ada data untuk diekspor");
     exportExpenseReportToPdf(report);
   };
   const forbidden = !isLoadingRole && !!roles && !hasExpenseRole(role, [...roles]);
@@ -88,8 +88,8 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
       <div className="space-y-6">
         <PageHeader title={title} description={description} />
         <Card className="p-8 text-center">
-          <SoftBadge tone="warning">No access</SoftBadge>
-          <p className="mt-3 text-sm text-zinc-600">This page is not available for your role.</p>
+          <SoftBadge tone="warning">Tidak punya akses</SoftBadge>
+          <p className="mt-3 text-sm text-zinc-600">Halaman ini tidak tersedia untuk peran Anda.</p>
         </Card>
       </div>
     );
@@ -108,7 +108,7 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
             <Button variant="outline" onClick={handlePdf} disabled={isExporting || !report?.rows.length}>
               <FileText className="h-4 w-4" /> PDF
             </Button>
-            {canCreate ? <Button onClick={() => router.push("/dashboard/expense/requests/new")}>New request</Button> : null}
+            {canCreate ? <Button onClick={() => router.push("/dashboard/expense/requests/new")}>Pengajuan baru</Button> : null}
           </>
         }
       />
@@ -116,8 +116,8 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
       <Card>
         <div className="flex items-center justify-between gap-4 border-b border-zinc-200 px-5 py-3">
           <div className="flex items-center gap-2 text-[13px] text-zinc-500">
-            <span>{pagination?.total ?? 0} requests</span>
-            {isFetching ? <span className="text-zinc-400">loading…</span> : null}
+            <span>{pagination?.total ?? 0} pengajuan</span>
+            {isFetching ? <span className="text-zinc-400">memuat…</span> : null}
           </div>
           <div className="flex items-center gap-2">
             {canFilterStatus ? (
@@ -129,7 +129,7 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
                 }}
                 className="h-9 rounded-lg border border-zinc-200 bg-white px-2.5 text-[13px] text-zinc-900 outline-none"
               >
-                <option value="">All statuses</option>
+                <option value="">Semua status</option>
                 {Object.entries(EXPENSE_STATUS_LABEL).map(([value, label]) => (
                   <option key={value} value={value}>
                     {label}
@@ -146,7 +146,7 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
                 }}
                 className="h-9 rounded-lg border border-zinc-200 bg-white px-2.5 text-[13px] text-zinc-900 outline-none"
               >
-                <option value="">All units</option>
+                <option value="">Semua unit</option>
                 {(majors ?? []).map((item) => (
                   <option key={item.id} value={item.name}>
                     {item.name}
@@ -159,7 +159,7 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search number or name…"
+                placeholder="Cari nomor atau nama…"
                 className="w-full bg-transparent text-[13px] outline-none placeholder:text-zinc-400"
               />
             </label>
@@ -175,8 +175,8 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
         ) : rows.length === 0 ? (
           <div className="p-5">
             <SectionEmpty
-              title={emptyText ?? "No requests yet"}
-              description={term ? "Try another keyword." : "New requests will appear here."}
+              title={emptyText ?? "Belum ada pengajuan"}
+              description={term ? "Coba kata kunci lain." : "Pengajuan baru akan muncul di sini."}
             />
           </div>
         ) : (
@@ -184,15 +184,15 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
             <table className="w-full min-w-[1040px] text-left text-[13px]">
               <thead>
                 <tr className="border-b border-zinc-200 text-[12px] text-zinc-500">
-                  <th className="px-5 py-3 font-medium">Number</th>
-                  <th className="px-3 py-3 font-medium">Request name</th>
-                  <th className="px-3 py-3 font-medium">Description</th>
+                  <th className="px-5 py-3 font-medium">Nomor</th>
+                  <th className="px-3 py-3 font-medium">Nama pengajuan</th>
+                  <th className="px-3 py-3 font-medium">Keterangan</th>
                   <th className="px-3 py-3 font-medium">Unit</th>
-                  <th className="px-3 py-3 font-medium">Treasurer</th>
-                  <th className="px-3 py-3 text-right font-medium">Requested</th>
-                  <th className="px-3 py-3 text-right font-medium">Approved</th>
-                  <th className="px-3 py-3 text-right font-medium">Disbursed</th>
-                  <th className="px-3 py-3 text-right font-medium">Used</th>
+                  <th className="px-3 py-3 font-medium">Bendahara</th>
+                  <th className="px-3 py-3 text-right font-medium">Diajukan</th>
+                  <th className="px-3 py-3 text-right font-medium">Disetujui</th>
+                  <th className="px-3 py-3 text-right font-medium">Dicairkan</th>
+                  <th className="px-3 py-3 text-right font-medium">Terpakai</th>
                   <th className="px-5 py-3 font-medium">Status</th>
                 </tr>
               </thead>
@@ -230,7 +230,7 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
                         <StatusBadge status={row.status} />
                         {isOverdue(row) ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700">
-                            <AlertTriangle className="h-3 w-3" /> LPJ overdue
+                            <AlertTriangle className="h-3 w-3" /> LPJ terlambat
                           </span>
                         ) : null}
                       </div>
@@ -244,14 +244,14 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
 
         <div className="flex items-center justify-between gap-4 border-t border-zinc-200 px-5 py-3 text-[13px]">
           <span className="text-zinc-500">
-            Page {pagination?.page ?? page} of {totalPages}
+            Halaman {pagination?.page ?? page} dari {totalPages}
           </span>
           <div className="flex items-center gap-2">
             <Button variant="outline" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
-              Previous
+              Sebelumnya
             </Button>
             <Button variant="outline" disabled={!pagination?.hasMore} onClick={() => setPage((p) => p + 1)}>
-              Next
+              Berikutnya
             </Button>
           </div>
         </div>

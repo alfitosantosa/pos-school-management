@@ -43,7 +43,7 @@ export class ExpenseAuthError extends Error {
 /** Resolve the signed-in user into an actor. Throws 401 when there is no session. */
 export async function getExpenseActor(request: NextRequest): Promise<ExpenseActor> {
   const session = await auth.api.getSession({ headers: request.headers });
-  if (!session?.user) throw new ExpenseAuthError("Session not found", 401);
+  if (!session?.user) throw new ExpenseAuthError("Sesi tidak ditemukan", 401);
 
   const userData = await prisma.userData.findFirst({
     where: { userId: session.user.id },
@@ -62,19 +62,19 @@ export async function getExpenseActor(request: NextRequest): Promise<ExpenseActo
 }
 
 export function requireTreasurer(actor: ExpenseActor) {
-  if (!isTreasurer(actor)) throw new ExpenseAuthError("Only the Treasurer can perform this action");
+  if (!isTreasurer(actor)) throw new ExpenseAuthError("Hanya Bendahara yang bisa melakukan tindakan ini");
 }
 
 export function requireApprover(actor: ExpenseActor) {
-  if (!canApprove(actor)) throw new ExpenseAuthError("Only Admin Treasurer or Director can perform this action");
+  if (!canApprove(actor)) throw new ExpenseAuthError("Hanya Bendahara Admin atau Direktur yang bisa melakukan tindakan ini");
 }
 
 export function requireAdmin(actor: ExpenseActor) {
-  if (!isSuper(actor)) throw new ExpenseAuthError("Only Admin can record fund disbursements");
+  if (!isSuper(actor)) throw new ExpenseAuthError("Hanya Admin yang bisa mencatat pencairan dana");
 }
 
 export function requireSuper(actor: ExpenseActor) {
-  if (!isSuper(actor)) throw new ExpenseAuthError("Only Admin can perform this action");
+  if (!isSuper(actor)) throw new ExpenseAuthError("Hanya Admin yang bisa melakukan tindakan ini");
 }
 
 /** Treasurer sees only their own major's requests; approvers see every major. */

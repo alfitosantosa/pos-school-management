@@ -8,14 +8,14 @@ import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersById
 import type { ExpenseReportFilters } from "@/app/(types)/types/expense-types";
 import { Button, Card, Money, PageHeader, SectionEmpty, SoftBadge, StatusBadge, TextInput } from "@/components/expense/ui";
 import Loading from "@/components/loading";
-import { EXPENSE_APPROVER_ROLES, EXPENSE_UNITS, hasExpenseRole } from "@/lib/expense/constants";
+import { EXPENSE_APPROVER_ROLES, EXPENSE_UNITS, categoryLabel, hasExpenseRole } from "@/lib/expense/constants";
 import { useSession } from "@/lib/authClients";
 import { formatRupiah } from "@/lib/expense/money";
 import { Download, FileSpreadsheet, FileText, Search } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 
-const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+const dateFmt = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" });
 
 export default function ExpenseReportsPage() {
   const { data: settings } = useExpenseSettings();
@@ -51,20 +51,20 @@ export default function ExpenseReportsPage() {
   }, [from, to, unit, category, term]);
 
   const handleExcel = () => {
-    if (!report) return toast.error("Data not ready yet");
+    if (!report) return toast.error("Data belum siap");
     exportExpenseReportToExcel(report);
   };
 
   const handlePdf = () => {
-    if (!report) return toast.error("Data not ready yet");
+    if (!report) return toast.error("Data belum siap");
     exportExpenseReportToPdf(report);
   };
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Expense report"
-        description="Summary by period, unit, category, and treasurer. Export to Excel or PDF."
+        title="Laporan pengeluaran"
+        description="Ringkasan per periode, unit, kategori, dan bendahara. Ekspor ke Excel atau PDF."
         actions={
           <>
             <Button variant="outline" onClick={handleExcel} disabled={!report?.rows.length}>
@@ -82,18 +82,18 @@ export default function ExpenseReportsPage() {
           <Card className="p-5">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               <label className="block text-xs text-zinc-500">
-                From
+                Dari
                 <TextInput type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="mt-1" />
               </label>
               <label className="block text-xs text-zinc-500">
-                To
+                Sampai
                 <TextInput type="date" value={to} onChange={(e) => setTo(e.target.value)} className="mt-1" />
               </label>
               {canFilterUnit ? (
                 <label className="block text-xs text-zinc-500">
                   Unit
                   <select value={unit} onChange={(e) => setUnit(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus-visible:border-zinc-400">
-                    <option value="">All units</option>
+                    <option value="">Semua unit</option>
                     {units.map((item) => (
                       <option key={item} value={item}>
                         {item}
@@ -103,21 +103,21 @@ export default function ExpenseReportsPage() {
                 </label>
               ) : null}
               <label className="block text-xs text-zinc-500">
-                Category
+                Kategori
                 <select value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none focus-visible:border-zinc-400">
-                  <option value="">All categories</option>
+                  <option value="">Semua kategori</option>
                   {(settings?.categories ?? []).map((item) => (
                     <option key={item} value={item}>
-                      {item}
+                      {categoryLabel(item)}
                     </option>
                   ))}
                 </select>
               </label>
               <label className="block text-xs text-zinc-500">
-                Search
+                Cari
                 <span className="mt-1 flex h-9 items-center gap-2 rounded-lg border border-zinc-200 px-2.5">
                   <Search className="h-3.5 w-3.5 text-zinc-400" />
-                  <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Number / name / treasurer" className="w-full bg-transparent text-sm outline-none placeholder:text-zinc-400" />
+                  <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nomor / nama / bendahara" className="w-full bg-transparent text-sm outline-none placeholder:text-zinc-400" />
                 </span>
               </label>
             </div>
@@ -125,8 +125,8 @@ export default function ExpenseReportsPage() {
 
           <Card className="overflow-hidden">
             <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-3.5">
-              <h2 className="text-[15px] font-semibold text-zinc-950">Request list</h2>
-              <span className="text-xs text-zinc-500">{isFetching ? "Loading…" : `${rows.length} rows`}</span>
+              <h2 className="text-[15px] font-semibold text-zinc-950">Daftar pengajuan</h2>
+              <span className="text-xs text-zinc-500">{isFetching ? "Memuat…" : `${rows.length} baris`}</span>
             </div>
 
             {isLoading ? (
@@ -135,22 +135,22 @@ export default function ExpenseReportsPage() {
               </div>
             ) : rows.length === 0 ? (
               <div className="p-5">
-                <SectionEmpty title="No data" description="Change the period, unit, or category filter." />
+                <SectionEmpty title="Belum ada data" description="Ubah filter periode, unit, atau kategori." />
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[980px] text-left text-[13px]">
                   <thead>
                     <tr className="border-b border-zinc-200 text-xs text-zinc-500">
-                      <th className="px-5 py-3 font-medium">Number</th>
-                      <th className="px-3 py-3 font-medium">Request name</th>
-                      <th className="px-3 py-3 font-medium">Treasurer</th>
+                      <th className="px-5 py-3 font-medium">Nomor</th>
+                      <th className="px-3 py-3 font-medium">Nama pengajuan</th>
+                      <th className="px-3 py-3 font-medium">Bendahara</th>
                       <th className="px-3 py-3 font-medium">Unit</th>
-                      <th className="px-3 py-3 text-right font-medium">Requested</th>
-                      <th className="px-3 py-3 text-right font-medium">Disbursed</th>
-                      <th className="px-3 py-3 text-right font-medium">Used</th>
-                      <th className="px-3 py-3 text-right font-medium">Remaining</th>
-                      <th className="px-3 py-3 font-medium">Date</th>
+                      <th className="px-3 py-3 text-right font-medium">Diajukan</th>
+                      <th className="px-3 py-3 text-right font-medium">Dicairkan</th>
+                      <th className="px-3 py-3 text-right font-medium">Terpakai</th>
+                      <th className="px-3 py-3 text-right font-medium">Sisa</th>
+                      <th className="px-3 py-3 font-medium">Tanggal</th>
                       <th className="px-5 py-3 font-medium">Status</th>
                     </tr>
                   </thead>
@@ -183,7 +183,7 @@ export default function ExpenseReportsPage() {
                   <tfoot>
                     <tr className="bg-zinc-50 text-[13px] font-semibold text-zinc-900">
                       <td className="px-5 py-3" colSpan={4}>
-                        Total {summary?.count ?? 0} requests
+                        Total {summary?.count ?? 0} pengajuan
                       </td>
                       <td className="px-3 py-3 text-right">{formatRupiah(summary?.requested ?? 0)}</td>
                       <td className="px-3 py-3 text-right">{formatRupiah(summary?.disbursed ?? 0)}</td>
@@ -199,14 +199,14 @@ export default function ExpenseReportsPage() {
             {rows.length > PAGE_SIZE ? (
               <div className="flex items-center justify-between gap-4 border-t border-zinc-200 px-5 py-3 text-[13px]">
                 <span className="text-zinc-500">
-                  Page {currentPage} of {pageCount} · {rows.length} rows
+                  Halaman {currentPage} dari {pageCount} · {rows.length} baris
                 </span>
                 <div className="flex items-center gap-2">
                   <Button variant="outline" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
-                    Previous
+                    Sebelumnya
                   </Button>
                   <Button variant="outline" disabled={currentPage >= pageCount} onClick={() => setPage(currentPage + 1)}>
-                    Next
+                    Berikutnya
                   </Button>
                 </div>
               </div>
@@ -215,15 +215,15 @@ export default function ExpenseReportsPage() {
         </div>
 
         <Card className="h-fit p-6">
-          <h2 className="text-[15px] font-semibold text-zinc-950">Period summary</h2>
+          <h2 className="text-[15px] font-semibold text-zinc-950">Ringkasan periode</h2>
           <div className="mt-4 space-y-3 text-sm">
             {[
-              ["Requested", summary?.requested],
-              ["Approved", summary?.approved],
-              ["Disbursed", summary?.disbursed],
-              ["Used", summary?.receipts],
-              ["Change", summary?.change],
-              ["Unaccounted", summary?.remaining],
+              ["Diajukan", summary?.requested],
+              ["Disetujui", summary?.approved],
+              ["Dicairkan", summary?.disbursed],
+              ["Terpakai", summary?.receipts],
+              ["Kembalian", summary?.change],
+              ["Belum dipertanggungjawabkan", summary?.remaining],
             ].map(([label, value]) => (
               <div key={String(label)} className="flex items-center justify-between">
                 <span className="text-zinc-500">{label}</span>
@@ -233,12 +233,12 @@ export default function ExpenseReportsPage() {
           </div>
           <div className="my-4 h-px bg-zinc-200" />
           <div className="flex items-center justify-between text-sm">
-            <span className="text-zinc-500">Request count</span>
+            <span className="text-zinc-500">Jumlah pengajuan</span>
             <SoftBadge tone="neutral">{summary?.count ?? 0}</SoftBadge>
           </div>
           <p className="mt-5 flex items-start gap-2 text-xs leading-relaxed text-zinc-500">
             <Download className="mt-0.5 h-3.5 w-3.5" />
-            Export follows the active filters, not just the visible page.
+            Ekspor mengikuti filter aktif, bukan hanya halaman yang terlihat.
           </p>
         </Card>
       </div>

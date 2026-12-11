@@ -20,7 +20,7 @@ import {
   UploadField,
 } from "@/components/expense/ui";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { EXPENSE_APPROVER_ROLES, EXPENSE_CATEGORIES, hasExpenseRole } from "@/lib/expense/constants";
+import { EXPENSE_APPROVER_ROLES, EXPENSE_CATEGORIES, hasExpenseRole, categoryLabel } from "@/lib/expense/constants";
 import { formatRupiah, parseRupiahInput } from "@/lib/expense/money";
 import { useSession } from "@/lib/authClients";
 import { useParams, useRouter } from "next/navigation";
@@ -78,12 +78,12 @@ export default function ReceiptsPage() {
   };
 
   const handleAddReceipt = async () => {
-    if (!form.date) return toast.error("Receipt date is required");
-    if (!form.description.trim()) return toast.error("Receipt description is required");
-    if (!form.category) return toast.error("Select a receipt category");
+    if (!form.date) return toast.error("Tanggal bon wajib diisi");
+    if (!form.description.trim()) return toast.error("Keterangan bon wajib diisi");
+    if (!form.category) return toast.error("Pilih kategori bon");
     const amount = parseRupiahInput(form.amount);
-    if (amount <= 0) return toast.error("Receipt amount must be greater than 0");
-    if (!nota) return toast.error("Receipt note is required");
+    if (amount <= 0) return toast.error("Nominal bon harus lebih dari 0");
+    if (!nota) return toast.error("Nota bon wajib diunggah");
 
     try {
       await addReceipt.mutateAsync({
@@ -95,34 +95,34 @@ export default function ReceiptsPage() {
         vendor: form.vendor.trim() || undefined,
         attachment: nota,
       });
-      toast.success("Receipt recorded successfully");
+      toast.success("Bon berhasil dicatat");
       setOpen(false);
       resetReceipt();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to record receipt");
+      toast.error(error instanceof Error ? error.message : "Gagal mencatat bon");
     }
   };
 
   const handleVerify = async (receiptId: string, status: "VALID" | "NEED_FIX") => {
     let note: string | undefined;
     if (status === "NEED_FIX") {
-      const input = window.prompt("Fix note for the treasurer:");
+      const input = window.prompt("Catatan perbaikan untuk bendahara:");
       if (!input?.trim()) return;
       note = input.trim();
     }
     try {
       await verifyReceipt.mutateAsync({ id, receiptId, status, note });
-      toast.success(status === "VALID" ? "Receipt validated" : "Receipt returned for fixing");
+      toast.success(status === "VALID" ? "Bon divalidasi" : "Bon dikembalikan untuk diperbaiki");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to verify receipt");
+      toast.error(error instanceof Error ? error.message : "Gagal memverifikasi bon");
     }
   };
 
   const handleSettlement = async () => {
     const amount = parseRupiahInput(refund.amount);
-    if (amount <= 0) return toast.error("Change amount must be greater than 0");
-    if (!refund.date) return toast.error("Deposit date is required");
-    if (!refundProof) return toast.error("Proof of change deposit is required");
+    if (amount <= 0) return toast.error("Nominal kembalian harus lebih dari 0");
+    if (!refund.date) return toast.error("Tanggal setor wajib diisi");
+    if (!refundProof) return toast.error("Bukti setor kembalian wajib diunggah");
 
     try {
       await addSettlement.mutateAsync({
@@ -133,11 +133,11 @@ export default function ReceiptsPage() {
         method: refund.method.trim() || undefined,
         attachment: refundProof,
       });
-      toast.success("Change recorded successfully");
+      toast.success("Kembalian berhasil dicatat");
       setRefund({ amount: "", date: today(), method: "" });
       setRefundProof(null);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to record change");
+      toast.error(error instanceof Error ? error.message : "Gagal mencatat kembalian");
     }
   };
 
@@ -146,8 +146,8 @@ export default function ReceiptsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Usage & receipts"
-        description="Record every purchase with its receipt. Remaining funds update in real time, no manual counting."
+        title="Pemakaian & bon"
+        description="Catat setiap pembelian beserta bonnya. Sisa dana langsung terbarui, tanpa hitung manual."
         actions={
           <Button type="button" className="h-9" onClick={() => router.push(`/dashboard/expense/lpj/${id}`)}>
             Ajukan LPJ
@@ -157,59 +157,59 @@ export default function ReceiptsPage() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Card className="p-5">
-          <p className="text-xs text-zinc-500">Disbursed funds</p>
+          <p className="text-xs text-zinc-500">Dana dicairkan</p>
           <Money value={detail?.totals.disbursed ?? 0} className="mt-1 block text-[20px] font-semibold text-zinc-950" />
         </Card>
         <Card className="p-5">
-          <p className="text-xs text-zinc-500">Total receipts</p>
+          <p className="text-xs text-zinc-500">Total bon</p>
           <Money value={detail?.totals.receipts ?? 0} className="mt-1 block text-[20px] font-semibold text-zinc-950" />
         </Card>
         <Card className="p-5">
-          <p className="text-xs text-zinc-500">Remaining funds</p>
+          <p className="text-xs text-zinc-500">Sisa dana</p>
           <Money value={detail?.totals.remaining ?? 0} className="mt-1 block text-[20px] font-semibold text-zinc-950" />
         </Card>
       </div>
 
       {!canTreasurer && !canApprove ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-800">
-          You can only view this fund usage. Receipts are recorded by the Treasurer.
+          Anda hanya bisa melihat pemakaian dana ini. Bon dicatat oleh Bendahara.
         </div>
       ) : null}
 
       <Card className="p-6">
         <div className="flex items-center justify-between">
-          <CardTitle>Receipt list</CardTitle>
+          <CardTitle>Daftar bon</CardTitle>
           {canRecord ? (
             <Button type="button" variant="outline" className="h-8 text-xs" onClick={() => setOpen(true)}>
-              Add receipt
+              Tambah bon
             </Button>
           ) : null}
         </div>
 
         <div className="mt-5">
           <div className="grid grid-cols-[64px_minmax(0,1fr)_180px_130px_80px_170px] items-center gap-3 border-b border-zinc-200 pb-2">
-            <span className={th}>Date</span>
-            <span className={th}>Description</span>
-            <span className={th}>Store</span>
-            <span className={th}>Amount</span>
-            <span className={th}>Receipt</span>
+            <span className={th}>Tanggal</span>
+            <span className={th}>Keterangan</span>
+            <span className={th}>Toko</span>
+            <span className={th}>Nominal</span>
+            <span className={th}>Bon</span>
             <span className={th}>Status</span>
           </div>
           {isLoading ? (
-            <p className="py-8 text-center text-sm text-zinc-500">Loading receipts…</p>
+            <p className="py-8 text-center text-sm text-zinc-500">Memuat bon…</p>
           ) : receipts.length === 0 ? (
             <div className="pt-4">
-              <SectionEmpty title="No receipts yet" description="Record the first receipt after funds are disbursed." />
+              <SectionEmpty title="Belum ada bon" description="Catat bon pertama setelah dana dicairkan." />
             </div>
           ) : (
             <div className="divide-y divide-zinc-100">
               {receipts.map((receipt) => (
                 <div key={receipt.id} className="grid grid-cols-[64px_minmax(0,1fr)_180px_130px_80px_170px] items-center gap-3 py-3">
-                  <span className={td}>{new Date(receipt.date).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" })}</span>
+                  <span className={td}>{new Date(receipt.date).toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit" })}</span>
                   <span className={td}>{receipt.description}</span>
                   <span className="truncate text-sm text-zinc-600">{receipt.vendor || "—"}</span>
                   <Money value={receipt.amount} className={td} />
-                  {receipt.attachments.length ? <SoftBadge tone="success">Available</SoftBadge> : <SoftBadge tone="warning">Missing</SoftBadge>}
+                  {receipt.attachments.length ? <SoftBadge tone="success">Ada</SoftBadge> : <SoftBadge tone="warning">Belum ada</SoftBadge>}
                   <div className="flex flex-wrap items-center gap-1.5">
                     <ReceiptBadge status={receipt.status} />
                     {canApprove && detail && !["COMPLETED", "CANCELLED"].includes(detail.status) ? (
@@ -228,7 +228,7 @@ export default function ReceiptsPage() {
                           disabled={verifyReceipt.isPending}
                           onClick={() => handleVerify(receipt.id, "NEED_FIX")}
                         >
-                          Fix
+                          Perbaiki
                         </button>
                       </span>
                     ) : null}
@@ -242,55 +242,55 @@ export default function ReceiptsPage() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Card className="p-6">
-          <CardTitle>Receipt files</CardTitle>
+          <CardTitle>File bon</CardTitle>
           <div className="my-4 h-px bg-zinc-200" />
           <AttachmentList attachments={receiptFiles} />
         </Card>
 
         <Card className="p-6">
-          <CardTitle>Change</CardTitle>
+          <CardTitle>Kembalian</CardTitle>
           {settlements.length ? (
             <div className="mt-3 space-y-1.5">
               {settlements.map((settlement) => (
                 <div key={settlement.id} className="flex items-center justify-between text-xs text-zinc-600">
-                  <span>{new Date(settlement.date).toLocaleDateString("en-GB")}</span>
+                  <span>{new Date(settlement.date).toLocaleDateString("id-ID")}</span>
                   <Money value={settlement.amount} />
                 </div>
               ))}
             </div>
           ) : (
-            <p className="mt-2 text-xs text-zinc-500">No change deposited yet.</p>
+            <p className="mt-2 text-xs text-zinc-500">Belum ada kembalian yang disetor.</p>
           )}
 
           {canRecord ? (
             <div className="mt-4 space-y-3">
-              <Field label="Amount">
+              <Field label="Nominal">
                 <RupiahInput value={refund.amount} onChange={(value) => setRefund((prev) => ({ ...prev, amount: value }))} placeholder="Rp 0" />
               </Field>
-              <Field label="Date">
+              <Field label="Tanggal">
                 <TextInput type="date" value={refund.date} onChange={(e) => setRefund((prev) => ({ ...prev, date: e.target.value }))} />
               </Field>
-              <Field label="Method">
+              <Field label="Cara">
                 <TextInput
                   value={refund.method}
                   onChange={(e) => setRefund((prev) => ({ ...prev, method: e.target.value }))}
-                  placeholder="Transfer to foundation cash account"
+                  placeholder="Transfer ke kas yayasan"
                 />
               </Field>
               <UploadField
-                label="Change deposit proof"
-                hint="JPG, PNG, or PDF · max 10 MB · required"
+                label="Bukti setor kembalian"
+                hint="JPG, PNG, atau PDF · maks 10 MB · wajib"
                 kind="RETURN"
                 required
                 value={refundProof}
                 onChange={setRefundProof}
               />
               <Button type="button" variant="outline" className="w-full" loading={addSettlement.isPending} onClick={handleSettlement}>
-                Record change
+                Catat kembalian
               </Button>
             </div>
           ) : (
-            <p className="mt-3 text-xs text-zinc-500">Change can only be recorded by the Treasurer after funds are disbursed and before the request is closed.</p>
+            <p className="mt-3 text-xs text-zinc-500">Kembalian hanya bisa dicatat oleh Bendahara setelah dana dicairkan dan sebelum pengajuan ditutup.</p>
           )}
         </Card>
       </div>
@@ -298,47 +298,47 @@ export default function ReceiptsPage() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add receipt</DialogTitle>
-            <DialogDescription>Complete the purchase details and upload the receipt.</DialogDescription>
+            <DialogTitle>Tambah bon</DialogTitle>
+            <DialogDescription>Lengkapi detail pembelian dan unggah bonnya.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Date">
+              <Field label="Tanggal">
                 <TextInput type="date" value={form.date} onChange={(e) => setForm((prev) => ({ ...prev, date: e.target.value }))} />
               </Field>
-              <Field label="Category">
+              <Field label="Kategori">
                 <SelectInput value={form.category} onChange={(e) => setForm((prev) => ({ ...prev, category: e.target.value }))}>
-                  <option value="">Select category</option>
+                  <option value="">Pilih kategori</option>
                   {categories.map((category) => (
                     <option key={category} value={category}>
-                      {category}
+                      {categoryLabel(category)}
                     </option>
                   ))}
                 </SelectInput>
               </Field>
             </div>
-            <Field label="Description">
+            <Field label="Keterangan">
               <TextInput
                 value={form.description}
                 onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
-                placeholder="AC service"
+                placeholder="Servis AC"
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Store">
+              <Field label="Toko">
                 <TextInput value={form.vendor} onChange={(e) => setForm((prev) => ({ ...prev, vendor: e.target.value }))} placeholder="CV Dingin Abadi" />
               </Field>
-              <Field label="Amount">
+              <Field label="Nominal">
                 <RupiahInput value={form.amount} onChange={(value) => setForm((prev) => ({ ...prev, amount: value }))} placeholder="Rp 0" />
               </Field>
             </div>
-            <UploadField label="Receipt" kind="RECEIPT" required value={nota} onChange={setNota} />
+            <UploadField label="Bon" kind="RECEIPT" required value={nota} onChange={setNota} />
             <div className="flex justify-end gap-2 pt-1">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-                Cancel
+                Batal
               </Button>
               <Button type="button" loading={addReceipt.isPending} onClick={handleAddReceipt}>
-                Save receipt
+                Simpan bon
               </Button>
             </div>
           </div>

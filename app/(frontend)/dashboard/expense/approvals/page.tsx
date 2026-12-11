@@ -6,11 +6,11 @@ import { EXPENSE_PAGE_ROLES } from "@/lib/expense/constants";
 export default function ApprovalsPage() {
   return (
     <ExpenseList
-      title="Approvals"
-      description="Review requests awaiting a decision."
+      title="Persetujuan"
+      description="Tinjau pengajuan yang menunggu keputusan."
       statuses="SUBMITTED"
       basePath="/dashboard/expense/approvals"
-      emptyText="No requests pending approval"
+      emptyText="Tidak ada pengajuan yang menunggu persetujuan"
       roles={EXPENSE_PAGE_ROLES.persetujuan}
     />
   );
