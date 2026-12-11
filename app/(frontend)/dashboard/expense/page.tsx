@@ -1,12 +1,20 @@
 "use client";
 
 import { useExpenseRequests, useExpenseSummary } from "@/app/(hooks)/hooks/Expense/useExpense";
-import { Card, CardTitle, Money, PageHeader, SectionEmpty, StatusBadge } from "@/components/expense/ui";
-import { AlertTriangle, ArrowRight, ClipboardCheck, FileClock, ShieldCheck } from "lucide-react";
+import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
+import { Button, Card, CardTitle, Money, PageHeader, SectionEmpty, StatusBadge } from "@/components/expense/ui";
+import { useSession } from "@/lib/authClients";
+import { EXPENSE_TREASURER_ROLES, hasExpenseRole } from "@/lib/expense/constants";
+import { AlertTriangle, ArrowRight, ClipboardCheck, FileClock, Plus, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import * as React from "react";
 
 export default function ExpenseDashboardPage() {
+  const router = useRouter();
+  const { data: session } = useSession();
+  const { data: userData } = useGetUserByIdBetterAuth(session?.user?.id as string);
+  const canCreate = hasExpenseRole(userData?.role?.name, EXPENSE_TREASURER_ROLES);
   const { data: summary, isLoading } = useExpenseSummary();
   const { data: pending } = useExpenseRequests({ status: "SUBMITTED", limit: 5 });
   const { data: verifications } = useExpenseRequests({ status: "LPJ_SUBMITTED", limit: 5 });
@@ -34,6 +42,18 @@ export default function ExpenseDashboardPage() {
       <PageHeader
         title="Dashboard"
         description="Summary of in-progress funds, approvals, and accountability in one view."
+        actions={
+          <>
+            <Button variant="outline" onClick={() => router.push("/dashboard/expense/requests")}>
+              All requests
+            </Button>
+            {canCreate ? (
+              <Button onClick={() => router.push("/dashboard/expense/requests/new")}>
+                <Plus className="h-4 w-4" /> New request
+              </Button>
+            ) : null}
+          </>
+        }
       />
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
