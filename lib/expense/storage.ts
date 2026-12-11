@@ -32,7 +32,7 @@ export async function storeUpload(file: File): Promise<StoredFile> {
   const buffer = Buffer.from(await file.arrayBuffer());
   const key = `${randomUUID()}.${EXT_BY_MIME[file.type]}`;
   await mkdir(UPLOAD_DIR, { recursive: true });
-  await writeFile(path.join(UPLOAD_DIR, key), buffer);
+  await writeFile(path.join(/*turbopackIgnore: true*/ UPLOAD_DIR, key), buffer);
 
   return {
     key,
@@ -47,7 +47,7 @@ export async function storeUpload(file: File): Promise<StoredFile> {
 export async function readUpload(key: string): Promise<{ buffer: Buffer; mimeType: string } | null> {
   if (!/^[a-zA-Z0-9-]+\.(jpg|png|pdf)$/.test(key)) return null;
   try {
-    const buffer = await readFile(path.join(UPLOAD_DIR, key));
+    const buffer = await readFile(path.join(/*turbopackIgnore: true*/ UPLOAD_DIR, key));
     const ext = key.split(".").pop();
     const mimeType = ext === "pdf" ? "application/pdf" : ext === "png" ? "image/png" : "image/jpeg";
     return { buffer, mimeType };
