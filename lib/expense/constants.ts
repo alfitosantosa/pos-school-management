@@ -67,7 +67,7 @@ export const hasExpenseRole = (role: string | undefined | null, roles: string[])
 
 /** Which roles may open each module page. */
 export const EXPENSE_PAGE_ROLES = {
-  pengajuan: EXPENSE_TREASURER_ROLES,
+  pengajuan: [...EXPENSE_TREASURER_ROLES, ...EXPENSE_APPROVER_ROLES],
   persetujuan: EXPENSE_APPROVER_ROLES,
   pencairan: EXPENSE_ADMIN_ROLES,
   bon: EXPENSE_TREASURER_ROLES,

@@ -159,6 +159,7 @@ export interface ExpenseRequestRow {
   id: string;
   number: string;
   name: string;
+  purpose: string | null;
   category: string;
   unit: string;
   treasurerName: string;

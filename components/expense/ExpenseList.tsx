@@ -181,11 +181,12 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[960px] text-left text-[13px]">
+            <table className="w-full min-w-[1040px] text-left text-[13px]">
               <thead>
                 <tr className="border-b border-zinc-200 text-[12px] text-zinc-500">
                   <th className="px-5 py-3 font-medium">Number</th>
                   <th className="px-3 py-3 font-medium">Request name</th>
+                  <th className="px-3 py-3 font-medium">Description</th>
                   <th className="px-3 py-3 font-medium">Unit</th>
                   <th className="px-3 py-3 font-medium">Treasurer</th>
                   <th className="px-3 py-3 text-right font-medium">Requested</th>
@@ -202,13 +203,16 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
                     onClick={() => router.push(`${basePath}/${row.id}`)}
                     className="cursor-pointer border-b border-zinc-100 last:border-0 hover:bg-zinc-50"
                   >
-                    <td className="px-5 py-3 tabular-nums text-zinc-500">{row.number}</td>
+                    <td className="whitespace-nowrap px-5 py-3 tabular-nums text-zinc-500">{row.number}</td>
                     <td className="px-3 py-3">
                       <p className="font-medium text-zinc-900">{row.name}</p>
                       <p className="text-[12px] text-zinc-500">{dateFmt.format(new Date(row.neededDate))}</p>
                     </td>
-                    <td className="px-3 py-3 text-zinc-700">{row.unit}</td>
-                    <td className="px-3 py-3 text-zinc-700">{row.treasurerName}</td>
+                    <td className="max-w-[200px] px-3 py-3 text-zinc-600">
+                      <span className="line-clamp-2">{row.purpose || "—"}</span>
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-3 text-zinc-700">{row.unit}</td>
+                    <td className="whitespace-nowrap px-3 py-3 text-zinc-700">{row.treasurerName}</td>
                     <td className="px-3 py-3 text-right">
                       <Money value={row.totalRequested} />
                     </td>

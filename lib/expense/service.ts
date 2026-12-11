@@ -296,7 +296,7 @@ export async function listRequests(actor: ExpenseActor, searchParams: URLSearchP
   const where: Prisma.ExpenseRequestWhereInput = { ...visibilityFilter(actor) };
   const search = searchParams.get("search")?.trim();
   if (search) {
-    where.OR = [{ name: { contains: search, mode: "insensitive" } }, { number: { contains: search, mode: "insensitive" } }, { treasurerName: { contains: search, mode: "insensitive" } }];
+    where.OR = [{ name: { contains: search, mode: "insensitive" } }, { number: { contains: search, mode: "insensitive" } }, { purpose: { contains: search, mode: "insensitive" } }, { treasurerName: { contains: search, mode: "insensitive" } }];
   }
   const status = searchParams.get("status");
   if (status) where.status = status.includes(",") ? { in: status.split(",") } : status;
@@ -335,6 +335,7 @@ export async function listRequests(actor: ExpenseActor, searchParams: URLSearchP
       id: r.id,
       number: r.number,
       name: r.name,
+      purpose: r.purpose,
       category: r.category,
       unit: r.unit,
       treasurerName: r.treasurerName,
