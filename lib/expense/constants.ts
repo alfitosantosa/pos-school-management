@@ -1,15 +1,15 @@
-import type { ExpenseStatus, LpjStatus, ReceiptStatus } from "@/app/(types)/types/expense-types";
+import type { BudgetStatus, ExpenseStatus, LpjStatus, ReceiptStatus } from "@/app/(types)/types/expense-types";
 
 export const EXPENSE_STATUS_LABEL: Record<ExpenseStatus, string> = {
   DRAFT: "Draf",
-  SUBMITTED: "Menunggu",
+  SUBMITTED: "Diajukan",
   NEED_REVISION: "Perlu revisi",
   APPROVED: "Disetujui",
   REJECTED: "Ditolak",
-  DISBURSED: "Dana dicairkan",
-  IN_USE: "Sedang dipakai",
+  DISBURSED: "Pelaksanaan",
+  IN_USE: "Pelaksanaan",
   LPJ_SUBMITTED: "LPJ diajukan",
-  LPJ_REVISION: "Revisi LPJ",
+  LPJ_REVISION: "LPJ revisi",
   COMPLETED: "Selesai",
   CANCELLED: "Dibatalkan",
 };
@@ -20,12 +20,22 @@ export const EXPENSE_STATUS_STYLE: Record<ExpenseStatus, string> = {
   NEED_REVISION: "bg-amber-50 text-amber-700",
   APPROVED: "bg-emerald-50 text-emerald-700",
   REJECTED: "bg-red-50 text-red-700",
-  DISBURSED: "bg-emerald-50 text-emerald-700",
+  DISBURSED: "bg-sky-50 text-sky-700",
   IN_USE: "bg-sky-50 text-sky-700",
   LPJ_SUBMITTED: "bg-amber-50 text-amber-700",
   LPJ_REVISION: "bg-amber-50 text-amber-700",
   COMPLETED: "bg-zinc-900 text-zinc-50",
   CANCELLED: "bg-red-50 text-red-700",
+};
+
+export const BUDGET_STATUS_LABEL: Record<BudgetStatus, string> = {
+  DISUSUN: "Disusun",
+  DIANGGARKAN: "Dianggarkan",
+};
+
+export const BUDGET_STATUS_STYLE: Record<BudgetStatus, string> = {
+  DISUSUN: "bg-zinc-100 text-zinc-700",
+  DIANGGARKAN: "bg-emerald-50 text-emerald-700",
 };
 
 export const LPJ_STATUS_LABEL: Record<LpjStatus, string> = {
@@ -70,21 +80,35 @@ export const categoryLabel = (value: string) => EXPENSE_CATEGORY_LABEL[value] ??
 
 export const EXPENSE_UNITS = ["SDIT Rahmaniyah", "SMPIT Rahmaniyah", "SMAIT Rahmaniyah", "Yayasan"] as const;
 
+// ---------------------------------------------------------------------------
+// Roles — PRD §3. Legacy names stay accepted so existing accounts keep working.
+// ---------------------------------------------------------------------------
 
-export const EXPENSE_TREASURER_ROLES = ["bendahara", "treasurer"];
-export const EXPENSE_APPROVER_ROLES = ["admin", "admin bendahara", "super admin", "head of school", "direktur", "director"];
-export const EXPENSE_ADMIN_ROLES = ["admin", "admin bendahara", "super admin"];
+export const EXPENSE_TREASURER_ROLES = ["bendahara", "bendahara pengeluaran", "treasurer"];
+export const EXPENSE_KEPSEK_ROLES = ["kepala sekolah", "kepsek", "head of school"];
+export const EXPENSE_DIRECTOR_ROLES = ["direktur", "director"];
+export const EXPENSE_FINANCE_ADMIN_ROLES = ["admin keuangan", "admin bendahara"];
+export const EXPENSE_ADMIN_ROLES = ["admin", "super admin"];
+
+/** Anyone who may review: Kepala Sekolah, Direktur, Admin Keuangan, Admin. */
+export const EXPENSE_APPROVER_ROLES = [
+  ...EXPENSE_KEPSEK_ROLES,
+  ...EXPENSE_DIRECTOR_ROLES,
+  ...EXPENSE_FINANCE_ADMIN_ROLES,
+  ...EXPENSE_ADMIN_ROLES,
+];
 
 export const hasExpenseRole = (role: string | undefined | null, roles: string[]) => roles.includes((role ?? "").trim().toLowerCase());
 
 /** Which roles may open each module page. */
 export const EXPENSE_PAGE_ROLES = {
   pengajuan: [...EXPENSE_TREASURER_ROLES, ...EXPENSE_APPROVER_ROLES],
-  persetujuan: EXPENSE_APPROVER_ROLES,
-  pencairan: EXPENSE_ADMIN_ROLES,
-  bon: EXPENSE_TREASURER_ROLES,
-  lpj: EXPENSE_TREASURER_ROLES,
-  verifikasi: EXPENSE_APPROVER_ROLES,
+  anggaran: [...EXPENSE_TREASURER_ROLES, ...EXPENSE_APPROVER_ROLES],
+  persetujuan: [...EXPENSE_KEPSEK_ROLES, ...EXPENSE_DIRECTOR_ROLES],
+  pencairan: [...EXPENSE_FINANCE_ADMIN_ROLES, ...EXPENSE_ADMIN_ROLES, ...EXPENSE_DIRECTOR_ROLES],
+  bon: [...EXPENSE_TREASURER_ROLES, ...EXPENSE_APPROVER_ROLES],
+  lpj: [...EXPENSE_TREASURER_ROLES, ...EXPENSE_APPROVER_ROLES],
+  verifikasi: [...EXPENSE_FINANCE_ADMIN_ROLES, ...EXPENSE_ADMIN_ROLES],
   laporan: [...EXPENSE_TREASURER_ROLES, ...EXPENSE_APPROVER_ROLES],
   pengaturan: EXPENSE_ADMIN_ROLES,
 } as const;

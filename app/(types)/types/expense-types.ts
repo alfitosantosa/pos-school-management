@@ -194,10 +194,11 @@ export interface ExpenseAttachmentInput {
 }
 
 export interface ExpenseRequestInput {
-  name: string;
+  budgetAccountId?: string;
+  name?: string;
   purpose?: string;
-  category: string;
-  unit: string;
+  category?: string;
+  unit?: string;
   neededDate: string;
   items: ExpenseInputItem[];
   attachments?: ExpenseAttachmentInput[];
@@ -267,6 +268,8 @@ export interface ExpenseSettings {
   lpjDueDays: number;
   blockOnOverdueLpj: boolean;
   categories: string[];
+  openingDate: string | null;
+  closingDate: string | null;
 }
 
 export interface ExpenseReportRow {
@@ -278,6 +281,7 @@ export interface ExpenseReportRow {
   treasurerName: string;
   status: string;
   createdAt: string;
+  budget: number;
   requested: number;
   approved: number;
   disbursed: number;
@@ -290,6 +294,7 @@ export interface ExpenseReportResult {
   rows: ExpenseReportRow[];
   summary: {
     count: number;
+    budget: number;
     requested: number;
     approved: number;
     disbursed: number;
@@ -321,6 +326,7 @@ export interface ExpenseDashboardMonthRow {
 
 export interface ExpenseDashboardUnitRow {
   unit: string;
+  budget: number;
   requested: number;
   disbursed: number;
   receipts: number;
@@ -334,9 +340,69 @@ export interface ExpenseDashboardUnitMonthRow {
   requested: number;
 }
 
+export interface ExpenseDashboardRequestRow {
+  id: string;
+  number: string;
+  name: string;
+  unit: string;
+  status: string;
+  createdAt: string;
+  budget: number;
+  requested: number;
+  receipts: number;
+}
+
 export interface ExpenseDashboardResult {
-  summary: { requested: number; approved: number; disbursed: number; receipts: number; count: number };
+  summary: { requested: number; approved: number; disbursed: number; receipts: number; count: number; budget: number; unaccounted: number };
   byMonth: ExpenseDashboardMonthRow[];
   byUnit: ExpenseDashboardUnitRow[];
   byUnitMonthly: ExpenseDashboardUnitMonthRow[];
+  requests: ExpenseDashboardRequestRow[];
+  pending: { requests: number; budgets: number };
+}
+
+// ---------------------------------------------------------------------------
+// Anggaran (PRD §5 R08, §6 FR-A1..A5)
+// ---------------------------------------------------------------------------
+
+export type BudgetStatus = "DISUSUN" | "DIANGGARKAN";
+
+export interface ExpenseBudgetAccount {
+  id: string;
+  name: string;
+  description: string | null;
+  category: string;
+  unit: string;
+  academicYear: string;
+  amount: string;
+  status: BudgetStatus;
+  reviewNote: string | null;
+  submittedById: string | null;
+  submittedByName: string | null;
+  submittedAt: string | null;
+  endorsedById: string | null;
+  endorsedByName: string | null;
+  endorsedAt: string | null;
+  createdById: string;
+  createdByName: string;
+  /** Anggaran − Σ pengajuan aktif (Draf..LPJ) milik akun ini. */
+  remaining: string;
+  requested: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ExpenseBudgetInput {
+  name: string;
+  description?: string;
+  category: string;
+  unit: string;
+  academicYear: string;
+  amount: number;
+}
+
+export interface ExpenseUnitCap {
+  unit: string;
+  academicYear: string;
+  amount: string;
 }

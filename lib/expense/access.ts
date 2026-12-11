@@ -1,6 +1,14 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { NextRequest } from "next/server";
+import {
+  EXPENSE_ADMIN_ROLES,
+  EXPENSE_APPROVER_ROLES,
+  EXPENSE_DIRECTOR_ROLES,
+  EXPENSE_FINANCE_ADMIN_ROLES,
+  EXPENSE_KEPSEK_ROLES,
+  EXPENSE_TREASURER_ROLES,
+} from "./constants";
 
 export interface ExpenseActor {
   id: string; // UserData id (falls back to auth user id)
@@ -11,25 +19,32 @@ export interface ExpenseActor {
   unit: string | null;
 }
 
-import { EXPENSE_ADMIN_ROLES, EXPENSE_APPROVER_ROLES as APPROVER_ROLES, EXPENSE_TREASURER_ROLES as TREASURER_ROLES } from "./constants";
-const DIRECTOR_ROLES = ["head of school", "direktur", "director"];
-
 const norm = (value?: string | null) => (value ?? "").trim().toLowerCase();
 
 export function isTreasurer(actor: ExpenseActor) {
-  return TREASURER_ROLES.includes(norm(actor.role));
+  return EXPENSE_TREASURER_ROLES.includes(norm(actor.role));
 }
 
-export function canApprove(actor: ExpenseActor) {
-  return APPROVER_ROLES.includes(norm(actor.role));
+export function isKepalaSekolah(actor: ExpenseActor) {
+  return EXPENSE_KEPSEK_ROLES.includes(norm(actor.role));
 }
 
 export function isDirector(actor: ExpenseActor) {
-  return DIRECTOR_ROLES.includes(norm(actor.role));
+  return EXPENSE_DIRECTOR_ROLES.includes(norm(actor.role));
+}
+
+/** Admin Keuangan dan Admin: pencairan, verifikasi bon/LPJ. */
+export function isFinanceAdmin(actor: ExpenseActor) {
+  return EXPENSE_FINANCE_ADMIN_ROLES.includes(norm(actor.role)) || EXPENSE_ADMIN_ROLES.includes(norm(actor.role));
 }
 
 export function isSuper(actor: ExpenseActor) {
   return EXPENSE_ADMIN_ROLES.includes(norm(actor.role));
+}
+
+/** Everyone who may read across units: Kepala Sekolah, Direktur, Admin Keuangan, Admin. */
+export function canApprove(actor: ExpenseActor) {
+  return EXPENSE_APPROVER_ROLES.includes(norm(actor.role));
 }
 
 export class ExpenseAuthError extends Error {
@@ -62,32 +77,38 @@ export async function getExpenseActor(request: NextRequest): Promise<ExpenseActo
 }
 
 export function requireTreasurer(actor: ExpenseActor) {
-  if (!isTreasurer(actor)) throw new ExpenseAuthError("Hanya Bendahara yang bisa melakukan tindakan ini");
+  if (!isTreasurer(actor)) throw new ExpenseAuthError("Hanya Bendahara Pengeluaran yang bisa melakukan tindakan ini");
+}
+
+/** Kepala Sekolah (atau Admin/Direktur atas nama) yang meneruskan ke Direktur. */
+export function requireSubmitter(actor: ExpenseActor) {
+  if (!isKepalaSekolah(actor) && !isDirector(actor) && !isSuper(actor)) {
+    throw new ExpenseAuthError("Hanya Kepala Sekolah yang bisa meneruskan ke Direktur");
+  }
+}
+
+export function requireDirector(actor: ExpenseActor) {
+  if (!isDirector(actor)) throw new ExpenseAuthError("Hanya Direktur yang bisa memutuskan");
 }
 
 export function requireApprover(actor: ExpenseActor) {
-  if (!canApprove(actor)) throw new ExpenseAuthError("Hanya Bendahara Admin atau Direktur yang bisa melakukan tindakan ini");
+  if (!canApprove(actor)) throw new ExpenseAuthError("Hanya Kepala Sekolah, Direktur, atau Admin Keuangan yang bisa melakukan tindakan ini");
+}
+
+export function requireFinanceAdmin(actor: ExpenseActor) {
+  if (!isFinanceAdmin(actor)) throw new ExpenseAuthError("Hanya Admin Keuangan yang bisa mencatat pencairan dan verifikasi");
 }
 
 export function requireAdmin(actor: ExpenseActor) {
-  if (!isSuper(actor)) throw new ExpenseAuthError("Hanya Admin yang bisa mencatat pencairan dana");
-}
-
-export function requireSuper(actor: ExpenseActor) {
   if (!isSuper(actor)) throw new ExpenseAuthError("Hanya Admin yang bisa melakukan tindakan ini");
 }
 
-/** Treasurer sees only their own major's requests; approvers see every major. */
-export function visibilityFilter(actor: ExpenseActor): { unit?: string; treasurerId?: string } {
-  if (canApprove(actor)) return {};
-  return actor.unit ? { unit: actor.unit } : { treasurerId: actor.id };
-}
+export const requireSuper = requireAdmin;
 
-/** Approval threshold: requests above it need a Direktur decision. */
-export async function approvalThreshold(): Promise<number> {
-  const setting = await prisma.expenseSetting.findUnique({ where: { key: "approvalThreshold" } });
-  const parsed = Number(setting?.value);
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 5_000_000;
+/** Direktur, Admin Keuangan, dan Admin melihat semua unit; Bendahara dan Kepala Sekolah terikat unitnya. */
+export function visibilityFilter(actor: ExpenseActor): { unit?: string; treasurerId?: string } {
+  if (isDirector(actor) || isFinanceAdmin(actor)) return {};
+  return actor.unit ? { unit: actor.unit } : { treasurerId: actor.id };
 }
 
 /** Days allowed between disbursement and LPJ submission. */

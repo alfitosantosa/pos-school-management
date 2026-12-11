@@ -21,6 +21,8 @@ export default function PengaturanPengeluaranPage() {
   const [dueDays, setDueDays] = React.useState("");
   const [blockOverdue, setBlockOverdue] = React.useState(false);
   const [categories, setCategories] = React.useState("");
+  const [openingDate, setOpeningDate] = React.useState("");
+  const [closingDate, setClosingDate] = React.useState("");
 
   React.useEffect(() => {
     if (!settings) return;
@@ -28,6 +30,8 @@ export default function PengaturanPengeluaranPage() {
     setDueDays(String(settings.lpjDueDays));
     setBlockOverdue(settings.blockOnOverdueLpj);
     setCategories(settings.categories.join(", "));
+    setOpeningDate(settings.openingDate ?? "");
+    setClosingDate(settings.closingDate ?? "");
   }, [settings]);
 
   if (isPending || isLoadingUser || isLoading) return <Loading />;
@@ -56,7 +60,14 @@ export default function PengaturanPengeluaranPage() {
     if (!list.length) return toast.error("Minimal satu kategori diperlukan");
 
     try {
-      await update.mutateAsync({ approvalThreshold: thresholdValue, lpjDueDays: days, blockOnOverdueLpj: blockOverdue, categories: list });
+      await update.mutateAsync({
+        approvalThreshold: thresholdValue,
+        lpjDueDays: days,
+        blockOnOverdueLpj: blockOverdue,
+        categories: list,
+        openingDate: openingDate || null,
+        closingDate: closingDate || null,
+      });
       toast.success("Pengaturan disimpan");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Gagal menyimpan pengaturan");
@@ -67,11 +78,24 @@ export default function PengaturanPengeluaranPage() {
     <div className="space-y-6">
       <PageHeader title="Pengaturan" description="Batas persetujuan, tenggat LPJ, dan kategori pengeluaran. Berlaku untuk semua pengajuan." />
 
+      <Card className="p-6">
+        <CardTitle>Opening &amp; Closing (R09)</CardTitle>
+        <p className="mt-1 text-sm text-zinc-500">Transaksi sebelum tanggal opening ditolak. Tanggal closing mencatat batas input sistem lama.</p>
+        <div className="mt-4 grid gap-5 sm:grid-cols-2">
+          <Field label="Tanggal opening">
+            <TextInput type="date" value={openingDate} onChange={(e) => setOpeningDate(e.target.value)} />
+          </Field>
+          <Field label="Tanggal closing (sistem lama)">
+            <TextInput type="date" value={closingDate} onChange={(e) => setClosingDate(e.target.value)} />
+          </Field>
+        </div>
+      </Card>
+
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Card className="p-6">
           <CardTitle>Persetujuan &amp; LPJ</CardTitle>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
-            <Field label="Batas Direktur" hint="Pengajuan di atas nominal ini harus diputuskan Direktur.">
+            <Field label="Batas Direktur" hint="Disimpan untuk kompatibilitas; v1.2: semua keputusan di Direktur (A10).">
               <TextInput
                 inputMode="numeric"
                 value={threshold}

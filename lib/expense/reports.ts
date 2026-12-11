@@ -14,6 +14,7 @@ export interface ReportRow {
   treasurerName: string;
   status: string;
   createdAt: string;
+  budget: number;
   requested: number;
   approved: number;
   disbursed: number;
@@ -26,6 +27,7 @@ export interface ReportResult {
   rows: ReportRow[];
   summary: {
     count: number;
+    budget: number;
     requested: number;
     approved: number;
     disbursed: number;
@@ -63,6 +65,7 @@ export async function reportExpenseRequests(actor: ExpenseActor, searchParams: U
       disbursements: { select: { amount: true } },
       receipts: { select: { amount: true } },
       settlements: { select: { amount: true, type: true } },
+      budgetAccount: { select: { amount: true } },
     },
   });
 
@@ -79,6 +82,7 @@ export async function reportExpenseRequests(actor: ExpenseActor, searchParams: U
       treasurerName: row.treasurerName,
       status: row.status,
       createdAt: row.createdAt.toISOString(),
+      budget: num(row.budgetAccount?.amount),
       requested: num(row.totalRequested),
       approved: num(row.totalApproved),
       disbursed: money(disbursed),
@@ -91,6 +95,7 @@ export async function reportExpenseRequests(actor: ExpenseActor, searchParams: U
   const summary = data.reduce(
     (acc, row) => ({
       count: acc.count + 1,
+      budget: acc.budget + row.budget,
       requested: acc.requested + row.requested,
       approved: acc.approved + row.approved,
       disbursed: acc.disbursed + row.disbursed,
@@ -98,7 +103,7 @@ export async function reportExpenseRequests(actor: ExpenseActor, searchParams: U
       change: acc.change + row.change,
       remaining: acc.remaining + row.remaining,
     }),
-    { count: 0, requested: 0, approved: 0, disbursed: 0, receipts: 0, change: 0, remaining: 0 },
+    { count: 0, budget: 0, requested: 0, approved: 0, disbursed: 0, receipts: 0, change: 0, remaining: 0 },
   );
 
   return { rows: data, summary, filters: { from, to, unit, category } };

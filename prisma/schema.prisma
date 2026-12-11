@@ -793,6 +793,12 @@ model ExpenseRequest {
   lpjDueDate     DateTime?
   treasurerId    String
   treasurerName  String
+  budgetAccountId String?
+  budgetAccount  ExpenseBudgetAccount? @relation(fields: [budgetAccountId], references: [id])
+  academicYear   String?
+  submittedById  String?
+  submittedByName String?
+  submittedAt    DateTime?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -808,7 +814,51 @@ model ExpenseRequest {
   @@index([status])
   @@index([treasurerId])
   @@index([createdAt])
+  @@index([budgetAccountId])
   @@map("expense_requests")
+}
+
+/// Akun anggaran per unit per tahun ajaran. DISUSUN selama penyusunan, DIANGGARKAN setelah disahkan Direktur.
+model ExpenseBudgetAccount {
+  id              String    @id @default(cuid())
+  name            String
+  description     String?
+  category        String
+  unit            String
+  academicYear    String
+  amount          Decimal   @db.Decimal(15, 2)
+  status          String    @default("DISUSUN")
+  reviewNote      String?
+  submittedById   String?
+  submittedByName String?
+  submittedAt     DateTime?
+  endorsedById    String?
+  endorsedByName  String?
+  endorsedAt      DateTime?
+  createdById     String
+  createdByName   String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  requests ExpenseRequest[]
+
+  @@index([unit, academicYear])
+  @@index([status])
+  @@map("expense_budget_accounts")
+}
+
+/// Plafon anggaran per unit per tahun ajaran (R08).
+model ExpenseUnitCap {
+  id           String   @id @default(cuid())
+  unit         String
+  academicYear String
+  amount       Decimal  @db.Decimal(15, 2)
+  updatedById  String?
+  updatedAt    DateTime @updatedAt
+  createdAt    DateTime @default(now())
+
+  @@unique([unit, academicYear])
+  @@map("expense_unit_caps")
 }
 
 model ExpenseItem {

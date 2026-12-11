@@ -7,6 +7,10 @@ export interface ExpenseSettingsDto {
   lpjDueDays: number;
   blockOnOverdueLpj: boolean;
   categories: string[];
+  /** R09: transaksi sebelum tanggal ini ditolak. */
+  openingDate: string | null;
+  /** R09: tanggal terakhir input di sistem lama. */
+  closingDate: string | null;
 }
 
 const DEFAULTS: ExpenseSettingsDto = {
@@ -14,6 +18,8 @@ const DEFAULTS: ExpenseSettingsDto = {
   lpjDueDays: 7,
   blockOnOverdueLpj: false,
   categories: [...EXPENSE_CATEGORIES],
+  openingDate: null,
+  closingDate: null,
 };
 
 export async function getExpenseSettings(): Promise<ExpenseSettingsDto> {
@@ -30,7 +36,11 @@ export async function getExpenseSettings(): Promise<ExpenseSettingsDto> {
     // malformed setting falls back to defaults
   }
 
+  const isoDate = (value?: string) => (value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null);
+
   return {
+    openingDate: isoDate(map.get("openingDate")),
+    closingDate: isoDate(map.get("closingDate")),
     approvalThreshold: Number.isFinite(threshold) && threshold >= 0 ? threshold : DEFAULTS.approvalThreshold,
     lpjDueDays: Number.isFinite(dueDays) && dueDays > 0 ? dueDays : DEFAULTS.lpjDueDays,
     blockOnOverdueLpj: map.get("blockOnOverdueLpj") === "true",
@@ -51,6 +61,12 @@ export async function updateExpenseSettings(actor: ExpenseActor, input: Partial<
   }
   if (input.blockOnOverdueLpj !== undefined) {
     await prisma.expenseSetting.upsert({ where: { key: "blockOnOverdueLpj" }, create: { key: "blockOnOverdueLpj", value: String(input.blockOnOverdueLpj) }, update: { value: String(input.blockOnOverdueLpj) } });
+  }
+  for (const key of ["openingDate", "closingDate"] as const) {
+    const value = input[key];
+    if (value === undefined) continue;
+    if (value !== null && !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new ExpenseAuthError("Tanggal opening/closing tidak valid", 400);
+    await prisma.expenseSetting.upsert({ where: { key }, create: { key, value: value ?? "" }, update: { value: value ?? "" } });
   }
   if (input.categories !== undefined) {
     const categories = input.categories.map((name) => name.trim()).filter(Boolean);

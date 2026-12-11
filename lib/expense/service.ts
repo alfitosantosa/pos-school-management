@@ -13,10 +13,12 @@ import {
 import { Prisma } from "@/prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import { createPaginationResponse, extractPaginationParams } from "@/lib/pagination";
-import { approvalThreshold, canApprove, ExpenseActor, ExpenseAuthError, isDirector, isTreasurer, requireAdmin, requireApprover, requireTreasurer, visibilityFilter } from "./access";
+import { canApprove, ExpenseActor, ExpenseAuthError, isDirector, isKepalaSekolah, isTreasurer, requireApprover, requireDirector, requireFinanceAdmin, requireSubmitter, requireTreasurer, visibilityFilter } from "./access";
 import { lpjDueDays } from "./access";
 import { hasOverdueLpj } from "./reminders";
+import { ACTIVE_REQUEST_STATUSES } from "./budgets";
 import { money } from "./money";
+import { getExpenseSettings } from "./settings";
 
 const decimal = (value: number) => new Prisma.Decimal(money(value));
 const num = (value: Prisma.Decimal | null | undefined) => Number(value ?? 0);
@@ -252,9 +254,9 @@ async function notifyUser(tx: Tx, userDataId: string, message: string, link: str
   await tx.expenseNotification.create({ data: { userId: target.userId, message, link } });
 }
 
-async function notifyApprovers(tx: Tx, message: string, link: string) {
+async function notifyApprovers(tx: Tx, message: string, link: string, roles = ["Admin", "Super Admin", "Kepala Sekolah", "Admin Keuangan", "Direktur"]) {
   const approvers = await tx.userData.findMany({
-    where: { role: { name: { in: ["Admin", "Super Admin", "Head Of School", "Direktur"] } } },
+    where: { role: { name: { in: roles, mode: "insensitive" } } },
     select: { userId: true },
   });
   const ids = approvers.map((a) => a.userId).filter((id): id is string => Boolean(id));
@@ -404,41 +406,79 @@ export async function getSummary(actor: ExpenseActor): Promise<ExpenseSummary> {
 export async function createRequest(actor: ExpenseActor, input: ExpenseRequestInput) {
   requireTreasurer(actor);
   if (await hasOverdueLpj(actor.id)) throw new ExpenseAuthError("Tidak bisa membuat pengajuan baru: ada LPJ yang terlambat", 403);
-  if (!input.name?.trim()) throw new ExpenseAuthError("Nama kegiatan wajib diisi", 400);
+  if (!input.budgetAccountId) throw new ExpenseAuthError("Akun anggaran wajib dipilih", 400);
   if (!input.items?.length) throw new ExpenseAuthError("Minimal satu item pengajuan diperlukan", 400);
   if (!input.neededDate) throw new ExpenseAuthError("Tanggal dibutuhkan wajib diisi", 400);
+  await assertOpened(input.neededDate);
 
   const total = input.items.reduce((sum, item) => sum + money(item.qty * item.unitPrice), 0);
   if (total <= 0) throw new ExpenseAuthError("Total pengajuan harus lebih dari 0", 400);
 
-  // Each major only submits for itself; admins keep all units visible.
-  const unit = actor.unit || input.unit;
-  if (!unit) throw new ExpenseAuthError("Unit/sekolah wajib diisi", 400);
+  // Each unit only submits for itself; admins keep all units visible.
+  const account = await prisma.expenseBudgetAccount.findUnique({ where: { id: input.budgetAccountId } });
+  if (!account) throw new ExpenseAuthError("Akun anggaran tidak ditemukan", 404);
+  const unit = actor.unit || account.unit;
+  if (unit !== account.unit) throw new ExpenseAuthError("Akun anggaran bukan milik unit Anda", 403);
+  await assertWithinAccount(account, total, input.neededDate);
+  await assertOpened(input.neededDate);
 
   const created = await prisma.$transaction(async (tx) => {
     const number = await nextNumber(tx);
     const request = await tx.expenseRequest.create({
       data: {
         number,
-        name: input.name.trim(),
+        name: account.name,
         purpose: input.purpose?.trim() || null,
-        category: input.category,
+        category: account.category,
         unit,
         neededDate: new Date(input.neededDate),
         totalRequested: decimal(total),
-        status: input.submit ? "SUBMITTED" : "DRAFT",
+        status: "DRAFT",
         treasurerId: actor.id,
         treasurerName: actor.name,
+        budgetAccountId: account.id,
+        academicYear: account.academicYear,
         items: { create: input.items.map((item) => ({ name: item.name, qty: item.qty, unitPrice: decimal(item.unitPrice) })) },
       },
     });
     await addAttachments(tx, request.id, "SUPPORT", input.attachments);
-    await writeAudit(tx, request.id, actor, input.submit ? "SUBMIT" : "CREATE", `${request.number} · ${request.name}`, undefined, { status: request.status, total });
-    if (input.submit) await notifyApprovers(tx, `Pengajuan baru ${request.number} menunggu persetujuan`, `/dashboard/expense/approvals/${request.id}`);
+    await writeAudit(tx, request.id, actor, "CREATE", `${request.number} · ${request.name}`, undefined, { status: request.status, total });
     return request;
   });
 
   return { id: created.id, number: created.number };
+}
+
+/** R08: total pengajuan ≤ sisa akun; R07: tanggal dibutuhkan di dalam tahun ajaran akun. */
+async function assertWithinAccount(account: { id: string; amount: Prisma.Decimal; academicYear: string; status: string }, total: number, neededDate: string) {
+  if (account.status !== "DIANGGARKAN") throw new ExpenseAuthError("Akun anggaran belum disahkan", 400);
+
+  const active = await prisma.expenseRequest.aggregate({
+    where: { budgetAccountId: account.id, status: { in: ACTIVE_REQUEST_STATUSES } },
+    _sum: { totalRequested: true },
+  });
+  const committed = num(active._sum.totalRequested);
+  if (money(committed + total) > num(account.amount)) {
+    throw new ExpenseAuthError(`Total pengajuan melebihi sisa anggaran akun (sisa Rp ${money(num(account.amount) - committed).toLocaleString("id-ID")})`, 400);
+  }
+
+  // ponytail: label tahun ajaran "2025/2026" → rentang 1 Jul 2025–30 Jun 2026. Ganti bila akademik memakai semester.
+  const startYear = Number(account.academicYear.slice(0, 4));
+  if (Number.isFinite(startYear)) {
+    const date = new Date(neededDate);
+    const start = new Date(Date.UTC(startYear, 6, 1));
+    const end = new Date(Date.UTC(startYear + 1, 5, 30, 23, 59, 59));
+    if (date < start || date > end) throw new ExpenseAuthError(`Tanggal dibutuhkan di luar tahun ajaran ${account.academicYear}`, 400);
+  }
+}
+
+/** R09: transaksi sebelum opening_date ditolak. */
+async function assertOpened(date: string | Date) {
+  const { openingDate } = await getExpenseSettings();
+  if (!openingDate) return;
+  if (new Date(date) < new Date(`${openingDate}T00:00:00`)) {
+    throw new ExpenseAuthError(`Tanggal transaksi sebelum opening ${openingDate} ditolak`, 400);
+  }
 }
 
 export async function updateRequest(actor: ExpenseActor, id: string, input: ExpenseRequestInput) {
@@ -451,34 +491,40 @@ export async function updateRequest(actor: ExpenseActor, id: string, input: Expe
   const total = input.items.reduce((sum, item) => sum + money(item.qty * item.unitPrice), 0);
   if (!input.items.length || total <= 0) throw new ExpenseAuthError("Rincian item tidak valid", 400);
 
-  const unit = actor.unit || input.unit;
+  const account =
+    (existing.budgetAccountId ? await prisma.expenseBudgetAccount.findUnique({ where: { id: existing.budgetAccountId } }) : null) ??
+    (input.budgetAccountId ? await prisma.expenseBudgetAccount.findUnique({ where: { id: input.budgetAccountId } }) : null);
+  if (!account) throw new ExpenseAuthError("Akun anggaran pengajuan tidak ditemukan", 400);
+  if (actor.unit && actor.unit !== account.unit) throw new ExpenseAuthError("Akun anggaran bukan milik unit Anda", 403);
+  await assertWithinAccount(account, total, input.neededDate);
+  await assertOpened(input.neededDate);
 
   await prisma.$transaction(async (tx) => {
     await tx.expenseItem.deleteMany({ where: { requestId: id } });
     await tx.expenseRequest.update({
       where: { id },
       data: {
-        name: input.name.trim(),
+        budgetAccountId: account.id,
+        academicYear: account.academicYear,
+        name: account.name,
         purpose: input.purpose?.trim() || null,
-        category: input.category,
-        unit,
+        category: account.category,
+        unit: account.unit,
         neededDate: new Date(input.neededDate),
         totalRequested: decimal(total),
-        status: input.submit ? "SUBMITTED" : existing.status,
         items: { create: input.items.map((item) => ({ name: item.name, qty: item.qty, unitPrice: decimal(item.unitPrice) })) },
       },
     });
     await addAttachments(tx, id, "SUPPORT", input.attachments);
-    await writeAudit(tx, id, actor, input.submit ? "SUBMIT" : "UPDATE", `${existing.number} · ${input.name}`, { status: existing.status, total: num(existing.totalRequested) }, { status: input.submit ? "SUBMITTED" : existing.status, total });
-    if (input.submit) await notifyApprovers(tx, `Pengajuan ${existing.number} diajukan ulang`, `/dashboard/expense/approvals/${id}`);
+    await writeAudit(tx, id, actor, "UPDATE", `${existing.number} · ${account.name}`, { status: existing.status, total: num(existing.totalRequested) }, { status: existing.status, total });
   });
 
   return { id };
 }
 
+/** PRD §4.2: Bendahara menyusun draf; Kepala Sekolah yang meneruskan ke Direktur. */
 export async function submitRequest(actor: ExpenseActor, id: string) {
-  requireTreasurer(actor);
-  if (await hasOverdueLpj(actor.id)) throw new ExpenseAuthError("Tidak bisa mengajukan: ada LPJ yang terlambat", 403);
+  requireSubmitter(actor);
   const existing = await loadRequest(id);
   assertVisible(actor, existing);
   assertMutable(existing.status);
@@ -486,26 +532,29 @@ export async function submitRequest(actor: ExpenseActor, id: string) {
     throw new ExpenseAuthError("Hanya draf atau pengajuan revisi yang bisa diajukan", 400);
   }
   if (!existing.items.length) throw new ExpenseAuthError("Rincian item masih kosong", 400);
+  const account = existing.budgetAccountId
+    ? await prisma.expenseBudgetAccount.findUnique({ where: { id: existing.budgetAccountId } })
+    : null;
+  if (!account) throw new ExpenseAuthError("Pengajuan belum terikat akun anggaran", 400);
+  await assertWithinAccount(account, num(existing.totalRequested), existing.neededDate.toISOString());
 
   await prisma.$transaction(async (tx) => {
-    await tx.expenseRequest.update({ where: { id }, data: { status: "SUBMITTED" } });
+    await tx.expenseRequest.update({
+      where: { id },
+      data: { status: "SUBMITTED", submittedById: actor.id, submittedByName: actor.name, submittedAt: new Date() },
+    });
     await writeAudit(tx, id, actor, "SUBMIT", existing.number, { status: existing.status }, { status: "SUBMITTED" });
-    await notifyApprovers(tx, `Pengajuan ${existing.number} menunggu persetujuan`, `/dashboard/expense/approvals/${id}`);
+    await notifyApprovers(tx, `Pengajuan ${existing.number} menunggu keputusan Direktur`, `/dashboard/expense/approvals/${id}`, ["Direktur", "Director"]);
   });
   return { id };
 }
 
 export async function decideRequest(actor: ExpenseActor, id: string, input: ExpenseDecisionInput) {
-  requireApprover(actor);
+  requireDirector(actor);
   const existing = await loadRequest(id);
   assertMutable(existing.status);
   if (existing.status !== "SUBMITTED") throw new ExpenseAuthError("Pengajuan tidak menunggu persetujuan", 400);
-  if (existing.treasurerId === actor.id) throw new ExpenseAuthError("Anda tidak bisa menyetujui pengajuan sendiri", 403);
 
-  const threshold = await approvalThreshold();
-  if (num(existing.totalRequested) > threshold && !isDirector(actor)) {
-    throw new ExpenseAuthError("Nominal di atas batas hanya bisa diputuskan Direktur", 403);
-  }
   if (input.decision === "REJECTED" && !input.note?.trim()) throw new ExpenseAuthError("Alasan penolakan wajib diisi", 400);
   if (input.decision === "REVISION" && !input.note?.trim()) throw new ExpenseAuthError("Catatan revisi wajib diisi", 400);
 
@@ -527,7 +576,7 @@ export async function decideRequest(actor: ExpenseActor, id: string, input: Expe
 }
 
 export async function recordDisbursement(actor: ExpenseActor, id: string, input: ExpenseDisbursementInput) {
-  requireAdmin(actor);
+  requireFinanceAdmin(actor);
   const existing = await loadRequest(id);
   assertMutable(existing.status);
   if (existing.status !== "APPROVED") throw new ExpenseAuthError("Dana hanya bisa dicairkan untuk pengajuan yang disetujui", 400);
@@ -537,6 +586,7 @@ export async function recordDisbursement(actor: ExpenseActor, id: string, input:
   const already = existing.disbursements.reduce((sum, d) => sum + num(d.amount), 0);
   if (money(already + input.amount) > approved) throw new ExpenseAuthError("Pencairan melebihi nominal yang disetujui", 400);
   if (!input.attachment) throw new ExpenseAuthError("Bukti transfer wajib diunggah", 400);
+  await assertOpened(input.transferDate);
 
   const dueDays = await lpjDueDays();
 
@@ -573,6 +623,7 @@ export async function addReceipt(actor: ExpenseActor, id: string, input: Expense
   }
   if (input.amount <= 0) throw new ExpenseAuthError("Nominal bon harus lebih dari 0", 400);
   if (!input.attachment) throw new ExpenseAuthError("Setiap bon wajib punya nota", 400);
+  await assertOpened(input.date);
 
   await prisma.$transaction(async (tx) => {
     const receipt = await tx.expenseReceipt.create({
@@ -595,7 +646,7 @@ export async function addReceipt(actor: ExpenseActor, id: string, input: Expense
 }
 
 export async function verifyReceipt(actor: ExpenseActor, id: string, receiptId: string, body: { status: "VALID" | "NEED_FIX"; note?: string }) {
-  requireApprover(actor);
+  requireFinanceAdmin(actor);
   const existing = await loadRequest(id);
   assertMutable(existing.status);
   if (!existing.receipts.some((r) => r.id === receiptId)) throw new ExpenseAuthError("Bon tidak ditemukan", 404);
@@ -617,6 +668,7 @@ export async function addSettlement(actor: ExpenseActor, id: string, input: Expe
   if (!["DISBURSED", "IN_USE", "LPJ_REVISION"].includes(existing.status)) throw new ExpenseAuthError("Kembalian hanya bisa dicatat setelah dana dicairkan", 400);
   if (input.amount < 0) throw new ExpenseAuthError("Nominal tidak valid", 400);
   if (input.type === "RETURN_CHANGE" && !input.attachment) throw new ExpenseAuthError("Bukti setor kembalian wajib diunggah", 400);
+  await assertOpened(input.date);
 
   await prisma.$transaction(async (tx) => {
     const settlement = await tx.expenseSettlement.create({
@@ -674,7 +726,7 @@ export async function saveLpj(actor: ExpenseActor, id: string, input: ExpenseLpj
 }
 
 export async function decideLpj(actor: ExpenseActor, id: string, input: { decision: "APPROVED" | "REVISION"; note?: string }) {
-  requireApprover(actor);
+  requireFinanceAdmin(actor);
   const existing = await loadRequest(id);
   assertMutable(existing.status);
   if (existing.status !== "LPJ_SUBMITTED") throw new ExpenseAuthError("LPJ belum diajukan", 400);
@@ -695,3 +747,26 @@ export async function decideLpj(actor: ExpenseActor, id: string, input: { decisi
 }
 
 export { toDetailDto, num, decimal };
+
+/** PRD §4.2: pembatalan berstatus dengan alasan (R06 — tidak pernah hapus). */
+export async function cancelRequest(actor: ExpenseActor, id: string, reason: string) {
+  if (!reason?.trim()) throw new ExpenseAuthError("Alasan pembatalan wajib diisi", 400);
+  const existing = await loadRequest(id);
+  const cancelledByOwner = isTreasurer(actor) || isKepalaSekolah(actor);
+  const director = isDirector(actor);
+  if (!cancelledByOwner && !director) throw new ExpenseAuthError("Anda tidak berwenang membatalkan pengajuan ini");
+
+  const cancelableByOwner = ["DRAFT", "NEED_REVISION", "REJECTED"];
+  const cancelableByDirector = ["SUBMITTED", "APPROVED"];
+  const allowed = director ? cancelableByDirector : cancelableByOwner;
+  if (!allowed.includes(existing.status)) throw new ExpenseAuthError("Pengajuan tidak bisa dibatalkan pada status sekarang", 400);
+  if (existing.disbursements.length) throw new ExpenseAuthError("Pengajuan sudah dicairkan, tidak bisa dibatalkan", 400);
+  assertVisible(actor, existing);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.expenseRequest.update({ where: { id }, data: { status: "CANCELLED" } });
+    await writeAudit(tx, id, actor, "CANCEL", reason.trim(), { status: existing.status }, { status: "CANCELLED" });
+    await notifyUser(tx, existing.treasurerId, `Pengajuan ${existing.number} dibatalkan: ${reason.trim()}`, `/dashboard/expense/requests/${id}`);
+  });
+  return { id, status: "CANCELLED" };
+}

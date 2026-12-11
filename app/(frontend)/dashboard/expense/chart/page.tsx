@@ -13,11 +13,11 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSession } from "@/lib/authClients";
-import { EXPENSE_PAGE_ROLES, hasExpenseRole } from "@/lib/expense/constants";
+import { EXPENSE_ADMIN_ROLES, EXPENSE_APPROVER_ROLES, EXPENSE_DIRECTOR_ROLES, EXPENSE_FINANCE_ADMIN_ROLES, EXPENSE_PAGE_ROLES, EXPENSE_STATUS_LABEL, hasExpenseRole } from "@/lib/expense/constants";
 import { format, subMonths } from "date-fns";
 import { id as localeId } from "date-fns/locale";
-import { Activity, BarChart2, Building2, CalendarDays, ClipboardList, PieChart as PieIcon, RefreshCw, TrendingDown, TrendingUp, Wallet } from "lucide-react";
-import { unauthorized } from "next/navigation";
+import { Activity, BarChart2, Building2, CalendarDays, ClipboardList, Download, PieChart as PieIcon, RefreshCw, TrendingDown, TrendingUp, Wallet } from "lucide-react";
+import { unauthorized, useRouter } from "next/navigation";
 import * as React from "react";
 import type { DateRange } from "react-day-picker";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -110,7 +110,7 @@ function ChartSkeleton() {
   );
 }
 
-function ExpenseChart({ userUnit, isAdmin }: { userUnit?: string; isAdmin: boolean }) {
+function ExpenseChart({ userUnit, isAdmin, canReview }: { userUnit?: string; isAdmin: boolean; canReview: boolean }) {
   const [dateRange, setDateRange] = React.useState<DateRange | undefined>({ from: subMonths(new Date(), 3), to: new Date() });
   const [selectedUnit, setSelectedUnit] = React.useState<string>(isAdmin ? "all" : (userUnit ?? "all"));
   const [activeTab, setActiveTab] = React.useState("overview");
@@ -123,10 +123,13 @@ function ExpenseChart({ userUnit, isAdmin }: { userUnit?: string; isAdmin: boole
 
   const { data, isLoading, refetch, isFetching } = useExpenseDashboard({ from: dateRange?.from, to: dateRange?.to, unit: queryUnit });
 
-  const summary = data?.summary ?? { requested: 0, approved: 0, disbursed: 0, receipts: 0, count: 0 };
+  const summary = data?.summary ?? { requested: 0, approved: 0, disbursed: 0, receipts: 0, count: 0, budget: 0, unaccounted: 0 };
   const byMonth = data?.byMonth ?? [];
   const byUnit = data?.byUnit ?? [];
   const byUnitMonthly = data?.byUnitMonthly ?? [];
+  const requests = data?.requests ?? [];
+  const pending = data?.pending ?? { requests: 0, budgets: 0 };
+  const router = useRouter();
 
   const avgPerRequest = summary.count > 0 ? summary.requested / summary.count : 0;
   const topUnit = byUnit.reduce<{ unit: string; requested: number } | null>((acc, cur) => (!acc || cur.requested > acc.requested ? cur : acc), null);
@@ -166,8 +169,8 @@ function ExpenseChart({ userUnit, isAdmin }: { userUnit?: string; isAdmin: boole
     <div className="min-h-screen w-full max-w-7xl mx-auto p-6 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard Pengeluaran</h1>
-          <p className="text-muted-foreground text-sm mt-1">Analitik pengajuan dan pencairan dana per unit</p>
+          <h1 className="text-3xl font-bold tracking-tight">Ringkasan Pengeluaran</h1>
+          <p className="text-muted-foreground text-sm mt-1">Anggaran, ajuan, dan realisasi pengeluaran per unit</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -175,6 +178,10 @@ function ExpenseChart({ userUnit, isAdmin }: { userUnit?: string; isAdmin: boole
             <CalendarDays className="h-3 w-3" />
             {dateLabel}
           </Badge>
+          <Button variant="outline" size="sm" onClick={() => router.push("/dashboard/expense/reports")}>
+            <Download className="h-3.5 w-3.5 mr-1.5" />
+            Ekspor
+          </Button>
           <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${isFetching ? "animate-spin" : ""}`} />
             Muat ulang
@@ -232,14 +239,30 @@ function ExpenseChart({ userUnit, isAdmin }: { userUnit?: string; isAdmin: boole
       </Card>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <KPICard title="Total Pengajuan" value={isLoading ? "—" : fmt(summary.requested)} sub={isLoading ? undefined : `Dalam periode ${dateLabel}`} icon={ClipboardList} color="#2563EB" loading={isLoading} />
-        <KPICard title="Total Dicairkan" value={isLoading ? "—" : fmt(summary.disbursed)} sub="Dana yang sudah ditransfer" icon={Wallet} color="#7C3AED" loading={isLoading} />
-        <KPICard title="Total Terpakai" value={isLoading ? "—" : fmt(summary.receipts)} sub={`${usedPct}% dari dana dicairkan`} icon={Activity} color="#059669" loading={isLoading} />
-        <KPICard title="Unit Terbesar" value={isLoading ? "—" : (topUnit?.unit ?? "-")} sub={topUnit ? fmt(topUnit.requested) : undefined} icon={Building2} color="#D97706" loading={isLoading} />
+        <KPICard title="Total dianggarkan" value={isLoading ? "—" : fmt(summary.budget)} sub="Akun yang sudah disahkan" icon={Wallet} color="#2563EB" loading={isLoading} />
+        <KPICard title="Sudah dicairkan" value={isLoading ? "—" : fmt(summary.disbursed)} sub={summary.requested > 0 ? `${Math.round((summary.disbursed / summary.requested) * 100)}% dari total diajukan` : "Belum ada ajuan"} icon={ClipboardList} color="#7C3AED" loading={isLoading} />
+        <KPICard title="Sudah dibelanjakan" value={isLoading ? "—" : fmt(summary.receipts)} sub={`${usedPct}% dari dana dicairkan`} icon={Activity} color="#059669" loading={isLoading} />
+        <KPICard title="Belum dipertanggungjawabkan" value={isLoading ? "—" : fmt(summary.unaccounted)} sub="Dana cair dikurangi bon valid dan kembalian" icon={Building2} color="#D97706" loading={isLoading} />
       </div>
 
+      {canReview && (pending.requests > 0 || pending.budgets > 0) ? (
+        <Card className="border-amber-200 bg-amber-50/40">
+          <CardContent className="py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold">Perlu keputusan</p>
+              <p className="text-xs text-muted-foreground">
+                {pending.requests} pengajuan menunggu keputusan · {pending.budgets} akun anggaran menunggu pengesahan
+              </p>
+            </div>
+            <Button size="sm" variant="outline" onClick={() => router.push("/dashboard/expense/approvals")}>
+              Buka antrean
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
+
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid grid-cols-3 w-full max-w-lg">
+        <TabsList className="grid grid-cols-4 w-full max-w-2xl">
           <TabsTrigger value="overview" className="gap-1.5 text-xs">
             <Activity className="h-3.5 w-3.5" />
             Ringkasan
@@ -251,6 +274,10 @@ function ExpenseChart({ userUnit, isAdmin }: { userUnit?: string; isAdmin: boole
           <TabsTrigger value="comparison" className="gap-1.5 text-xs">
             <BarChart2 className="h-3.5 w-3.5" />
             Perbandingan
+          </TabsTrigger>
+          <TabsTrigger value="requests" className="gap-1.5 text-xs">
+            <ClipboardList className="h-3.5 w-3.5" />
+            Pengajuan
           </TabsTrigger>
         </TabsList>
 
@@ -327,8 +354,9 @@ function ExpenseChart({ userUnit, isAdmin }: { userUnit?: string; isAdmin: boole
                     <thead>
                       <tr className="border-b bg-muted/40">
                         <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">Periode</th>
-                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Pengajuan</th>
-                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Total</th>
+                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Anggaran</th>
+                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Ajuan</th>
+                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Realisasi</th>
                         <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Dicairkan</th>
                         <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Terpakai</th>
                         <th className="px-4 py-2.5 text-xs font-medium text-muted-foreground">Porsi</th>
@@ -412,8 +440,8 @@ function ExpenseChart({ userUnit, isAdmin }: { userUnit?: string; isAdmin: boole
 
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-base">Total per Unit</CardTitle>
-                <CardDescription className="text-xs">Nominal pengajuan masing-masing unit</CardDescription>
+                <CardTitle className="text-base">Anggaran vs Ajuan vs Realisasi</CardTitle>
+                <CardDescription className="text-xs">Perbandingan per unit dalam periode terpilih</CardDescription>
               </CardHeader>
               <CardContent>
                 {isLoading ? (
@@ -426,12 +454,11 @@ function ExpenseChart({ userUnit, isAdmin }: { userUnit?: string; isAdmin: boole
                       <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f0f0f0" />
                       <XAxis type="number" tick={{ fontSize: 9 }} tickLine={false} axisLine={false} tickFormatter={(v) => fmt(v).replace("Rp", "").trim()} />
                       <YAxis dataKey="unit" type="category" tick={{ fontSize: 9 }} tickLine={false} axisLine={false} width={120} />
-                      <Tooltip formatter={(v: any) => (v ? [fmtFull(Number(v)), "Total"] : ["", ""])} />
-                      <Bar dataKey="requested" name="Total" radius={[0, 4, 4, 0]} maxBarSize={40}>
-                        {byUnit.map((_, i) => (
-                          <Cell key={i} fill={PALETTE[i % PALETTE.length]} />
-                        ))}
-                      </Bar>
+                      <Tooltip content={<CustomTooltip />} />
+                      <Legend wrapperStyle={{ fontSize: 10 }} />
+                      <Bar dataKey="budget" name="Anggaran" fill="#94A3B8" radius={[0, 3, 3, 0]} maxBarSize={14} />
+                      <Bar dataKey="requested" name="Ajuan" fill="#2563EB" radius={[0, 3, 3, 0]} maxBarSize={14} />
+                      <Bar dataKey="receipts" name="Realisasi" fill="#059669" radius={[0, 3, 3, 0]} maxBarSize={14} />
                     </BarChart>
                   </ResponsiveContainer>
                 )}
@@ -451,8 +478,9 @@ function ExpenseChart({ userUnit, isAdmin }: { userUnit?: string; isAdmin: boole
                       <tr className="border-b bg-muted/40">
                         <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">#</th>
                         <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">Unit</th>
-                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Pengajuan</th>
-                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Total</th>
+                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Anggaran</th>
+                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Ajuan</th>
+                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Realisasi</th>
                         <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Dicairkan</th>
                         <th className="px-4 py-2.5 text-xs font-medium text-muted-foreground">Kontribusi</th>
                       </tr>
@@ -469,11 +497,11 @@ function ExpenseChart({ userUnit, isAdmin }: { userUnit?: string; isAdmin: boole
                                 <span className="font-medium">{row.unit}</span>
                               </div>
                             </td>
-                            <td className="px-4 py-2.5 text-right tabular-nums">{fmtNum(row.count)}</td>
+                            <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">{fmtFull(row.budget)}</td>
                             <td className="px-4 py-2.5 text-right tabular-nums font-semibold" style={{ color: PALETTE[i % PALETTE.length] }}>
                               {fmtFull(row.requested)}
                             </td>
-                            <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">{fmt(row.disbursed)}</td>
+                            <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">{fmt(row.receipts)}</td>
                             <td className="px-4 py-2.5">
                               <div className="flex items-center gap-2">
                                 <div className="flex-1 bg-muted rounded-full h-1.5 max-w-[80px]">
@@ -546,6 +574,52 @@ function ExpenseChart({ userUnit, isAdmin }: { userUnit?: string; isAdmin: boole
             )}
           </div>
         </TabsContent>
+        <TabsContent value="requests" className="mt-4">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">Pengajuan</CardTitle>
+              <CardDescription className="text-xs">Pengajuan terbaru dalam periode terpilih. Klik baris untuk membuka detail.</CardDescription>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b bg-muted/40">
+                      <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">Pengajuan</th>
+                      <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Anggaran</th>
+                      <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Ajuan</th>
+                      <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Realisasi</th>
+                      <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {requests.map((row, i) => (
+                      <tr
+                        key={row.id}
+                        className={`border-b ${i % 2 === 1 ? "bg-muted/20" : ""} hover:bg-muted/30 transition-colors cursor-pointer`}
+                        onClick={() => router.push(`/dashboard/expense/requests/${row.id}`)}
+                      >
+                        <td className="px-4 py-2.5">
+                          <p className="font-medium">{row.name}</p>
+                          <p className="text-xs text-muted-foreground">{row.number} · {row.unit}</p>
+                        </td>
+                        <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">{fmtFull(row.budget)}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums font-semibold">{fmtFull(row.requested)}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums">{fmt(row.receipts)}</td>
+                        <td className="px-4 py-2.5">
+                          <Badge variant="outline" className="text-xs">
+                            {EXPENSE_STATUS_LABEL[row.status as keyof typeof EXPENSE_STATUS_LABEL] ?? row.status}
+                          </Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {requests.length === 0 ? <p className="py-10 text-center text-sm text-muted-foreground">Belum ada pengajuan pada periode ini.</p> : null}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
       </Tabs>
     </div>
   );
@@ -563,7 +637,10 @@ export default function ExpenseChartPage() {
     return null;
   }
 
-  const isAdmin = hasExpenseRole(role, [...EXPENSE_PAGE_ROLES.laporan].filter((r) => !["bendahara", "treasurer"].includes(r)));
+  // Hanya Direktur, Admin Keuangan, dan Admin yang boleh memilih unit lain; Bendahara & Kepala Sekolah terkunci ke unitnya.
+  const isAdmin =
+    hasExpenseRole(role, [...EXPENSE_DIRECTOR_ROLES, ...EXPENSE_FINANCE_ADMIN_ROLES, ...EXPENSE_ADMIN_ROLES]);
+  const canReviewRole = hasExpenseRole(role, [...EXPENSE_APPROVER_ROLES]);
 
-  return <ExpenseChart isAdmin={isAdmin} userUnit={userData?.major?.name} />;
+  return <ExpenseChart isAdmin={isAdmin} canReview={canReviewRole} userUnit={userData?.major?.name} />;
 }

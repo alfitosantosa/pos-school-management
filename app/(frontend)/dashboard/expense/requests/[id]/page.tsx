@@ -1,16 +1,16 @@
 "use client";
 
-import { useExpenseRequest } from "@/app/(hooks)/hooks/Expense/useExpense";
+import { useCancelExpenseRequest, useExpenseRequest, useSubmitExpenseRequest } from "@/app/(hooks)/hooks/Expense/useExpense";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import { AttachmentList, Button, Card, CardTitle, DataRow, Money, PageHeader, SectionEmpty, StatusBadge } from "@/components/expense/ui";
-import { categoryLabel } from "@/lib/expense/constants";
+import { EXPENSE_APPROVER_ROLES, EXPENSE_KEPSEK_ROLES, EXPENSE_TREASURER_ROLES, categoryLabel, hasExpenseRole } from "@/lib/expense/constants";
 import { useSession } from "@/lib/authClients";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
+import { toast } from "sonner";
 
 const dateFmt = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" });
 const dateTimeFmt = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-const APPROVERS = ["Admin", "Super Admin", "Head Of School", "Direktur"];
 
 export default function RequestDetailPage() {
   const params = useParams<{ id: string }>();
@@ -19,21 +19,47 @@ export default function RequestDetailPage() {
   const { data: session } = useSession();
   const { data: userData } = useGetUserByIdBetterAuth(session?.user?.id as string);
   const { data: detail, isLoading, isError } = useExpenseRequest(id);
+  const submit = useSubmitExpenseRequest();
+  const cancel = useCancelExpenseRequest();
 
   const role = userData?.role?.name;
-  const isTreasurer = role === "Bendahara";
-  const isApprover = !!role && APPROVERS.includes(role);
+  const isTreasurer = hasExpenseRole(role, EXPENSE_TREASURER_ROLES);
+  const isApprover = hasExpenseRole(role, EXPENSE_APPROVER_ROLES);
 
   const actions = React.useMemo(() => {
     if (!detail) return [];
-    const list: { label: string; href: string }[] = [];
+    const list: { label: string; href?: string; action?: () => void }[] = [];
+    if (["DRAFT", "NEED_REVISION", "REJECTED"].includes(detail.status) && hasExpenseRole(role, EXPENSE_KEPSEK_ROLES)) {
+      list.push({
+        label: "Teruskan ke Direktur",
+        action: () =>
+          submit.mutateAsync(detail.id).then(
+            () => toast.success("Pengajuan diteruskan ke Direktur"),
+            (error: Error) => toast.error(error.message),
+          ),
+      });
+    }
     if (detail.status === "SUBMITTED" && isApprover) list.push({ label: "Buka persetujuan", href: `/dashboard/expense/approvals/${detail.id}` });
     if (detail.status === "APPROVED" && isApprover) list.push({ label: "Catat pencairan", href: `/dashboard/expense/disbursements/${detail.id}` });
     if ((detail.status === "DISBURSED" || detail.status === "IN_USE") && isTreasurer) list.push({ label: "Catat bon & nota", href: `/dashboard/expense/receipts/${detail.id}` });
     if ((detail.status === "IN_USE" || detail.status === "LPJ_REVISION") && isTreasurer) list.push({ label: "Siapkan LPJ", href: `/dashboard/expense/lpj/${detail.id}` });
     if (detail.status === "LPJ_SUBMITTED" && isApprover) list.push({ label: "Verifikasi LPJ", href: `/dashboard/expense/verifications/${detail.id}` });
+    const canCancel = detail.disbursements.length === 0 && ["DRAFT", "NEED_REVISION", "REJECTED", "SUBMITTED", "APPROVED"].includes(detail.status);
+    if (canCancel && (isTreasurer || hasExpenseRole(role, EXPENSE_KEPSEK_ROLES) || hasExpenseRole(role, ["direktur", "director"]))) {
+      list.push({
+        label: "Batalkan pengajuan",
+        action: () => {
+          const reason = window.prompt("Alasan pembatalan");
+          if (!reason) return;
+          cancel.mutateAsync({ id: detail.id, reason }).then(
+            () => toast.success("Pengajuan dibatalkan"),
+            (error: Error) => toast.error(error.message),
+          );
+        },
+      });
+    }
     return list;
-  }, [detail, isApprover, isTreasurer]);
+  }, [detail, isApprover, isTreasurer, role, submit, cancel]);
 
   if (isLoading) {
     return (
@@ -171,7 +197,7 @@ export default function RequestDetailPage() {
           {actions.length > 0 ? (
             <div className="mt-5 space-y-2">
               {actions.map((action) => (
-                <Button key={action.href} className="w-full" onClick={() => router.push(action.href)}>
+                <Button key={action.label} className="w-full" onClick={() => (action.action ? action.action() : action.href ? router.push(action.href) : undefined)}>
                   {action.label}
                 </Button>
               ))}

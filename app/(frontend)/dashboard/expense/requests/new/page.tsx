@@ -1,6 +1,6 @@
 "use client";
 
-import { useCreateExpenseRequest, useExpenseSettings } from "@/app/(hooks)/hooks/Expense/useExpense";
+import { useCreateExpenseRequest, useSelectableBudgets } from "@/app/(hooks)/hooks/Expense/useExpense";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import type { ExpenseAttachmentInput } from "@/app/(types)/types/expense-types";
 import Loading from "@/components/loading";
@@ -17,7 +17,7 @@ import {
   TextInput,
   UploadField,
 } from "@/components/expense/ui";
-import { EXPENSE_CATEGORIES, EXPENSE_UNITS, categoryLabel } from "@/lib/expense/constants";
+import { EXPENSE_TREASURER_ROLES, categoryLabel, hasExpenseRole } from "@/lib/expense/constants";
 import { formatRupiah, parseRupiahInput } from "@/lib/expense/money";
 import { useSession } from "@/lib/authClients";
 import { Plus, Trash2 } from "lucide-react";
@@ -56,12 +56,9 @@ export default function NewRequestPage() {
   const { data: session, isPending } = useSession();
   const { data: userData, isLoading: isLoadingUser } = useGetUserByIdBetterAuth(session?.user?.id as string);
   const create = useCreateExpenseRequest();
-  const { data: settings } = useExpenseSettings();
-  const categories = settings?.categories?.length ? settings.categories : EXPENSE_CATEGORIES;
+  const accounts = useSelectableBudgets();
 
-  const [name, setName] = React.useState("");
-  const [category, setCategory] = React.useState("");
-  const [unit, setUnit] = React.useState("");
+  const [accountId, setAccountId] = React.useState("");
   const [neededDate, setNeededDate] = React.useState("");
   const [purpose, setPurpose] = React.useState("");
   const [items, setItems] = React.useState<ItemRow[]>([{ key: 1, name: "", qty: "1", price: "" }]);
@@ -69,11 +66,8 @@ export default function NewRequestPage() {
   const nextKey = React.useRef(2);
 
   const total = items.reduce((sum, item) => sum + Number(item.qty || 0) * parseRupiahInput(item.price), 0);
-  const canAct = (userData?.role?.name ?? "").toLowerCase() === "bendahara";
-  const ownUnit = userData?.major?.name ?? "";
-  React.useEffect(() => {
-    if (ownUnit) setUnit(ownUnit);
-  }, [ownUnit]);
+  const canAct = hasExpenseRole(userData?.role?.name, EXPENSE_TREASURER_ROLES);
+  const account = accounts.data?.find((row) => row.id === accountId);
   const loading = isPending || isLoadingUser;
 
   const updateItem = (key: number, patch: Partial<ItemRow>) =>
@@ -85,10 +79,8 @@ export default function NewRequestPage() {
 
   const removeItem = (key: number) => setItems((rows) => rows.filter((row) => row.key !== key));
 
-  const handleCreate = async (submit: boolean) => {
-    if (!name.trim()) return toast.error("Nama kegiatan wajib diisi");
-    if (!category) return toast.error("Pilih kategori pengajuan");
-    if (!unit) return toast.error("Pilih unit / sekolah");
+  const handleCreate = async () => {
+    if (!accountId) return toast.error("Pilih akun anggaran");
     if (!neededDate) return toast.error("Tanggal dibutuhkan wajib diisi");
     const rows = items
       .map((item) => ({ name: item.name.trim(), qty: Number(item.qty || 0), unitPrice: parseRupiahInput(item.price) }))
@@ -100,16 +92,13 @@ export default function NewRequestPage() {
 
     try {
       const result = await create.mutateAsync({
-        name: name.trim(),
-        category,
-        unit,
+        budgetAccountId: accountId,
         neededDate,
         purpose: purpose.trim() || undefined,
         items: rows,
         attachments: attachment ? [attachment] : undefined,
-        submit,
       });
-      toast.success(submit ? "Pengajuan berhasil dikirim" : "Draf pengajuan disimpan");
+      toast.success("Draf pengajuan disimpan, menunggu Kepala Sekolah meneruskan");
       router.push(`/dashboard/expense/requests/${result.id}`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Gagal menyimpan pengajuan");
@@ -124,7 +113,7 @@ export default function NewRequestPage() {
         <PageHeader title="Pengajuan baru" description="Buat pengajuan dana untuk kegiatan unit atau yayasan." />
         <Card className="p-8 text-center">
           <SoftBadge tone="warning">Tidak punya akses</SoftBadge>
-          <p className="mt-3 text-sm text-zinc-600">Hanya Bendahara yang bisa membuat pengajuan dana.</p>
+          <p className="mt-3 text-sm text-zinc-600">Hanya Bendahara Pengeluaran yang bisa membuat pengajuan dana.</p>
         </Card>
       </div>
     );
@@ -139,36 +128,16 @@ export default function NewRequestPage() {
           <CardTitle>Informasi pengajuan</CardTitle>
 
           <div className="mt-6 space-y-5">
-            <Field label="Nama kegiatan">
-              <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="Contoh: servis AC ruang guru" />
+            <Field label="Akun anggaran" hint={account ? `${account.unit} · ${account.academicYear} · sisa ${formatRupiah(account.remaining)}` : "Hanya akun yang sudah disahkan Direktur."}>
+              <SelectInput value={accountId} onChange={(e) => setAccountId(e.target.value)}>
+                <option value="">{accounts.isLoading ? "Memuat akun…" : "Pilih akun anggaran"}</option>
+                {accounts.data?.map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {row.name} — {categoryLabel(row.category)}
+                  </option>
+                ))}
+              </SelectInput>
             </Field>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Kategori">
-                <SelectInput value={category} onChange={(e) => setCategory(e.target.value)}>
-                  <option value="">Pilih kategori</option>
-                  {categories.map((value) => (
-                    <option key={value} value={value}>
-                      {categoryLabel(value)}
-                    </option>
-                  ))}
-                </SelectInput>
-              </Field>
-              <Field label="Unit / sekolah" hint={ownUnit ? "Terkunci ke unit akun Anda." : undefined}>
-                {ownUnit ? (
-                  <TextInput value={ownUnit} readOnly disabled />
-                ) : (
-                  <SelectInput value={unit} onChange={(e) => setUnit(e.target.value)}>
-                    <option value="">Pilih unit</option>
-                    {EXPENSE_UNITS.map((value) => (
-                      <option key={value} value={value}>
-                        {value}
-                      </option>
-                    ))}
-                  </SelectInput>
-                )}
-              </Field>
-            </div>
 
             <Field label="Tanggal dibutuhkan">
               <TextInput type="date" value={neededDate} onChange={(e) => setNeededDate(e.target.value)} />
@@ -238,18 +207,20 @@ export default function NewRequestPage() {
                 <Money value={total} className="text-[20px] font-semibold text-zinc-950" />
               </div>
               <div className="flex items-center justify-between text-sm">
+                <span className="text-zinc-500">Sisa akun</span>
+                <Money value={account?.remaining ?? 0} />
+              </div>
+              <div className="flex items-center justify-between text-sm">
                 <span className="text-zinc-500">Status</span>
                 <SoftBadge>Draf</SoftBadge>
               </div>
             </div>
             <div className="my-5 h-px bg-zinc-200" />
             <div className="space-y-3">
-              <Button type="button" className="h-10 w-full" loading={create.isPending} onClick={() => handleCreate(true)}>
-                Ajukan persetujuan
-              </Button>
-              <Button type="button" variant="outline" className="h-10 w-full" disabled={create.isPending} onClick={() => handleCreate(false)}>
+              <Button type="button" className="h-10 w-full" loading={create.isPending} onClick={handleCreate}>
                 Simpan draf
               </Button>
+              <p className="text-xs text-zinc-500">Kepala Sekolah memeriksa draf lalu meneruskannya ke Direktur.</p>
             </div>
           </Card>
         </div>

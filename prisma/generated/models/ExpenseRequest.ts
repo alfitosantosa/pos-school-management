@@ -50,6 +50,11 @@ export type ExpenseRequestMinAggregateOutputType = {
   lpjDueDate: Date | null
   treasurerId: string | null
   treasurerName: string | null
+  budgetAccountId: string | null
+  academicYear: string | null
+  submittedById: string | null
+  submittedByName: string | null
+  submittedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -68,6 +73,11 @@ export type ExpenseRequestMaxAggregateOutputType = {
   lpjDueDate: Date | null
   treasurerId: string | null
   treasurerName: string | null
+  budgetAccountId: string | null
+  academicYear: string | null
+  submittedById: string | null
+  submittedByName: string | null
+  submittedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -86,6 +96,11 @@ export type ExpenseRequestCountAggregateOutputType = {
   lpjDueDate: number
   treasurerId: number
   treasurerName: number
+  budgetAccountId: number
+  academicYear: number
+  submittedById: number
+  submittedByName: number
+  submittedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -116,6 +131,11 @@ export type ExpenseRequestMinAggregateInputType = {
   lpjDueDate?: true
   treasurerId?: true
   treasurerName?: true
+  budgetAccountId?: true
+  academicYear?: true
+  submittedById?: true
+  submittedByName?: true
+  submittedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -134,6 +154,11 @@ export type ExpenseRequestMaxAggregateInputType = {
   lpjDueDate?: true
   treasurerId?: true
   treasurerName?: true
+  budgetAccountId?: true
+  academicYear?: true
+  submittedById?: true
+  submittedByName?: true
+  submittedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -152,6 +177,11 @@ export type ExpenseRequestCountAggregateInputType = {
   lpjDueDate?: true
   treasurerId?: true
   treasurerName?: true
+  budgetAccountId?: true
+  academicYear?: true
+  submittedById?: true
+  submittedByName?: true
+  submittedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -257,6 +287,11 @@ export type ExpenseRequestGroupByOutputType = {
   lpjDueDate: Date | null
   treasurerId: string
   treasurerName: string
+  budgetAccountId: string | null
+  academicYear: string | null
+  submittedById: string | null
+  submittedByName: string | null
+  submittedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: ExpenseRequestCountAggregateOutputType | null
@@ -298,8 +333,14 @@ export type ExpenseRequestWhereInput = {
   lpjDueDate?: Prisma.DateTimeNullableFilter<"ExpenseRequest"> | Date | string | null
   treasurerId?: Prisma.StringFilter<"ExpenseRequest"> | string
   treasurerName?: Prisma.StringFilter<"ExpenseRequest"> | string
+  budgetAccountId?: Prisma.StringNullableFilter<"ExpenseRequest"> | string | null
+  academicYear?: Prisma.StringNullableFilter<"ExpenseRequest"> | string | null
+  submittedById?: Prisma.StringNullableFilter<"ExpenseRequest"> | string | null
+  submittedByName?: Prisma.StringNullableFilter<"ExpenseRequest"> | string | null
+  submittedAt?: Prisma.DateTimeNullableFilter<"ExpenseRequest"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ExpenseRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ExpenseRequest"> | Date | string
+  budgetAccount?: Prisma.XOR<Prisma.ExpenseBudgetAccountNullableScalarRelationFilter, Prisma.ExpenseBudgetAccountWhereInput> | null
   items?: Prisma.ExpenseItemListRelationFilter
   approvals?: Prisma.ExpenseApprovalListRelationFilter
   disbursements?: Prisma.ExpenseDisbursementListRelationFilter
@@ -324,8 +365,14 @@ export type ExpenseRequestOrderByWithRelationInput = {
   lpjDueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   treasurerId?: Prisma.SortOrder
   treasurerName?: Prisma.SortOrder
+  budgetAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
+  academicYear?: Prisma.SortOrderInput | Prisma.SortOrder
+  submittedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  submittedByName?: Prisma.SortOrderInput | Prisma.SortOrder
+  submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  budgetAccount?: Prisma.ExpenseBudgetAccountOrderByWithRelationInput
   items?: Prisma.ExpenseItemOrderByRelationAggregateInput
   approvals?: Prisma.ExpenseApprovalOrderByRelationAggregateInput
   disbursements?: Prisma.ExpenseDisbursementOrderByRelationAggregateInput
@@ -353,8 +400,14 @@ export type ExpenseRequestWhereUniqueInput = Prisma.AtLeast<{
   lpjDueDate?: Prisma.DateTimeNullableFilter<"ExpenseRequest"> | Date | string | null
   treasurerId?: Prisma.StringFilter<"ExpenseRequest"> | string
   treasurerName?: Prisma.StringFilter<"ExpenseRequest"> | string
+  budgetAccountId?: Prisma.StringNullableFilter<"ExpenseRequest"> | string | null
+  academicYear?: Prisma.StringNullableFilter<"ExpenseRequest"> | string | null
+  submittedById?: Prisma.StringNullableFilter<"ExpenseRequest"> | string | null
+  submittedByName?: Prisma.StringNullableFilter<"ExpenseRequest"> | string | null
+  submittedAt?: Prisma.DateTimeNullableFilter<"ExpenseRequest"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ExpenseRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ExpenseRequest"> | Date | string
+  budgetAccount?: Prisma.XOR<Prisma.ExpenseBudgetAccountNullableScalarRelationFilter, Prisma.ExpenseBudgetAccountWhereInput> | null
   items?: Prisma.ExpenseItemListRelationFilter
   approvals?: Prisma.ExpenseApprovalListRelationFilter
   disbursements?: Prisma.ExpenseDisbursementListRelationFilter
@@ -379,6 +432,11 @@ export type ExpenseRequestOrderByWithAggregationInput = {
   lpjDueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   treasurerId?: Prisma.SortOrder
   treasurerName?: Prisma.SortOrder
+  budgetAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
+  academicYear?: Prisma.SortOrderInput | Prisma.SortOrder
+  submittedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  submittedByName?: Prisma.SortOrderInput | Prisma.SortOrder
+  submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ExpenseRequestCountOrderByAggregateInput
@@ -405,6 +463,11 @@ export type ExpenseRequestScalarWhereWithAggregatesInput = {
   lpjDueDate?: Prisma.DateTimeNullableWithAggregatesFilter<"ExpenseRequest"> | Date | string | null
   treasurerId?: Prisma.StringWithAggregatesFilter<"ExpenseRequest"> | string
   treasurerName?: Prisma.StringWithAggregatesFilter<"ExpenseRequest"> | string
+  budgetAccountId?: Prisma.StringNullableWithAggregatesFilter<"ExpenseRequest"> | string | null
+  academicYear?: Prisma.StringNullableWithAggregatesFilter<"ExpenseRequest"> | string | null
+  submittedById?: Prisma.StringNullableWithAggregatesFilter<"ExpenseRequest"> | string | null
+  submittedByName?: Prisma.StringNullableWithAggregatesFilter<"ExpenseRequest"> | string | null
+  submittedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ExpenseRequest"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ExpenseRequest"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ExpenseRequest"> | Date | string
 }
@@ -423,8 +486,13 @@ export type ExpenseRequestCreateInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  budgetAccount?: Prisma.ExpenseBudgetAccountCreateNestedOneWithoutRequestsInput
   items?: Prisma.ExpenseItemCreateNestedManyWithoutRequestInput
   approvals?: Prisma.ExpenseApprovalCreateNestedManyWithoutRequestInput
   disbursements?: Prisma.ExpenseDisbursementCreateNestedManyWithoutRequestInput
@@ -449,6 +517,11 @@ export type ExpenseRequestUncheckedCreateInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  budgetAccountId?: string | null
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.ExpenseItemUncheckedCreateNestedManyWithoutRequestInput
@@ -475,8 +548,13 @@ export type ExpenseRequestUpdateInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  budgetAccount?: Prisma.ExpenseBudgetAccountUpdateOneWithoutRequestsNestedInput
   items?: Prisma.ExpenseItemUpdateManyWithoutRequestNestedInput
   approvals?: Prisma.ExpenseApprovalUpdateManyWithoutRequestNestedInput
   disbursements?: Prisma.ExpenseDisbursementUpdateManyWithoutRequestNestedInput
@@ -501,6 +579,11 @@ export type ExpenseRequestUncheckedUpdateInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ExpenseItemUncheckedUpdateManyWithoutRequestNestedInput
@@ -527,6 +610,11 @@ export type ExpenseRequestCreateManyInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  budgetAccountId?: string | null
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -545,6 +633,10 @@ export type ExpenseRequestUpdateManyMutationInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -563,6 +655,11 @@ export type ExpenseRequestUncheckedUpdateManyInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -581,6 +678,11 @@ export type ExpenseRequestCountOrderByAggregateInput = {
   lpjDueDate?: Prisma.SortOrder
   treasurerId?: Prisma.SortOrder
   treasurerName?: Prisma.SortOrder
+  budgetAccountId?: Prisma.SortOrder
+  academicYear?: Prisma.SortOrder
+  submittedById?: Prisma.SortOrder
+  submittedByName?: Prisma.SortOrder
+  submittedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -604,6 +706,11 @@ export type ExpenseRequestMaxOrderByAggregateInput = {
   lpjDueDate?: Prisma.SortOrder
   treasurerId?: Prisma.SortOrder
   treasurerName?: Prisma.SortOrder
+  budgetAccountId?: Prisma.SortOrder
+  academicYear?: Prisma.SortOrder
+  submittedById?: Prisma.SortOrder
+  submittedByName?: Prisma.SortOrder
+  submittedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -622,6 +729,11 @@ export type ExpenseRequestMinOrderByAggregateInput = {
   lpjDueDate?: Prisma.SortOrder
   treasurerId?: Prisma.SortOrder
   treasurerName?: Prisma.SortOrder
+  budgetAccountId?: Prisma.SortOrder
+  academicYear?: Prisma.SortOrder
+  submittedById?: Prisma.SortOrder
+  submittedByName?: Prisma.SortOrder
+  submittedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -631,9 +743,61 @@ export type ExpenseRequestSumOrderByAggregateInput = {
   totalApproved?: Prisma.SortOrder
 }
 
+export type ExpenseRequestListRelationFilter = {
+  every?: Prisma.ExpenseRequestWhereInput
+  some?: Prisma.ExpenseRequestWhereInput
+  none?: Prisma.ExpenseRequestWhereInput
+}
+
+export type ExpenseRequestOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
+}
+
 export type ExpenseRequestScalarRelationFilter = {
   is?: Prisma.ExpenseRequestWhereInput
   isNot?: Prisma.ExpenseRequestWhereInput
+}
+
+export type ExpenseRequestCreateNestedManyWithoutBudgetAccountInput = {
+  create?: Prisma.XOR<Prisma.ExpenseRequestCreateWithoutBudgetAccountInput, Prisma.ExpenseRequestUncheckedCreateWithoutBudgetAccountInput> | Prisma.ExpenseRequestCreateWithoutBudgetAccountInput[] | Prisma.ExpenseRequestUncheckedCreateWithoutBudgetAccountInput[]
+  connectOrCreate?: Prisma.ExpenseRequestCreateOrConnectWithoutBudgetAccountInput | Prisma.ExpenseRequestCreateOrConnectWithoutBudgetAccountInput[]
+  createMany?: Prisma.ExpenseRequestCreateManyBudgetAccountInputEnvelope
+  connect?: Prisma.ExpenseRequestWhereUniqueInput | Prisma.ExpenseRequestWhereUniqueInput[]
+}
+
+export type ExpenseRequestUncheckedCreateNestedManyWithoutBudgetAccountInput = {
+  create?: Prisma.XOR<Prisma.ExpenseRequestCreateWithoutBudgetAccountInput, Prisma.ExpenseRequestUncheckedCreateWithoutBudgetAccountInput> | Prisma.ExpenseRequestCreateWithoutBudgetAccountInput[] | Prisma.ExpenseRequestUncheckedCreateWithoutBudgetAccountInput[]
+  connectOrCreate?: Prisma.ExpenseRequestCreateOrConnectWithoutBudgetAccountInput | Prisma.ExpenseRequestCreateOrConnectWithoutBudgetAccountInput[]
+  createMany?: Prisma.ExpenseRequestCreateManyBudgetAccountInputEnvelope
+  connect?: Prisma.ExpenseRequestWhereUniqueInput | Prisma.ExpenseRequestWhereUniqueInput[]
+}
+
+export type ExpenseRequestUpdateManyWithoutBudgetAccountNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseRequestCreateWithoutBudgetAccountInput, Prisma.ExpenseRequestUncheckedCreateWithoutBudgetAccountInput> | Prisma.ExpenseRequestCreateWithoutBudgetAccountInput[] | Prisma.ExpenseRequestUncheckedCreateWithoutBudgetAccountInput[]
+  connectOrCreate?: Prisma.ExpenseRequestCreateOrConnectWithoutBudgetAccountInput | Prisma.ExpenseRequestCreateOrConnectWithoutBudgetAccountInput[]
+  upsert?: Prisma.ExpenseRequestUpsertWithWhereUniqueWithoutBudgetAccountInput | Prisma.ExpenseRequestUpsertWithWhereUniqueWithoutBudgetAccountInput[]
+  createMany?: Prisma.ExpenseRequestCreateManyBudgetAccountInputEnvelope
+  set?: Prisma.ExpenseRequestWhereUniqueInput | Prisma.ExpenseRequestWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseRequestWhereUniqueInput | Prisma.ExpenseRequestWhereUniqueInput[]
+  delete?: Prisma.ExpenseRequestWhereUniqueInput | Prisma.ExpenseRequestWhereUniqueInput[]
+  connect?: Prisma.ExpenseRequestWhereUniqueInput | Prisma.ExpenseRequestWhereUniqueInput[]
+  update?: Prisma.ExpenseRequestUpdateWithWhereUniqueWithoutBudgetAccountInput | Prisma.ExpenseRequestUpdateWithWhereUniqueWithoutBudgetAccountInput[]
+  updateMany?: Prisma.ExpenseRequestUpdateManyWithWhereWithoutBudgetAccountInput | Prisma.ExpenseRequestUpdateManyWithWhereWithoutBudgetAccountInput[]
+  deleteMany?: Prisma.ExpenseRequestScalarWhereInput | Prisma.ExpenseRequestScalarWhereInput[]
+}
+
+export type ExpenseRequestUncheckedUpdateManyWithoutBudgetAccountNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseRequestCreateWithoutBudgetAccountInput, Prisma.ExpenseRequestUncheckedCreateWithoutBudgetAccountInput> | Prisma.ExpenseRequestCreateWithoutBudgetAccountInput[] | Prisma.ExpenseRequestUncheckedCreateWithoutBudgetAccountInput[]
+  connectOrCreate?: Prisma.ExpenseRequestCreateOrConnectWithoutBudgetAccountInput | Prisma.ExpenseRequestCreateOrConnectWithoutBudgetAccountInput[]
+  upsert?: Prisma.ExpenseRequestUpsertWithWhereUniqueWithoutBudgetAccountInput | Prisma.ExpenseRequestUpsertWithWhereUniqueWithoutBudgetAccountInput[]
+  createMany?: Prisma.ExpenseRequestCreateManyBudgetAccountInputEnvelope
+  set?: Prisma.ExpenseRequestWhereUniqueInput | Prisma.ExpenseRequestWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseRequestWhereUniqueInput | Prisma.ExpenseRequestWhereUniqueInput[]
+  delete?: Prisma.ExpenseRequestWhereUniqueInput | Prisma.ExpenseRequestWhereUniqueInput[]
+  connect?: Prisma.ExpenseRequestWhereUniqueInput | Prisma.ExpenseRequestWhereUniqueInput[]
+  update?: Prisma.ExpenseRequestUpdateWithWhereUniqueWithoutBudgetAccountInput | Prisma.ExpenseRequestUpdateWithWhereUniqueWithoutBudgetAccountInput[]
+  updateMany?: Prisma.ExpenseRequestUpdateManyWithWhereWithoutBudgetAccountInput | Prisma.ExpenseRequestUpdateManyWithWhereWithoutBudgetAccountInput[]
+  deleteMany?: Prisma.ExpenseRequestScalarWhereInput | Prisma.ExpenseRequestScalarWhereInput[]
 }
 
 export type ExpenseRequestCreateNestedOneWithoutItemsInput = {
@@ -748,6 +912,118 @@ export type ExpenseRequestUpdateOneRequiredWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ExpenseRequestUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.ExpenseRequestUpdateWithoutAuditLogsInput>, Prisma.ExpenseRequestUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type ExpenseRequestCreateWithoutBudgetAccountInput = {
+  id?: string
+  number: string
+  name: string
+  purpose?: string | null
+  category: string
+  unit: string
+  neededDate: Date | string
+  totalRequested: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalApproved?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: string
+  lpjDueDate?: Date | string | null
+  treasurerId: string
+  treasurerName: string
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  items?: Prisma.ExpenseItemCreateNestedManyWithoutRequestInput
+  approvals?: Prisma.ExpenseApprovalCreateNestedManyWithoutRequestInput
+  disbursements?: Prisma.ExpenseDisbursementCreateNestedManyWithoutRequestInput
+  receipts?: Prisma.ExpenseReceiptCreateNestedManyWithoutRequestInput
+  settlements?: Prisma.ExpenseSettlementCreateNestedManyWithoutRequestInput
+  attachments?: Prisma.ExpenseAttachmentCreateNestedManyWithoutRequestInput
+  auditLogs?: Prisma.ExpenseAuditLogCreateNestedManyWithoutRequestInput
+  lpj?: Prisma.ExpenseLpjCreateNestedOneWithoutRequestInput
+}
+
+export type ExpenseRequestUncheckedCreateWithoutBudgetAccountInput = {
+  id?: string
+  number: string
+  name: string
+  purpose?: string | null
+  category: string
+  unit: string
+  neededDate: Date | string
+  totalRequested: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalApproved?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: string
+  lpjDueDate?: Date | string | null
+  treasurerId: string
+  treasurerName: string
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  items?: Prisma.ExpenseItemUncheckedCreateNestedManyWithoutRequestInput
+  approvals?: Prisma.ExpenseApprovalUncheckedCreateNestedManyWithoutRequestInput
+  disbursements?: Prisma.ExpenseDisbursementUncheckedCreateNestedManyWithoutRequestInput
+  receipts?: Prisma.ExpenseReceiptUncheckedCreateNestedManyWithoutRequestInput
+  settlements?: Prisma.ExpenseSettlementUncheckedCreateNestedManyWithoutRequestInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedCreateNestedManyWithoutRequestInput
+  auditLogs?: Prisma.ExpenseAuditLogUncheckedCreateNestedManyWithoutRequestInput
+  lpj?: Prisma.ExpenseLpjUncheckedCreateNestedOneWithoutRequestInput
+}
+
+export type ExpenseRequestCreateOrConnectWithoutBudgetAccountInput = {
+  where: Prisma.ExpenseRequestWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExpenseRequestCreateWithoutBudgetAccountInput, Prisma.ExpenseRequestUncheckedCreateWithoutBudgetAccountInput>
+}
+
+export type ExpenseRequestCreateManyBudgetAccountInputEnvelope = {
+  data: Prisma.ExpenseRequestCreateManyBudgetAccountInput | Prisma.ExpenseRequestCreateManyBudgetAccountInput[]
+  skipDuplicates?: boolean
+}
+
+export type ExpenseRequestUpsertWithWhereUniqueWithoutBudgetAccountInput = {
+  where: Prisma.ExpenseRequestWhereUniqueInput
+  update: Prisma.XOR<Prisma.ExpenseRequestUpdateWithoutBudgetAccountInput, Prisma.ExpenseRequestUncheckedUpdateWithoutBudgetAccountInput>
+  create: Prisma.XOR<Prisma.ExpenseRequestCreateWithoutBudgetAccountInput, Prisma.ExpenseRequestUncheckedCreateWithoutBudgetAccountInput>
+}
+
+export type ExpenseRequestUpdateWithWhereUniqueWithoutBudgetAccountInput = {
+  where: Prisma.ExpenseRequestWhereUniqueInput
+  data: Prisma.XOR<Prisma.ExpenseRequestUpdateWithoutBudgetAccountInput, Prisma.ExpenseRequestUncheckedUpdateWithoutBudgetAccountInput>
+}
+
+export type ExpenseRequestUpdateManyWithWhereWithoutBudgetAccountInput = {
+  where: Prisma.ExpenseRequestScalarWhereInput
+  data: Prisma.XOR<Prisma.ExpenseRequestUpdateManyMutationInput, Prisma.ExpenseRequestUncheckedUpdateManyWithoutBudgetAccountInput>
+}
+
+export type ExpenseRequestScalarWhereInput = {
+  AND?: Prisma.ExpenseRequestScalarWhereInput | Prisma.ExpenseRequestScalarWhereInput[]
+  OR?: Prisma.ExpenseRequestScalarWhereInput[]
+  NOT?: Prisma.ExpenseRequestScalarWhereInput | Prisma.ExpenseRequestScalarWhereInput[]
+  id?: Prisma.StringFilter<"ExpenseRequest"> | string
+  number?: Prisma.StringFilter<"ExpenseRequest"> | string
+  name?: Prisma.StringFilter<"ExpenseRequest"> | string
+  purpose?: Prisma.StringNullableFilter<"ExpenseRequest"> | string | null
+  category?: Prisma.StringFilter<"ExpenseRequest"> | string
+  unit?: Prisma.StringFilter<"ExpenseRequest"> | string
+  neededDate?: Prisma.DateTimeFilter<"ExpenseRequest"> | Date | string
+  totalRequested?: Prisma.DecimalFilter<"ExpenseRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalApproved?: Prisma.DecimalNullableFilter<"ExpenseRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.StringFilter<"ExpenseRequest"> | string
+  lpjDueDate?: Prisma.DateTimeNullableFilter<"ExpenseRequest"> | Date | string | null
+  treasurerId?: Prisma.StringFilter<"ExpenseRequest"> | string
+  treasurerName?: Prisma.StringFilter<"ExpenseRequest"> | string
+  budgetAccountId?: Prisma.StringNullableFilter<"ExpenseRequest"> | string | null
+  academicYear?: Prisma.StringNullableFilter<"ExpenseRequest"> | string | null
+  submittedById?: Prisma.StringNullableFilter<"ExpenseRequest"> | string | null
+  submittedByName?: Prisma.StringNullableFilter<"ExpenseRequest"> | string | null
+  submittedAt?: Prisma.DateTimeNullableFilter<"ExpenseRequest"> | Date | string | null
+  createdAt?: Prisma.DateTimeFilter<"ExpenseRequest"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"ExpenseRequest"> | Date | string
+}
+
 export type ExpenseRequestCreateWithoutItemsInput = {
   id?: string
   number: string
@@ -762,8 +1038,13 @@ export type ExpenseRequestCreateWithoutItemsInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  budgetAccount?: Prisma.ExpenseBudgetAccountCreateNestedOneWithoutRequestsInput
   approvals?: Prisma.ExpenseApprovalCreateNestedManyWithoutRequestInput
   disbursements?: Prisma.ExpenseDisbursementCreateNestedManyWithoutRequestInput
   receipts?: Prisma.ExpenseReceiptCreateNestedManyWithoutRequestInput
@@ -787,6 +1068,11 @@ export type ExpenseRequestUncheckedCreateWithoutItemsInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  budgetAccountId?: string | null
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   approvals?: Prisma.ExpenseApprovalUncheckedCreateNestedManyWithoutRequestInput
@@ -828,8 +1114,13 @@ export type ExpenseRequestUpdateWithoutItemsInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  budgetAccount?: Prisma.ExpenseBudgetAccountUpdateOneWithoutRequestsNestedInput
   approvals?: Prisma.ExpenseApprovalUpdateManyWithoutRequestNestedInput
   disbursements?: Prisma.ExpenseDisbursementUpdateManyWithoutRequestNestedInput
   receipts?: Prisma.ExpenseReceiptUpdateManyWithoutRequestNestedInput
@@ -853,6 +1144,11 @@ export type ExpenseRequestUncheckedUpdateWithoutItemsInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   approvals?: Prisma.ExpenseApprovalUncheckedUpdateManyWithoutRequestNestedInput
@@ -878,8 +1174,13 @@ export type ExpenseRequestCreateWithoutApprovalsInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  budgetAccount?: Prisma.ExpenseBudgetAccountCreateNestedOneWithoutRequestsInput
   items?: Prisma.ExpenseItemCreateNestedManyWithoutRequestInput
   disbursements?: Prisma.ExpenseDisbursementCreateNestedManyWithoutRequestInput
   receipts?: Prisma.ExpenseReceiptCreateNestedManyWithoutRequestInput
@@ -903,6 +1204,11 @@ export type ExpenseRequestUncheckedCreateWithoutApprovalsInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  budgetAccountId?: string | null
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.ExpenseItemUncheckedCreateNestedManyWithoutRequestInput
@@ -944,8 +1250,13 @@ export type ExpenseRequestUpdateWithoutApprovalsInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  budgetAccount?: Prisma.ExpenseBudgetAccountUpdateOneWithoutRequestsNestedInput
   items?: Prisma.ExpenseItemUpdateManyWithoutRequestNestedInput
   disbursements?: Prisma.ExpenseDisbursementUpdateManyWithoutRequestNestedInput
   receipts?: Prisma.ExpenseReceiptUpdateManyWithoutRequestNestedInput
@@ -969,6 +1280,11 @@ export type ExpenseRequestUncheckedUpdateWithoutApprovalsInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ExpenseItemUncheckedUpdateManyWithoutRequestNestedInput
@@ -994,8 +1310,13 @@ export type ExpenseRequestCreateWithoutDisbursementsInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  budgetAccount?: Prisma.ExpenseBudgetAccountCreateNestedOneWithoutRequestsInput
   items?: Prisma.ExpenseItemCreateNestedManyWithoutRequestInput
   approvals?: Prisma.ExpenseApprovalCreateNestedManyWithoutRequestInput
   receipts?: Prisma.ExpenseReceiptCreateNestedManyWithoutRequestInput
@@ -1019,6 +1340,11 @@ export type ExpenseRequestUncheckedCreateWithoutDisbursementsInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  budgetAccountId?: string | null
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.ExpenseItemUncheckedCreateNestedManyWithoutRequestInput
@@ -1060,8 +1386,13 @@ export type ExpenseRequestUpdateWithoutDisbursementsInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  budgetAccount?: Prisma.ExpenseBudgetAccountUpdateOneWithoutRequestsNestedInput
   items?: Prisma.ExpenseItemUpdateManyWithoutRequestNestedInput
   approvals?: Prisma.ExpenseApprovalUpdateManyWithoutRequestNestedInput
   receipts?: Prisma.ExpenseReceiptUpdateManyWithoutRequestNestedInput
@@ -1085,6 +1416,11 @@ export type ExpenseRequestUncheckedUpdateWithoutDisbursementsInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ExpenseItemUncheckedUpdateManyWithoutRequestNestedInput
@@ -1110,8 +1446,13 @@ export type ExpenseRequestCreateWithoutReceiptsInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  budgetAccount?: Prisma.ExpenseBudgetAccountCreateNestedOneWithoutRequestsInput
   items?: Prisma.ExpenseItemCreateNestedManyWithoutRequestInput
   approvals?: Prisma.ExpenseApprovalCreateNestedManyWithoutRequestInput
   disbursements?: Prisma.ExpenseDisbursementCreateNestedManyWithoutRequestInput
@@ -1135,6 +1476,11 @@ export type ExpenseRequestUncheckedCreateWithoutReceiptsInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  budgetAccountId?: string | null
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.ExpenseItemUncheckedCreateNestedManyWithoutRequestInput
@@ -1176,8 +1522,13 @@ export type ExpenseRequestUpdateWithoutReceiptsInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  budgetAccount?: Prisma.ExpenseBudgetAccountUpdateOneWithoutRequestsNestedInput
   items?: Prisma.ExpenseItemUpdateManyWithoutRequestNestedInput
   approvals?: Prisma.ExpenseApprovalUpdateManyWithoutRequestNestedInput
   disbursements?: Prisma.ExpenseDisbursementUpdateManyWithoutRequestNestedInput
@@ -1201,6 +1552,11 @@ export type ExpenseRequestUncheckedUpdateWithoutReceiptsInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ExpenseItemUncheckedUpdateManyWithoutRequestNestedInput
@@ -1226,8 +1582,13 @@ export type ExpenseRequestCreateWithoutSettlementsInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  budgetAccount?: Prisma.ExpenseBudgetAccountCreateNestedOneWithoutRequestsInput
   items?: Prisma.ExpenseItemCreateNestedManyWithoutRequestInput
   approvals?: Prisma.ExpenseApprovalCreateNestedManyWithoutRequestInput
   disbursements?: Prisma.ExpenseDisbursementCreateNestedManyWithoutRequestInput
@@ -1251,6 +1612,11 @@ export type ExpenseRequestUncheckedCreateWithoutSettlementsInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  budgetAccountId?: string | null
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.ExpenseItemUncheckedCreateNestedManyWithoutRequestInput
@@ -1292,8 +1658,13 @@ export type ExpenseRequestUpdateWithoutSettlementsInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  budgetAccount?: Prisma.ExpenseBudgetAccountUpdateOneWithoutRequestsNestedInput
   items?: Prisma.ExpenseItemUpdateManyWithoutRequestNestedInput
   approvals?: Prisma.ExpenseApprovalUpdateManyWithoutRequestNestedInput
   disbursements?: Prisma.ExpenseDisbursementUpdateManyWithoutRequestNestedInput
@@ -1317,6 +1688,11 @@ export type ExpenseRequestUncheckedUpdateWithoutSettlementsInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ExpenseItemUncheckedUpdateManyWithoutRequestNestedInput
@@ -1342,8 +1718,13 @@ export type ExpenseRequestCreateWithoutLpjInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  budgetAccount?: Prisma.ExpenseBudgetAccountCreateNestedOneWithoutRequestsInput
   items?: Prisma.ExpenseItemCreateNestedManyWithoutRequestInput
   approvals?: Prisma.ExpenseApprovalCreateNestedManyWithoutRequestInput
   disbursements?: Prisma.ExpenseDisbursementCreateNestedManyWithoutRequestInput
@@ -1367,6 +1748,11 @@ export type ExpenseRequestUncheckedCreateWithoutLpjInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  budgetAccountId?: string | null
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.ExpenseItemUncheckedCreateNestedManyWithoutRequestInput
@@ -1408,8 +1794,13 @@ export type ExpenseRequestUpdateWithoutLpjInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  budgetAccount?: Prisma.ExpenseBudgetAccountUpdateOneWithoutRequestsNestedInput
   items?: Prisma.ExpenseItemUpdateManyWithoutRequestNestedInput
   approvals?: Prisma.ExpenseApprovalUpdateManyWithoutRequestNestedInput
   disbursements?: Prisma.ExpenseDisbursementUpdateManyWithoutRequestNestedInput
@@ -1433,6 +1824,11 @@ export type ExpenseRequestUncheckedUpdateWithoutLpjInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ExpenseItemUncheckedUpdateManyWithoutRequestNestedInput
@@ -1458,8 +1854,13 @@ export type ExpenseRequestCreateWithoutAttachmentsInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  budgetAccount?: Prisma.ExpenseBudgetAccountCreateNestedOneWithoutRequestsInput
   items?: Prisma.ExpenseItemCreateNestedManyWithoutRequestInput
   approvals?: Prisma.ExpenseApprovalCreateNestedManyWithoutRequestInput
   disbursements?: Prisma.ExpenseDisbursementCreateNestedManyWithoutRequestInput
@@ -1483,6 +1884,11 @@ export type ExpenseRequestUncheckedCreateWithoutAttachmentsInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  budgetAccountId?: string | null
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.ExpenseItemUncheckedCreateNestedManyWithoutRequestInput
@@ -1524,8 +1930,13 @@ export type ExpenseRequestUpdateWithoutAttachmentsInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  budgetAccount?: Prisma.ExpenseBudgetAccountUpdateOneWithoutRequestsNestedInput
   items?: Prisma.ExpenseItemUpdateManyWithoutRequestNestedInput
   approvals?: Prisma.ExpenseApprovalUpdateManyWithoutRequestNestedInput
   disbursements?: Prisma.ExpenseDisbursementUpdateManyWithoutRequestNestedInput
@@ -1549,6 +1960,11 @@ export type ExpenseRequestUncheckedUpdateWithoutAttachmentsInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ExpenseItemUncheckedUpdateManyWithoutRequestNestedInput
@@ -1574,8 +1990,13 @@ export type ExpenseRequestCreateWithoutAuditLogsInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  budgetAccount?: Prisma.ExpenseBudgetAccountCreateNestedOneWithoutRequestsInput
   items?: Prisma.ExpenseItemCreateNestedManyWithoutRequestInput
   approvals?: Prisma.ExpenseApprovalCreateNestedManyWithoutRequestInput
   disbursements?: Prisma.ExpenseDisbursementCreateNestedManyWithoutRequestInput
@@ -1599,6 +2020,11 @@ export type ExpenseRequestUncheckedCreateWithoutAuditLogsInput = {
   lpjDueDate?: Date | string | null
   treasurerId: string
   treasurerName: string
+  budgetAccountId?: string | null
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.ExpenseItemUncheckedCreateNestedManyWithoutRequestInput
@@ -1640,8 +2066,13 @@ export type ExpenseRequestUpdateWithoutAuditLogsInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  budgetAccount?: Prisma.ExpenseBudgetAccountUpdateOneWithoutRequestsNestedInput
   items?: Prisma.ExpenseItemUpdateManyWithoutRequestNestedInput
   approvals?: Prisma.ExpenseApprovalUpdateManyWithoutRequestNestedInput
   disbursements?: Prisma.ExpenseDisbursementUpdateManyWithoutRequestNestedInput
@@ -1665,6 +2096,11 @@ export type ExpenseRequestUncheckedUpdateWithoutAuditLogsInput = {
   lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
   treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ExpenseItemUncheckedUpdateManyWithoutRequestNestedInput
@@ -1674,6 +2110,110 @@ export type ExpenseRequestUncheckedUpdateWithoutAuditLogsInput = {
   settlements?: Prisma.ExpenseSettlementUncheckedUpdateManyWithoutRequestNestedInput
   attachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutRequestNestedInput
   lpj?: Prisma.ExpenseLpjUncheckedUpdateOneWithoutRequestNestedInput
+}
+
+export type ExpenseRequestCreateManyBudgetAccountInput = {
+  id?: string
+  number: string
+  name: string
+  purpose?: string | null
+  category: string
+  unit: string
+  neededDate: Date | string
+  totalRequested: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalApproved?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: string
+  lpjDueDate?: Date | string | null
+  treasurerId: string
+  treasurerName: string
+  academicYear?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ExpenseRequestUpdateWithoutBudgetAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  purpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  neededDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalRequested?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalApproved?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
+  treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.ExpenseItemUpdateManyWithoutRequestNestedInput
+  approvals?: Prisma.ExpenseApprovalUpdateManyWithoutRequestNestedInput
+  disbursements?: Prisma.ExpenseDisbursementUpdateManyWithoutRequestNestedInput
+  receipts?: Prisma.ExpenseReceiptUpdateManyWithoutRequestNestedInput
+  settlements?: Prisma.ExpenseSettlementUpdateManyWithoutRequestNestedInput
+  attachments?: Prisma.ExpenseAttachmentUpdateManyWithoutRequestNestedInput
+  auditLogs?: Prisma.ExpenseAuditLogUpdateManyWithoutRequestNestedInput
+  lpj?: Prisma.ExpenseLpjUpdateOneWithoutRequestNestedInput
+}
+
+export type ExpenseRequestUncheckedUpdateWithoutBudgetAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  purpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  neededDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalRequested?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalApproved?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
+  treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.ExpenseItemUncheckedUpdateManyWithoutRequestNestedInput
+  approvals?: Prisma.ExpenseApprovalUncheckedUpdateManyWithoutRequestNestedInput
+  disbursements?: Prisma.ExpenseDisbursementUncheckedUpdateManyWithoutRequestNestedInput
+  receipts?: Prisma.ExpenseReceiptUncheckedUpdateManyWithoutRequestNestedInput
+  settlements?: Prisma.ExpenseSettlementUncheckedUpdateManyWithoutRequestNestedInput
+  attachments?: Prisma.ExpenseAttachmentUncheckedUpdateManyWithoutRequestNestedInput
+  auditLogs?: Prisma.ExpenseAuditLogUncheckedUpdateManyWithoutRequestNestedInput
+  lpj?: Prisma.ExpenseLpjUncheckedUpdateOneWithoutRequestNestedInput
+}
+
+export type ExpenseRequestUncheckedUpdateManyWithoutBudgetAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  purpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  neededDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalRequested?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalApproved?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  lpjDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  treasurerId?: Prisma.StringFieldUpdateOperationsInput | string
+  treasurerName?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -1775,8 +2315,14 @@ export type ExpenseRequestSelect<ExtArgs extends runtime.Types.Extensions.Intern
   lpjDueDate?: boolean
   treasurerId?: boolean
   treasurerName?: boolean
+  budgetAccountId?: boolean
+  academicYear?: boolean
+  submittedById?: boolean
+  submittedByName?: boolean
+  submittedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  budgetAccount?: boolean | Prisma.ExpenseRequest$budgetAccountArgs<ExtArgs>
   items?: boolean | Prisma.ExpenseRequest$itemsArgs<ExtArgs>
   approvals?: boolean | Prisma.ExpenseRequest$approvalsArgs<ExtArgs>
   disbursements?: boolean | Prisma.ExpenseRequest$disbursementsArgs<ExtArgs>
@@ -1802,8 +2348,14 @@ export type ExpenseRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   lpjDueDate?: boolean
   treasurerId?: boolean
   treasurerName?: boolean
+  budgetAccountId?: boolean
+  academicYear?: boolean
+  submittedById?: boolean
+  submittedByName?: boolean
+  submittedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  budgetAccount?: boolean | Prisma.ExpenseRequest$budgetAccountArgs<ExtArgs>
 }, ExtArgs["result"]["expenseRequest"]>
 
 export type ExpenseRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1820,8 +2372,14 @@ export type ExpenseRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   lpjDueDate?: boolean
   treasurerId?: boolean
   treasurerName?: boolean
+  budgetAccountId?: boolean
+  academicYear?: boolean
+  submittedById?: boolean
+  submittedByName?: boolean
+  submittedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  budgetAccount?: boolean | Prisma.ExpenseRequest$budgetAccountArgs<ExtArgs>
 }, ExtArgs["result"]["expenseRequest"]>
 
 export type ExpenseRequestSelectScalar = {
@@ -1838,12 +2396,18 @@ export type ExpenseRequestSelectScalar = {
   lpjDueDate?: boolean
   treasurerId?: boolean
   treasurerName?: boolean
+  budgetAccountId?: boolean
+  academicYear?: boolean
+  submittedById?: boolean
+  submittedByName?: boolean
+  submittedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ExpenseRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "number" | "name" | "purpose" | "category" | "unit" | "neededDate" | "totalRequested" | "totalApproved" | "status" | "lpjDueDate" | "treasurerId" | "treasurerName" | "createdAt" | "updatedAt", ExtArgs["result"]["expenseRequest"]>
+export type ExpenseRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "number" | "name" | "purpose" | "category" | "unit" | "neededDate" | "totalRequested" | "totalApproved" | "status" | "lpjDueDate" | "treasurerId" | "treasurerName" | "budgetAccountId" | "academicYear" | "submittedById" | "submittedByName" | "submittedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["expenseRequest"]>
 export type ExpenseRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  budgetAccount?: boolean | Prisma.ExpenseRequest$budgetAccountArgs<ExtArgs>
   items?: boolean | Prisma.ExpenseRequest$itemsArgs<ExtArgs>
   approvals?: boolean | Prisma.ExpenseRequest$approvalsArgs<ExtArgs>
   disbursements?: boolean | Prisma.ExpenseRequest$disbursementsArgs<ExtArgs>
@@ -1854,12 +2418,17 @@ export type ExpenseRequestInclude<ExtArgs extends runtime.Types.Extensions.Inter
   lpj?: boolean | Prisma.ExpenseRequest$lpjArgs<ExtArgs>
   _count?: boolean | Prisma.ExpenseRequestCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type ExpenseRequestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type ExpenseRequestIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type ExpenseRequestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  budgetAccount?: boolean | Prisma.ExpenseRequest$budgetAccountArgs<ExtArgs>
+}
+export type ExpenseRequestIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  budgetAccount?: boolean | Prisma.ExpenseRequest$budgetAccountArgs<ExtArgs>
+}
 
 export type $ExpenseRequestPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ExpenseRequest"
   objects: {
+    budgetAccount: Prisma.$ExpenseBudgetAccountPayload<ExtArgs> | null
     items: Prisma.$ExpenseItemPayload<ExtArgs>[]
     approvals: Prisma.$ExpenseApprovalPayload<ExtArgs>[]
     disbursements: Prisma.$ExpenseDisbursementPayload<ExtArgs>[]
@@ -1883,6 +2452,11 @@ export type $ExpenseRequestPayload<ExtArgs extends runtime.Types.Extensions.Inte
     lpjDueDate: Date | null
     treasurerId: string
     treasurerName: string
+    budgetAccountId: string | null
+    academicYear: string | null
+    submittedById: string | null
+    submittedByName: string | null
+    submittedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["expenseRequest"]>
@@ -2279,6 +2853,7 @@ readonly fields: ExpenseRequestFieldRefs;
  */
 export interface Prisma__ExpenseRequestClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  budgetAccount<T extends Prisma.ExpenseRequest$budgetAccountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseRequest$budgetAccountArgs<ExtArgs>>): Prisma.Prisma__ExpenseBudgetAccountClient<runtime.Types.Result.GetResult<Prisma.$ExpenseBudgetAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   items<T extends Prisma.ExpenseRequest$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseRequest$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   approvals<T extends Prisma.ExpenseRequest$approvalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseRequest$approvalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseApprovalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   disbursements<T extends Prisma.ExpenseRequest$disbursementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseRequest$disbursementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseDisbursementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2329,6 +2904,11 @@ export interface ExpenseRequestFieldRefs {
   readonly lpjDueDate: Prisma.FieldRef<"ExpenseRequest", 'DateTime'>
   readonly treasurerId: Prisma.FieldRef<"ExpenseRequest", 'String'>
   readonly treasurerName: Prisma.FieldRef<"ExpenseRequest", 'String'>
+  readonly budgetAccountId: Prisma.FieldRef<"ExpenseRequest", 'String'>
+  readonly academicYear: Prisma.FieldRef<"ExpenseRequest", 'String'>
+  readonly submittedById: Prisma.FieldRef<"ExpenseRequest", 'String'>
+  readonly submittedByName: Prisma.FieldRef<"ExpenseRequest", 'String'>
+  readonly submittedAt: Prisma.FieldRef<"ExpenseRequest", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"ExpenseRequest", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ExpenseRequest", 'DateTime'>
 }
@@ -2585,6 +3165,10 @@ export type ExpenseRequestCreateManyAndReturnArgs<ExtArgs extends runtime.Types.
    */
   data: Prisma.ExpenseRequestCreateManyInput | Prisma.ExpenseRequestCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseRequestIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -2655,6 +3239,10 @@ export type ExpenseRequestUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.
    * Limit how many ExpenseRequests to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseRequestIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -2721,6 +3309,25 @@ export type ExpenseRequestDeleteManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many ExpenseRequests to delete.
    */
   limit?: number
+}
+
+/**
+ * ExpenseRequest.budgetAccount
+ */
+export type ExpenseRequest$budgetAccountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseBudgetAccount
+   */
+  select?: Prisma.ExpenseBudgetAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseBudgetAccount
+   */
+  omit?: Prisma.ExpenseBudgetAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseBudgetAccountInclude<ExtArgs> | null
+  where?: Prisma.ExpenseBudgetAccountWhereInput
 }
 
 /**

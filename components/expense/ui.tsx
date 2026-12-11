@@ -164,7 +164,7 @@ export function UploadField({
     if (!file) return;
     setBusy(true);
     try {
-      const uploaded = await uploadExpenseFile(file);
+      const uploaded = await uploadExpenseFile(await compressImage(file));
       onChange({ kind, key: uploaded.key, fileName: uploaded.fileName, mimeType: uploaded.mimeType, size: uploaded.size });
       toast.success("File diunggah");
     } catch (error) {
@@ -189,6 +189,26 @@ export function UploadField({
       {value ? <FileRow name={value.fileName} size={value.size} mimeType={value.mimeType} uploaded onRemove={() => onChange(null)} /> : null}
     </div>
   );
+}
+
+/** FR-B4: foto dari kamera HP diperkecil sebelum diunggah. Ponytail: 1600 px / 0.8 jpeg cukup untuk nota. */
+async function compressImage(file: File): Promise<File> {
+  if (!file.type.startsWith("image/") || file.size < 1_000_000) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const context = canvas.getContext("2d");
+    if (!context) return file;
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.8));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.(png|jpe?g)$/i, ".jpg"), { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
 }
 
 export function formatFileSize(size: number) {

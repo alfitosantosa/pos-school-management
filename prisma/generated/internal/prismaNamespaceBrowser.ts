@@ -88,6 +88,8 @@ export const ModelName = {
   TeacherAttendance: 'TeacherAttendance',
   TahfidzGroup: 'TahfidzGroup',
   ExpenseRequest: 'ExpenseRequest',
+  ExpenseBudgetAccount: 'ExpenseBudgetAccount',
+  ExpenseUnitCap: 'ExpenseUnitCap',
   ExpenseItem: 'ExpenseItem',
   ExpenseApproval: 'ExpenseApproval',
   ExpenseDisbursement: 'ExpenseDisbursement',
@@ -732,11 +734,54 @@ export const ExpenseRequestScalarFieldEnum = {
   lpjDueDate: 'lpjDueDate',
   treasurerId: 'treasurerId',
   treasurerName: 'treasurerName',
+  budgetAccountId: 'budgetAccountId',
+  academicYear: 'academicYear',
+  submittedById: 'submittedById',
+  submittedByName: 'submittedByName',
+  submittedAt: 'submittedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type ExpenseRequestScalarFieldEnum = (typeof ExpenseRequestScalarFieldEnum)[keyof typeof ExpenseRequestScalarFieldEnum]
+
+
+export const ExpenseBudgetAccountScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  category: 'category',
+  unit: 'unit',
+  academicYear: 'academicYear',
+  amount: 'amount',
+  status: 'status',
+  reviewNote: 'reviewNote',
+  submittedById: 'submittedById',
+  submittedByName: 'submittedByName',
+  submittedAt: 'submittedAt',
+  endorsedById: 'endorsedById',
+  endorsedByName: 'endorsedByName',
+  endorsedAt: 'endorsedAt',
+  createdById: 'createdById',
+  createdByName: 'createdByName',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExpenseBudgetAccountScalarFieldEnum = (typeof ExpenseBudgetAccountScalarFieldEnum)[keyof typeof ExpenseBudgetAccountScalarFieldEnum]
+
+
+export const ExpenseUnitCapScalarFieldEnum = {
+  id: 'id',
+  unit: 'unit',
+  academicYear: 'academicYear',
+  amount: 'amount',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ExpenseUnitCapScalarFieldEnum = (typeof ExpenseUnitCapScalarFieldEnum)[keyof typeof ExpenseUnitCapScalarFieldEnum]
 
 
 export const ExpenseItemScalarFieldEnum = {

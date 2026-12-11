@@ -1,6 +1,9 @@
 "use client";
 
 import type {
+  ExpenseBudgetAccount,
+  ExpenseBudgetInput,
+  ExpenseUnitCap,
   ExpenseDashboardResult,
   ExpenseDecisionInput,
   ExpenseDisbursementInput,
@@ -16,7 +19,7 @@ import type {
   ExpenseSummary,
   ExpenseUploadResult,
 } from "@/app/(types)/types/expense-types";
-import { apiGet, apiPost, apiPut } from "@/lib/apiClients";
+import { apiGet, apiPatch, apiPost, apiPut } from "@/lib/apiClients";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 type MutResponse<T = unknown> = { success: boolean; data: T; message?: string };
@@ -100,6 +103,7 @@ function useExpenseMutation<TInput, TResult = unknown>(mutationFn: (input: TInpu
     onSuccess: (_data, input) => {
       queryClient.invalidateQueries({ queryKey: ["expense-requests"] });
       queryClient.invalidateQueries({ queryKey: ["expense-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["expense-budgets"] });
       const id = (input as { id?: string } | undefined)?.id;
       if (id) queryClient.invalidateQueries({ queryKey: ["expense-request", id] });
       else queryClient.invalidateQueries({ queryKey: ["expense-request"] });
@@ -239,4 +243,84 @@ export const useExpenseReport = (filters: ExpenseReportFilters) =>
       if (response.status >= 400) throw readError(response.data);
       return response.data;
     },
+  });
+
+// ---------------------------------------------------------------------------
+// Anggaran (PRD §6 FR-A1..A5)
+// ---------------------------------------------------------------------------
+
+export const useExpenseBudgets = (filters: { status?: string; academicYear?: string; search?: string } = {}) =>
+  useQuery({
+    queryKey: ["expense-budgets", filters],
+    queryFn: async () => {
+      const params: Record<string, string> = {};
+      if (filters.status) params.status = filters.status;
+      if (filters.academicYear) params.academicYear = filters.academicYear;
+      if (filters.search) params.search = filters.search;
+      const response = await apiGet<{ data: ExpenseBudgetAccount[] }>("/api/expense/budgets", { params });
+      if (response.status >= 400) throw readError(response.data);
+      return response.data.data;
+    },
+  });
+
+export const useSelectableBudgets = () =>
+  useQuery({
+    queryKey: ["expense-budgets", "selectable"],
+    queryFn: async () => {
+      const response = await apiGet<{ data: ExpenseBudgetAccount[] }>("/api/expense/budgets/selectable");
+      if (response.status >= 400) throw readError(response.data);
+      return response.data.data;
+    },
+  });
+
+export const useCreateExpenseBudget = () =>
+  useExpenseMutation(async (input: ExpenseBudgetInput) => {
+    const response = await apiPost<MutResponse<ExpenseBudgetAccount>>("/api/expense/budgets", input);
+    if (response.status >= 400 || !response.data.success) throw readError(response.data);
+    return response.data.data;
+  });
+
+export const useUpdateExpenseBudget = () =>
+  useExpenseMutation(async ({ id, ...input }: ExpenseBudgetInput & { id: string }) => {
+    const response = await apiPatch<MutResponse<ExpenseBudgetAccount>>(`/api/expense/budgets/${id}`, input);
+    if (response.status >= 400 || !response.data.success) throw readError(response.data);
+    return response.data.data;
+  });
+
+export const useSubmitExpenseBudget = () =>
+  useExpenseMutation(async (id: string) => {
+    const response = await apiPost<MutResponse<ExpenseBudgetAccount>>(`/api/expense/budgets/${id}/submit`);
+    if (response.status >= 400 || !response.data.success) throw readError(response.data);
+    return response.data.data;
+  });
+
+export const useEndorseExpenseBudget = () =>
+  useExpenseMutation(async ({ id, decision, note }: { id: string; decision: "ENDORSE" | "RETURN"; note?: string }) => {
+    const response = await apiPost<MutResponse<ExpenseBudgetAccount>>(`/api/expense/budgets/${id}/endorse`, { decision, note });
+    if (response.status >= 400 || !response.data.success) throw readError(response.data);
+    return response.data.data;
+  });
+
+export const useExpenseCaps = (academicYear?: string) =>
+  useQuery({
+    queryKey: ["expense-caps", academicYear],
+    queryFn: async () => {
+      const response = await apiGet<{ data: ExpenseUnitCap[] }>("/api/expense/caps", { params: academicYear ? { academicYear } : {} });
+      if (response.status >= 400) throw readError(response.data);
+      return response.data.data;
+    },
+  });
+
+export const useSetExpenseCap = () =>
+  useExpenseMutation(async (input: { unit: string; academicYear: string; amount: number }) => {
+    const response = await apiPut<MutResponse<ExpenseUnitCap>>("/api/expense/caps", input);
+    if (response.status >= 400 || !response.data.success) throw readError(response.data);
+    return response.data.data;
+  });
+
+export const useCancelExpenseRequest = () =>
+  useExpenseMutation(async ({ id, reason }: { id: string; reason: string }) => {
+    const response = await apiPost<MutResponse>(`/api/expense/requests/${id}/cancel`, { reason });
+    if (response.status >= 400 || !response.data.success) throw readError(response.data);
+    return response.data.data;
   });

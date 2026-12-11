@@ -227,6 +227,16 @@ export type TahfidzGroup = Prisma.TahfidzGroupModel
  */
 export type ExpenseRequest = Prisma.ExpenseRequestModel
 /**
+ * Model ExpenseBudgetAccount
+ * Akun anggaran per unit per tahun ajaran. DISUSUN selama penyusunan, DIANGGARKAN setelah disahkan Direktur.
+ */
+export type ExpenseBudgetAccount = Prisma.ExpenseBudgetAccountModel
+/**
+ * Model ExpenseUnitCap
+ * Plafon anggaran per unit per tahun ajaran (R08).
+ */
+export type ExpenseUnitCap = Prisma.ExpenseUnitCapModel
+/**
  * Model ExpenseItem
  * 
  */

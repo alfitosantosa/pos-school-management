@@ -192,8 +192,9 @@ const ReportDocument = ({ report }: { report: ExpenseReportResult }) => (
       <View style={S.tableHead}>
         <Text style={[S.cellHead, { width: "4%" }]}>No</Text>
         <Text style={[S.cellHead, { width: "11%" }]}>Nomor</Text>
-        <Text style={[S.cellHead, { width: "22%" }]}>Nama pengajuan</Text>
-        <Text style={[S.cellHead, { width: "13%" }]}>Bendahara</Text>
+        <Text style={[S.cellHead, { width: "17%" }]}>Nama pengajuan</Text>
+        <Text style={[S.cellHead, { width: "11%" }]}>Bendahara</Text>
+        <Text style={[S.cellHead, S.reportColAmount]}>Anggaran</Text>
         <Text style={[S.cellHead, S.reportColAmount]}>Diajukan</Text>
         <Text style={[S.cellHead, S.reportColAmount]}>Dicairkan</Text>
         <Text style={[S.cellHead, S.reportColAmount]}>Terpakai</Text>
@@ -205,8 +206,9 @@ const ReportDocument = ({ report }: { report: ExpenseReportResult }) => (
         <View key={row.id} style={S.tableRow}>
           <Text style={{ width: "4%" }}>{index + 1}</Text>
           <Text style={{ width: "11%" }}>{row.number}</Text>
-          <Text style={{ width: "22%" }}>{row.name}</Text>
-          <Text style={{ width: "13%" }}>{row.treasurerName}</Text>
+          <Text style={{ width: "17%" }}>{row.name}</Text>
+          <Text style={{ width: "11%" }}>{row.treasurerName}</Text>
+          <Text style={[S.reportColAmount]}>{formatRupiah(row.budget)}</Text>
           <Text style={[S.reportColAmount]}>{formatRupiah(row.requested)}</Text>
           <Text style={[S.reportColAmount]}>{formatRupiah(row.disbursed)}</Text>
           <Text style={[S.reportColAmount]}>{formatRupiah(row.receipts)}</Text>
@@ -218,7 +220,7 @@ const ReportDocument = ({ report }: { report: ExpenseReportResult }) => (
       <View style={[S.totalsRow, { marginTop: 6 }]}>
         <Text style={S.totalsStrong}>Total ({report.summary.count} pengajuan)</Text>
         <Text style={S.totalsStrong}>
-          {formatRupiah(report.summary.requested)} · {formatRupiah(report.summary.disbursed)} · {formatRupiah(report.summary.receipts)} · {formatRupiah(report.summary.change)} · {formatRupiah(report.summary.remaining)}
+          {formatRupiah(report.summary.budget)} · {formatRupiah(report.summary.requested)} · {formatRupiah(report.summary.disbursed)} · {formatRupiah(report.summary.receipts)} · {formatRupiah(report.summary.change)} · {formatRupiah(report.summary.remaining)}
         </Text>
       </View>
     </Page>

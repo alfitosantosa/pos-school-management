@@ -21,6 +21,7 @@ export async function exportExpenseReportToExcel(report: ExpenseReportResult) {
       row.treasurerName,
       row.unit,
       categoryLabel(row.category),
+      row.budget,
       row.requested,
       row.approved,
       row.disbursed,
@@ -37,12 +38,12 @@ export async function exportExpenseReportToExcel(report: ExpenseReportResult) {
       [`Unit: ${report.filters.unit ?? "Semua unit"} · Kategori: ${report.filters.category ?? "Semua kategori"}`],
       [`Tanggal ekspor: ${fmtDate(new Date().toISOString())}`],
       [],
-      ["No", "Nomor", "Nama pengajuan", "Bendahara", "Unit", "Kategori", "Diajukan", "Disetujui", "Dicairkan", "Terpakai", "Kembalian", "Sisa", "Status", "Tanggal"],
+      ["No", "Nomor", "Nama pengajuan", "Bendahara", "Unit", "Kategori", "Anggaran", "Diajukan", "Disetujui", "Dicairkan", "Terpakai", "Kembalian", "Sisa", "Status", "Tanggal"],
     ];
-    const footer = [["", "", "", "", "", "Total", report.summary.requested, report.summary.approved, report.summary.disbursed, report.summary.receipts, report.summary.change, report.summary.remaining]];
+    const footer = [["", "", "", "", "", "Total", report.summary.budget, report.summary.requested, report.summary.approved, report.summary.disbursed, report.summary.receipts, report.summary.change, report.summary.remaining]];
 
     const sheet = XLSX.utils.aoa_to_sheet([...header, ...rows, ...footer]);
-    sheet["!cols"] = [{ wch: 4 }, { wch: 16 }, { wch: 30 }, { wch: 18 }, { wch: 18 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 18 }];
+    sheet["!cols"] = [{ wch: 4 }, { wch: 16 }, { wch: 30 }, { wch: 18 }, { wch: 18 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 18 }];
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, sheet, "Laporan Pengeluaran");
     XLSX.writeFile(workbook, `Laporan-Pengeluaran-${new Date().toISOString().slice(0, 10)}.xlsx`);
