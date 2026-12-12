@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   icons: {
     // Memanggil favicon dari .env dengan fallback ke default
     icon: process.env.CLIENT_FAVICON || "/favicon.ico",
-    apple: process.env.CLIENT_APPLE_ICON || "/apple-touch-icon.png",
+    apple: process.env.CLIENT_APPLE_ICON || "/Logo.svg",
   },
   appleWebApp: {
     capable: true,
