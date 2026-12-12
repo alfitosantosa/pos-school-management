@@ -68,7 +68,7 @@ export default function BudgetPage() {
   if (isPending || isLoadingUser) return <Loading />;
   if (!canOpen) {
     return (
-      <Card>
+      <Card className="p-5">
         <CardTitle>Akses ditolak</CardTitle>
         <p className="mt-2 text-sm text-zinc-500">Halaman anggaran hanya untuk Bendahara Pengeluaran, Kepala Sekolah, Admin Keuangan, Direktur, dan Admin.</p>
       </Card>
@@ -113,7 +113,7 @@ export default function BudgetPage() {
       />
 
       {showForm ? (
-        <Card>
+        <Card className="p-5">
           <CardTitle>Akun anggaran baru</CardTitle>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <Field label="Nama akun">
@@ -156,7 +156,7 @@ export default function BudgetPage() {
       ) : null}
 
       {canEndorse ? (
-        <Card>
+        <Card className="p-5">
           <CardTitle>Plafon per unit</CardTitle>
           <p className="mt-1 text-sm text-zinc-500">Total akun unit per tahun ajaran tidak boleh melebihi plafon (R08, mode blokir).</p>
           <div className="mt-4 flex flex-wrap items-end gap-3">
@@ -199,7 +199,7 @@ export default function BudgetPage() {
         </Card>
       ) : null}
 
-      <Card>
+      <Card className="p-5">
         <CardTitle>{budgets.data?.length ?? 0} akun anggaran</CardTitle>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[1040px] text-sm">

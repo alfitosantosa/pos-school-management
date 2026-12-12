@@ -258,7 +258,7 @@ export function RoleWorkspace({ role }: { role: WorkspaceRole }) {
           <Queue title="Menunggu pencairan" hint="Pengajuan Disetujui, catat transfer." rows={approved?.data ?? []} href="/dashboard/expense/disbursements" />
           <Queue title="Menunggu verifikasi LPJ" hint="Cocokkan bon, kembalian, dan dana cair." rows={lpjQueue?.data ?? []} href="/dashboard/expense/verifications" />
           <BudgetQueue rows={awaitingEndorse} />
-          <Card>
+          <Card className="p-5">
             <CardTitle>Pintasan</CardTitle>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               <Button variant="outline" className="justify-start" onClick={() => router.push("/dashboard/expense/receipts")}>
@@ -277,7 +277,7 @@ export function RoleWorkspace({ role }: { role: WorkspaceRole }) {
           <Queue title="Menunggu keputusan Direktur" hint="Pengajuan Diajukan." rows={submitted?.data ?? []} href="/dashboard/expense/approvals" />
           <Queue title="Menunggu pencairan" hint="Pengajuan Disetujui." rows={approved?.data ?? []} href="/dashboard/expense/disbursements" />
           <BudgetQueue rows={awaitingEndorse} />
-          <Card>
+          <Card className="p-5">
             <CardTitle>Administrasi</CardTitle>
             <div className="mt-3 grid gap-2 sm:grid-cols-3">
               <Button variant="outline" className="justify-start" onClick={() => router.push("/dashboard/expense/settings")}>

@@ -25,7 +25,7 @@ export function RoleWorkspacePage() {
   const role = workspaceForRole(userData?.role?.name);
   if (!role) {
     return (
-      <Card>
+      <Card className="p-5">
         <CardTitle>Akses ditolak</CardTitle>
         <p className="mt-2 text-sm text-zinc-500">Modul pengeluaran hanya untuk role keuangan sesuai PRD.</p>
       </Card>

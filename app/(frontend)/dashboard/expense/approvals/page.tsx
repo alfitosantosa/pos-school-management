@@ -39,7 +39,7 @@ export default function ApprovalsPage() {
       />
 
       {canEndorse && pendingBudgets.length ? (
-        <Card>
+        <Card className="p-5">
           <CardTitle>Anggaran menunggu pengesahan</CardTitle>
           <div className="mt-4 divide-y divide-zinc-100">
             {pendingBudgets.map((account) => (
