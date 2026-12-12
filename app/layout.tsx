@@ -24,8 +24,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: `${process.env.NEXT_PUBLIC_CLIENT_NAME} App`,
-  description: `Aplikasi portal utama ${process.env.NEXT_PUBLIC_CLIENT_NAME}`,
+  title: `${process.env.NEXT_PUBLIC_CLIENT_NAME ?? "Rahmaniyah"} App`,
+  description: `Aplikasi portal utama ${process.env.NEXT_PUBLIC_CLIENT_NAME ?? "Rahmaniyah"}`,
   manifest: "/manifest.json",
   icons: {
     // Memanggil favicon dari .env dengan fallback ke default
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: `${process.env.NEXT_PUBLIC_CLIENT_NAME} App`,
+    title: `${process.env.NEXT_PUBLIC_CLIENT_NAME ?? "Rahmaniyah"} App`,
   },
 };
 

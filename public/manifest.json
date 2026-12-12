@@ -1,7 +1,7 @@
 {
-  "name": "Santosatechid POS App",
-  "short_name": "Santosatechid POS",
-  "description": "Aplikasi portal utama Santosatechid POS",
+  "name": "LMS Rahmaniyah Al-Islamy",
+  "short_name": "Rahmaniyah",
+  "description": "Aplikasi portal utama LMS Rahmaniyah Al-Islamy",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
