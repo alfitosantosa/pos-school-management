@@ -19,7 +19,7 @@ import type {
   ExpenseSummary,
   ExpenseUploadResult,
 } from "@/app/(types)/types/expense-types";
-import { apiGet, apiPatch, apiPost, apiPut } from "@/lib/apiClients";
+import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from "@/lib/apiClients";
 import { MAX_ATTACHMENT_SIZE } from "@/lib/expense/constants";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -295,6 +295,13 @@ export const useCreateExpenseBudget = () =>
 export const useUpdateExpenseBudget = () =>
   useExpenseMutation(async ({ id, ...input }: ExpenseBudgetInput & { id: string }) => {
     const response = await apiPatch<MutResponse<ExpenseBudgetAccount>>(`/api/expense/budgets/${id}`, input);
+    if (response.status >= 400 || !response.data.success) throw readError(response.data);
+    return response.data.data;
+  });
+
+export const useDeleteExpenseBudget = () =>
+  useExpenseMutation(async (id: string) => {
+    const response = await apiDelete<MutResponse<{ id: string }>>(`/api/expense/budgets/${id}`);
     if (response.status >= 400 || !response.data.success) throw readError(response.data);
     return response.data.data;
   });

@@ -2,16 +2,20 @@
 
 import {
   useCreateExpenseBudget,
+  useDeleteExpenseBudget,
   useEndorseExpenseBudget,
   useExpenseBudgets,
   useExpenseCaps,
   useSetExpenseCap,
   useSubmitExpenseBudget,
+  useUpdateExpenseBudget,
 } from "@/app/(hooks)/hooks/Expense/useExpense";
 import { useGetMajors } from "@/app/(hooks)/hooks/Majors/useMajors";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import Loading from "@/components/loading";
 import { Button, Card, CardTitle, Field, Money, PageHeader, SelectInput, SoftBadge, TextArea, TextInput } from "@/components/expense/ui";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   BUDGET_STATUS_LABEL,
@@ -27,6 +31,7 @@ import {
 import { formatRupiah, parseRupiahInput } from "@/lib/expense/money";
 import { useSession } from "@/lib/authClients";
 import * as React from "react";
+import { MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
 
 /** Tahun ajaran berjalan: 1 Jul–30 Jun. */
@@ -50,6 +55,8 @@ export default function BudgetPage() {
   const create = useCreateExpenseBudget();
   const submit = useSubmitExpenseBudget();
   const endorse = useEndorseExpenseBudget();
+  const update = useUpdateExpenseBudget();
+  const remove = useDeleteExpenseBudget();
   const caps = useExpenseCaps();
   const { data: majors } = useGetMajors();
   const setCap = useSetExpenseCap();
@@ -58,6 +65,7 @@ export default function BudgetPage() {
 
   const [form, setForm] = React.useState<BudgetForm>(EMPTY_FORM);
   const [showForm, setShowForm] = React.useState(false);
+  const [editing, setEditing] = React.useState<(BudgetForm & { id: string }) | null>(null);
 
   const unitOptions = React.useMemo(() => {
     const fromMajors = (majors ?? []).filter((major) => major.isActive).map((major) => major.name);
@@ -107,6 +115,26 @@ export default function BudgetPage() {
   const hasRowActions = rows.some(
     (account) => (account.status === "DISUSUN" && !account.submittedAt && canSubmit) || (account.status === "DISUSUN" && account.submittedAt && canEndorse)
   );
+  const showActions = hasRowActions || rows.some((account) => account.status === "DISUSUN" && !account.submittedAt);
+
+  const handleEdit = async () => {
+    if (!editing) return;
+    try {
+      await update.mutateAsync({
+        id: editing.id,
+        name: editing.name,
+        description: editing.description,
+        category: editing.category,
+        unit: editing.unit,
+        academicYear: editing.academicYear,
+        amount: parseRupiahInput(editing.amount),
+      });
+      setEditing(null);
+      toast.success("Akun anggaran diperbarui");
+    } catch (error) {
+      toast.error((error as Error).message);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -219,7 +247,7 @@ export default function BudgetPage() {
                 <TableHead className="h-9 w-[1%] whitespace-nowrap text-right">Ajuan</TableHead>
                 <TableHead className="h-9 w-[1%] whitespace-nowrap text-right">Sisa</TableHead>
                 <TableHead className="h-9 whitespace-nowrap pl-6">Status</TableHead>
-                {hasRowActions ? <TableHead className="h-9 w-[1%] whitespace-nowrap text-right">Aksi</TableHead> : null}
+                {showActions ? <TableHead className="h-9 w-[1%] whitespace-nowrap text-right">Aksi</TableHead> : null}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -246,7 +274,7 @@ export default function BudgetPage() {
                     )}
                     {account.reviewNote ? <p className="mt-1 max-w-[220px] whitespace-normal text-xs text-zinc-500">{account.reviewNote}</p> : null}
                   </TableCell>
-                  {hasRowActions ? (
+                  {showActions ? (
                     <TableCell className="py-3 text-right">
                       <div className="flex flex-col items-end gap-1">
                         {account.status === "DISUSUN" && canSubmit && !account.submittedAt ? (
@@ -270,6 +298,41 @@ export default function BudgetPage() {
                             </Button>
                           </>
                         ) : null}
+                        {account.status === "DISUSUN" && !account.submittedAt ? (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" aria-label={`Aksi ${account.name}`}>
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  setEditing({
+                                    id: account.id,
+                                    name: account.name,
+                                    description: account.description ?? "",
+                                    category: account.category,
+                                    unit: account.unit,
+                                    academicYear: account.academicYear,
+                                    amount: String(account.amount),
+                                  })
+                                }
+                              >
+                                Edit
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                variant="destructive"
+                                onClick={() => {
+                                  if (!window.confirm(`Hapus akun "${account.name}"?`)) return;
+                                  void run(() => remove.mutateAsync(account.id), "Akun anggaran dihapus");
+                                }}
+                              >
+                                Hapus
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        ) : null}
                       </div>
                     </TableCell>
                   ) : null}
@@ -280,6 +343,52 @@ export default function BudgetPage() {
           {rows.length === 0 ? <p className="py-8 text-center text-sm text-zinc-500">Belum ada akun anggaran.</p> : null}
         </div>
       </Card>
+
+      <Dialog open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Edit akun anggaran</DialogTitle>
+          </DialogHeader>
+          {editing ? (
+            <div className="grid gap-4">
+              <Field label="Nama akun">
+                <TextInput value={editing.name} onChange={(event) => setEditing({ ...editing, name: event.target.value })} />
+              </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Kategori">
+                  <SelectInput value={editing.category} onChange={(event) => setEditing({ ...editing, category: event.target.value })}>
+                    {EXPENSE_CATEGORIES.map((category) => (
+                      <option key={category} value={category}>
+                        {categoryLabel(category)}
+                      </option>
+                    ))}
+                  </SelectInput>
+                </Field>
+                <Field label="Unit">
+                  <TextInput value={editing.unit} disabled />
+                </Field>
+                <Field label="Tahun ajaran">
+                  <TextInput value={editing.academicYear} onChange={(event) => setEditing({ ...editing, academicYear: event.target.value })} />
+                </Field>
+                <Field label="Nominal" hint={formatRupiah(parseRupiahInput(editing.amount))}>
+                  <TextInput value={editing.amount} inputMode="numeric" onChange={(event) => setEditing({ ...editing, amount: event.target.value })} />
+                </Field>
+              </div>
+              <Field label="Deskripsi">
+                <TextArea value={editing.description} onChange={(event) => setEditing({ ...editing, description: event.target.value })} />
+              </Field>
+            </div>
+          ) : null}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditing(null)}>
+              Batal
+            </Button>
+            <Button loading={update.isPending} onClick={handleEdit}>
+              Simpan perubahan
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

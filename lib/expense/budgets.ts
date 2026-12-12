@@ -198,6 +198,19 @@ export async function returnBudgetAccount(actor: ExpenseActor, id: string, note:
 }
 
 /** Plafon per unit per tahun ajaran (FR-A5). */
+/** Hapus akun anggaran yang belum diteruskan dan belum dipakai pengajuan. */
+export async function deleteBudgetAccount(actor: ExpenseActor, id: string) {
+  if (!isTreasurerOrReviewer(actor)) throw new ExpenseAuthError("Anda tidak berwenang menghapus anggaran");
+  const account = await getBudgetAccount(id);
+  assertEditable(account);
+  if (account.submittedAt) throw new ExpenseAuthError("Akun sedang menunggu pengesahan Direktur; minta dikembalikan dulu", 400);
+  assertSameUnit(actor, account.unit);
+  const used = await prisma.expenseRequest.count({ where: { budgetAccountId: id } });
+  if (used > 0) throw new ExpenseAuthError("Akun sudah dipakai pengajuan sehingga tidak bisa dihapus", 400);
+  await prisma.expenseBudgetAccount.delete({ where: { id } });
+  return { id };
+}
+
 export async function setUnitCap(actor: ExpenseActor, input: { unit: string; academicYear: string; amount: number }) {
   if (!isDirector(actor)) throw new ExpenseAuthError("Hanya Direktur yang bisa mengatur plafon");
   if (!input.unit?.trim() || !input.academicYear?.trim()) throw new ExpenseAuthError("Unit dan tahun ajaran wajib diisi", 400);
