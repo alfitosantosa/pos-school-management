@@ -1,32 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
+const PUBLIC_API = ["/api/auth", "/api/health"];
+
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
-  // Allow public endpoints without authentication
-  if (pathname.startsWith("/api/auth") || pathname === "/api/health") {
+  if (PUBLIC_API.some((prefix) => pathname.startsWith(prefix))) {
     return NextResponse.next();
   }
 
-  const sessionCookie = getSessionCookie(request);
-  // console.log("Middleware - Session cookie:", sessionCookie);
-
-  if (!sessionCookie && process.env.NODE_ENV === "production") {
-    // Check if this is an API route
-    if (pathname.startsWith("/api")) {
-      // Return 401 Unauthorized for API routes
-      return NextResponse.json({ error: "Unauthorized", message: "Authentication required" }, { status: 401 });
-    }
-
-    // Redirect to sign-in for dashboard routes
-    // console.log("No session cookie found, redirecting to sign-in");
-    return NextResponse.redirect(new URL("/auth/sign-in", request.url));
+  if (getSessionCookie(request)) {
+    return NextResponse.next();
   }
 
-  return NextResponse.next();
+  if (pathname.startsWith("/api")) {
+    return NextResponse.json({ error: "Unauthorized", message: "Authentication required" }, { status: 401 });
+  }
+
+  return NextResponse.redirect(new URL("/auth/sign-in", request.url));
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/dashboard", "/api/:path*"], // Protect dashboard and API routes
+  // Semua route kecuali aset, halaman auth, dan endpoint auth publik.
+  matcher: ["/((?!_next|auth|api/auth|api/health|.*\\..*).*)"],
 };
