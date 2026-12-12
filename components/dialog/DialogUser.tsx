@@ -540,8 +540,9 @@ export function UserFormDialog({ open, onOpenChange, editData, onSuccess }: { op
   const selectedStudentIds = watch("studentIds") || [];
   const selectedRole = roles.find((role) => role.id === selectedRoleId);
   const selectedRoleName = selectedRole?.name.trim().toLowerCase() ?? "";
-  // Bendahara Pemasukan & Pengeluaran memakai form yang sama dengan Bendahara.
+  // Bendahara (Pemasukan/Pengeluaran) dan Kepala Sekolah memakai form pegawai yang sama.
   const isBendaharaRole = selectedRoleName.startsWith("bendahara");
+  const usesStaffFields = isBendaharaRole || ["kepala sekolah", "kepsek"].includes(selectedRoleName);
 
   React.useEffect(() => {
     if (editData) {
@@ -627,7 +628,7 @@ export function UserFormDialog({ open, onOpenChange, editData, onSuccess }: { op
         submitData.relation = data.relation || null;
         submitData.address = data.address || null;
         submitData.parentPhone = data.parentPhone || null;
-      } else if (isBendaharaRole) {
+      } else if (usesStaffFields) {
         submitData.employeeId = data.employeeId || null;
         submitData.address = data.address || null;
         submitData.parentPhone = data.parentPhone || null;
@@ -662,7 +663,7 @@ export function UserFormDialog({ open, onOpenChange, editData, onSuccess }: { op
   const renderRoleSpecificFields = () => {
     if (!selectedRole) return null;
 
-    switch (isBendaharaRole ? "bendahara" : selectedRoleName) {
+    switch (usesStaffFields ? "bendahara" : selectedRoleName) {
       case "student":
         return (
           <>
