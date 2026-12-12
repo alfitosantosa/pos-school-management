@@ -113,5 +113,6 @@ export const EXPENSE_PAGE_ROLES = {
   pengaturan: EXPENSE_ADMIN_ROLES,
 } as const;
 
-export const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024; // 10 MB, PRD §10
+// File server nginx menolak >1 MB (413). Naikkan bersama client_max_body_size di server.
+export const MAX_ATTACHMENT_SIZE = 1024 * 1024;
 export const ALLOWED_ATTACHMENT_TYPES = ["image/jpeg", "image/png", "application/pdf"];

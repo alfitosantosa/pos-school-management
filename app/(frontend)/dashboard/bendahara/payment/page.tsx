@@ -117,6 +117,7 @@ import { DateRange } from "react-day-picker";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import * as z from "zod";
+import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 
 // ─── Status Config ────────────────────────────────────────────────────────────
 const statusConfig: Record<
@@ -2115,7 +2116,7 @@ export default function PaymentPage() {
   }
 
   // Check if user is Admin or Bendahara
-  if (userRole !== "Admin" && userRole !== "Bendahara") {
+  if (!isSystemAdminRole(userRole) && !isIncomeTreasurerRole(userRole)) {
     unauthorized();
     return null;
   }

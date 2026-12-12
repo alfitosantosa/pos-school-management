@@ -36,6 +36,8 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
   const { data: session } = useSession();
   const { data: userData, isLoading: isLoadingRole } = useGetUserByIdBetterAuth(session?.user?.id as string);
   const role = userData?.role?.name;
+  // Tombol aksi bergantung pada sesi/role; render setelah mount agar SSR dan klien identik.
+  const [mounted, setMounted] = React.useState(false);
   const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState(initialSearch ?? "");
   const [term, setTerm] = React.useState(initialSearch ?? "");
@@ -69,11 +71,14 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
     if (!report?.rows.length) return toast.error("Belum ada data untuk diekspor");
     exportExpenseReportToPdf(report);
   };
-  const forbidden = !isLoadingRole && !!roles && !hasExpenseRole(role, [...roles]);
+  // SSR tidak punya role; hitung setelah mount agar HTML server dan klien identik.
+  const forbidden = mounted && !isLoadingRole && !!roles && !hasExpenseRole(role, [...roles]);
   const canCreate = showCreate && hasExpenseRole(role, EXPENSE_TREASURER_ROLES);
   const rows: ExpenseRequestRow[] = data?.data ?? [];
   const pagination = data?.pagination;
   const totalPages = Math.max(1, pagination?.pages ?? 1);
+
+  React.useEffect(() => setMounted(true), []);
 
   React.useEffect(() => {
     const timer = setTimeout(() => {
@@ -101,6 +106,7 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
         title={title}
         description={description}
         actions={
+          mounted ? (
           <>
             <Button variant="outline" onClick={handleExcel} disabled={isExporting || !report?.rows.length}>
               <FileSpreadsheet className="h-4 w-4" /> Excel
@@ -110,6 +116,7 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
             </Button>
             {canCreate ? <Button onClick={() => router.push("/dashboard/expense/requests/new")}>Pengajuan baru</Button> : null}
           </>
+          ) : undefined
         }
       />
 

@@ -29,6 +29,15 @@ export default function ApprovalsPage() {
 
   return (
     <div className="space-y-6">
+      <ExpenseList
+        title="Persetujuan"
+        description="Tinjau pengajuan yang menunggu keputusan Direktur."
+        statuses="SUBMITTED"
+        basePath="/dashboard/expense/approvals"
+        emptyText="Tidak ada pengajuan yang menunggu persetujuan"
+        roles={EXPENSE_PAGE_ROLES.persetujuan}
+      />
+
       {canEndorse && pendingBudgets.length ? (
         <Card>
           <CardTitle>Anggaran menunggu pengesahan</CardTitle>
@@ -61,15 +70,6 @@ export default function ApprovalsPage() {
           </div>
         </Card>
       ) : null}
-
-      <ExpenseList
-        title="Persetujuan"
-        description="Tinjau pengajuan yang menunggu keputusan Direktur."
-        statuses="SUBMITTED"
-        basePath="/dashboard/expense/approvals"
-        emptyText="Tidak ada pengajuan yang menunggu persetujuan"
-        roles={EXPENSE_PAGE_ROLES.persetujuan}
-      />
     </div>
   );
 }

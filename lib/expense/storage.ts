@@ -1,17 +1,14 @@
-import { randomUUID } from "crypto";
-import { mkdir, readFile, writeFile } from "fs/promises";
-import path from "path";
 import { ALLOWED_ATTACHMENT_TYPES, MAX_ATTACHMENT_SIZE } from "./constants";
 
-const UPLOAD_DIR = process.env.EXPENSE_UPLOAD_DIR || path.join(process.cwd(), "uploads", "expense");
-
-const EXT_BY_MIME: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "application/pdf": "pdf",
-};
+/**
+ * Penyimpanan berkas pengeluaran memakai file server bersama
+ * (NEXT_PUBLIC_FILESERVER_URL, respons `{ fileUrl }`), bukan disk lokal.
+ */
+const FILESERVER_URL =
+  process.env.EXPENSE_FILESERVER_URL ?? process.env.NEXT_PUBLIC_FILESERVER_URL ?? "https://file.santosatech.id/api/upload";
 
 export interface StoredFile {
+  /** URL absolut berkas di file server. */
   key: string;
   fileName: string;
   mimeType: string;
@@ -21,37 +18,30 @@ export interface StoredFile {
 
 export class ExpenseFileError extends Error {}
 
+const isExternalUrl = (value: string) => /^https?:\/\//i.test(value);
+
 export async function storeUpload(file: File): Promise<StoredFile> {
   if (!ALLOWED_ATTACHMENT_TYPES.includes(file.type)) {
     throw new ExpenseFileError("Format file harus JPG, PNG, atau PDF");
   }
   if (file.size > MAX_ATTACHMENT_SIZE) {
-    throw new ExpenseFileError("Ukuran file maksimal 10 MB");
+    throw new ExpenseFileError("Ukuran file maksimal 1 MB");
   }
 
-  const buffer = Buffer.from(await file.arrayBuffer());
-  const key = `${randomUUID()}.${EXT_BY_MIME[file.type]}`;
-  await mkdir(UPLOAD_DIR, { recursive: true });
-  await writeFile(path.join(/*turbopackIgnore: true*/ UPLOAD_DIR, key), buffer);
+  const form = new FormData();
+  form.append("file", file, file.name || "bukti");
 
-  return {
-    key,
-    fileName: file.name || key,
-    mimeType: file.type,
-    size: file.size,
-    url: `/api/expense/files/${key}`,
-  };
-}
-
-/** Read a stored file by key. Rejects path traversal. */
-export async function readUpload(key: string): Promise<{ buffer: Buffer; mimeType: string } | null> {
-  if (!/^[a-zA-Z0-9-]+\.(jpg|png|pdf)$/.test(key)) return null;
+  let response: Response;
   try {
-    const buffer = await readFile(path.join(/*turbopackIgnore: true*/ UPLOAD_DIR, key));
-    const ext = key.split(".").pop();
-    const mimeType = ext === "pdf" ? "application/pdf" : ext === "png" ? "image/png" : "image/jpeg";
-    return { buffer, mimeType };
+    response = await fetch(FILESERVER_URL, { method: "POST", body: form });
   } catch {
-    return null;
+    throw new ExpenseFileError("File server tidak dapat dihubungi");
   }
+  if (!response.ok) throw new ExpenseFileError("Gagal mengunggah berkas ke file server");
+
+  const payload = (await response.json().catch(() => null)) as { fileUrl?: string; url?: string } | null;
+  const fileUrl = payload?.fileUrl ?? payload?.url;
+  if (!fileUrl || !isExternalUrl(fileUrl)) throw new ExpenseFileError("File server tidak mengembalikan URL berkas yang valid");
+
+  return { key: fileUrl, fileName: file.name || "bukti", mimeType: file.type, size: file.size, url: fileUrl };
 }

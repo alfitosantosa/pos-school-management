@@ -279,7 +279,7 @@ export default function ReceiptsPage() {
               </Field>
               <UploadField
                 label="Bukti setor kembalian"
-                hint="JPG, PNG, atau PDF · maks 10 MB · wajib"
+                hint="JPG, PNG, atau PDF · maks 1 MB · wajib"
                 kind="RETURN"
                 required
                 value={refundProof}

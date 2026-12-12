@@ -32,6 +32,7 @@ import { DateRange } from "react-day-picker";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import * as z from "zod";
+import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 export type PaymentTypeData = {
@@ -1254,7 +1255,7 @@ export default function BillingPage() {
   if (isPending || isLoadingUserData) return <Loading />;
   // Check if user is Admin
   if (userRole !== "Admin") {
-    if (userRole !== "Bendahara") {
+    if (!isIncomeTreasurerRole(userRole)) {
       unauthorized();
       return null;
     }

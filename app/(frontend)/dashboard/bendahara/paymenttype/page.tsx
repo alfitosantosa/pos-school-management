@@ -26,6 +26,7 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import * as z from "zod";
+import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 
 // ============================================================================
 // Type Definitions
@@ -699,7 +700,7 @@ export default function PaymentTypeTable() {
   }
 
   // Check authorization
-  if (userRole !== "Admin" && userRole !== "Bendahara") {
+  if (!isSystemAdminRole(userRole) && !isIncomeTreasurerRole(userRole)) {
     unauthorized();
     return null;
   }

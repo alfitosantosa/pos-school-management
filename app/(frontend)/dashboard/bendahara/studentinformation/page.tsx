@@ -16,6 +16,7 @@ import { id as localeId } from "date-fns/locale";
 import { AlertCircle, BookOpen, Building2, Calendar, CheckCircle2, Clock, CreditCard, GraduationCap, Hash, MapPin, MessageCircle, Phone, Receipt, TrendingUp, User, XCircle } from "lucide-react";
 import { unauthorized } from "next/navigation";
 import * as React from "react";
+import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type PaymentItem = {
@@ -639,7 +640,7 @@ export default function StudentInformationPage() {
 
   if (isPending || isLoadingUserData) return <Loading />;
 
-  if (userRole !== "Admin" && userRole !== "Bendahara") {
+  if (!isSystemAdminRole(userRole) && !isIncomeTreasurerRole(userRole)) {
     unauthorized();
     return null;
   }

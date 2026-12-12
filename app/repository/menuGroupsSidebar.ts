@@ -521,6 +521,116 @@ export const menuGroups: Record<string, MenuGroup[]> = {
   // =====================================================
   // TEACHER
   // =====================================================
+  kepalasekolah: [
+    {
+      title: "Utama",
+      items: [{ title: "Profile", url: "/dashboard/profile", icon: "users" }],
+    },
+    {
+      title: "Pengeluaran",
+      items: [
+        { title: "Beranda", url: "/dashboard/expense/kepala-sekolah", icon: "home" },
+        { title: "Pengajuan", url: "/dashboard/expense/requests", icon: "payment" },
+        { title: "Persetujuan", url: "/dashboard/expense/approvals", icon: "file" },
+        { title: "Anggaran", url: "/dashboard/expense/budget", icon: "file" },
+        { title: "Ringkasan", url: "/dashboard/expense/chart", icon: "chart" },
+        { title: "Laporan", url: "/dashboard/expense/reports", icon: "chart" },
+      ],
+    },
+  ],
+
+  direktur: [
+    {
+      title: "Utama",
+      items: [{ title: "Profile", url: "/dashboard/profile", icon: "users" }],
+    },
+    {
+      title: "Pengeluaran",
+      items: [
+        { title: "Beranda", url: "/dashboard/expense/direktur", icon: "home" },
+        { title: "Persetujuan", url: "/dashboard/expense/approvals", icon: "file" },
+        { title: "Anggaran", url: "/dashboard/expense/budget", icon: "file" },
+        { title: "Ringkasan", url: "/dashboard/expense/chart", icon: "chart" },
+        { title: "Pengajuan", url: "/dashboard/expense/requests", icon: "payment" },
+        { title: "Laporan", url: "/dashboard/expense/reports", icon: "chart" },
+      ],
+    },
+  ],
+
+  adminkeuangan: [
+    {
+      title: "Utama",
+      items: [{ title: "Profile", url: "/dashboard/profile", icon: "users" }],
+    },
+    {
+      title: "Pengeluaran",
+      items: [
+        { title: "Beranda", url: "/dashboard/expense/admin-keuangan", icon: "home" },
+        { title: "Pencairan", url: "/dashboard/expense/disbursements", icon: "payment" },
+        { title: "Verifikasi LPJ", url: "/dashboard/expense/verifications", icon: "file" },
+        { title: "Anggaran", url: "/dashboard/expense/budget", icon: "file" },
+        { title: "Ringkasan", url: "/dashboard/expense/chart", icon: "chart" },
+        { title: "Laporan", url: "/dashboard/expense/reports", icon: "chart" },
+      ],
+    },
+  ],
+
+  /** Bendahara Pemasukan: tagihan, pembayaran, saldo. */
+  bendaharapemasukan: [
+    {
+      title: "Utama",
+      items: [{ title: "Profile", url: "/dashboard/profile", icon: "users" }],
+    },
+    {
+      title: "Dashboard",
+      items: [
+        { title: "Dashboard Pembayaran", url: "/dashboard/payments/chart", icon: "chart" },
+        { title: "Dashboard Tagihan", url: "/dashboard/billing/chart", icon: "chart" },
+        { title: "Dashboard Saldo", url: "/dashboard/accountbank/chart", icon: "chart" },
+      ],
+    },
+    {
+      title: "Pemasukan",
+      items: [
+        { title: "Jenis Tagihan", url: "/dashboard/bendahara/paymenttype", icon: "payment" },
+        { title: "Data Tagihan Rutin", url: "/dashboard/bendahara/billing/routine", icon: "file" },
+        { title: "Data Tagihan", url: "/dashboard/bendahara/billing", icon: "file" },
+        { title: "Data Pembayaran", url: "/dashboard/bendahara/payment", icon: "payment" },
+        { title: "Rekap Pembayaran", url: "/dashboard/recappayment", icon: "file" },
+        { title: "Data Kelas", url: "/dashboard/bendahara/class", icon: "academic" },
+        { title: "Data Siswa", url: "/dashboard/bendahara/users", icon: "users" },
+        { title: "Informasi Siswa", url: "/dashboard/bendahara/studentinformation", icon: "users" },
+      ],
+    },
+    {
+      title: "Upload Data",
+      items: [
+        { title: "Upload Tagihan", url: "/dashboard/bendahara/billing/upload", icon: "upload" },
+        { title: "Upload Siswa", url: "/dashboard/bendahara/users/upload", icon: "upload" },
+      ],
+    },
+  ],
+
+  /** Bendahara Pengeluaran: siklus anggaran, pengajuan, bon, LPJ. */
+  bendaharapengeluaran: [
+    {
+      title: "Utama",
+      items: [{ title: "Profile", url: "/dashboard/profile", icon: "users" }],
+    },
+    {
+      title: "Pengeluaran",
+      items: [
+        { title: "Beranda", url: "/dashboard/expense/bendahara", icon: "home" },
+        { title: "Pengajuan", url: "/dashboard/expense/requests", icon: "payment" },
+        { title: "Anggaran", url: "/dashboard/expense/budget", icon: "file" },
+        { title: "Bon dan Nota", url: "/dashboard/expense/receipts", icon: "file" },
+        { title: "LPJ", url: "/dashboard/expense/lpj", icon: "file" },
+        { title: "Ringkasan", url: "/dashboard/expense/chart", icon: "chart" },
+        { title: "Laporan", url: "/dashboard/expense/reports", icon: "chart" },
+      ],
+    },
+  ],
+
   teacher: [
     {
       title: "Utama",

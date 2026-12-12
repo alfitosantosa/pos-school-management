@@ -112,6 +112,7 @@ import Link from "next/link";
 import { unauthorized } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
+import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 const IDR = new Intl.NumberFormat("id-ID", {
@@ -1849,7 +1850,7 @@ export default function BillingRotinePage() {
   const majorData = userData?.major;
 
   if (isPending || isLoadingUserData) return <Loading />;
-  if (userRole !== "Admin" && userRole !== "Bendahara") {
+  if (!isSystemAdminRole(userRole) && !isIncomeTreasurerRole(userRole)) {
     unauthorized();
     return null;
   }

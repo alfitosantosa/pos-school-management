@@ -171,7 +171,7 @@ export default function LpjPage() {
             <div className="mt-4">
               <UploadField
                 label="Unggah bukti kembalian"
-                hint="JPG, PNG, atau PDF · maks 10 MB · wajib jika ada kembalian"
+                hint="JPG, PNG, atau PDF · maks 1 MB · wajib jika ada kembalian"
                 kind="RETURN"
                 required
                 value={proof}

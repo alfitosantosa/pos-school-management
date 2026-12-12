@@ -13,7 +13,7 @@ import {
 import { Prisma } from "@/prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import { createPaginationResponse, extractPaginationParams } from "@/lib/pagination";
-import { canApprove, ExpenseActor, ExpenseAuthError, isDirector, isKepalaSekolah, isTreasurer, requireApprover, requireDirector, requireFinanceAdmin, requireSubmitter, requireTreasurer, visibilityFilter } from "./access";
+import { canApprove, ExpenseActor, ExpenseAuthError, isDirector, isKepalaSekolah, isTreasurer, requireApprover, requireDirector, requireFinanceAdmin, requireSubmitter, requireTreasurerOrSupport, visibilityFilter } from "./access";
 import { lpjDueDays } from "./access";
 import { hasOverdueLpj } from "./reminders";
 import { ACTIVE_REQUEST_STATUSES } from "./budgets";
@@ -59,7 +59,7 @@ function toAttachmentDto(a: {
     fileName: a.fileName,
     mimeType: a.mimeType,
     size: a.size,
-    url: `/api/expense/files/${a.key}`,
+    url: a.key,
     createdAt: a.createdAt.toISOString(),
   };
 }
@@ -404,7 +404,7 @@ export async function getSummary(actor: ExpenseActor): Promise<ExpenseSummary> {
 }
 
 export async function createRequest(actor: ExpenseActor, input: ExpenseRequestInput) {
-  requireTreasurer(actor);
+  requireTreasurerOrSupport(actor);
   if (await hasOverdueLpj(actor.id)) throw new ExpenseAuthError("Tidak bisa membuat pengajuan baru: ada LPJ yang terlambat", 403);
   if (!input.budgetAccountId) throw new ExpenseAuthError("Akun anggaran wajib dipilih", 400);
   if (!input.items?.length) throw new ExpenseAuthError("Minimal satu item pengajuan diperlukan", 400);
@@ -482,7 +482,7 @@ async function assertOpened(date: string | Date) {
 }
 
 export async function updateRequest(actor: ExpenseActor, id: string, input: ExpenseRequestInput) {
-  requireTreasurer(actor);
+  requireTreasurerOrSupport(actor);
   const existing = await loadRequest(id);
   assertVisible(actor, existing);
   assertMutable(existing.status);
@@ -614,7 +614,7 @@ export async function recordDisbursement(actor: ExpenseActor, id: string, input:
 }
 
 export async function addReceipt(actor: ExpenseActor, id: string, input: ExpenseReceiptInput) {
-  requireTreasurer(actor);
+  requireTreasurerOrSupport(actor);
   const existing = await loadRequest(id);
   assertVisible(actor, existing);
   assertMutable(existing.status);
@@ -661,7 +661,7 @@ export async function verifyReceipt(actor: ExpenseActor, id: string, receiptId: 
 }
 
 export async function addSettlement(actor: ExpenseActor, id: string, input: ExpenseSettlementInput) {
-  requireTreasurer(actor);
+  requireTreasurerOrSupport(actor);
   const existing = await loadRequest(id);
   assertVisible(actor, existing);
   assertMutable(existing.status);
@@ -681,7 +681,7 @@ export async function addSettlement(actor: ExpenseActor, id: string, input: Expe
 }
 
 export async function saveLpj(actor: ExpenseActor, id: string, input: ExpenseLpjInput) {
-  requireTreasurer(actor);
+  requireTreasurerOrSupport(actor);
   const existing = await loadRequest(id);
   assertVisible(actor, existing);
   assertMutable(existing.status);

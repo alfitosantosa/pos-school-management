@@ -27,6 +27,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 
 // Import hooks
 // Create/Edit Dialog Component
@@ -504,7 +505,7 @@ export default function UserDataTable() {
 
   // Check if user is Admin
   if (userRole !== "Admin") {
-    if (userRole !== "Bendahara") {
+    if (!isIncomeTreasurerRole(userRole)) {
       unauthorized();
       return null;
     }

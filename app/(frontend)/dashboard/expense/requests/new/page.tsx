@@ -121,7 +121,7 @@ export default function NewRequestPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Pengajuan baru" description="Isi data singkat, lampirkan bukti, lalu kirim. Satu halaman, tanpa langkah tambahan." />
+      <PageHeader title="Pengajuan baru" description="Pilih akun anggaran, isi rincian, lalu simpan draf. Kepala Sekolah yang meneruskan ke Direktur." />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Card className="p-6">
@@ -191,7 +191,7 @@ export default function NewRequestPage() {
 
           <UploadField
             label="Lampiran"
-            hint="Unggah rencana anggaran atau penawaran (PDF/JPG, maks 10 MB)"
+            hint="Unggah rencana anggaran atau penawaran (PDF/JPG, maks 1 MB)"
             kind="SUPPORT"
             value={attachment}
             onChange={setAttachment}

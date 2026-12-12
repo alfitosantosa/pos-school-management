@@ -22,6 +22,7 @@ import { ArrowUpDown, BookOpen, ChevronDown, GraduationCap, Image as ImageIcon, 
 import Image from "next/image";
 import { unauthorized } from "next/navigation";
 import * as React from "react";
+import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 
 // Import hooks
 // Import dialog components
@@ -693,7 +694,7 @@ export default function UserDataTable() {
 
   // Check if user is Admin
   if (userRole !== "Admin") {
-    if (userRole !== "Bendahara") {
+    if (!isIncomeTreasurerRole(userRole)) {
       unauthorized();
       return null;
     }

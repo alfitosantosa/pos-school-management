@@ -197,46 +197,48 @@ export default function BudgetPage() {
       <Card>
         <CardTitle>{budgets.data?.length ?? 0} akun anggaran</CardTitle>
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[1040px] text-sm">
             <thead>
               <tr className="border-b border-zinc-100 text-left text-xs uppercase tracking-wide text-zinc-400">
-                <th className="pb-2 font-medium">Akun</th>
-                <th className="pb-2 font-medium">Unit · Tahun</th>
-                <th className="pb-2 text-right font-medium">Anggaran</th>
-                <th className="pb-2 text-right font-medium">Ajuan</th>
-                <th className="pb-2 text-right font-medium">Sisa</th>
-                <th className="pb-2 font-medium">Status</th>
-                <th className="pb-2 text-right font-medium">Aksi</th>
+                <th className="pb-2 pr-4 whitespace-nowrap font-medium">Akun</th>
+                <th className="pb-2 pr-4 whitespace-nowrap font-medium">Unit · Tahun</th>
+                <th className="pb-2 pr-4 whitespace-nowrap text-right font-medium">Anggaran</th>
+                <th className="pb-2 pr-4 whitespace-nowrap text-right font-medium">Ajuan</th>
+                <th className="pb-2 pr-4 whitespace-nowrap text-right font-medium">Sisa</th>
+                <th className="pb-2 pr-4 whitespace-nowrap font-medium">Status</th>
+                <th className="pb-2 whitespace-nowrap text-right font-medium">Aksi</th>
               </tr>
             </thead>
             <tbody>
               {budgets.data?.map((account) => (
                 <tr key={account.id} className="border-b border-zinc-50 align-top">
-                  <td className="py-3">
+                  <td className="py-3 pr-4">
                     <p className="font-medium text-zinc-900">{account.name}</p>
                     <p className="text-xs text-zinc-500">{categoryLabel(account.category)}</p>
                   </td>
-                  <td className="py-3 text-zinc-600">
+                  <td className="py-3 pr-4 text-zinc-600">
                     {account.unit}
                     <span className="block text-xs text-zinc-400">{account.academicYear}</span>
                   </td>
-                  <td className="py-3 text-right">
+                  <td className="py-3 pr-4 text-right">
                     <Money value={account.amount} />
                   </td>
-                  <td className="py-3 text-right">
+                  <td className="py-3 pr-4 text-right">
                     <Money value={account.requested} />
                   </td>
-                  <td className="py-3 text-right">
+                  <td className="py-3 pr-4 text-right">
                     <Money value={account.remaining} />
                   </td>
-                  <td className="py-3">
-                    <span className={`inline-flex h-[22px] items-center rounded-md px-2.5 text-[12px] font-medium ${BUDGET_STATUS_STYLE[account.status]}`}>
-                      {BUDGET_STATUS_LABEL[account.status]}
-                    </span>
-                    {account.status === "DISUSUN" && account.submittedAt ? <SoftBadge tone="warning">Menunggu Direktur</SoftBadge> : null}
+                  <td className="py-3 pr-4">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className={`inline-flex h-[22px] items-center rounded-md px-2.5 text-[12px] font-medium ${BUDGET_STATUS_STYLE[account.status]}`}>
+                        {BUDGET_STATUS_LABEL[account.status]}
+                      </span>
+                      {account.status === "DISUSUN" && account.submittedAt ? <SoftBadge tone="warning">Menunggu Direktur</SoftBadge> : null}
+                    </div>
                     {account.reviewNote ? <p className="mt-1 max-w-[220px] text-xs text-zinc-500">{account.reviewNote}</p> : null}
                   </td>
-                  <td className="py-3 text-right">
+                  <td className="py-3 pr-4 text-right">
                     <div className="flex flex-col items-end gap-1">
                       {account.status === "DISUSUN" && canSubmit && !account.submittedAt ? (
                         <Button variant="outline" loading={submit.isPending} onClick={() => run(() => submit.mutateAsync(account.id), "Anggaran diteruskan ke Direktur")}>

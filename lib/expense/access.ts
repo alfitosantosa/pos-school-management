@@ -80,9 +80,17 @@ export function requireTreasurer(actor: ExpenseActor) {
   if (!isTreasurer(actor)) throw new ExpenseAuthError("Hanya Bendahara Pengeluaran yang bisa melakukan tindakan ini");
 }
 
+/** PRD §3/R01: Bendahara Pengeluaran membuat/mengubah; Direktur, Admin Keuangan, dan Admin boleh atas nama (audit on behalf). */
+export function requireTreasurerOrSupport(actor: ExpenseActor) {
+  if (!isTreasurer(actor) && !isDirector(actor) && !isFinanceAdmin(actor)) {
+    throw new ExpenseAuthError("Hanya Bendahara Pengeluaran (atau Direktur/Admin Keuangan atas nama) yang bisa melakukan tindakan ini");
+  }
+}
+
 /** Kepala Sekolah (atau Admin/Direktur atas nama) yang meneruskan ke Direktur. */
 export function requireSubmitter(actor: ExpenseActor) {
-  if (!isKepalaSekolah(actor) && !isDirector(actor) && !isSuper(actor)) {
+  // PRD §3: Kepala Sekolah meneruskan; Admin Keuangan dan Admin boleh atas nama. Direktur memutuskan langsung.
+  if (!isKepalaSekolah(actor) && !isFinanceAdmin(actor)) {
     throw new ExpenseAuthError("Hanya Kepala Sekolah yang bisa meneruskan ke Direktur");
   }
 }

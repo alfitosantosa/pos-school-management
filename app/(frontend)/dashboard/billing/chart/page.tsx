@@ -20,6 +20,7 @@ import { unauthorized } from "next/navigation";
 import * as React from "react";
 import type { DateRange } from "react-day-picker";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 
 // ─── Types (matches API response) ──────────────────────────────────────────
 type SummaryResult = {
@@ -756,7 +757,7 @@ export default function UnpaidDashboardPage() {
   if (isPending || isLoading) return <Loading />;
 
   const userRole = userData?.role?.name;
-  if (userRole !== "Admin" && userRole !== "Bendahara") {
+  if (!isSystemAdminRole(userRole) && !isIncomeTreasurerRole(userRole)) {
     unauthorized();
     return null;
   }

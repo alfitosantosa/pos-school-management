@@ -27,6 +27,7 @@ import { AlertCircle, Download, FileText, Upload, X } from "lucide-react";
 import { unauthorized } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
+import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 
 export type typeData = {
   id: string;
@@ -710,7 +711,7 @@ function UserDataTableContent() {
 
   // Check if user is Admin
   if (userRole !== "Admin") {
-    if (userRole !== "Bendahara") {
+    if (!isIncomeTreasurerRole(userRole)) {
       unauthorized();
       return null;
     }

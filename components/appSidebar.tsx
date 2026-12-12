@@ -121,15 +121,16 @@ export function AppSidebar() {
     }
 
     // Otherwise use default role menus
+    // PRD §3: role keuangan punya ruang kerja sendiri.
+    if (r.includes("admin keuangan") || r.includes("admin bendahara")) return "adminkeuangan";
+    // Bendahara dipisah: pemasukan (tagihan) vs pengeluaran (anggaran/LPJ).
+    if (r.includes("bendahara pemasukan") || r.includes("bendahara income")) return "bendaharapemasukan";
+    if (r.includes("bendahara pengeluaran") || r.includes("bendahara expense")) return "bendaharapengeluaran";
+    if (r.includes("direktur") || r.includes("director")) return "direktur";
+    if (r.includes("kepala sekolah") || r.includes("kepsek") || r.includes("head of school")) return "kepalasekolah";
     if (r.includes("admin") || r.includes("yayasan")) return "admin";
     if (r.includes("bendahara") || r.includes("treasurer")) return "bendahara";
-    if (
-      r.includes("teacher") ||
-      r.includes("head of school") ||
-      r.includes("guru") ||
-      r.includes("kepala sekolah")
-    )
-      return "teacher";
+    if (r.includes("teacher") || r.includes("guru")) return "teacher";
     if (r.includes("student") || r.includes("siswa")) return "student";
     if (r.includes("parent") || r.includes("orang tua")) return "parent";
     if (r.includes("admin school")) return "schooladministrator";
@@ -165,6 +166,11 @@ export function AppSidebar() {
       userRoleLower.includes("parent") ||
       userRoleLower.includes("orang tua") ||
       userRoleLower.includes("admin school") ||
+      userRoleLower.includes("kepala sekolah") ||
+      userRoleLower.includes("kepsek") ||
+      userRoleLower.includes("head of school") ||
+      userRoleLower.includes("direktur") ||
+      userRoleLower.includes("director") ||
       userRoleLower.includes("null")
     ) {
       return items;

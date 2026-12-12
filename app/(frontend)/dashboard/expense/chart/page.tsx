@@ -13,7 +13,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSession } from "@/lib/authClients";
-import { EXPENSE_ADMIN_ROLES, EXPENSE_APPROVER_ROLES, EXPENSE_DIRECTOR_ROLES, EXPENSE_FINANCE_ADMIN_ROLES, EXPENSE_PAGE_ROLES, EXPENSE_STATUS_LABEL, hasExpenseRole } from "@/lib/expense/constants";
+import { EXPENSE_ADMIN_ROLES, EXPENSE_DIRECTOR_ROLES, EXPENSE_FINANCE_ADMIN_ROLES, EXPENSE_PAGE_ROLES, EXPENSE_STATUS_LABEL, hasExpenseRole } from "@/lib/expense/constants";
 import { format, subMonths } from "date-fns";
 import { id as localeId } from "date-fns/locale";
 import { Activity, BarChart2, Building2, CalendarDays, ClipboardList, Download, PieChart as PieIcon, RefreshCw, TrendingDown, TrendingUp, Wallet } from "lucide-react";
@@ -28,6 +28,10 @@ const fmt = (v: number) =>
 const fmtFull = (v: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(v);
 
 const fmtNum = (v: number) => new Intl.NumberFormat("id-ID").format(v);
+
+/** Label sumbu: ringkas supaya tidak terpotong (20 jt, 1,5 jt). */
+const fmtAxis = (v: number) =>
+  new Intl.NumberFormat("id-ID", { notation: "compact", maximumFractionDigits: 1 }).format(v);
 
 const PALETTE = ["#2563EB", "#7C3AED", "#059669", "#D97706", "#DC2626", "#0891B2", "#65A30D", "#9333EA", "#F59E0B", "#10B981"];
 
@@ -304,7 +308,7 @@ function ExpenseChart({ userUnit, isAdmin, canReview }: { userUnit?: string; isA
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                       <XAxis dataKey="period" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
-                      <YAxis tick={{ fontSize: 10 }} tickLine={false} axisLine={false} tickFormatter={(v) => fmt(v).replace("Rp", "").trim()} width={52} />
+                      <YAxis tick={{ fontSize: 10 }} tickLine={false} axisLine={false} tickFormatter={fmtAxis} width={44} />
                       <Tooltip content={<CustomTooltip />} />
                       <Area type="monotone" dataKey="Total" stroke="#2563EB" strokeWidth={2.5} fill="url(#gradExpense)" dot={{ r: 3, fill: "#2563EB" }} activeDot={{ r: 5 }} />
                     </AreaChart>
@@ -354,9 +358,8 @@ function ExpenseChart({ userUnit, isAdmin, canReview }: { userUnit?: string; isA
                     <thead>
                       <tr className="border-b bg-muted/40">
                         <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">Periode</th>
-                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Anggaran</th>
+                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Jumlah</th>
                         <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Ajuan</th>
-                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Realisasi</th>
                         <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Dicairkan</th>
                         <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Terpakai</th>
                         <th className="px-4 py-2.5 text-xs font-medium text-muted-foreground">Porsi</th>
@@ -452,7 +455,7 @@ function ExpenseChart({ userUnit, isAdmin, canReview }: { userUnit?: string; isA
                   <ResponsiveContainer width="100%" height={260}>
                     <BarChart data={byUnit} layout="vertical" margin={{ top: 0, right: 16, left: 4, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f0f0f0" />
-                      <XAxis type="number" tick={{ fontSize: 9 }} tickLine={false} axisLine={false} tickFormatter={(v) => fmt(v).replace("Rp", "").trim()} />
+                      <XAxis type="number" tick={{ fontSize: 9 }} tickLine={false} axisLine={false} tickFormatter={fmtAxis} />
                       <YAxis dataKey="unit" type="category" tick={{ fontSize: 9 }} tickLine={false} axisLine={false} width={120} />
                       <Tooltip content={<CustomTooltip />} />
                       <Legend wrapperStyle={{ fontSize: 10 }} />
@@ -502,6 +505,7 @@ function ExpenseChart({ userUnit, isAdmin, canReview }: { userUnit?: string; isA
                               {fmtFull(row.requested)}
                             </td>
                             <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">{fmt(row.receipts)}</td>
+                            <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">{fmt(row.disbursed)}</td>
                             <td className="px-4 py-2.5">
                               <div className="flex items-center gap-2">
                                 <div className="flex-1 bg-muted rounded-full h-1.5 max-w-[80px]">
@@ -640,7 +644,6 @@ export default function ExpenseChartPage() {
   // Hanya Direktur, Admin Keuangan, dan Admin yang boleh memilih unit lain; Bendahara & Kepala Sekolah terkunci ke unitnya.
   const isAdmin =
     hasExpenseRole(role, [...EXPENSE_DIRECTOR_ROLES, ...EXPENSE_FINANCE_ADMIN_ROLES, ...EXPENSE_ADMIN_ROLES]);
-  const canReviewRole = hasExpenseRole(role, [...EXPENSE_APPROVER_ROLES]);
-
-  return <ExpenseChart isAdmin={isAdmin} canReview={canReviewRole} userUnit={userData?.major?.name} />;
+  // Panel "Perlu keputusan" hanya untuk pemutus: Direktur, Admin Keuangan, Admin (PRD §7).
+  return <ExpenseChart isAdmin={isAdmin} canReview={isAdmin} userUnit={userData?.major?.name} />;
 }

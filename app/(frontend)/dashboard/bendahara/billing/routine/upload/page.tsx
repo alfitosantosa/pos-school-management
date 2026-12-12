@@ -20,6 +20,7 @@ import { unauthorized } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
 import type * as XLSXTypes from "xlsx";
+import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 
 // xlsx pulls Node shims, so it cannot be statically imported into a client
 // component — same dynamic-import convention as app/(frontend)/dashboard/upload/*.
@@ -571,7 +572,7 @@ export default function UploadRoutinePage() {
 
   if (isPending || isLoadingUserData) return <Loading />;
 
-  if (userRole !== "Admin" && userRole !== "Bendahara") {
+  if (!isSystemAdminRole(userRole) && !isIncomeTreasurerRole(userRole)) {
     unauthorized();
     return null;
   }

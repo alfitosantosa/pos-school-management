@@ -301,7 +301,7 @@ Excel dan PDF, dapat diunduh tanpa permintaan lebih dulu: rekap per Bendahara Pe
 - **Audit:** riwayat status dan audit log tidak dapat diubah atau dihapus.
 - **Kinerja:** dashboard dimuat ≤ 2 detik untuk 12 bulan data satu tahun ajaran; ekspor besar berjalan asinkron.
 - **Perangkat:** halaman keputusan Direktur dan pencatatan bon responsif di HP.
-- **Berkas:** JPG, PNG, PDF; maksimal 10 MB per file (dapat diatur); gambar dikompresi di klien.
+- **Berkas:** JPG, PNG, PDF; maksimal 1 MB per file (batas file server `file.santosatech.id`; naikkan bersama `client_max_body_size` bila perlu); gambar dikompresi di klien.
 - **Lokal:** bahasa Indonesia, format rupiah `Rp 1.234.567`, zona waktu WIB.
 - **Ketersediaan data:** backup harian database dan penyimpanan berkas.
 

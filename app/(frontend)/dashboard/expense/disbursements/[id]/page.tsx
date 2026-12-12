@@ -148,7 +148,7 @@ export default function DisbursementsPage() {
                 </div>
                 <UploadField
                   label="Bukti transfer"
-                  hint="JPG, PNG, atau PDF · maks 10 MB · wajib"
+                  hint="JPG, PNG, atau PDF · maks 1 MB · wajib"
                   kind="TRANSFER"
                   required
                   value={attachment}

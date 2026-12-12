@@ -19,6 +19,7 @@ import { unauthorized } from "next/navigation";
 import * as React from "react";
 import type { DateRange } from "react-day-picker";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type DashboardData = {
@@ -632,7 +633,7 @@ export default function DashboardPage() {
   if (isPending || isLoading) return <Loading />;
 
   const userRole = userData?.role?.name;
-  if (userRole !== "Admin" && userRole !== "Bendahara") {
+  if (!isSystemAdminRole(userRole) && !isIncomeTreasurerRole(userRole)) {
     unauthorized();
     return null;
   }

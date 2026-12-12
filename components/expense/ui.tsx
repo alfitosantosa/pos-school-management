@@ -179,7 +179,7 @@ export function UploadField({
     <div>
       <div className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50 px-5 py-6 text-center">
         <p className="text-[13px] font-medium text-zinc-900">{label}</p>
-        <p className="mt-1 text-xs text-zinc-500">{hint ?? "JPG, PNG, atau PDF · maks 10 MB"}</p>
+        <p className="mt-1 text-xs text-zinc-500">{hint ?? "JPG, PNG, atau PDF · maks 1 MB"}</p>
         <input ref={inputRef} type="file" accept="image/jpeg,image/png,application/pdf" className="hidden" onChange={(e) => handleFile(e.target.files?.[0])} />
         <Button type="button" variant="outline" className="mt-3 h-8 text-xs" onClick={() => inputRef.current?.click()} loading={busy}>
           <Upload className="h-3.5 w-3.5" /> {value ? "Ganti file" : "Pilih file"}

@@ -20,6 +20,7 @@ import type {
   ExpenseUploadResult,
 } from "@/app/(types)/types/expense-types";
 import { apiGet, apiPatch, apiPost, apiPut } from "@/lib/apiClients";
+import { MAX_ATTACHMENT_SIZE } from "@/lib/expense/constants";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 type MutResponse<T = unknown> = { success: boolean; data: T; message?: string };
@@ -29,14 +30,25 @@ const readError = (payload: unknown) => {
   return new Error(message || "Terjadi kesalahan");
 };
 
-/** Upload one file (JPG/PNG/PDF, max 10 MB). Returns the attachment metadata to send with the owning action. */
+/**
+ * Unggah satu berkas (JPG/PNG/PDF, maks 1 MB) langsung ke file server,
+ * sama seperti unggah avatar userData. Respons file server: `{ fileUrl }`.
+ */
 export async function uploadExpenseFile(file: File): Promise<ExpenseUploadResult> {
+  if (file.size > MAX_ATTACHMENT_SIZE) throw new Error(`Ukuran file maksimal ${Math.round(MAX_ATTACHMENT_SIZE / 1024 / 1024)} MB`);
+
   const form = new FormData();
-  form.append("file", file);
-  const response = await fetch("/api/expense/uploads", { method: "POST", body: form });
-  const payload = (await response.json()) as MutResponse<ExpenseUploadResult>;
-  if (!response.ok || !payload.success) throw readError(payload);
-  return payload.data;
+  form.append("file", file, file.name || "bukti");
+  const response = await fetch(`${process.env.NEXT_PUBLIC_FILESERVER_URL}`, { method: "POST", body: form });
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error((errorData as { message?: string }).message || "Gagal mengunggah berkas");
+  }
+
+  const data = (await response.json()) as { fileUrl?: string };
+  if (!data.fileUrl) throw new Error("URL berkas tidak ditemukan pada respons file server");
+
+  return { key: data.fileUrl, fileName: file.name || "bukti", mimeType: file.type, size: file.size, url: data.fileUrl };
 }
 
 export interface ExpenseListFilters {

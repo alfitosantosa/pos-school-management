@@ -17,6 +17,7 @@ import { AlertCircle, Calendar, CheckCircle2, CreditCard, Download, FileText, In
 import { unauthorized } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 export type typeData = {
@@ -790,7 +791,7 @@ export default function UploadBillingPage() {
 
   if (isPending || isLoadingUserData) return <Loading />;
 
-  if (userRole !== "Admin" && userRole !== "Bendahara") {
+  if (!isSystemAdminRole(userRole) && !isIncomeTreasurerRole(userRole)) {
     unauthorized();
     return null;
   }
