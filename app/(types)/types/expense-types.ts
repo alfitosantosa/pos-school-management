@@ -397,12 +397,14 @@ export interface ExpenseBudgetInput {
   description?: string;
   category: string;
   unit: string;
+  majorId?: string;
   academicYear: string;
   amount: number;
 }
 
 export interface ExpenseUnitCap {
   unit: string;
+  majorId?: string | null;
   academicYear: string;
   amount: string;
 }

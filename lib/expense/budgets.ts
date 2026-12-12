@@ -89,13 +89,15 @@ export async function createBudgetAccount(actor: ExpenseActor, input: ExpenseBud
   // Bendahara hanya menyusun untuk unitnya sendiri.
   const unit = actor.unit || input.unit;
   if (!unit) throw new ExpenseAuthError("Unit/sekolah wajib diisi", 400);
+  const major = await resolveMajor(unit);
 
   const created = await prisma.expenseBudgetAccount.create({
     data: {
       name: input.name.trim(),
       description: input.description?.trim() || null,
       category: input.category,
-      unit,
+      unit: major?.name ?? unit,
+      majorId: major?.id ?? null,
       academicYear: input.academicYear.trim(),
       amount: decimal(input.amount),
       createdById: actor.id,
@@ -200,12 +202,19 @@ export async function setUnitCap(actor: ExpenseActor, input: { unit: string; aca
   if (!isDirector(actor)) throw new ExpenseAuthError("Hanya Direktur yang bisa mengatur plafon");
   if (!input.unit?.trim() || !input.academicYear?.trim()) throw new ExpenseAuthError("Unit dan tahun ajaran wajib diisi", 400);
   if (!Number.isFinite(input.amount) || input.amount < 0) throw new ExpenseAuthError("Plafon tidak valid", 400);
+  const major = await resolveMajor(input.unit.trim());
+  const unit = major?.name ?? input.unit.trim();
   const row = await prisma.expenseUnitCap.upsert({
-    where: { unit_academicYear: { unit: input.unit.trim(), academicYear: input.academicYear.trim() } },
-    create: { unit: input.unit.trim(), academicYear: input.academicYear.trim(), amount: decimal(input.amount), updatedById: actor.id },
-    update: { amount: decimal(input.amount), updatedById: actor.id },
+    where: { unit_academicYear: { unit, academicYear: input.academicYear.trim() } },
+    create: { unit, majorId: major?.id ?? null, academicYear: input.academicYear.trim(), amount: decimal(input.amount), updatedById: actor.id },
+    update: { majorId: major?.id ?? null, amount: decimal(input.amount), updatedById: actor.id },
   });
   return { unit: row.unit, academicYear: row.academicYear, amount: row.amount.toString() };
+}
+
+/** Nama unit pengeluaran harus merujuk ke tabel majors bila sekolahnya terdaftar. */
+async function resolveMajor(unit: string) {
+  return prisma.major.findFirst({ where: { name: unit }, select: { id: true, name: true } });
 }
 
 export async function listUnitCaps(academicYear?: string) {
@@ -213,7 +222,7 @@ export async function listUnitCaps(academicYear?: string) {
     where: academicYear ? { academicYear } : undefined,
     orderBy: [{ academicYear: "desc" }, { unit: "asc" }],
   });
-  return rows.map((row) => ({ unit: row.unit, academicYear: row.academicYear, amount: row.amount.toString() }));
+  return rows.map((row) => ({ unit: row.unit, majorId: row.majorId, academicYear: row.academicYear, amount: row.amount.toString() }));
 }
 
 function isTreasurerOrReviewer(actor: ExpenseActor) {

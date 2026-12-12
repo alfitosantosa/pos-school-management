@@ -8,6 +8,7 @@ import {
   useSetExpenseCap,
   useSubmitExpenseBudget,
 } from "@/app/(hooks)/hooks/Expense/useExpense";
+import { useGetMajors } from "@/app/(hooks)/hooks/Majors/useMajors";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import Loading from "@/components/loading";
 import { Button, Card, CardTitle, Field, Money, PageHeader, SelectInput, SoftBadge, TextArea, TextInput } from "@/components/expense/ui";
@@ -20,7 +21,6 @@ import {
   EXPENSE_FINANCE_ADMIN_ROLES,
   EXPENSE_KEPSEK_ROLES,
   EXPENSE_PAGE_ROLES,
-  EXPENSE_UNITS,
   categoryLabel,
   hasExpenseRole,
 } from "@/lib/expense/constants";
@@ -51,12 +51,19 @@ export default function BudgetPage() {
   const submit = useSubmitExpenseBudget();
   const endorse = useEndorseExpenseBudget();
   const caps = useExpenseCaps();
+  const { data: majors } = useGetMajors();
   const setCap = useSetExpenseCap();
-  const [capUnit, setCapUnit] = React.useState<string>(EXPENSE_UNITS[0]);
+  const [capUnit, setCapUnit] = React.useState<string>("");
   const [capAmount, setCapAmount] = React.useState("");
 
   const [form, setForm] = React.useState<BudgetForm>(EMPTY_FORM);
   const [showForm, setShowForm] = React.useState(false);
+
+  const unitOptions = React.useMemo(() => {
+    const fromMajors = (majors ?? []).filter((major) => major.isActive).map((major) => major.name);
+    const legacy = (budgets.data ?? []).map((account) => account.unit).filter((unit) => !fromMajors.includes(unit));
+    return [...fromMajors, ...new Set(legacy)];
+  }, [majors, budgets.data]);
 
   React.useEffect(() => {
     if (ownUnit) setForm((prev) => ({ ...prev, unit: prev.unit || ownUnit }));
@@ -131,7 +138,7 @@ export default function BudgetPage() {
             </Field>
             <Field label="Unit">
               <SelectInput value={form.unit || ownUnit} onChange={(event) => setForm({ ...form, unit: event.target.value })} disabled={Boolean(ownUnit)}>
-                {EXPENSE_UNITS.map((unit) => (
+                {unitOptions.map((unit) => (
                   <option key={unit} value={unit}>
                     {unit}
                   </option>
@@ -163,8 +170,8 @@ export default function BudgetPage() {
           <div className="mt-4 flex flex-wrap items-end gap-3">
             <div className="w-44">
               <Field label="Unit">
-                <SelectInput value={capUnit} onChange={(event) => setCapUnit(event.target.value)}>
-                  {EXPENSE_UNITS.map((unit) => (
+                <SelectInput value={capUnit || unitOptions[0] || ""} onChange={(event) => setCapUnit(event.target.value)}>
+                  {unitOptions.map((unit) => (
                     <option key={unit} value={unit}>
                       {unit}
                     </option>

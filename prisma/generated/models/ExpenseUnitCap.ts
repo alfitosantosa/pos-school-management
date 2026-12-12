@@ -37,6 +37,7 @@ export type ExpenseUnitCapSumAggregateOutputType = {
 export type ExpenseUnitCapMinAggregateOutputType = {
   id: string | null
   unit: string | null
+  majorId: string | null
   academicYear: string | null
   amount: runtime.Decimal | null
   updatedById: string | null
@@ -47,6 +48,7 @@ export type ExpenseUnitCapMinAggregateOutputType = {
 export type ExpenseUnitCapMaxAggregateOutputType = {
   id: string | null
   unit: string | null
+  majorId: string | null
   academicYear: string | null
   amount: runtime.Decimal | null
   updatedById: string | null
@@ -57,6 +59,7 @@ export type ExpenseUnitCapMaxAggregateOutputType = {
 export type ExpenseUnitCapCountAggregateOutputType = {
   id: number
   unit: number
+  majorId: number
   academicYear: number
   amount: number
   updatedById: number
@@ -77,6 +80,7 @@ export type ExpenseUnitCapSumAggregateInputType = {
 export type ExpenseUnitCapMinAggregateInputType = {
   id?: true
   unit?: true
+  majorId?: true
   academicYear?: true
   amount?: true
   updatedById?: true
@@ -87,6 +91,7 @@ export type ExpenseUnitCapMinAggregateInputType = {
 export type ExpenseUnitCapMaxAggregateInputType = {
   id?: true
   unit?: true
+  majorId?: true
   academicYear?: true
   amount?: true
   updatedById?: true
@@ -97,6 +102,7 @@ export type ExpenseUnitCapMaxAggregateInputType = {
 export type ExpenseUnitCapCountAggregateInputType = {
   id?: true
   unit?: true
+  majorId?: true
   academicYear?: true
   amount?: true
   updatedById?: true
@@ -194,6 +200,7 @@ export type ExpenseUnitCapGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
 export type ExpenseUnitCapGroupByOutputType = {
   id: string
   unit: string
+  majorId: string | null
   academicYear: string
   amount: runtime.Decimal
   updatedById: string | null
@@ -227,21 +234,25 @@ export type ExpenseUnitCapWhereInput = {
   NOT?: Prisma.ExpenseUnitCapWhereInput | Prisma.ExpenseUnitCapWhereInput[]
   id?: Prisma.StringFilter<"ExpenseUnitCap"> | string
   unit?: Prisma.StringFilter<"ExpenseUnitCap"> | string
+  majorId?: Prisma.StringNullableFilter<"ExpenseUnitCap"> | string | null
   academicYear?: Prisma.StringFilter<"ExpenseUnitCap"> | string
   amount?: Prisma.DecimalFilter<"ExpenseUnitCap"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedById?: Prisma.StringNullableFilter<"ExpenseUnitCap"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"ExpenseUnitCap"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"ExpenseUnitCap"> | Date | string
+  major?: Prisma.XOR<Prisma.MajorNullableScalarRelationFilter, Prisma.MajorWhereInput> | null
 }
 
 export type ExpenseUnitCapOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  majorId?: Prisma.SortOrderInput | Prisma.SortOrder
   academicYear?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  major?: Prisma.MajorOrderByWithRelationInput
 }
 
 export type ExpenseUnitCapWhereUniqueInput = Prisma.AtLeast<{
@@ -251,16 +262,19 @@ export type ExpenseUnitCapWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ExpenseUnitCapWhereInput[]
   NOT?: Prisma.ExpenseUnitCapWhereInput | Prisma.ExpenseUnitCapWhereInput[]
   unit?: Prisma.StringFilter<"ExpenseUnitCap"> | string
+  majorId?: Prisma.StringNullableFilter<"ExpenseUnitCap"> | string | null
   academicYear?: Prisma.StringFilter<"ExpenseUnitCap"> | string
   amount?: Prisma.DecimalFilter<"ExpenseUnitCap"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedById?: Prisma.StringNullableFilter<"ExpenseUnitCap"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"ExpenseUnitCap"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"ExpenseUnitCap"> | Date | string
+  major?: Prisma.XOR<Prisma.MajorNullableScalarRelationFilter, Prisma.MajorWhereInput> | null
 }, "id" | "unit_academicYear">
 
 export type ExpenseUnitCapOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  majorId?: Prisma.SortOrderInput | Prisma.SortOrder
   academicYear?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -279,6 +293,7 @@ export type ExpenseUnitCapScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ExpenseUnitCapScalarWhereWithAggregatesInput | Prisma.ExpenseUnitCapScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"ExpenseUnitCap"> | string
   unit?: Prisma.StringWithAggregatesFilter<"ExpenseUnitCap"> | string
+  majorId?: Prisma.StringNullableWithAggregatesFilter<"ExpenseUnitCap"> | string | null
   academicYear?: Prisma.StringWithAggregatesFilter<"ExpenseUnitCap"> | string
   amount?: Prisma.DecimalWithAggregatesFilter<"ExpenseUnitCap"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedById?: Prisma.StringNullableWithAggregatesFilter<"ExpenseUnitCap"> | string | null
@@ -294,11 +309,13 @@ export type ExpenseUnitCapCreateInput = {
   updatedById?: string | null
   updatedAt?: Date | string
   createdAt?: Date | string
+  major?: Prisma.MajorCreateNestedOneWithoutExpenseCapsInput
 }
 
 export type ExpenseUnitCapUncheckedCreateInput = {
   id?: string
   unit: string
+  majorId?: string | null
   academicYear: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedById?: string | null
@@ -314,11 +331,13 @@ export type ExpenseUnitCapUpdateInput = {
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  major?: Prisma.MajorUpdateOneWithoutExpenseCapsNestedInput
 }
 
 export type ExpenseUnitCapUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  majorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   academicYear?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -329,6 +348,7 @@ export type ExpenseUnitCapUncheckedUpdateInput = {
 export type ExpenseUnitCapCreateManyInput = {
   id?: string
   unit: string
+  majorId?: string | null
   academicYear: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedById?: string | null
@@ -349,11 +369,22 @@ export type ExpenseUnitCapUpdateManyMutationInput = {
 export type ExpenseUnitCapUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  majorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   academicYear?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ExpenseUnitCapListRelationFilter = {
+  every?: Prisma.ExpenseUnitCapWhereInput
+  some?: Prisma.ExpenseUnitCapWhereInput
+  none?: Prisma.ExpenseUnitCapWhereInput
+}
+
+export type ExpenseUnitCapOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type ExpenseUnitCapUnitAcademicYearCompoundUniqueInput = {
@@ -364,6 +395,7 @@ export type ExpenseUnitCapUnitAcademicYearCompoundUniqueInput = {
 export type ExpenseUnitCapCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  majorId?: Prisma.SortOrder
   academicYear?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   updatedById?: Prisma.SortOrder
@@ -378,6 +410,7 @@ export type ExpenseUnitCapAvgOrderByAggregateInput = {
 export type ExpenseUnitCapMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  majorId?: Prisma.SortOrder
   academicYear?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   updatedById?: Prisma.SortOrder
@@ -388,6 +421,7 @@ export type ExpenseUnitCapMaxOrderByAggregateInput = {
 export type ExpenseUnitCapMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  majorId?: Prisma.SortOrder
   academicYear?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   updatedById?: Prisma.SortOrder
@@ -399,41 +433,190 @@ export type ExpenseUnitCapSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
 }
 
+export type ExpenseUnitCapCreateNestedManyWithoutMajorInput = {
+  create?: Prisma.XOR<Prisma.ExpenseUnitCapCreateWithoutMajorInput, Prisma.ExpenseUnitCapUncheckedCreateWithoutMajorInput> | Prisma.ExpenseUnitCapCreateWithoutMajorInput[] | Prisma.ExpenseUnitCapUncheckedCreateWithoutMajorInput[]
+  connectOrCreate?: Prisma.ExpenseUnitCapCreateOrConnectWithoutMajorInput | Prisma.ExpenseUnitCapCreateOrConnectWithoutMajorInput[]
+  createMany?: Prisma.ExpenseUnitCapCreateManyMajorInputEnvelope
+  connect?: Prisma.ExpenseUnitCapWhereUniqueInput | Prisma.ExpenseUnitCapWhereUniqueInput[]
+}
+
+export type ExpenseUnitCapUncheckedCreateNestedManyWithoutMajorInput = {
+  create?: Prisma.XOR<Prisma.ExpenseUnitCapCreateWithoutMajorInput, Prisma.ExpenseUnitCapUncheckedCreateWithoutMajorInput> | Prisma.ExpenseUnitCapCreateWithoutMajorInput[] | Prisma.ExpenseUnitCapUncheckedCreateWithoutMajorInput[]
+  connectOrCreate?: Prisma.ExpenseUnitCapCreateOrConnectWithoutMajorInput | Prisma.ExpenseUnitCapCreateOrConnectWithoutMajorInput[]
+  createMany?: Prisma.ExpenseUnitCapCreateManyMajorInputEnvelope
+  connect?: Prisma.ExpenseUnitCapWhereUniqueInput | Prisma.ExpenseUnitCapWhereUniqueInput[]
+}
+
+export type ExpenseUnitCapUpdateManyWithoutMajorNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseUnitCapCreateWithoutMajorInput, Prisma.ExpenseUnitCapUncheckedCreateWithoutMajorInput> | Prisma.ExpenseUnitCapCreateWithoutMajorInput[] | Prisma.ExpenseUnitCapUncheckedCreateWithoutMajorInput[]
+  connectOrCreate?: Prisma.ExpenseUnitCapCreateOrConnectWithoutMajorInput | Prisma.ExpenseUnitCapCreateOrConnectWithoutMajorInput[]
+  upsert?: Prisma.ExpenseUnitCapUpsertWithWhereUniqueWithoutMajorInput | Prisma.ExpenseUnitCapUpsertWithWhereUniqueWithoutMajorInput[]
+  createMany?: Prisma.ExpenseUnitCapCreateManyMajorInputEnvelope
+  set?: Prisma.ExpenseUnitCapWhereUniqueInput | Prisma.ExpenseUnitCapWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseUnitCapWhereUniqueInput | Prisma.ExpenseUnitCapWhereUniqueInput[]
+  delete?: Prisma.ExpenseUnitCapWhereUniqueInput | Prisma.ExpenseUnitCapWhereUniqueInput[]
+  connect?: Prisma.ExpenseUnitCapWhereUniqueInput | Prisma.ExpenseUnitCapWhereUniqueInput[]
+  update?: Prisma.ExpenseUnitCapUpdateWithWhereUniqueWithoutMajorInput | Prisma.ExpenseUnitCapUpdateWithWhereUniqueWithoutMajorInput[]
+  updateMany?: Prisma.ExpenseUnitCapUpdateManyWithWhereWithoutMajorInput | Prisma.ExpenseUnitCapUpdateManyWithWhereWithoutMajorInput[]
+  deleteMany?: Prisma.ExpenseUnitCapScalarWhereInput | Prisma.ExpenseUnitCapScalarWhereInput[]
+}
+
+export type ExpenseUnitCapUncheckedUpdateManyWithoutMajorNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseUnitCapCreateWithoutMajorInput, Prisma.ExpenseUnitCapUncheckedCreateWithoutMajorInput> | Prisma.ExpenseUnitCapCreateWithoutMajorInput[] | Prisma.ExpenseUnitCapUncheckedCreateWithoutMajorInput[]
+  connectOrCreate?: Prisma.ExpenseUnitCapCreateOrConnectWithoutMajorInput | Prisma.ExpenseUnitCapCreateOrConnectWithoutMajorInput[]
+  upsert?: Prisma.ExpenseUnitCapUpsertWithWhereUniqueWithoutMajorInput | Prisma.ExpenseUnitCapUpsertWithWhereUniqueWithoutMajorInput[]
+  createMany?: Prisma.ExpenseUnitCapCreateManyMajorInputEnvelope
+  set?: Prisma.ExpenseUnitCapWhereUniqueInput | Prisma.ExpenseUnitCapWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseUnitCapWhereUniqueInput | Prisma.ExpenseUnitCapWhereUniqueInput[]
+  delete?: Prisma.ExpenseUnitCapWhereUniqueInput | Prisma.ExpenseUnitCapWhereUniqueInput[]
+  connect?: Prisma.ExpenseUnitCapWhereUniqueInput | Prisma.ExpenseUnitCapWhereUniqueInput[]
+  update?: Prisma.ExpenseUnitCapUpdateWithWhereUniqueWithoutMajorInput | Prisma.ExpenseUnitCapUpdateWithWhereUniqueWithoutMajorInput[]
+  updateMany?: Prisma.ExpenseUnitCapUpdateManyWithWhereWithoutMajorInput | Prisma.ExpenseUnitCapUpdateManyWithWhereWithoutMajorInput[]
+  deleteMany?: Prisma.ExpenseUnitCapScalarWhereInput | Prisma.ExpenseUnitCapScalarWhereInput[]
+}
+
+export type ExpenseUnitCapCreateWithoutMajorInput = {
+  id?: string
+  unit: string
+  academicYear: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  updatedById?: string | null
+  updatedAt?: Date | string
+  createdAt?: Date | string
+}
+
+export type ExpenseUnitCapUncheckedCreateWithoutMajorInput = {
+  id?: string
+  unit: string
+  academicYear: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  updatedById?: string | null
+  updatedAt?: Date | string
+  createdAt?: Date | string
+}
+
+export type ExpenseUnitCapCreateOrConnectWithoutMajorInput = {
+  where: Prisma.ExpenseUnitCapWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExpenseUnitCapCreateWithoutMajorInput, Prisma.ExpenseUnitCapUncheckedCreateWithoutMajorInput>
+}
+
+export type ExpenseUnitCapCreateManyMajorInputEnvelope = {
+  data: Prisma.ExpenseUnitCapCreateManyMajorInput | Prisma.ExpenseUnitCapCreateManyMajorInput[]
+  skipDuplicates?: boolean
+}
+
+export type ExpenseUnitCapUpsertWithWhereUniqueWithoutMajorInput = {
+  where: Prisma.ExpenseUnitCapWhereUniqueInput
+  update: Prisma.XOR<Prisma.ExpenseUnitCapUpdateWithoutMajorInput, Prisma.ExpenseUnitCapUncheckedUpdateWithoutMajorInput>
+  create: Prisma.XOR<Prisma.ExpenseUnitCapCreateWithoutMajorInput, Prisma.ExpenseUnitCapUncheckedCreateWithoutMajorInput>
+}
+
+export type ExpenseUnitCapUpdateWithWhereUniqueWithoutMajorInput = {
+  where: Prisma.ExpenseUnitCapWhereUniqueInput
+  data: Prisma.XOR<Prisma.ExpenseUnitCapUpdateWithoutMajorInput, Prisma.ExpenseUnitCapUncheckedUpdateWithoutMajorInput>
+}
+
+export type ExpenseUnitCapUpdateManyWithWhereWithoutMajorInput = {
+  where: Prisma.ExpenseUnitCapScalarWhereInput
+  data: Prisma.XOR<Prisma.ExpenseUnitCapUpdateManyMutationInput, Prisma.ExpenseUnitCapUncheckedUpdateManyWithoutMajorInput>
+}
+
+export type ExpenseUnitCapScalarWhereInput = {
+  AND?: Prisma.ExpenseUnitCapScalarWhereInput | Prisma.ExpenseUnitCapScalarWhereInput[]
+  OR?: Prisma.ExpenseUnitCapScalarWhereInput[]
+  NOT?: Prisma.ExpenseUnitCapScalarWhereInput | Prisma.ExpenseUnitCapScalarWhereInput[]
+  id?: Prisma.StringFilter<"ExpenseUnitCap"> | string
+  unit?: Prisma.StringFilter<"ExpenseUnitCap"> | string
+  majorId?: Prisma.StringNullableFilter<"ExpenseUnitCap"> | string | null
+  academicYear?: Prisma.StringFilter<"ExpenseUnitCap"> | string
+  amount?: Prisma.DecimalFilter<"ExpenseUnitCap"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  updatedById?: Prisma.StringNullableFilter<"ExpenseUnitCap"> | string | null
+  updatedAt?: Prisma.DateTimeFilter<"ExpenseUnitCap"> | Date | string
+  createdAt?: Prisma.DateTimeFilter<"ExpenseUnitCap"> | Date | string
+}
+
+export type ExpenseUnitCapCreateManyMajorInput = {
+  id?: string
+  unit: string
+  academicYear: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  updatedById?: string | null
+  updatedAt?: Date | string
+  createdAt?: Date | string
+}
+
+export type ExpenseUnitCapUpdateWithoutMajorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYear?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ExpenseUnitCapUncheckedUpdateWithoutMajorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYear?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ExpenseUnitCapUncheckedUpdateManyWithoutMajorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYear?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 
 
 export type ExpenseUnitCapSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   unit?: boolean
+  majorId?: boolean
   academicYear?: boolean
   amount?: boolean
   updatedById?: boolean
   updatedAt?: boolean
   createdAt?: boolean
+  major?: boolean | Prisma.ExpenseUnitCap$majorArgs<ExtArgs>
 }, ExtArgs["result"]["expenseUnitCap"]>
 
 export type ExpenseUnitCapSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   unit?: boolean
+  majorId?: boolean
   academicYear?: boolean
   amount?: boolean
   updatedById?: boolean
   updatedAt?: boolean
   createdAt?: boolean
+  major?: boolean | Prisma.ExpenseUnitCap$majorArgs<ExtArgs>
 }, ExtArgs["result"]["expenseUnitCap"]>
 
 export type ExpenseUnitCapSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   unit?: boolean
+  majorId?: boolean
   academicYear?: boolean
   amount?: boolean
   updatedById?: boolean
   updatedAt?: boolean
   createdAt?: boolean
+  major?: boolean | Prisma.ExpenseUnitCap$majorArgs<ExtArgs>
 }, ExtArgs["result"]["expenseUnitCap"]>
 
 export type ExpenseUnitCapSelectScalar = {
   id?: boolean
   unit?: boolean
+  majorId?: boolean
   academicYear?: boolean
   amount?: boolean
   updatedById?: boolean
@@ -441,14 +624,26 @@ export type ExpenseUnitCapSelectScalar = {
   createdAt?: boolean
 }
 
-export type ExpenseUnitCapOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "unit" | "academicYear" | "amount" | "updatedById" | "updatedAt" | "createdAt", ExtArgs["result"]["expenseUnitCap"]>
+export type ExpenseUnitCapOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "unit" | "majorId" | "academicYear" | "amount" | "updatedById" | "updatedAt" | "createdAt", ExtArgs["result"]["expenseUnitCap"]>
+export type ExpenseUnitCapInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  major?: boolean | Prisma.ExpenseUnitCap$majorArgs<ExtArgs>
+}
+export type ExpenseUnitCapIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  major?: boolean | Prisma.ExpenseUnitCap$majorArgs<ExtArgs>
+}
+export type ExpenseUnitCapIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  major?: boolean | Prisma.ExpenseUnitCap$majorArgs<ExtArgs>
+}
 
 export type $ExpenseUnitCapPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ExpenseUnitCap"
-  objects: {}
+  objects: {
+    major: Prisma.$MajorPayload<ExtArgs> | null
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     unit: string
+    majorId: string | null
     academicYear: string
     amount: runtime.Decimal
     updatedById: string | null
@@ -848,6 +1043,7 @@ readonly fields: ExpenseUnitCapFieldRefs;
  */
 export interface Prisma__ExpenseUnitCapClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  major<T extends Prisma.ExpenseUnitCap$majorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseUnitCap$majorArgs<ExtArgs>>): Prisma.Prisma__MajorClient<runtime.Types.Result.GetResult<Prisma.$MajorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -879,6 +1075,7 @@ export interface Prisma__ExpenseUnitCapClient<T, Null = never, ExtArgs extends r
 export interface ExpenseUnitCapFieldRefs {
   readonly id: Prisma.FieldRef<"ExpenseUnitCap", 'String'>
   readonly unit: Prisma.FieldRef<"ExpenseUnitCap", 'String'>
+  readonly majorId: Prisma.FieldRef<"ExpenseUnitCap", 'String'>
   readonly academicYear: Prisma.FieldRef<"ExpenseUnitCap", 'String'>
   readonly amount: Prisma.FieldRef<"ExpenseUnitCap", 'Decimal'>
   readonly updatedById: Prisma.FieldRef<"ExpenseUnitCap", 'String'>
@@ -901,6 +1098,10 @@ export type ExpenseUnitCapFindUniqueArgs<ExtArgs extends runtime.Types.Extension
    */
   omit?: Prisma.ExpenseUnitCapOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseUnitCapInclude<ExtArgs> | null
+  /**
    * Filter, which ExpenseUnitCap to fetch.
    */
   where: Prisma.ExpenseUnitCapWhereUniqueInput
@@ -919,6 +1120,10 @@ export type ExpenseUnitCapFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Ex
    */
   omit?: Prisma.ExpenseUnitCapOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseUnitCapInclude<ExtArgs> | null
+  /**
    * Filter, which ExpenseUnitCap to fetch.
    */
   where: Prisma.ExpenseUnitCapWhereUniqueInput
@@ -936,6 +1141,10 @@ export type ExpenseUnitCapFindFirstArgs<ExtArgs extends runtime.Types.Extensions
    * Omit specific fields from the ExpenseUnitCap
    */
   omit?: Prisma.ExpenseUnitCapOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseUnitCapInclude<ExtArgs> | null
   /**
    * Filter, which ExpenseUnitCap to fetch.
    */
@@ -985,6 +1194,10 @@ export type ExpenseUnitCapFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Ext
    */
   omit?: Prisma.ExpenseUnitCapOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseUnitCapInclude<ExtArgs> | null
+  /**
    * Filter, which ExpenseUnitCap to fetch.
    */
   where?: Prisma.ExpenseUnitCapWhereInput
@@ -1032,6 +1245,10 @@ export type ExpenseUnitCapFindManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Omit specific fields from the ExpenseUnitCap
    */
   omit?: Prisma.ExpenseUnitCapOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseUnitCapInclude<ExtArgs> | null
   /**
    * Filter, which ExpenseUnitCaps to fetch.
    */
@@ -1081,6 +1298,10 @@ export type ExpenseUnitCapCreateArgs<ExtArgs extends runtime.Types.Extensions.In
    */
   omit?: Prisma.ExpenseUnitCapOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseUnitCapInclude<ExtArgs> | null
+  /**
    * The data needed to create a ExpenseUnitCap.
    */
   data: Prisma.XOR<Prisma.ExpenseUnitCapCreateInput, Prisma.ExpenseUnitCapUncheckedCreateInput>
@@ -1114,6 +1335,10 @@ export type ExpenseUnitCapCreateManyAndReturnArgs<ExtArgs extends runtime.Types.
    */
   data: Prisma.ExpenseUnitCapCreateManyInput | Prisma.ExpenseUnitCapCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseUnitCapIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1128,6 +1353,10 @@ export type ExpenseUnitCapUpdateArgs<ExtArgs extends runtime.Types.Extensions.In
    * Omit specific fields from the ExpenseUnitCap
    */
   omit?: Prisma.ExpenseUnitCapOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseUnitCapInclude<ExtArgs> | null
   /**
    * The data needed to update a ExpenseUnitCap.
    */
@@ -1180,6 +1409,10 @@ export type ExpenseUnitCapUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.
    * Limit how many ExpenseUnitCaps to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseUnitCapIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1194,6 +1427,10 @@ export type ExpenseUnitCapUpsertArgs<ExtArgs extends runtime.Types.Extensions.In
    * Omit specific fields from the ExpenseUnitCap
    */
   omit?: Prisma.ExpenseUnitCapOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseUnitCapInclude<ExtArgs> | null
   /**
    * The filter to search for the ExpenseUnitCap to update in case it exists.
    */
@@ -1221,6 +1458,10 @@ export type ExpenseUnitCapDeleteArgs<ExtArgs extends runtime.Types.Extensions.In
    */
   omit?: Prisma.ExpenseUnitCapOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseUnitCapInclude<ExtArgs> | null
+  /**
    * Filter which ExpenseUnitCap to delete.
    */
   where: Prisma.ExpenseUnitCapWhereUniqueInput
@@ -1241,6 +1482,25 @@ export type ExpenseUnitCapDeleteManyArgs<ExtArgs extends runtime.Types.Extension
 }
 
 /**
+ * ExpenseUnitCap.major
+ */
+export type ExpenseUnitCap$majorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Major
+   */
+  select?: Prisma.MajorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Major
+   */
+  omit?: Prisma.MajorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MajorInclude<ExtArgs> | null
+  where?: Prisma.MajorWhereInput
+}
+
+/**
  * ExpenseUnitCap without action
  */
 export type ExpenseUnitCapDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1252,4 +1512,8 @@ export type ExpenseUnitCapDefaultArgs<ExtArgs extends runtime.Types.Extensions.I
    * Omit specific fields from the ExpenseUnitCap
    */
   omit?: Prisma.ExpenseUnitCapOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseUnitCapInclude<ExtArgs> | null
 }

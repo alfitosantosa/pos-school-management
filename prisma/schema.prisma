@@ -189,6 +189,9 @@ model Major {
   payments     Payment[]
   subjects     Subject[]
   students     UserData[]    @relation("UserMajor")
+  expenseBudgets ExpenseBudgetAccount[]
+  expenseRequests ExpenseRequest[]
+  expenseCaps    ExpenseUnitCap[]
 
   @@map("majors")
 }
@@ -786,6 +789,8 @@ model ExpenseRequest {
   purpose        String?
   category       String
   unit           String
+  majorId        String?
+  major          Major?         @relation(fields: [majorId], references: [id], onDelete: SetNull)
   neededDate     DateTime
   totalRequested Decimal   @db.Decimal(15, 2)
   totalApproved  Decimal?  @db.Decimal(15, 2)
@@ -825,6 +830,8 @@ model ExpenseBudgetAccount {
   description     String?
   category        String
   unit            String
+  majorId         String?
+  major           Major?    @relation(fields: [majorId], references: [id], onDelete: SetNull)
   academicYear    String
   amount          Decimal   @db.Decimal(15, 2)
   status          String    @default("DISUSUN")
@@ -851,6 +858,8 @@ model ExpenseBudgetAccount {
 model ExpenseUnitCap {
   id           String   @id @default(cuid())
   unit         String
+  majorId      String?
+  major        Major?   @relation(fields: [majorId], references: [id], onDelete: SetNull)
   academicYear String
   amount       Decimal  @db.Decimal(15, 2)
   updatedById  String?

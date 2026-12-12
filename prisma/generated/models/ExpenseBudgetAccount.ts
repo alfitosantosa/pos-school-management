@@ -40,6 +40,7 @@ export type ExpenseBudgetAccountMinAggregateOutputType = {
   description: string | null
   category: string | null
   unit: string | null
+  majorId: string | null
   academicYear: string | null
   amount: runtime.Decimal | null
   status: string | null
@@ -62,6 +63,7 @@ export type ExpenseBudgetAccountMaxAggregateOutputType = {
   description: string | null
   category: string | null
   unit: string | null
+  majorId: string | null
   academicYear: string | null
   amount: runtime.Decimal | null
   status: string | null
@@ -84,6 +86,7 @@ export type ExpenseBudgetAccountCountAggregateOutputType = {
   description: number
   category: number
   unit: number
+  majorId: number
   academicYear: number
   amount: number
   status: number
@@ -116,6 +119,7 @@ export type ExpenseBudgetAccountMinAggregateInputType = {
   description?: true
   category?: true
   unit?: true
+  majorId?: true
   academicYear?: true
   amount?: true
   status?: true
@@ -138,6 +142,7 @@ export type ExpenseBudgetAccountMaxAggregateInputType = {
   description?: true
   category?: true
   unit?: true
+  majorId?: true
   academicYear?: true
   amount?: true
   status?: true
@@ -160,6 +165,7 @@ export type ExpenseBudgetAccountCountAggregateInputType = {
   description?: true
   category?: true
   unit?: true
+  majorId?: true
   academicYear?: true
   amount?: true
   status?: true
@@ -269,6 +275,7 @@ export type ExpenseBudgetAccountGroupByOutputType = {
   description: string | null
   category: string
   unit: string
+  majorId: string | null
   academicYear: string
   amount: runtime.Decimal
   status: string
@@ -314,6 +321,7 @@ export type ExpenseBudgetAccountWhereInput = {
   description?: Prisma.StringNullableFilter<"ExpenseBudgetAccount"> | string | null
   category?: Prisma.StringFilter<"ExpenseBudgetAccount"> | string
   unit?: Prisma.StringFilter<"ExpenseBudgetAccount"> | string
+  majorId?: Prisma.StringNullableFilter<"ExpenseBudgetAccount"> | string | null
   academicYear?: Prisma.StringFilter<"ExpenseBudgetAccount"> | string
   amount?: Prisma.DecimalFilter<"ExpenseBudgetAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFilter<"ExpenseBudgetAccount"> | string
@@ -328,6 +336,7 @@ export type ExpenseBudgetAccountWhereInput = {
   createdByName?: Prisma.StringFilter<"ExpenseBudgetAccount"> | string
   createdAt?: Prisma.DateTimeFilter<"ExpenseBudgetAccount"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ExpenseBudgetAccount"> | Date | string
+  major?: Prisma.XOR<Prisma.MajorNullableScalarRelationFilter, Prisma.MajorWhereInput> | null
   requests?: Prisma.ExpenseRequestListRelationFilter
 }
 
@@ -337,6 +346,7 @@ export type ExpenseBudgetAccountOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   category?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  majorId?: Prisma.SortOrderInput | Prisma.SortOrder
   academicYear?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -351,6 +361,7 @@ export type ExpenseBudgetAccountOrderByWithRelationInput = {
   createdByName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  major?: Prisma.MajorOrderByWithRelationInput
   requests?: Prisma.ExpenseRequestOrderByRelationAggregateInput
 }
 
@@ -363,6 +374,7 @@ export type ExpenseBudgetAccountWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"ExpenseBudgetAccount"> | string | null
   category?: Prisma.StringFilter<"ExpenseBudgetAccount"> | string
   unit?: Prisma.StringFilter<"ExpenseBudgetAccount"> | string
+  majorId?: Prisma.StringNullableFilter<"ExpenseBudgetAccount"> | string | null
   academicYear?: Prisma.StringFilter<"ExpenseBudgetAccount"> | string
   amount?: Prisma.DecimalFilter<"ExpenseBudgetAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFilter<"ExpenseBudgetAccount"> | string
@@ -377,6 +389,7 @@ export type ExpenseBudgetAccountWhereUniqueInput = Prisma.AtLeast<{
   createdByName?: Prisma.StringFilter<"ExpenseBudgetAccount"> | string
   createdAt?: Prisma.DateTimeFilter<"ExpenseBudgetAccount"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ExpenseBudgetAccount"> | Date | string
+  major?: Prisma.XOR<Prisma.MajorNullableScalarRelationFilter, Prisma.MajorWhereInput> | null
   requests?: Prisma.ExpenseRequestListRelationFilter
 }, "id">
 
@@ -386,6 +399,7 @@ export type ExpenseBudgetAccountOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   category?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  majorId?: Prisma.SortOrderInput | Prisma.SortOrder
   academicYear?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -416,6 +430,7 @@ export type ExpenseBudgetAccountScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"ExpenseBudgetAccount"> | string | null
   category?: Prisma.StringWithAggregatesFilter<"ExpenseBudgetAccount"> | string
   unit?: Prisma.StringWithAggregatesFilter<"ExpenseBudgetAccount"> | string
+  majorId?: Prisma.StringNullableWithAggregatesFilter<"ExpenseBudgetAccount"> | string | null
   academicYear?: Prisma.StringWithAggregatesFilter<"ExpenseBudgetAccount"> | string
   amount?: Prisma.DecimalWithAggregatesFilter<"ExpenseBudgetAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringWithAggregatesFilter<"ExpenseBudgetAccount"> | string
@@ -452,6 +467,7 @@ export type ExpenseBudgetAccountCreateInput = {
   createdByName: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  major?: Prisma.MajorCreateNestedOneWithoutExpenseBudgetsInput
   requests?: Prisma.ExpenseRequestCreateNestedManyWithoutBudgetAccountInput
 }
 
@@ -461,6 +477,7 @@ export type ExpenseBudgetAccountUncheckedCreateInput = {
   description?: string | null
   category: string
   unit: string
+  majorId?: string | null
   academicYear: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: string
@@ -498,6 +515,7 @@ export type ExpenseBudgetAccountUpdateInput = {
   createdByName?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  major?: Prisma.MajorUpdateOneWithoutExpenseBudgetsNestedInput
   requests?: Prisma.ExpenseRequestUpdateManyWithoutBudgetAccountNestedInput
 }
 
@@ -507,6 +525,7 @@ export type ExpenseBudgetAccountUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  majorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   academicYear?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -530,6 +549,7 @@ export type ExpenseBudgetAccountCreateManyInput = {
   description?: string | null
   category: string
   unit: string
+  majorId?: string | null
   academicYear: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: string
@@ -574,6 +594,7 @@ export type ExpenseBudgetAccountUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.StringFieldUpdateOperationsInput | string
   unit?: Prisma.StringFieldUpdateOperationsInput | string
+  majorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   academicYear?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -590,6 +611,16 @@ export type ExpenseBudgetAccountUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type ExpenseBudgetAccountListRelationFilter = {
+  every?: Prisma.ExpenseBudgetAccountWhereInput
+  some?: Prisma.ExpenseBudgetAccountWhereInput
+  none?: Prisma.ExpenseBudgetAccountWhereInput
+}
+
+export type ExpenseBudgetAccountOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
+}
+
 export type ExpenseBudgetAccountNullableScalarRelationFilter = {
   is?: Prisma.ExpenseBudgetAccountWhereInput | null
   isNot?: Prisma.ExpenseBudgetAccountWhereInput | null
@@ -601,6 +632,7 @@ export type ExpenseBudgetAccountCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   category?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  majorId?: Prisma.SortOrder
   academicYear?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -627,6 +659,7 @@ export type ExpenseBudgetAccountMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   category?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  majorId?: Prisma.SortOrder
   academicYear?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -649,6 +682,7 @@ export type ExpenseBudgetAccountMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   category?: Prisma.SortOrder
   unit?: Prisma.SortOrder
+  majorId?: Prisma.SortOrder
   academicYear?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -669,6 +703,48 @@ export type ExpenseBudgetAccountSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
 }
 
+export type ExpenseBudgetAccountCreateNestedManyWithoutMajorInput = {
+  create?: Prisma.XOR<Prisma.ExpenseBudgetAccountCreateWithoutMajorInput, Prisma.ExpenseBudgetAccountUncheckedCreateWithoutMajorInput> | Prisma.ExpenseBudgetAccountCreateWithoutMajorInput[] | Prisma.ExpenseBudgetAccountUncheckedCreateWithoutMajorInput[]
+  connectOrCreate?: Prisma.ExpenseBudgetAccountCreateOrConnectWithoutMajorInput | Prisma.ExpenseBudgetAccountCreateOrConnectWithoutMajorInput[]
+  createMany?: Prisma.ExpenseBudgetAccountCreateManyMajorInputEnvelope
+  connect?: Prisma.ExpenseBudgetAccountWhereUniqueInput | Prisma.ExpenseBudgetAccountWhereUniqueInput[]
+}
+
+export type ExpenseBudgetAccountUncheckedCreateNestedManyWithoutMajorInput = {
+  create?: Prisma.XOR<Prisma.ExpenseBudgetAccountCreateWithoutMajorInput, Prisma.ExpenseBudgetAccountUncheckedCreateWithoutMajorInput> | Prisma.ExpenseBudgetAccountCreateWithoutMajorInput[] | Prisma.ExpenseBudgetAccountUncheckedCreateWithoutMajorInput[]
+  connectOrCreate?: Prisma.ExpenseBudgetAccountCreateOrConnectWithoutMajorInput | Prisma.ExpenseBudgetAccountCreateOrConnectWithoutMajorInput[]
+  createMany?: Prisma.ExpenseBudgetAccountCreateManyMajorInputEnvelope
+  connect?: Prisma.ExpenseBudgetAccountWhereUniqueInput | Prisma.ExpenseBudgetAccountWhereUniqueInput[]
+}
+
+export type ExpenseBudgetAccountUpdateManyWithoutMajorNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseBudgetAccountCreateWithoutMajorInput, Prisma.ExpenseBudgetAccountUncheckedCreateWithoutMajorInput> | Prisma.ExpenseBudgetAccountCreateWithoutMajorInput[] | Prisma.ExpenseBudgetAccountUncheckedCreateWithoutMajorInput[]
+  connectOrCreate?: Prisma.ExpenseBudgetAccountCreateOrConnectWithoutMajorInput | Prisma.ExpenseBudgetAccountCreateOrConnectWithoutMajorInput[]
+  upsert?: Prisma.ExpenseBudgetAccountUpsertWithWhereUniqueWithoutMajorInput | Prisma.ExpenseBudgetAccountUpsertWithWhereUniqueWithoutMajorInput[]
+  createMany?: Prisma.ExpenseBudgetAccountCreateManyMajorInputEnvelope
+  set?: Prisma.ExpenseBudgetAccountWhereUniqueInput | Prisma.ExpenseBudgetAccountWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseBudgetAccountWhereUniqueInput | Prisma.ExpenseBudgetAccountWhereUniqueInput[]
+  delete?: Prisma.ExpenseBudgetAccountWhereUniqueInput | Prisma.ExpenseBudgetAccountWhereUniqueInput[]
+  connect?: Prisma.ExpenseBudgetAccountWhereUniqueInput | Prisma.ExpenseBudgetAccountWhereUniqueInput[]
+  update?: Prisma.ExpenseBudgetAccountUpdateWithWhereUniqueWithoutMajorInput | Prisma.ExpenseBudgetAccountUpdateWithWhereUniqueWithoutMajorInput[]
+  updateMany?: Prisma.ExpenseBudgetAccountUpdateManyWithWhereWithoutMajorInput | Prisma.ExpenseBudgetAccountUpdateManyWithWhereWithoutMajorInput[]
+  deleteMany?: Prisma.ExpenseBudgetAccountScalarWhereInput | Prisma.ExpenseBudgetAccountScalarWhereInput[]
+}
+
+export type ExpenseBudgetAccountUncheckedUpdateManyWithoutMajorNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseBudgetAccountCreateWithoutMajorInput, Prisma.ExpenseBudgetAccountUncheckedCreateWithoutMajorInput> | Prisma.ExpenseBudgetAccountCreateWithoutMajorInput[] | Prisma.ExpenseBudgetAccountUncheckedCreateWithoutMajorInput[]
+  connectOrCreate?: Prisma.ExpenseBudgetAccountCreateOrConnectWithoutMajorInput | Prisma.ExpenseBudgetAccountCreateOrConnectWithoutMajorInput[]
+  upsert?: Prisma.ExpenseBudgetAccountUpsertWithWhereUniqueWithoutMajorInput | Prisma.ExpenseBudgetAccountUpsertWithWhereUniqueWithoutMajorInput[]
+  createMany?: Prisma.ExpenseBudgetAccountCreateManyMajorInputEnvelope
+  set?: Prisma.ExpenseBudgetAccountWhereUniqueInput | Prisma.ExpenseBudgetAccountWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseBudgetAccountWhereUniqueInput | Prisma.ExpenseBudgetAccountWhereUniqueInput[]
+  delete?: Prisma.ExpenseBudgetAccountWhereUniqueInput | Prisma.ExpenseBudgetAccountWhereUniqueInput[]
+  connect?: Prisma.ExpenseBudgetAccountWhereUniqueInput | Prisma.ExpenseBudgetAccountWhereUniqueInput[]
+  update?: Prisma.ExpenseBudgetAccountUpdateWithWhereUniqueWithoutMajorInput | Prisma.ExpenseBudgetAccountUpdateWithWhereUniqueWithoutMajorInput[]
+  updateMany?: Prisma.ExpenseBudgetAccountUpdateManyWithWhereWithoutMajorInput | Prisma.ExpenseBudgetAccountUpdateManyWithWhereWithoutMajorInput[]
+  deleteMany?: Prisma.ExpenseBudgetAccountScalarWhereInput | Prisma.ExpenseBudgetAccountScalarWhereInput[]
+}
+
 export type ExpenseBudgetAccountCreateNestedOneWithoutRequestsInput = {
   create?: Prisma.XOR<Prisma.ExpenseBudgetAccountCreateWithoutRequestsInput, Prisma.ExpenseBudgetAccountUncheckedCreateWithoutRequestsInput>
   connectOrCreate?: Prisma.ExpenseBudgetAccountCreateOrConnectWithoutRequestsInput
@@ -683,6 +759,104 @@ export type ExpenseBudgetAccountUpdateOneWithoutRequestsNestedInput = {
   delete?: Prisma.ExpenseBudgetAccountWhereInput | boolean
   connect?: Prisma.ExpenseBudgetAccountWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ExpenseBudgetAccountUpdateToOneWithWhereWithoutRequestsInput, Prisma.ExpenseBudgetAccountUpdateWithoutRequestsInput>, Prisma.ExpenseBudgetAccountUncheckedUpdateWithoutRequestsInput>
+}
+
+export type ExpenseBudgetAccountCreateWithoutMajorInput = {
+  id?: string
+  name: string
+  description?: string | null
+  category: string
+  unit: string
+  academicYear: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: string
+  reviewNote?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
+  endorsedById?: string | null
+  endorsedByName?: string | null
+  endorsedAt?: Date | string | null
+  createdById: string
+  createdByName: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  requests?: Prisma.ExpenseRequestCreateNestedManyWithoutBudgetAccountInput
+}
+
+export type ExpenseBudgetAccountUncheckedCreateWithoutMajorInput = {
+  id?: string
+  name: string
+  description?: string | null
+  category: string
+  unit: string
+  academicYear: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: string
+  reviewNote?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
+  endorsedById?: string | null
+  endorsedByName?: string | null
+  endorsedAt?: Date | string | null
+  createdById: string
+  createdByName: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  requests?: Prisma.ExpenseRequestUncheckedCreateNestedManyWithoutBudgetAccountInput
+}
+
+export type ExpenseBudgetAccountCreateOrConnectWithoutMajorInput = {
+  where: Prisma.ExpenseBudgetAccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExpenseBudgetAccountCreateWithoutMajorInput, Prisma.ExpenseBudgetAccountUncheckedCreateWithoutMajorInput>
+}
+
+export type ExpenseBudgetAccountCreateManyMajorInputEnvelope = {
+  data: Prisma.ExpenseBudgetAccountCreateManyMajorInput | Prisma.ExpenseBudgetAccountCreateManyMajorInput[]
+  skipDuplicates?: boolean
+}
+
+export type ExpenseBudgetAccountUpsertWithWhereUniqueWithoutMajorInput = {
+  where: Prisma.ExpenseBudgetAccountWhereUniqueInput
+  update: Prisma.XOR<Prisma.ExpenseBudgetAccountUpdateWithoutMajorInput, Prisma.ExpenseBudgetAccountUncheckedUpdateWithoutMajorInput>
+  create: Prisma.XOR<Prisma.ExpenseBudgetAccountCreateWithoutMajorInput, Prisma.ExpenseBudgetAccountUncheckedCreateWithoutMajorInput>
+}
+
+export type ExpenseBudgetAccountUpdateWithWhereUniqueWithoutMajorInput = {
+  where: Prisma.ExpenseBudgetAccountWhereUniqueInput
+  data: Prisma.XOR<Prisma.ExpenseBudgetAccountUpdateWithoutMajorInput, Prisma.ExpenseBudgetAccountUncheckedUpdateWithoutMajorInput>
+}
+
+export type ExpenseBudgetAccountUpdateManyWithWhereWithoutMajorInput = {
+  where: Prisma.ExpenseBudgetAccountScalarWhereInput
+  data: Prisma.XOR<Prisma.ExpenseBudgetAccountUpdateManyMutationInput, Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutMajorInput>
+}
+
+export type ExpenseBudgetAccountScalarWhereInput = {
+  AND?: Prisma.ExpenseBudgetAccountScalarWhereInput | Prisma.ExpenseBudgetAccountScalarWhereInput[]
+  OR?: Prisma.ExpenseBudgetAccountScalarWhereInput[]
+  NOT?: Prisma.ExpenseBudgetAccountScalarWhereInput | Prisma.ExpenseBudgetAccountScalarWhereInput[]
+  id?: Prisma.StringFilter<"ExpenseBudgetAccount"> | string
+  name?: Prisma.StringFilter<"ExpenseBudgetAccount"> | string
+  description?: Prisma.StringNullableFilter<"ExpenseBudgetAccount"> | string | null
+  category?: Prisma.StringFilter<"ExpenseBudgetAccount"> | string
+  unit?: Prisma.StringFilter<"ExpenseBudgetAccount"> | string
+  majorId?: Prisma.StringNullableFilter<"ExpenseBudgetAccount"> | string | null
+  academicYear?: Prisma.StringFilter<"ExpenseBudgetAccount"> | string
+  amount?: Prisma.DecimalFilter<"ExpenseBudgetAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.StringFilter<"ExpenseBudgetAccount"> | string
+  reviewNote?: Prisma.StringNullableFilter<"ExpenseBudgetAccount"> | string | null
+  submittedById?: Prisma.StringNullableFilter<"ExpenseBudgetAccount"> | string | null
+  submittedByName?: Prisma.StringNullableFilter<"ExpenseBudgetAccount"> | string | null
+  submittedAt?: Prisma.DateTimeNullableFilter<"ExpenseBudgetAccount"> | Date | string | null
+  endorsedById?: Prisma.StringNullableFilter<"ExpenseBudgetAccount"> | string | null
+  endorsedByName?: Prisma.StringNullableFilter<"ExpenseBudgetAccount"> | string | null
+  endorsedAt?: Prisma.DateTimeNullableFilter<"ExpenseBudgetAccount"> | Date | string | null
+  createdById?: Prisma.StringFilter<"ExpenseBudgetAccount"> | string
+  createdByName?: Prisma.StringFilter<"ExpenseBudgetAccount"> | string
+  createdAt?: Prisma.DateTimeFilter<"ExpenseBudgetAccount"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"ExpenseBudgetAccount"> | Date | string
 }
 
 export type ExpenseBudgetAccountCreateWithoutRequestsInput = {
@@ -705,6 +879,7 @@ export type ExpenseBudgetAccountCreateWithoutRequestsInput = {
   createdByName: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  major?: Prisma.MajorCreateNestedOneWithoutExpenseBudgetsInput
 }
 
 export type ExpenseBudgetAccountUncheckedCreateWithoutRequestsInput = {
@@ -713,6 +888,7 @@ export type ExpenseBudgetAccountUncheckedCreateWithoutRequestsInput = {
   description?: string | null
   category: string
   unit: string
+  majorId?: string | null
   academicYear: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: string
@@ -765,9 +941,101 @@ export type ExpenseBudgetAccountUpdateWithoutRequestsInput = {
   createdByName?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  major?: Prisma.MajorUpdateOneWithoutExpenseBudgetsNestedInput
 }
 
 export type ExpenseBudgetAccountUncheckedUpdateWithoutRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  majorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endorsedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endorsedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endorsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdByName?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ExpenseBudgetAccountCreateManyMajorInput = {
+  id?: string
+  name: string
+  description?: string | null
+  category: string
+  unit: string
+  academicYear: string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: string
+  reviewNote?: string | null
+  submittedById?: string | null
+  submittedByName?: string | null
+  submittedAt?: Date | string | null
+  endorsedById?: string | null
+  endorsedByName?: string | null
+  endorsedAt?: Date | string | null
+  createdById: string
+  createdByName: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ExpenseBudgetAccountUpdateWithoutMajorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYear?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endorsedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endorsedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endorsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdByName?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requests?: Prisma.ExpenseRequestUpdateManyWithoutBudgetAccountNestedInput
+}
+
+export type ExpenseBudgetAccountUncheckedUpdateWithoutMajorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYear?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endorsedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endorsedByName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endorsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdByName?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requests?: Prisma.ExpenseRequestUncheckedUpdateManyWithoutBudgetAccountNestedInput
+}
+
+export type ExpenseBudgetAccountUncheckedUpdateManyWithoutMajorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -826,6 +1094,7 @@ export type ExpenseBudgetAccountSelect<ExtArgs extends runtime.Types.Extensions.
   description?: boolean
   category?: boolean
   unit?: boolean
+  majorId?: boolean
   academicYear?: boolean
   amount?: boolean
   status?: boolean
@@ -840,6 +1109,7 @@ export type ExpenseBudgetAccountSelect<ExtArgs extends runtime.Types.Extensions.
   createdByName?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  major?: boolean | Prisma.ExpenseBudgetAccount$majorArgs<ExtArgs>
   requests?: boolean | Prisma.ExpenseBudgetAccount$requestsArgs<ExtArgs>
   _count?: boolean | Prisma.ExpenseBudgetAccountCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["expenseBudgetAccount"]>
@@ -850,6 +1120,7 @@ export type ExpenseBudgetAccountSelectCreateManyAndReturn<ExtArgs extends runtim
   description?: boolean
   category?: boolean
   unit?: boolean
+  majorId?: boolean
   academicYear?: boolean
   amount?: boolean
   status?: boolean
@@ -864,6 +1135,7 @@ export type ExpenseBudgetAccountSelectCreateManyAndReturn<ExtArgs extends runtim
   createdByName?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  major?: boolean | Prisma.ExpenseBudgetAccount$majorArgs<ExtArgs>
 }, ExtArgs["result"]["expenseBudgetAccount"]>
 
 export type ExpenseBudgetAccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -872,6 +1144,7 @@ export type ExpenseBudgetAccountSelectUpdateManyAndReturn<ExtArgs extends runtim
   description?: boolean
   category?: boolean
   unit?: boolean
+  majorId?: boolean
   academicYear?: boolean
   amount?: boolean
   status?: boolean
@@ -886,6 +1159,7 @@ export type ExpenseBudgetAccountSelectUpdateManyAndReturn<ExtArgs extends runtim
   createdByName?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  major?: boolean | Prisma.ExpenseBudgetAccount$majorArgs<ExtArgs>
 }, ExtArgs["result"]["expenseBudgetAccount"]>
 
 export type ExpenseBudgetAccountSelectScalar = {
@@ -894,6 +1168,7 @@ export type ExpenseBudgetAccountSelectScalar = {
   description?: boolean
   category?: boolean
   unit?: boolean
+  majorId?: boolean
   academicYear?: boolean
   amount?: boolean
   status?: boolean
@@ -910,17 +1185,23 @@ export type ExpenseBudgetAccountSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ExpenseBudgetAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "category" | "unit" | "academicYear" | "amount" | "status" | "reviewNote" | "submittedById" | "submittedByName" | "submittedAt" | "endorsedById" | "endorsedByName" | "endorsedAt" | "createdById" | "createdByName" | "createdAt" | "updatedAt", ExtArgs["result"]["expenseBudgetAccount"]>
+export type ExpenseBudgetAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "category" | "unit" | "majorId" | "academicYear" | "amount" | "status" | "reviewNote" | "submittedById" | "submittedByName" | "submittedAt" | "endorsedById" | "endorsedByName" | "endorsedAt" | "createdById" | "createdByName" | "createdAt" | "updatedAt", ExtArgs["result"]["expenseBudgetAccount"]>
 export type ExpenseBudgetAccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  major?: boolean | Prisma.ExpenseBudgetAccount$majorArgs<ExtArgs>
   requests?: boolean | Prisma.ExpenseBudgetAccount$requestsArgs<ExtArgs>
   _count?: boolean | Prisma.ExpenseBudgetAccountCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type ExpenseBudgetAccountIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type ExpenseBudgetAccountIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type ExpenseBudgetAccountIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  major?: boolean | Prisma.ExpenseBudgetAccount$majorArgs<ExtArgs>
+}
+export type ExpenseBudgetAccountIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  major?: boolean | Prisma.ExpenseBudgetAccount$majorArgs<ExtArgs>
+}
 
 export type $ExpenseBudgetAccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ExpenseBudgetAccount"
   objects: {
+    major: Prisma.$MajorPayload<ExtArgs> | null
     requests: Prisma.$ExpenseRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -929,6 +1210,7 @@ export type $ExpenseBudgetAccountPayload<ExtArgs extends runtime.Types.Extension
     description: string | null
     category: string
     unit: string
+    majorId: string | null
     academicYear: string
     amount: runtime.Decimal
     status: string
@@ -1337,6 +1619,7 @@ readonly fields: ExpenseBudgetAccountFieldRefs;
  */
 export interface Prisma__ExpenseBudgetAccountClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  major<T extends Prisma.ExpenseBudgetAccount$majorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseBudgetAccount$majorArgs<ExtArgs>>): Prisma.Prisma__MajorClient<runtime.Types.Result.GetResult<Prisma.$MajorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   requests<T extends Prisma.ExpenseBudgetAccount$requestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseBudgetAccount$requestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1372,6 +1655,7 @@ export interface ExpenseBudgetAccountFieldRefs {
   readonly description: Prisma.FieldRef<"ExpenseBudgetAccount", 'String'>
   readonly category: Prisma.FieldRef<"ExpenseBudgetAccount", 'String'>
   readonly unit: Prisma.FieldRef<"ExpenseBudgetAccount", 'String'>
+  readonly majorId: Prisma.FieldRef<"ExpenseBudgetAccount", 'String'>
   readonly academicYear: Prisma.FieldRef<"ExpenseBudgetAccount", 'String'>
   readonly amount: Prisma.FieldRef<"ExpenseBudgetAccount", 'Decimal'>
   readonly status: Prisma.FieldRef<"ExpenseBudgetAccount", 'String'>
@@ -1640,6 +1924,10 @@ export type ExpenseBudgetAccountCreateManyAndReturnArgs<ExtArgs extends runtime.
    */
   data: Prisma.ExpenseBudgetAccountCreateManyInput | Prisma.ExpenseBudgetAccountCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseBudgetAccountIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1710,6 +1998,10 @@ export type ExpenseBudgetAccountUpdateManyAndReturnArgs<ExtArgs extends runtime.
    * Limit how many ExpenseBudgetAccounts to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseBudgetAccountIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1776,6 +2068,25 @@ export type ExpenseBudgetAccountDeleteManyArgs<ExtArgs extends runtime.Types.Ext
    * Limit how many ExpenseBudgetAccounts to delete.
    */
   limit?: number
+}
+
+/**
+ * ExpenseBudgetAccount.major
+ */
+export type ExpenseBudgetAccount$majorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Major
+   */
+  select?: Prisma.MajorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Major
+   */
+  omit?: Prisma.MajorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MajorInclude<ExtArgs> | null
+  where?: Prisma.MajorWhereInput
 }
 
 /**

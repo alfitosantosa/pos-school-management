@@ -4813,6 +4813,7 @@ export const ExpenseRequestScalarFieldEnum = {
   purpose: 'purpose',
   category: 'category',
   unit: 'unit',
+  majorId: 'majorId',
   neededDate: 'neededDate',
   totalRequested: 'totalRequested',
   totalApproved: 'totalApproved',
@@ -4838,6 +4839,7 @@ export const ExpenseBudgetAccountScalarFieldEnum = {
   description: 'description',
   category: 'category',
   unit: 'unit',
+  majorId: 'majorId',
   academicYear: 'academicYear',
   amount: 'amount',
   status: 'status',
@@ -4860,6 +4862,7 @@ export type ExpenseBudgetAccountScalarFieldEnum = (typeof ExpenseBudgetAccountSc
 export const ExpenseUnitCapScalarFieldEnum = {
   id: 'id',
   unit: 'unit',
+  majorId: 'majorId',
   academicYear: 'academicYear',
   amount: 'amount',
   updatedById: 'updatedById',
