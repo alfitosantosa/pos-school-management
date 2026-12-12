@@ -647,7 +647,7 @@ export default function StudentInformationPage() {
 
   if (!userDataMajor) {
     return (
-      <div className="mx-auto my-8 p-6 max-w-7xl min-h-screen flex items-center justify-center">
+      <div className="mx-auto my-8 p-6 min-h-screen flex items-center justify-center">
         <div className="text-center space-y-2">
           <AlertCircle className="h-10 w-10 text-red-500 mx-auto" />
           <p className="font-semibold">Branch belum dikonfigurasi</p>

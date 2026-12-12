@@ -380,7 +380,7 @@ function ClassDataTable() {
     <>
       <div className="">
         <div className="font-bold text-3xl">Kelas </div>
-        <div className=" mx-auto">
+        <div className="mx-auto">
           <div className="flex items-center justify-between py-4">
             <div className="flex items-center space-x-2 flex-wrap gap-y-2">
               <Input placeholder="Cari nama kelas..." value={(table.getColumn("name")?.getFilterValue() as string) ?? ""} onChange={(event) => table.getColumn("name")?.setFilterValue(event.target.value)} className="max-w-sm" />

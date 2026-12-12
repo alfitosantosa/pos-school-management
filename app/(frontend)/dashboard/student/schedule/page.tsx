@@ -325,7 +325,7 @@ export default function ScheduleDataTable() {
 
   return (
     <>
-      <div className="mx-auto my-8 p-6 max-w-7xl min-h-screen">
+      <div className="mx-auto my-8 p-6 min-h-screen">
         <div className="font-bold text-3xl mb-6">Jadwal Pelajaran</div>
         {/* student data  */}
 

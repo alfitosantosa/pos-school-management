@@ -245,7 +245,7 @@ function UnpaidPaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string
   const dateLabel = dateRange?.from && dateRange?.to ? `${format(dateRange.from, "d MMM yyyy", { locale: localeId })} – ${format(dateRange.to, "d MMM yyyy", { locale: localeId })}` : "Belum dipilih";
 
   return (
-    <div className="min-h-screen w-full max-w-7xl mx-auto p-6 space-y-6">
+    <div className="min-h-screen w-full mx-auto p-6 space-y-6">
       {/* ── Page Header ── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>

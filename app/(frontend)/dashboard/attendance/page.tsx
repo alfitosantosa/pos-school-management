@@ -638,7 +638,7 @@ function AttendanceDataTable() {
 
   return (
     <>
-      <div className="mx-auto my-8 p-6 max-w-7xl">
+      <div className="mx-auto my-8 p-6">
         <div className="font-bold text-3xl mb-6">Data Kehadiran Siswa</div>
 
         <div className="flex items-center justify-between py-4 flex-wrap gap-4">

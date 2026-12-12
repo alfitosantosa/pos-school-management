@@ -147,7 +147,7 @@ function CustomTooltip({ active, payload, label }: { active?: boolean; payload?:
 
 function DashboardSkeleton() {
   return (
-    <div className="min-h-screen p-6 max-w-7xl mx-auto space-y-6">
+    <div className="min-h-screen p-6 mx-auto space-y-6">
       {/* Header skeleton */}
       <div className="h-32 rounded-2xl bg-linear-to-r from-blue-600 to-indigo-700 animate-pulse" />
 
@@ -291,7 +291,7 @@ export default function AttendanceDashboardPage() {
   if (isError) {
     return (
       <div className="min-h-screen p-6">
-        <div className="max-w-7xl mx-auto pt-8">
+        <div className="mx-auto pt-8">
           <Alert className="border-red-200 bg-red-50">
             <AlertTriangle className="h-4 w-4 text-red-600" />
             <AlertDescription className="text-red-800">Gagal memuat data kehadiran. Silakan coba muat ulang halaman.</AlertDescription>
@@ -309,7 +309,7 @@ export default function AttendanceDashboardPage() {
 
   return (
     <div className="min-h-screen bg-background p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="mx-auto space-y-6">
         {/* ── Page Header ── */}
         <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-blue-600 via-blue-700 to-indigo-800 text-white shadow-xl">
           {/* decorative circles */}

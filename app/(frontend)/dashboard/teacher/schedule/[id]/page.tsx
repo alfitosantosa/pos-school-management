@@ -710,7 +710,7 @@ function AttendanceDataTable() {
   const selectedRowsCount = table.getFilteredSelectedRowModel().rows.length;
   return (
     <>
-      <div className="mx-auto my-8 p-6 max-w-7xl min-hscreen">
+      <div className="mx-auto my-8 p-6 min-hscreen">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-2">
           <div>
             <div className="font-bold text-4xl md:text-3xl">Data Kehadiran Siswa</div>

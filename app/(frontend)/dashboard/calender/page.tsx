@@ -187,7 +187,7 @@ export default function CalendarPage() {
 
   return (
     <>
-      <div className="w-max-7xl mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 min-h-screen">
+      <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-screen">
         {/* Header Info */}
         <div className="mb-6 space-y-4">
           <div>

@@ -598,7 +598,7 @@ function RoleDataTable() {
         return (
           <div className="text-center">
             <Badge variant="secondary" className="font-medium">
-              {userCount} users
+              {userCount} {userCount === 1 ? "user" : "users"}
             </Badge>
           </div>
         );

@@ -284,7 +284,7 @@ export default function ParentPage() {
     return (
       <>
         <div className="min-h-screen bg-background">
-          <div className="max-w-7xl mx-auto p-6 space-y-6">
+          <div className="mx-auto p-6 space-y-6">
             <div className="flex items-center justify-center min-h-[400px]">
               <div className="text-center space-y-4">
                 <p className="text-muted-foreground">Memuat data...</p>
@@ -300,7 +300,7 @@ export default function ParentPage() {
     return (
       <>
         <div className="min-h-screen bg-background">
-          <div className="max-w-7xl mx-auto p-6 space-y-6">
+          <div className="mx-auto p-6 space-y-6">
             <div className="flex items-center justify-center min-h-[400px]">
               <div className="text-center space-y-4">
                 <p className="text-muted-foreground">Anda Bukan Orang Tua...</p>
@@ -315,7 +315,7 @@ export default function ParentPage() {
   return (
     <>
       <div className="min-h-screen bg-background">
-        <div className="max-w-7xl mx-auto p-6 space-y-6">
+        <div className="mx-auto p-6 space-y-6">
           {/* Header */}
           <div className="space-y-2">
             <h1 className="text-3xl font-bold">Dashboard Orang Tua</h1>

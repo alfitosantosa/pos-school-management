@@ -47,7 +47,7 @@ const NoUserDataComponent = ({ authUser }: { authUser: any }) => {
 
 const UserProfileSkeleton = () => (
   <div className="min-h-screen py-8 px-4">
-    <div className="max-w-7xl mx-auto space-y-6">
+    <div className="mx-auto space-y-6">
       <Card>
         <CardHeader>
           <Skeleton className="h-8 w-64" />
@@ -208,7 +208,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-linear-to-br from-background to-muted/20 py-8 px-4">
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="mx-auto space-y-6">
         {/* Hero Section */}
         <Card className="border-2 shadow-lg">
           <CardHeader className="pb-4">

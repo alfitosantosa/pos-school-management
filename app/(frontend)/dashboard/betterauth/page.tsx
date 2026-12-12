@@ -332,7 +332,7 @@ function DataTableBetterAuth() {
   if (error) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="max-w-7xl mx-auto my-8 p-6">
+        <div className="mx-auto my-8 p-6">
           <Card className="border-destructive">
             <CardContent className="pt-6">
               <div className="text-center space-y-2">
@@ -348,7 +348,7 @@ function DataTableBetterAuth() {
 
   return (
     <>
-      <Card className="min-h-screen max-w-7xl mx-auto my-8 p-6">
+      <Card className="min-h-screen mx-auto my-8 p-6">
         <CardHeader className="px-0 pt-0">
           <div className="flex items-center justify-between">
             <div>

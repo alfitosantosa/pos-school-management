@@ -356,7 +356,7 @@ Terima kasih.
   if (isErrorSchedule || isErrorClass) {
     return (
       <>
-        <div className="max-w-7xl mx-auto p-6 min-h-screen">
+        <div className="mx-auto p-6 min-h-screen">
           <Alert className="max-w-2xl">
             <AlertTriangle className="h-4 w-4" />
             <AlertDescription>Error loading data. Please try refreshing the page or contact support.</AlertDescription>
