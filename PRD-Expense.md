@@ -114,6 +114,50 @@ Setiap transisi dijalankan dalam satu transaksi database dan menulis baris riway
 
 Jika bon lebih besar dari dana cair, selisihnya dicatat otomatis sebagai kekurangan. Admin Keuangan membuat pencairan tambahan (tipe `ADDITIONAL`) sebesar kekurangan tersebut. Karena R03 membatasi dana pada nominal yang disetujui, pencairan tambahan memerlukan persetujuan Direktur (A8). Pengajuan baru berstatus Selesai setelah pencairan tambahan tercatat, sehingga tidak ada uang yang menggantung.
 
+### 4.4 Diagram alur
+
+**Anggaran.** Bendahara Pengeluaran menyusun akun; Kepala Sekolah memeriksa dan meneruskan; hanya Direktur yang mengesahkan. Akun yang dikembalikan kembali ke meja penyusun dengan catatan.
+
+```mermaid
+flowchart LR
+  A["Bendahara Pengeluaran<br/>menyusun akun anggaran"] --> B["Status: Disusun"]
+  B --> C["Kepala Sekolah<br/>periksa lalu teruskan"]
+  C --> D["Menunggu Direktur"]
+  D -->|"Direktur kembalikan<br/>+ catatan"| B
+  D -->|"Direktur sahkan"| E["Status: Dianggarkan"]
+  E --> F["Akun dapat dipakai<br/>untuk pengajuan dana"]
+```
+
+**Pengajuan dana.** Satu pengajuan bergerak dari draf sampai selesai; setiap perpindahan status mencatat aktor dan waktunya.
+
+```mermaid
+flowchart TD
+  A["Bendahara Pengeluaran<br/>pilih akun anggaran yang sudah Dianggarkan<br/>isi rincian item + lampiran"] --> B["Draf"]
+  B --> C["Kepala Sekolah<br/>teruskan ke Direktur"]
+  C --> D["Diajukan"]
+  D -->|"Direktur setuju"| E["Disetujui"]
+  D -->|"Direktur minta revisi<br/>+ catatan"| R["Perlu Revisi"]
+  D -->|"Direktur tolak<br/>+ alasan"| X["Ditolak"]
+  R --> C
+  E --> F["Admin Keuangan<br/>catat pencairan + bukti transfer"]
+  F --> G["Pelaksanaan<br/>Bendahara catat bon dan nota"]
+  G --> H["Bendahara setor kembalian<br/>lalu ajukan LPJ"]
+  H --> I["LPJ Diajukan"]
+  I -->|"Admin Keuangan cocokkan<br/>bon + kembalian"| J["Selesai<br/>dikunci"]
+  I -->|"belum cocok<br/>+ catatan"| K["LPJ Revisi"]
+  K --> H
+  B --> Y["Dibatalkan<br/>+ alasan"]
+  R --> Y
+  D --> Y
+  E --> Y
+```
+
+Catatan untuk presentasi:
+
+- Kotak yang berisi nama status (Draf, Diajukan, Disetujui, dan seterusnya) adalah status nyata di aplikasi dan di dashboard per role.
+- Panah dengan label adalah keputusan manusia; panah tanpa label adalah langkah sistem atau lanjutan alur.
+- "Dibatalkan" hanya bisa dilakukan pemilik/Kepala Sekolah pada Draf dan Perlu Revisi, atau Direktur pada Diajukan dan Disetujui, selalu dengan alasan, dan tidak mungkin setelah dana cair.
+
 ## 5. Aturan Bisnis yang Ditegakkan Sistem
 
 | Kode | Aturan | Implementasi |

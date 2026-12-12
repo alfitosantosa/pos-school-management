@@ -11,6 +11,7 @@ import {
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import Loading from "@/components/loading";
 import { Button, Card, CardTitle, Field, Money, PageHeader, SelectInput, SoftBadge, TextArea, TextInput } from "@/components/expense/ui";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   BUDGET_STATUS_LABEL,
   BUDGET_STATUS_STYLE,
@@ -201,40 +202,34 @@ export default function BudgetPage() {
 
       <Card className="p-5">
         <CardTitle>{budgets.data?.length ?? 0} akun anggaran</CardTitle>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[1040px] text-sm">
-            <thead>
-              <tr className="border-b border-zinc-200 text-left text-[11px] uppercase tracking-wide text-zinc-500">
-                <th className="pb-2.5 pr-4 whitespace-nowrap font-medium">Akun</th>
-                <th className="pb-2.5 pr-4 whitespace-nowrap font-medium">Unit · Tahun</th>
-                <th className="pb-2.5 pr-4 whitespace-nowrap text-right font-medium">Anggaran</th>
-                <th className="pb-2.5 pr-4 whitespace-nowrap text-right font-medium">Ajuan</th>
-                <th className="pb-2.5 pr-4 whitespace-nowrap text-right font-medium">Sisa</th>
-                <th className="pb-2.5 pr-4 whitespace-nowrap font-medium">Status</th>
-                {hasRowActions ? <th className="pb-2.5 whitespace-nowrap text-right font-medium">Aksi</th> : null}
-              </tr>
-            </thead>
-            <tbody>
+        <div className="mt-4">
+          <Table>
+            <TableHeader>
+              <TableRow className="text-[11px] uppercase tracking-wide text-zinc-500 hover:bg-transparent">
+                <TableHead className="h-9 whitespace-nowrap">Akun</TableHead>
+                <TableHead className="h-9 whitespace-nowrap">Unit · Tahun</TableHead>
+                <TableHead className="h-9 w-[1%] whitespace-nowrap text-right">Anggaran</TableHead>
+                <TableHead className="h-9 w-[1%] whitespace-nowrap text-right">Ajuan</TableHead>
+                <TableHead className="h-9 w-[1%] whitespace-nowrap text-right">Sisa</TableHead>
+                <TableHead className="h-9 whitespace-nowrap pl-6">Status</TableHead>
+                {hasRowActions ? <TableHead className="h-9 w-[1%] whitespace-nowrap text-right">Aksi</TableHead> : null}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((account) => (
-                <tr key={account.id} className="border-b border-zinc-100 align-top last:border-0 hover:bg-zinc-50/60">
-                  <td className="py-3 pr-4">
+                <TableRow key={account.id} className="align-top">
+                  <TableCell className="py-3">
                     <p className="font-medium text-zinc-900">{account.name}</p>
                     <p className="text-xs text-zinc-500">{categoryLabel(account.category)}</p>
-                  </td>
-                  <td className="py-3 pr-4 text-zinc-600">
+                  </TableCell>
+                  <TableCell className="py-3 whitespace-nowrap text-zinc-600">
                     {account.unit}
                     <span className="block text-xs text-zinc-400">{account.academicYear}</span>
-                  </td>
-                  <td className="py-3 pr-4 whitespace-nowrap text-right">
-                    <Money value={account.amount} />
-                  </td>
-                  <td className="py-3 pr-4 whitespace-nowrap text-right">
-                    <Money value={account.requested} />
-                  </td>
-                  <td className="py-3 pr-4 whitespace-nowrap text-right">
-                    <Money value={account.remaining} />
-                  </td>
-                  <td className="py-3 pr-4 whitespace-nowrap">
+                  </TableCell>
+                  <TableCell className="py-3 whitespace-nowrap text-right"><Money value={account.amount} /></TableCell>
+                  <TableCell className="py-3 whitespace-nowrap text-right"><Money value={account.requested} /></TableCell>
+                  <TableCell className="py-3 whitespace-nowrap text-right"><Money value={account.remaining} /></TableCell>
+                  <TableCell className="py-3 pl-6 whitespace-nowrap">
                     {account.status === "DISUSUN" && account.submittedAt ? (
                       <SoftBadge tone="warning">Menunggu Direktur</SoftBadge>
                     ) : (
@@ -243,38 +238,38 @@ export default function BudgetPage() {
                       </span>
                     )}
                     {account.reviewNote ? <p className="mt-1 max-w-[220px] whitespace-normal text-xs text-zinc-500">{account.reviewNote}</p> : null}
-                  </td>
+                  </TableCell>
                   {hasRowActions ? (
-                  <td className="py-3 pr-4 text-right">
-                    <div className="flex flex-col items-end gap-1">
-                      {account.status === "DISUSUN" && canSubmit && !account.submittedAt ? (
-                        <Button variant="outline" loading={submit.isPending} onClick={() => run(() => submit.mutateAsync(account.id), "Anggaran diteruskan ke Direktur")}>
-                          Teruskan
-                        </Button>
-                      ) : null}
-                      {account.status === "DISUSUN" && account.submittedAt && canEndorse ? (
-                        <>
-                          <Button loading={endorse.isPending} onClick={() => run(() => endorse.mutateAsync({ id: account.id, decision: "ENDORSE" }), "Anggaran disahkan")}>
-                            Sahkan
+                    <TableCell className="py-3 text-right">
+                      <div className="flex flex-col items-end gap-1">
+                        {account.status === "DISUSUN" && canSubmit && !account.submittedAt ? (
+                          <Button variant="outline" loading={submit.isPending} onClick={() => run(() => submit.mutateAsync(account.id), "Anggaran diteruskan ke Direktur")}>
+                            Teruskan
                           </Button>
-                          <Button
-                            variant="ghost"
-                            onClick={() => {
-                              const note = window.prompt("Catatan pengembalian");
-                              if (note) run(() => endorse.mutateAsync({ id: account.id, decision: "RETURN", note }), "Anggaran dikembalikan");
-                            }}
-                          >
-                            Kembalikan
-                          </Button>
-                        </>
-                      ) : null}
-                    </div>
-                  </td>
+                        ) : null}
+                        {account.status === "DISUSUN" && account.submittedAt && canEndorse ? (
+                          <>
+                            <Button loading={endorse.isPending} onClick={() => run(() => endorse.mutateAsync({ id: account.id, decision: "ENDORSE" }), "Anggaran disahkan")}>
+                              Sahkan
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              onClick={() => {
+                                const note = window.prompt("Catatan pengembalian");
+                                if (note) run(() => endorse.mutateAsync({ id: account.id, decision: "RETURN", note }), "Anggaran dikembalikan");
+                              }}
+                            >
+                              Kembalikan
+                            </Button>
+                          </>
+                        ) : null}
+                      </div>
+                    </TableCell>
                   ) : null}
-                </tr>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
           {rows.length === 0 ? <p className="py-8 text-center text-sm text-zinc-500">Belum ada akun anggaran.</p> : null}
         </div>
       </Card>
