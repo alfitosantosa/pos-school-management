@@ -260,7 +260,7 @@ export function RoleWorkspace({ role }: { role: WorkspaceRole }) {
           <BudgetQueue rows={awaitingEndorse} />
           <Card>
             <CardTitle>Pintasan</CardTitle>
-            <div className="mt-3 grid gap-2">
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
               <Button variant="outline" className="justify-start" onClick={() => router.push("/dashboard/expense/receipts")}>
                 <ReceiptText className="h-4 w-4" /> Bon dan nota
               </Button>

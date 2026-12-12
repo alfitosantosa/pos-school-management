@@ -109,11 +109,15 @@ export const menuGroups: Record<string, MenuGroup[]> = {
     {
       title: "Pengeluaran",
       items: [
-        {
-          title: "Pengajuan",
-          url: "/dashboard/expense",
-          icon: "payment",
-        },
+        { title: "Beranda", url: "/dashboard/expense/admin", icon: "home" },
+        { title: "Pengajuan", url: "/dashboard/expense/requests", icon: "payment" },
+        { title: "Pencairan", url: "/dashboard/expense/disbursements", icon: "payment" },
+        { title: "Verifikasi LPJ", url: "/dashboard/expense/verifications", icon: "file" },
+        { title: "Anggaran", url: "/dashboard/expense/budget", icon: "file" },
+        { title: "Bon dan Nota", url: "/dashboard/expense/receipts", icon: "file" },
+        { title: "LPJ", url: "/dashboard/expense/lpj", icon: "file" },
+        { title: "Ringkasan", url: "/dashboard/expense/chart", icon: "chart" },
+        { title: "Laporan", url: "/dashboard/expense/reports", icon: "chart" },
       ],
     },
 
@@ -566,8 +570,10 @@ export const menuGroups: Record<string, MenuGroup[]> = {
       title: "Pengeluaran",
       items: [
         { title: "Beranda", url: "/dashboard/expense/admin-keuangan", icon: "home" },
+        { title: "Pengajuan", url: "/dashboard/expense/requests", icon: "payment" },
         { title: "Pencairan", url: "/dashboard/expense/disbursements", icon: "payment" },
         { title: "Verifikasi LPJ", url: "/dashboard/expense/verifications", icon: "file" },
+        { title: "Bon dan Nota", url: "/dashboard/expense/receipts", icon: "file" },
         { title: "Anggaran", url: "/dashboard/expense/budget", icon: "file" },
         { title: "Ringkasan", url: "/dashboard/expense/chart", icon: "chart" },
         { title: "Laporan", url: "/dashboard/expense/reports", icon: "chart" },
