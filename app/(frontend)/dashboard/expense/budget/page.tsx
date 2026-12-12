@@ -66,6 +66,7 @@ export default function BudgetPage() {
   const [form, setForm] = React.useState<BudgetForm>(EMPTY_FORM);
   const [showForm, setShowForm] = React.useState(false);
   const [editing, setEditing] = React.useState<(BudgetForm & { id: string }) | null>(null);
+  const [confirming, setConfirming] = React.useState<{ id: string; name: string; unit: string; academicYear: string; amount: string } | null>(null);
 
   const unitOptions = React.useMemo(() => {
     const fromMajors = (majors ?? []).filter((major) => major.isActive).map((major) => major.name);
@@ -115,7 +116,7 @@ export default function BudgetPage() {
   const hasRowActions = rows.some(
     (account) => (account.status === "DISUSUN" && !account.submittedAt && canSubmit) || (account.status === "DISUSUN" && account.submittedAt && canEndorse)
   );
-  const showActions = hasRowActions || rows.some((account) => account.status === "DISUSUN" && !account.submittedAt);
+  const showActions = hasRowActions || rows.some((account) => account.status === "DISUSUN");
 
   const handleEdit = async () => {
     if (!editing) return;
@@ -278,7 +279,10 @@ export default function BudgetPage() {
                     <TableCell className="py-3 text-right">
                       <div className="flex flex-col items-end gap-1">
                         {account.status === "DISUSUN" && canSubmit && !account.submittedAt ? (
-                          <Button variant="outline" loading={submit.isPending} onClick={() => run(() => submit.mutateAsync(account.id), "Anggaran diteruskan ke Direktur")}>
+                          <Button
+                            variant="outline"
+                            onClick={() => setConfirming({ id: account.id, name: account.name, unit: account.unit, academicYear: account.academicYear, amount: account.amount })}
+                          >
                             Teruskan
                           </Button>
                         ) : null}
@@ -298,7 +302,7 @@ export default function BudgetPage() {
                             </Button>
                           </>
                         ) : null}
-                        {account.status === "DISUSUN" && !account.submittedAt ? (
+                        {account.status === "DISUSUN" ? (
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" aria-label={`Aksi ${account.name}`}>
@@ -323,9 +327,10 @@ export default function BudgetPage() {
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 variant="destructive"
+                                disabled={Boolean(account.submittedAt)}
                                 onClick={() => {
                                   if (!window.confirm(`Hapus akun "${account.name}"?`)) return;
-                                  void run(() => remove.mutateAsync(account.id), "Akun anggaran dihapus");
+                                  void run(() => remove.mutateAsync(account.id), "Anggaran dihapus");
                                 }}
                               >
                                 Hapus
@@ -343,6 +348,52 @@ export default function BudgetPage() {
           {rows.length === 0 ? <p className="py-8 text-center text-sm text-zinc-500">Belum ada akun anggaran.</p> : null}
         </div>
       </Card>
+
+      <Dialog open={Boolean(confirming)} onOpenChange={(open) => !open && setConfirming(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Teruskan ke Direktur?</DialogTitle>
+          </DialogHeader>
+          {confirming ? (
+            <div className="space-y-3 text-sm">
+              <p className="text-muted-foreground">Periksa ringkasan akun ini sebelum diteruskan. Setelah diteruskan, akun menunggu pengesahan Direktur.</p>
+              <dl className="divide-y divide-border rounded-lg border border-border">
+                <div className="flex items-start justify-between gap-4 px-4 py-2.5">
+                  <dt className="text-muted-foreground">Akun</dt>
+                  <dd className="text-right font-medium text-foreground">{confirming.name}</dd>
+                </div>
+                <div className="flex items-start justify-between gap-4 px-4 py-2.5">
+                  <dt className="text-muted-foreground">Unit</dt>
+                  <dd className="text-right text-foreground">{confirming.unit}</dd>
+                </div>
+                <div className="flex items-start justify-between gap-4 px-4 py-2.5">
+                  <dt className="text-muted-foreground">Tahun ajaran</dt>
+                  <dd className="text-right text-foreground">{confirming.academicYear}</dd>
+                </div>
+                <div className="flex items-start justify-between gap-4 px-4 py-2.5">
+                  <dt className="text-muted-foreground">Nominal</dt>
+                  <dd className="text-right font-semibold tabular-nums text-foreground">{formatRupiah(Number(confirming.amount))}</dd>
+                </div>
+              </dl>
+              <p className="text-xs text-muted-foreground">Direktur dapat mengesahkan atau mengembalikan akun ini dengan catatan.</p>
+            </div>
+          ) : null}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirming(null)}>
+              Batal
+            </Button>
+            <Button
+              loading={submit.isPending}
+              onClick={() => {
+                if (!confirming) return;
+                void run(() => submit.mutateAsync(confirming.id), "Anggaran diteruskan ke Direktur").then(() => setConfirming(null));
+              }}
+            >
+              Teruskan ke Direktur
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)}>
         <DialogContent className="sm:max-w-lg">
