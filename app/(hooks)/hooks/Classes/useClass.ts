@@ -3,17 +3,6 @@ import { ClassDataTypes } from "@/app/(types)";
 import { apiDelete, apiGet, apiPost, apiPut } from "@/lib/apiClients";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-// Add explicit return type to the hook
-// export const useGetItems = () => {
-//   return useQuery<ItemType[]>({  // ← Generic type here
-//     queryKey: ["items"],
-//     queryFn: async (): Promise<ItemType[]> => {  // ← Return type here
-//       const res = await apiGet<ItemType[]>("/api/items");  // ← Generic here too
-//       return res.data;
-//     },
-//   });
-// };
-
 export const useGetClasses = () => {
   return useQuery<ClassDataTypes[]>({
     queryKey: ["classes"],
@@ -36,7 +25,9 @@ export const useCreateClass = () => {
     },
     onError: (error: any) => {
       console.error("Error creating class:", error);
-      throw new Error(error?.response?.data?.message || "Failed to create class");
+      throw new Error(
+        error?.response?.data?.message || "Failed to create class",
+      );
     },
   });
 };
@@ -53,7 +44,9 @@ export const useUpdateClass = () => {
     },
     onError: (error: any) => {
       console.error("Error updating class:", error);
-      throw new Error(error?.response?.data?.message || "Failed to update class");
+      throw new Error(
+        error?.response?.data?.message || "Failed to update class",
+      );
     },
   });
 };
@@ -75,7 +68,9 @@ export const useDeleteClass = () => {
     },
     onError: (error: any) => {
       console.error("Error deleting class:", error);
-      throw new Error(error?.response?.data?.message || "Failed to delete class");
+      throw new Error(
+        error?.response?.data?.message || "Failed to delete class",
+      );
     },
   });
 };
