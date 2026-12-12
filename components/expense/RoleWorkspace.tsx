@@ -273,7 +273,7 @@ export function RoleWorkspace({ role }: { role: WorkspaceRole }) {
       ) : null}
 
       {role === "admin" ? (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid items-start gap-4 lg:grid-cols-2">
           <Queue title="Menunggu keputusan Direktur" hint="Pengajuan Diajukan." rows={submitted?.data ?? []} href="/dashboard/expense/approvals" />
           <Queue title="Menunggu pencairan" hint="Pengajuan Disetujui." rows={approved?.data ?? []} href="/dashboard/expense/disbursements" />
           <BudgetQueue rows={awaitingEndorse} />

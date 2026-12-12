@@ -95,6 +95,11 @@ export default function BudgetPage() {
     }
   };
 
+  const rows = budgets.data ?? [];
+  const hasRowActions = rows.some(
+    (account) => (account.status === "DISUSUN" && !account.submittedAt && canSubmit) || (account.status === "DISUSUN" && account.submittedAt && canEndorse)
+  );
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -199,19 +204,19 @@ export default function BudgetPage() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[1040px] text-sm">
             <thead>
-              <tr className="border-b border-zinc-100 text-left text-xs uppercase tracking-wide text-zinc-400">
-                <th className="pb-2 pr-4 whitespace-nowrap font-medium">Akun</th>
-                <th className="pb-2 pr-4 whitespace-nowrap font-medium">Unit · Tahun</th>
-                <th className="pb-2 pr-4 whitespace-nowrap text-right font-medium">Anggaran</th>
-                <th className="pb-2 pr-4 whitespace-nowrap text-right font-medium">Ajuan</th>
-                <th className="pb-2 pr-4 whitespace-nowrap text-right font-medium">Sisa</th>
-                <th className="pb-2 pr-4 whitespace-nowrap font-medium">Status</th>
-                <th className="pb-2 whitespace-nowrap text-right font-medium">Aksi</th>
+              <tr className="border-b border-zinc-200 text-left text-[11px] uppercase tracking-wide text-zinc-500">
+                <th className="pb-2.5 pr-4 whitespace-nowrap font-medium">Akun</th>
+                <th className="pb-2.5 pr-4 whitespace-nowrap font-medium">Unit · Tahun</th>
+                <th className="pb-2.5 pr-4 whitespace-nowrap text-right font-medium">Anggaran</th>
+                <th className="pb-2.5 pr-4 whitespace-nowrap text-right font-medium">Ajuan</th>
+                <th className="pb-2.5 pr-4 whitespace-nowrap text-right font-medium">Sisa</th>
+                <th className="pb-2.5 pr-4 whitespace-nowrap font-medium">Status</th>
+                {hasRowActions ? <th className="pb-2.5 whitespace-nowrap text-right font-medium">Aksi</th> : null}
               </tr>
             </thead>
             <tbody>
-              {budgets.data?.map((account) => (
-                <tr key={account.id} className="border-b border-zinc-50 align-top">
+              {rows.map((account) => (
+                <tr key={account.id} className="border-b border-zinc-100 align-top last:border-0 hover:bg-zinc-50/60">
                   <td className="py-3 pr-4">
                     <p className="font-medium text-zinc-900">{account.name}</p>
                     <p className="text-xs text-zinc-500">{categoryLabel(account.category)}</p>
@@ -220,24 +225,26 @@ export default function BudgetPage() {
                     {account.unit}
                     <span className="block text-xs text-zinc-400">{account.academicYear}</span>
                   </td>
-                  <td className="py-3 pr-4 text-right">
+                  <td className="py-3 pr-4 whitespace-nowrap text-right">
                     <Money value={account.amount} />
                   </td>
-                  <td className="py-3 pr-4 text-right">
+                  <td className="py-3 pr-4 whitespace-nowrap text-right">
                     <Money value={account.requested} />
                   </td>
-                  <td className="py-3 pr-4 text-right">
+                  <td className="py-3 pr-4 whitespace-nowrap text-right">
                     <Money value={account.remaining} />
                   </td>
-                  <td className="py-3 pr-4">
-                    <div className="flex flex-wrap items-center gap-1.5">
+                  <td className="py-3 pr-4 whitespace-nowrap">
+                    {account.status === "DISUSUN" && account.submittedAt ? (
+                      <SoftBadge tone="warning">Menunggu Direktur</SoftBadge>
+                    ) : (
                       <span className={`inline-flex h-[22px] items-center rounded-md px-2.5 text-[12px] font-medium ${BUDGET_STATUS_STYLE[account.status]}`}>
                         {BUDGET_STATUS_LABEL[account.status]}
                       </span>
-                      {account.status === "DISUSUN" && account.submittedAt ? <SoftBadge tone="warning">Menunggu Direktur</SoftBadge> : null}
-                    </div>
-                    {account.reviewNote ? <p className="mt-1 max-w-[220px] text-xs text-zinc-500">{account.reviewNote}</p> : null}
+                    )}
+                    {account.reviewNote ? <p className="mt-1 max-w-[220px] whitespace-normal text-xs text-zinc-500">{account.reviewNote}</p> : null}
                   </td>
+                  {hasRowActions ? (
                   <td className="py-3 pr-4 text-right">
                     <div className="flex flex-col items-end gap-1">
                       {account.status === "DISUSUN" && canSubmit && !account.submittedAt ? (
@@ -263,11 +270,12 @@ export default function BudgetPage() {
                       ) : null}
                     </div>
                   </td>
+                  ) : null}
                 </tr>
               ))}
             </tbody>
           </table>
-          {budgets.data?.length === 0 ? <p className="py-8 text-center text-sm text-zinc-500">Belum ada akun anggaran.</p> : null}
+          {rows.length === 0 ? <p className="py-8 text-center text-sm text-zinc-500">Belum ada akun anggaran.</p> : null}
         </div>
       </Card>
     </div>
