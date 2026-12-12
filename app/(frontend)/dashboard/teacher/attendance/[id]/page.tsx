@@ -336,7 +336,7 @@ Terima kasih.
   if (isErrorSchedule || isErrorClass) {
     return (
       <>
-        <div className="mx-auto p-6 min-h-screen">
+        <div className="space-y-6">
           <Alert className="max-w-2xl">
             <AlertTriangle className="h-4 w-4" />
             <AlertDescription>Error loading data. Please try refreshing the page or contact support.</AlertDescription>
@@ -348,7 +348,7 @@ Terima kasih.
 
   return (
     <>
-      <div className="mx-auto p-6 space-y-6 min-h-screen">
+      <div className="space-y-6">
         {/* Mobile Attendance Interface */}
         <Card>
           <CardHeader>

@@ -8,7 +8,7 @@ export default function WaPage() {
   const { data: connection, isLoading, isError } = useGetConnectionBotWa();
 
   return (
-    <div className="min-h-screen w-full mx-auto my-8 p-6">
+    <div className="w-full space-y-6">
       <div className="font-bold text-3xl mb-3">WhatsApp Bot Connection Status</div>
       <Card>
         <CardHeader>

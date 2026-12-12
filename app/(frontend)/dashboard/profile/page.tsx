@@ -207,7 +207,7 @@ export default function Home() {
   const { class: classData, major, academicYear, role, user: userData, ...mainData } = user;
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-background to-muted/20 py-8 px-4">
+    <div className="space-y-6">
       <div className="mx-auto space-y-6">
         {/* Hero Section */}
         <Card className="border-2 shadow-lg">

@@ -528,7 +528,7 @@ function SpecialScheduleDataTable() {
 
   return (
     <>
-      <div className="mx-auto my-8 p-6 min-h-screen">
+      <div className="space-y-6">
         <div className="font-bold text-3xl mb-6">Acara Khusus</div>
 
         <div className="flex items-center justify-between py-4">

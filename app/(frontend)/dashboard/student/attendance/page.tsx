@@ -436,7 +436,7 @@ export default function AttendanceDataTable() {
 
   return (
     <>
-      <div className="mx-auto my-8 p-6 min-h-screen">
+      <div className="space-y-6">
         <div className="font-bold text-3xl mb-2">Data Kehadiran Siswa</div>
         {studentData && (
           <div className="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">

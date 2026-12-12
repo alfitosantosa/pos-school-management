@@ -117,7 +117,7 @@ function RecapAttendance() {
 
   return (
     <>
-      <div className="space-y-4 sm:space-y-6 p-4 sm:p-6 mx-auto min-h-screen">
+      <div className="space-y-4 sm:space-y-6">
         <div className="space-y-1 sm:space-y-2">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Rekap Absensi Siswa</h1>
           <p className="text-sm sm:text-base text-gray-600">Lihat rekap kehadiran siswa per periode</p>

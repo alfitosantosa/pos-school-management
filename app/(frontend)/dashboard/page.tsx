@@ -147,7 +147,7 @@ function CustomTooltip({ active, payload, label }: { active?: boolean; payload?:
 
 function DashboardSkeleton() {
   return (
-    <div className="min-h-screen p-6 mx-auto space-y-6">
+    <div className="space-y-6">
       {/* Header skeleton */}
       <div className="h-32 rounded-2xl bg-linear-to-r from-blue-600 to-indigo-700 animate-pulse" />
 
@@ -290,7 +290,7 @@ export default function AttendanceDashboardPage() {
   // ── Error state ───────────────────────────────────────────────────────────
   if (isError) {
     return (
-      <div className="min-h-screen p-6">
+      <div className="space-y-6">
         <div className="mx-auto pt-8">
           <Alert className="border-red-200 bg-red-50">
             <AlertTriangle className="h-4 w-4 text-red-600" />
@@ -308,7 +308,7 @@ export default function AttendanceDashboardPage() {
   if (isLoading) return <DashboardSkeleton />;
 
   return (
-    <div className="min-h-screen bg-background p-6">
+    <div className="space-y-6">
       <div className="mx-auto space-y-6">
         {/* ── Page Header ── */}
         <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-blue-600 via-blue-700 to-indigo-800 text-white shadow-xl">
