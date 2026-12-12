@@ -188,14 +188,14 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1040px] text-left text-[13px]">
+            <table className="w-full min-w-[900px] text-left text-[13px]">
               <thead>
                 <tr className="border-b border-zinc-200 text-[12px] text-zinc-500">
                   <th className="px-5 py-3 font-medium">Nomor</th>
                   <th className="px-3 py-3 font-medium">Nama pengajuan</th>
-                  <th className="px-3 py-3 font-medium">Keterangan</th>
+                  <th className="hidden px-3 py-3 font-medium 2xl:table-cell">Keterangan</th>
                   <th className="px-3 py-3 font-medium">Unit</th>
-                  <th className="px-3 py-3 font-medium">Bendahara</th>
+                  <th className="hidden px-3 py-3 font-medium 2xl:table-cell">Bendahara</th>
                   <th className="px-3 py-3 text-right font-medium">Diajukan</th>
                   <th className="px-3 py-3 text-right font-medium">Disetujui</th>
                   <th className="px-3 py-3 text-right font-medium">Dicairkan</th>
@@ -215,11 +215,11 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
                       <p className="font-medium text-zinc-900">{row.name}</p>
                       <p className="text-[12px] text-zinc-500">{dateFmt.format(new Date(row.neededDate))}</p>
                     </td>
-                    <td className="max-w-[200px] px-3 py-3 text-zinc-600">
+                    <td className="hidden max-w-[200px] px-3 py-3 text-zinc-600 2xl:table-cell">
                       <span className="line-clamp-2">{row.purpose || "—"}</span>
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-zinc-700">{row.unit}</td>
-                    <td className="whitespace-nowrap px-3 py-3 text-zinc-700">{row.treasurerName}</td>
+                    <td className="hidden whitespace-nowrap px-3 py-3 text-zinc-700 2xl:table-cell">{row.treasurerName}</td>
                     <td className="px-3 py-3 text-right">
                       <Money value={row.totalRequested} />
                     </td>

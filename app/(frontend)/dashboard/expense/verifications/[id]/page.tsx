@@ -17,7 +17,7 @@ import {
   SoftBadge,
   TextArea,
 } from "@/components/expense/ui";
-import { EXPENSE_APPROVER_ROLES, EXPENSE_CHECKLIST, hasExpenseRole } from "@/lib/expense/constants";
+import { EXPENSE_CHECKLIST, EXPENSE_PAGE_ROLES, hasExpenseRole } from "@/lib/expense/constants";
 import { useSession } from "@/lib/authClients";
 import { cn } from "@/lib/utils";
 import { FileText } from "lucide-react";
@@ -44,7 +44,7 @@ export default function ExpenseVerificationsPage() {
   );
   const [pendingDecision, setPendingDecision] = React.useState<ExpenseDecision | null>(null);
 
-  const canAct = hasExpenseRole(userData?.role?.name, EXPENSE_APPROVER_ROLES);
+  const canAct = hasExpenseRole(userData?.role?.name, EXPENSE_PAGE_ROLES.verifikasi);
   const decidable = detail?.status === "LPJ_SUBMITTED";
   const allChecked = EXPENSE_CHECKLIST.every((item) => checks[item]);
 
@@ -119,7 +119,7 @@ export default function ExpenseVerificationsPage() {
               {!canAct ? (
                 <div className="mt-5 rounded-lg bg-zinc-50 p-4 text-sm text-zinc-600">
                   <SoftBadge tone="warning">Tidak punya akses</SoftBadge>
-                  <p className="mt-2">Hanya Admin, Super Admin, Kepala Sekolah, atau Direktur yang bisa memverifikasi LPJ.</p>
+                  <p className="mt-2">Hanya Admin Keuangan atau Admin yang bisa memverifikasi LPJ.</p>
                 </div>
               ) : !decidable ? (
                 <div className="mt-5 rounded-lg bg-zinc-50 p-4 text-sm text-zinc-600">

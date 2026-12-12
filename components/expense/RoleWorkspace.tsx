@@ -150,7 +150,7 @@ export function RoleWorkspace({ role }: { role: WorkspaceRole }) {
               </Button>
             ) : null}
             {role === "direktur" || role === "admin" ? (
-              <Button variant="outline" onClick={() => router.push("/dashboard/expense/budget")}>
+              <Button variant="outline" className="justify-start" onClick={() => router.push("/dashboard/expense/budget")}>
                 <Wallet className="h-4 w-4" /> Anggaran
               </Button>
             ) : null}
@@ -261,10 +261,10 @@ export function RoleWorkspace({ role }: { role: WorkspaceRole }) {
           <Card>
             <CardTitle>Pintasan</CardTitle>
             <div className="mt-3 grid gap-2">
-              <Button variant="outline" onClick={() => router.push("/dashboard/expense/receipts")}>
+              <Button variant="outline" className="justify-start" onClick={() => router.push("/dashboard/expense/receipts")}>
                 <ReceiptText className="h-4 w-4" /> Bon dan nota
               </Button>
-              <Button variant="outline" onClick={() => router.push("/dashboard/expense/reports")}>
+              <Button variant="outline" className="justify-start" onClick={() => router.push("/dashboard/expense/reports")}>
                 <FileClock className="h-4 w-4" /> Laporan
               </Button>
             </div>
@@ -279,14 +279,14 @@ export function RoleWorkspace({ role }: { role: WorkspaceRole }) {
           <BudgetQueue rows={awaitingEndorse} />
           <Card>
             <CardTitle>Administrasi</CardTitle>
-            <div className="mt-3 grid gap-2">
-              <Button variant="outline" onClick={() => router.push("/dashboard/expense/settings")}>
+            <div className="mt-3 grid gap-2 sm:grid-cols-3">
+              <Button variant="outline" className="justify-start" onClick={() => router.push("/dashboard/expense/settings")}>
                 <ShieldCheck className="h-4 w-4" /> Pengaturan
               </Button>
-              <Button variant="outline" onClick={() => router.push("/dashboard/expense/budget")}>
+              <Button variant="outline" className="justify-start" onClick={() => router.push("/dashboard/expense/budget")}>
                 <Wallet className="h-4 w-4" /> Anggaran
               </Button>
-              <Button variant="outline" onClick={() => router.push("/dashboard/expense/reports")}>
+              <Button variant="outline" className="justify-start" onClick={() => router.push("/dashboard/expense/reports")}>
                 <ClipboardCheck className="h-4 w-4" /> Laporan
               </Button>
             </div>

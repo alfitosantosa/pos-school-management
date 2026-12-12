@@ -98,7 +98,7 @@ export const EXPENSE_APPROVER_ROLES = [
   ...EXPENSE_ADMIN_ROLES,
 ];
 
-export const hasExpenseRole = (role: string | undefined | null, roles: string[]) => roles.includes((role ?? "").trim().toLowerCase());
+export const hasExpenseRole = (role: string | undefined | null, roles: readonly string[]) => roles.includes((role ?? "").trim().toLowerCase());
 
 /** Which roles may open each module page. */
 export const EXPENSE_PAGE_ROLES = {

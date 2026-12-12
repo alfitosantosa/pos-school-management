@@ -77,7 +77,7 @@ export default function ExpenseReportsPage() {
         }
       />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
           <Card className="p-5">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -139,18 +139,18 @@ export default function ExpenseReportsPage() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[980px] text-left text-[13px]">
+                <table className="w-full min-w-[760px] text-left text-[13px]">
                   <thead>
                     <tr className="border-b border-zinc-200 text-xs text-zinc-500">
                       <th className="px-5 py-3 font-medium">Nomor</th>
                       <th className="px-3 py-3 font-medium">Nama pengajuan</th>
-                      <th className="px-3 py-3 font-medium">Bendahara</th>
-                      <th className="px-3 py-3 font-medium">Unit</th>
+                      <th className="hidden px-3 py-3 font-medium 2xl:table-cell">Bendahara</th>
+                      <th className="hidden px-3 py-3 font-medium xl:table-cell">Unit</th>
                       <th className="px-3 py-3 text-right font-medium">Diajukan</th>
                       <th className="px-3 py-3 text-right font-medium">Dicairkan</th>
                       <th className="px-3 py-3 text-right font-medium">Terpakai</th>
                       <th className="px-3 py-3 text-right font-medium">Sisa</th>
-                      <th className="px-3 py-3 font-medium">Tanggal</th>
+                      <th className="hidden px-3 py-3 font-medium xl:table-cell">Tanggal</th>
                       <th className="px-5 py-3 font-medium">Status</th>
                     </tr>
                   </thead>
@@ -159,8 +159,8 @@ export default function ExpenseReportsPage() {
                       <tr key={row.id} className="border-b border-zinc-100 last:border-0">
                         <td className="whitespace-nowrap px-5 py-3 font-medium text-zinc-900">{row.number}</td>
                         <td className="px-3 py-3 text-zinc-900">{row.name}</td>
-                        <td className="px-3 py-3 text-zinc-600">{row.treasurerName}</td>
-                        <td className="px-3 py-3 text-zinc-600">{row.unit}</td>
+                        <td className="hidden px-3 py-3 text-zinc-600 2xl:table-cell">{row.treasurerName}</td>
+                        <td className="hidden px-3 py-3 text-zinc-600 xl:table-cell">{row.unit}</td>
                         <td className="px-3 py-3 text-right text-zinc-900">
                           <Money value={row.requested} />
                         </td>
@@ -173,7 +173,7 @@ export default function ExpenseReportsPage() {
                         <td className="px-3 py-3 text-right text-zinc-900">
                           <Money value={row.remaining} />
                         </td>
-                        <td className="whitespace-nowrap px-3 py-3 text-zinc-600">{dateFmt.format(new Date(row.createdAt))}</td>
+                        <td className="hidden whitespace-nowrap px-3 py-3 text-zinc-600 xl:table-cell">{dateFmt.format(new Date(row.createdAt))}</td>
                         <td className="px-5 py-3">
                           <StatusBadge status={row.status as never} />
                         </td>

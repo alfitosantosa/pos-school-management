@@ -18,7 +18,7 @@ import {
   UploadField,
 } from "@/components/expense/ui";
 import { formatRupiah, parseRupiahInput } from "@/lib/expense/money";
-import { EXPENSE_ADMIN_ROLES, hasExpenseRole } from "@/lib/expense/constants";
+import { EXPENSE_ADMIN_ROLES, EXPENSE_FINANCE_ADMIN_ROLES, EXPENSE_PAGE_ROLES, hasExpenseRole } from "@/lib/expense/constants";
 import { useSession } from "@/lib/authClients";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
@@ -56,7 +56,8 @@ export default function DisbursementsPage() {
   const approved = Number(detail?.totalApproved ?? detail?.totalRequested ?? 0);
   const disbursed = Number(detail?.totals.disbursed ?? 0);
   const remaining = Math.max(0, approved - disbursed);
-  const canAct = hasExpenseRole(userData?.role?.name, EXPENSE_ADMIN_ROLES);
+  const canView = hasExpenseRole(userData?.role?.name, EXPENSE_PAGE_ROLES.pencairan);
+  const canAct = hasExpenseRole(userData?.role?.name, [...EXPENSE_FINANCE_ADMIN_ROLES, ...EXPENSE_ADMIN_ROLES]);
   const editable = canAct && detail?.status === "APPROVED" && remaining > 0;
 
   React.useEffect(() => {
@@ -92,13 +93,13 @@ export default function DisbursementsPage() {
 
   if (isPending || isLoadingUser) return <Loading />;
 
-  if (!canAct) {
+  if (!canView) {
     return (
       <div className="space-y-6">
         <PageHeader title="Pencairan dana" description="Catat transfer sekali, bukti tersimpan, sisa dana dihitung otomatis." />
         <Card className="p-8 text-center">
           <SoftBadge tone="warning">Tidak punya akses</SoftBadge>
-          <p className="mt-3 text-sm text-zinc-600">Hanya Bendahara Admin atau Direktur yang bisa mencatat pencairan dana.</p>
+          <p className="mt-3 text-sm text-zinc-600">Hanya Admin Keuangan atau Admin yang bisa mencatat pencairan dana.</p>
         </Card>
       </div>
     );

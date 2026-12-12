@@ -20,7 +20,7 @@ import {
   TextInput,
   UploadField,
 } from "@/components/expense/ui";
-import { EXPENSE_CHECKLIST } from "@/lib/expense/constants";
+import { EXPENSE_CHECKLIST, EXPENSE_TREASURER_ROLES, hasExpenseRole } from "@/lib/expense/constants";
 import { formatRupiah, parseRupiahInput } from "@/lib/expense/money";
 import { useSession } from "@/lib/authClients";
 import { FileText } from "lucide-react";
@@ -72,7 +72,7 @@ export default function LpjPage() {
   const receipts = detail?.receipts ?? [];
   const receiptsComplete = receipts.length > 0 && receipts.every((receipt) => receipt.attachments.length > 0);
 
-  const canAct = (userData?.role?.name ?? "").toLowerCase() === "bendahara";
+  const canAct = hasExpenseRole(userData?.role?.name, EXPENSE_TREASURER_ROLES);
   const locked = !detail || ["LPJ_SUBMITTED", "COMPLETED", "CANCELLED"].includes(detail.status);
 
   React.useEffect(() => {
@@ -122,7 +122,7 @@ export default function LpjPage() {
         <PageHeader title="LPJ & kembalian" description="Ringkasan dana, bon, dan kembalian disusun otomatis. Kirim sekali untuk verifikasi." />
         <Card className="p-8 text-center">
           <SoftBadge tone="warning">Tidak punya akses</SoftBadge>
-          <p className="mt-3 text-sm text-zinc-600">Hanya Bendahara yang bisa menyusun dan mengajukan LPJ.</p>
+          <p className="mt-3 text-sm text-zinc-600">Hanya Bendahara Pengeluaran yang bisa menyusun dan mengajukan LPJ.</p>
         </Card>
       </div>
     );
