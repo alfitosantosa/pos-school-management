@@ -158,6 +158,80 @@ Catatan untuk presentasi:
 - Panah dengan label adalah keputusan manusia; panah tanpa label adalah langkah sistem atau lanjutan alur.
 - "Dibatalkan" hanya bisa dilakukan pemilik/Kepala Sekolah pada Draf dan Perlu Revisi, atau Direktur pada Diajukan dan Disetujui, selalu dengan alasan, dan tidak mungkin setelah dana cair.
 
+### 4.5 Peta aktivitas per role (swimlane)
+
+Satu kolom per role; panah antar kolom adalah penyerahan tugas, panah bertanda adalah keputusan.
+
+```mermaid
+flowchart LR
+  subgraph BP["Bendahara Pengeluaran"]
+    direction TB
+    BP1["Susun akun anggaran<br/>+ rencana pemakaian"]
+    BP2["Buat draf pengajuan<br/>akun harus Dianggarkan"]
+    BP3["Catat bon dan nota<br/>selama dana berjalan"]
+    BP4["Setor kembalian<br/>+ bukti setor"]
+    BP5["Ajukan LPJ"]
+  end
+
+  subgraph KS["Kepala Sekolah"]
+    direction TB
+    KS1["Periksa lalu teruskan<br/>akun anggaran"]
+    KS2["Periksa lalu teruskan<br/>pengajuan dana"]
+  end
+
+  subgraph DR["Direktur"]
+    direction TB
+    DR1{"Sahkan anggaran?"}
+    DR2["Akun berstatus<br/>Dianggarkan"]
+    DR3{"Putuskan pengajuan"}
+    DRX["Tolak pengajuan<br/>+ alasan"]
+  end
+
+  subgraph AK["Admin Keuangan"]
+    direction TB
+    AK1["Catat pencairan<br/>+ bukti transfer"]
+    AK2{"Cocokkan bon,<br/>kembalian, dana cair"}
+    AK3["Pengajuan Selesai<br/>dan dikunci"]
+  end
+
+  subgraph AD["Admin"]
+    direction TB
+    AD1["Siapkan sekolah, pengguna,<br/>peran, tahun ajaran,<br/>kategori, tanggal opening"]
+    AD2["Pantau seluruh antrean<br/>dan ekspor laporan"]
+  end
+
+  BP1 --> KS1
+  KS1 --> DR1
+  DR1 -->|"tidak, dengan catatan"| BP1
+  DR1 -->|"ya"| DR2
+  DR2 --> BP2
+  BP2 --> KS2
+  KS2 --> DR3
+  DR3 -->|"minta revisi"| BP2
+  DR3 -->|"tolak"| DRX
+  DR3 -->|"setuju"| AK1
+  AK1 --> BP3
+  BP3 --> BP4
+  BP4 --> BP5
+  BP5 --> AK2
+  AK2 -->|"belum sesuai"| BP5
+  AK2 -->|"sesuai"| AK3
+  AD1 -.->|"prasyarat data"| BP1
+  AD1 -.->|"prasyarat data"| BP2
+  AD1 -.->|"prasyarat data"| AK1
+  AD2 -.->|"pantau dan laporkan"| AK3
+```
+
+Ringkasan wewenang:
+
+| Role | Yang dikerjakan | Yang tidak boleh |
+| --- | --- | --- |
+| Bendahara Pengeluaran | Menyusun akun anggaran, membuat draf pengajuan, mencatat bon, menyetor kembalian, mengajukan LPJ | Mensubmit ke Direktur, menyetujui, mencairkan, memverifikasi LPJ, mengubah master data |
+| Kepala Sekolah | Memeriksa dan meneruskan akun anggaran dan pengajuan unitnya ke Direktur | Mengesahkan, memutuskan pengajuan, mencairkan, memverifikasi |
+| Direktur | Mengesahkan/mengembalikan anggaran, memutuskan pengajuan, membatalkan pengajuan yang belum cair | Menyusun atau meneruskan pengajuan, mencairkan dana, mengubah master data |
+| Admin Keuangan | Mencatat pencairan, memverifikasi bon dan LPJ, menutup pengajuan | Mengesahkan anggaran, memutuskan pengajuan, mengubah master data |
+| Admin | Menyiapkan master data, pengaturan opening/closing, memantau semua antrean dan laporan | Mengesahkan anggaran, memutuskan pengajuan |
+
 ## 5. Aturan Bisnis yang Ditegakkan Sistem
 
 | Kode | Aturan | Implementasi |
