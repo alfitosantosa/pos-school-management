@@ -4,7 +4,6 @@ import { useExpenseBudgets, useExpenseDashboard, useExpenseRequests, useExpenseS
 import { Button, Card, CardTitle, Money, SectionEmpty, StatusBadge } from "@/components/expense/ui";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BUDGET_STATUS_LABEL, BUDGET_STATUS_STYLE } from "@/lib/expense/constants";
 import { formatRupiah } from "@/lib/expense/money";
 import { format } from "date-fns";
 import { id as localeId } from "date-fns/locale";
@@ -59,84 +58,6 @@ const pct = (part: number | undefined, whole: number | undefined) => {
   return `${Math.round(((part ?? 0) / whole) * 100)}%`;
 };
 
-function Queue({ title, hint, rows, href }: { title: string; hint: string; rows: { id: string; name: string; number: string; unit: string; purpose?: string | null; totalRequested: string; status: string }[]; href: string }) {
-  return (
-    <Card>
-      <div className="flex items-center justify-between border-b border-border px-5 py-4">
-        <div>
-          <CardTitle>{title}</CardTitle>
-          <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
-        </div>
-        <Link href={href} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-          Buka <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
-      </div>
-      {rows.length === 0 ? (
-        <div className="p-5">
-          <SectionEmpty title="Kosong" description="Tidak ada item pada antrean ini." />
-        </div>
-      ) : (
-        <ul className="divide-y divide-border">
-          {rows.map((row) => (
-            <li key={row.id}>
-              <Link href={`${href}/${row.id}`} className="flex items-center gap-4 px-5 py-3 hover:bg-muted/40">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-medium text-foreground">{row.purpose ?? row.name}</p>
-                  <p className="text-[12px] text-muted-foreground">
-                    {row.name} · {row.number} · {row.unit}
-                  </p>
-                </div>
-                <Money value={row.totalRequested} className="text-[13px]" />
-                <StatusBadge status={row.status as never} />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
-  );
-}
-
-function BudgetQueue({ rows, href = "/dashboard/expense/budget" }: { rows: { id: string; name: string; unit: string; academicYear: string; amount: string; status: keyof typeof BUDGET_STATUS_LABEL }[]; href?: string }) {
-  return (
-    <Card>
-      <div className="flex items-center justify-between border-b border-border px-5 py-4">
-        <div>
-          <CardTitle>Anggaran menunggu</CardTitle>
-          <p className="mt-1 text-xs text-muted-foreground">Akun yang sudah diperiksa Kepala Sekolah dan menunggu keputusan Direktur.</p>
-        </div>
-        <Link href={href} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-          Buka <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
-      </div>
-      {rows.length === 0 ? (
-        <div className="p-5">
-          <SectionEmpty title="Kosong" description="Tidak ada akun yang menunggu pengesahan." />
-        </div>
-      ) : (
-        <ul className="divide-y divide-border">
-          {rows.map((row) => (
-            <li key={row.id}>
-              <Link href={href} className="flex items-center gap-4 px-5 py-3 hover:bg-muted/40">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-medium text-foreground">{row.name}</p>
-                  <p className="text-[12px] text-muted-foreground">
-                    {row.unit} · {row.academicYear}
-                  </p>
-                </div>
-                <Money value={row.amount} className="text-[13px]" />
-                <span className={`inline-flex h-[22px] items-center rounded-md px-2.5 text-[12px] font-medium ${BUDGET_STATUS_STYLE[row.status]}`}>
-                  {BUDGET_STATUS_LABEL[row.status]}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
-  );
-}
-
 export function RoleWorkspace({ role }: { role: WorkspaceRole }) {
   const router = useRouter();
   const copy = COPY[role];
@@ -162,7 +83,46 @@ export function RoleWorkspace({ role }: { role: WorkspaceRole }) {
   const activity = (dashboard?.requests ?? []).slice(0, 7);
   const composition = unitRows.filter((row) => row.receipts > 0);
   const budgetUsage = totals?.budget ? Math.round(((totals.requested ?? 0) / totals.budget) * 100) : 0;
-  const overviewRoles = role === "admin" || role === "admin-keuangan";
+
+  const actions: { label: string; count: number; href: string }[] = {
+    bendahara: [
+      { label: "Draf saya menunggu dilengkapi", count: drafts?.data.length ?? 0, href: "/dashboard/expense/requests" },
+      { label: "Pengajuan perlu revisi", count: revisions?.data.length ?? 0, href: "/dashboard/expense/requests" },
+      { label: "Dana berjalan belum ber-LPJ", count: active?.data.length ?? 0, href: "/dashboard/expense/receipts" },
+      { label: "LPJ diajukan", count: lpjQueue?.data.length ?? 0, href: "/dashboard/expense/lpj" },
+    ],
+    "kepala-sekolah": [
+      { label: "Draf unit menunggu diteruskan", count: drafts?.data.length ?? 0, href: "/dashboard/expense/requests" },
+      { label: "Pengajuan menunggu Direktur", count: submitted?.data.length ?? 0, href: "/dashboard/expense/requests" },
+      { label: "Anggaran menunggu diteruskan", count: awaitingEndorse.length, href: "/dashboard/expense/budget" },
+    ],
+    direktur: [
+      { label: "Pengajuan menunggu keputusan", count: dashboard?.pending.requests ?? 0, href: "/dashboard/expense/approvals" },
+      { label: "Anggaran menunggu pengesahan", count: awaitingEndorse.length, href: "/dashboard/expense/budget" },
+    ],
+    "admin-keuangan": [
+      { label: "Pengajuan siap dicairkan", count: approved?.data.length ?? 0, href: "/dashboard/expense/disbursements" },
+      { label: "LPJ menunggu verifikasi", count: lpjQueue?.data.length ?? 0, href: "/dashboard/expense/verifications" },
+      { label: "Pengajuan menunggu keputusan", count: dashboard?.pending.requests ?? 0, href: "/dashboard/expense/approvals" },
+    ],
+    admin: [
+      { label: "Pengajuan menunggu keputusan", count: dashboard?.pending.requests ?? 0, href: "/dashboard/expense/approvals" },
+      { label: "Pengajuan siap dicairkan", count: approved?.data.length ?? 0, href: "/dashboard/expense/disbursements" },
+      { label: "LPJ menunggu verifikasi", count: lpjQueue?.data.length ?? 0, href: "/dashboard/expense/verifications" },
+      { label: "Anggaran menunggu pengesahan", count: awaitingEndorse.length, href: "/dashboard/expense/budget" },
+    ],
+  }[role];
+
+  const shortcuts: { label: string; href: string; icon: React.ReactNode }[] = [
+    ...(role === "admin" ? [{ label: "Pengaturan", href: "/dashboard/expense/settings", icon: <ShieldCheck className="h-4 w-4" /> }] : []),
+    ...(role === "bendahara" || role === "admin" || role === "admin-keuangan"
+      ? [{ label: "Bon dan nota", href: "/dashboard/expense/receipts", icon: <ReceiptText className="h-4 w-4" /> }]
+      : []),
+    { label: "Laporan", href: "/dashboard/expense/reports", icon: <ClipboardCheck className="h-4 w-4" /> },
+    ...(role === "direktur" || role === "admin" || role === "admin-keuangan" || role === "kepala-sekolah"
+      ? [{ label: "Anggaran", href: "/dashboard/expense/budget", icon: <Wallet className="h-4 w-4" /> }]
+      : []),
+  ];
 
   const statCards: { label: string; value: React.ReactNode; hint: string; caption: string; direction: "up" | "down" | "flat" }[] = [
     {
@@ -255,7 +215,6 @@ export function RoleWorkspace({ role }: { role: WorkspaceRole }) {
         ))}
       </div>
 
-      {overviewRoles ? (
         <div className="grid items-start gap-4 xl:grid-cols-3">
           <Card className="xl:col-span-2">
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
@@ -312,12 +271,7 @@ export function RoleWorkspace({ role }: { role: WorkspaceRole }) {
             <Card className="p-5">
               <CardTitle>Perlu tindakan</CardTitle>
               <ul className="mt-3 space-y-1">
-                {[
-                  { label: "Pengajuan menunggu keputusan", count: dashboard?.pending.requests ?? 0, href: "/dashboard/expense/approvals" },
-                  { label: "Pengajuan siap dicairkan", count: approved?.data.length ?? 0, href: "/dashboard/expense/disbursements" },
-                  { label: "LPJ menunggu verifikasi", count: lpjQueue?.data.length ?? 0, href: "/dashboard/expense/verifications" },
-                  { label: "Anggaran menunggu pengesahan", count: awaitingEndorse.length, href: "/dashboard/expense/budget" },
-                ].map((item) => (
+                {actions.map((item) => (
                   <li key={item.label}>
                     <Link href={item.href} className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-muted/50">
                       <span className="text-[13px] text-foreground">{item.label}</span>
@@ -365,101 +319,15 @@ export function RoleWorkspace({ role }: { role: WorkspaceRole }) {
             <Card className="p-5">
               <CardTitle>Pintasan</CardTitle>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                {role === "admin" ? (
-                  <Button variant="outline" className="justify-start" onClick={() => router.push("/dashboard/expense/settings")}>
-                    <ShieldCheck className="h-4 w-4" /> Pengaturan
+                {shortcuts.map((shortcut) => (
+                  <Button key={shortcut.href} variant="outline" className="justify-start" onClick={() => router.push(shortcut.href)}>
+                    {shortcut.icon} {shortcut.label}
                   </Button>
-                ) : null}
-                <Button variant="outline" className="justify-start" onClick={() => router.push("/dashboard/expense/receipts")}>
-                  <ReceiptText className="h-4 w-4" /> Bon dan nota
-                </Button>
-                <Button variant="outline" className="justify-start" onClick={() => router.push("/dashboard/expense/reports")}>
-                  <ClipboardCheck className="h-4 w-4" /> Laporan
-                </Button>
-                {role === "admin" ? (
-                  <Button variant="outline" className="justify-start" onClick={() => router.push("/dashboard/expense/budget")}>
-                    <Wallet className="h-4 w-4" /> Anggaran
-                  </Button>
-                ) : null}
+                ))}
               </div>
             </Card>
           </div>
-        </div>
-      ) : null}
-
-      {role === "bendahara" ? (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Queue title="Draf saya" hint="Lengkapi lalu minta Kepala Sekolah meneruskan." rows={drafts?.data ?? []} href="/dashboard/expense/requests" />
-          <Queue title="Perlu revisi" hint="Pengajuan yang dikembalikan Direktur." rows={revisions?.data ?? []} href="/dashboard/expense/requests" />
-          <Queue title="Dana berjalan" hint="Catat bon dan susun LPJ." rows={active?.data ?? []} href="/dashboard/expense/receipts" />
-          <Queue title="LPJ diajukan" hint="Menunggu verifikasi Admin Keuangan." rows={lpjQueue?.data ?? []} href="/dashboard/expense/lpj" />
-        </div>
-      ) : null}
-
-      {role === "kepala-sekolah" ? (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Queue title="Draf unit" hint="Periksa lalu teruskan ke Direktur." rows={drafts?.data ?? []} href="/dashboard/expense/requests" />
-          <Queue title="Diajukan ke Direktur" hint="Sudah diteruskan, menunggu keputusan." rows={submitted?.data ?? []} href="/dashboard/expense/requests" />
-          <BudgetQueue rows={awaitingEndorse} />
-          <Card className="p-5">
-            <CardTitle>Realisasi unit</CardTitle>
-            <ul className="mt-3 divide-y divide-border text-sm">
-              {unitRows.map((row) => (
-                <li key={row.unit} className="flex items-center justify-between py-2">
-                  <span className="text-foreground">{row.unit}</span>
-                  <span className="tabular-nums text-foreground">{formatRupiah(row.receipts)}</span>
-                </li>
-              ))}
-              {unitRows.length === 0 ? <li className="py-4 text-muted-foreground">Belum ada data.</li> : null}
-            </ul>
-          </Card>
-        </div>
-      ) : null}
-
-      {role === "direktur" ? (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Queue title="Pengajuan menunggu keputusan" hint="Urut terlama, semua unit." rows={submitted?.data ?? []} href="/dashboard/expense/approvals" />
-          <BudgetQueue rows={awaitingEndorse} />
-          <Card className="lg:col-span-2 p-5">
-            <CardTitle>Anggaran vs ajuan vs realisasi per unit</CardTitle>
-            <div className="mt-3 w-full overflow-x-auto">
-              <table className="w-full min-w-[560px] text-sm">
-                <thead>
-                  <tr className="border-b text-left text-xs uppercase tracking-wide text-muted-foreground">
-                    <th className="pb-2 font-medium">Unit</th>
-                    <th className="pb-2 text-right font-medium">Anggaran</th>
-                    <th className="pb-2 text-right font-medium">Ajuan</th>
-                    <th className="pb-2 text-right font-medium">Realisasi</th>
-                    <th className="pb-2 text-right font-medium">Sisa</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {unitRows.map((row) => (
-                    <tr key={row.unit} className="border-b border-border/60">
-                      <td className="py-2.5 text-foreground">{row.unit}</td>
-                      <td className="py-2.5 text-right tabular-nums">{formatRupiah(row.budget)}</td>
-                      <td className="py-2.5 text-right tabular-nums">{formatRupiah(row.requested)}</td>
-                      <td className="py-2.5 text-right tabular-nums">{formatRupiah(row.receipts)}</td>
-                      <td className="py-2.5 text-right tabular-nums text-muted-foreground">{formatRupiah(row.budget - row.requested)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {unitRows.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">Belum ada anggaran atau pengajuan.</p> : null}
-            </div>
-          </Card>
-        </div>
-      ) : null}
-
-      {role === "admin-keuangan" ? (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Queue title="Menunggu pencairan" hint="Pengajuan Disetujui, catat transfer." rows={approved?.data ?? []} href="/dashboard/expense/disbursements" />
-          <Queue title="Menunggu verifikasi LPJ" hint="Cocokkan bon, kembalian, dan dana cair." rows={lpjQueue?.data ?? []} href="/dashboard/expense/verifications" />
-          <BudgetQueue rows={awaitingEndorse} />
-        </div>
-      ) : null}
-
-      {role === "admin" ? <BudgetQueue rows={awaitingEndorse} /> : null}
+      </div>
 
       {summary?.overdueLpj ? (
         <Card className="border-amber-200 bg-amber-50/40 p-4">
