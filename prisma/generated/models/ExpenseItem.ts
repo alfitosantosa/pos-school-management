@@ -39,6 +39,7 @@ export type ExpenseItemSumAggregateOutputType = {
 export type ExpenseItemMinAggregateOutputType = {
   id: string | null
   requestId: string | null
+  budgetItemId: string | null
   name: string | null
   qty: number | null
   unitPrice: runtime.Decimal | null
@@ -47,6 +48,7 @@ export type ExpenseItemMinAggregateOutputType = {
 export type ExpenseItemMaxAggregateOutputType = {
   id: string | null
   requestId: string | null
+  budgetItemId: string | null
   name: string | null
   qty: number | null
   unitPrice: runtime.Decimal | null
@@ -55,6 +57,7 @@ export type ExpenseItemMaxAggregateOutputType = {
 export type ExpenseItemCountAggregateOutputType = {
   id: number
   requestId: number
+  budgetItemId: number
   name: number
   qty: number
   unitPrice: number
@@ -75,6 +78,7 @@ export type ExpenseItemSumAggregateInputType = {
 export type ExpenseItemMinAggregateInputType = {
   id?: true
   requestId?: true
+  budgetItemId?: true
   name?: true
   qty?: true
   unitPrice?: true
@@ -83,6 +87,7 @@ export type ExpenseItemMinAggregateInputType = {
 export type ExpenseItemMaxAggregateInputType = {
   id?: true
   requestId?: true
+  budgetItemId?: true
   name?: true
   qty?: true
   unitPrice?: true
@@ -91,6 +96,7 @@ export type ExpenseItemMaxAggregateInputType = {
 export type ExpenseItemCountAggregateInputType = {
   id?: true
   requestId?: true
+  budgetItemId?: true
   name?: true
   qty?: true
   unitPrice?: true
@@ -186,6 +192,7 @@ export type ExpenseItemGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 export type ExpenseItemGroupByOutputType = {
   id: string
   requestId: string
+  budgetItemId: string | null
   name: string
   qty: number
   unitPrice: runtime.Decimal
@@ -217,19 +224,23 @@ export type ExpenseItemWhereInput = {
   NOT?: Prisma.ExpenseItemWhereInput | Prisma.ExpenseItemWhereInput[]
   id?: Prisma.StringFilter<"ExpenseItem"> | string
   requestId?: Prisma.StringFilter<"ExpenseItem"> | string
+  budgetItemId?: Prisma.StringNullableFilter<"ExpenseItem"> | string | null
   name?: Prisma.StringFilter<"ExpenseItem"> | string
   qty?: Prisma.IntFilter<"ExpenseItem"> | number
   unitPrice?: Prisma.DecimalFilter<"ExpenseItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   request?: Prisma.XOR<Prisma.ExpenseRequestScalarRelationFilter, Prisma.ExpenseRequestWhereInput>
+  budgetItem?: Prisma.XOR<Prisma.ExpenseBudgetItemNullableScalarRelationFilter, Prisma.ExpenseBudgetItemWhereInput> | null
 }
 
 export type ExpenseItemOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   requestId?: Prisma.SortOrder
+  budgetItemId?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   qty?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   request?: Prisma.ExpenseRequestOrderByWithRelationInput
+  budgetItem?: Prisma.ExpenseBudgetItemOrderByWithRelationInput
 }
 
 export type ExpenseItemWhereUniqueInput = Prisma.AtLeast<{
@@ -238,15 +249,18 @@ export type ExpenseItemWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ExpenseItemWhereInput[]
   NOT?: Prisma.ExpenseItemWhereInput | Prisma.ExpenseItemWhereInput[]
   requestId?: Prisma.StringFilter<"ExpenseItem"> | string
+  budgetItemId?: Prisma.StringNullableFilter<"ExpenseItem"> | string | null
   name?: Prisma.StringFilter<"ExpenseItem"> | string
   qty?: Prisma.IntFilter<"ExpenseItem"> | number
   unitPrice?: Prisma.DecimalFilter<"ExpenseItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   request?: Prisma.XOR<Prisma.ExpenseRequestScalarRelationFilter, Prisma.ExpenseRequestWhereInput>
+  budgetItem?: Prisma.XOR<Prisma.ExpenseBudgetItemNullableScalarRelationFilter, Prisma.ExpenseBudgetItemWhereInput> | null
 }, "id">
 
 export type ExpenseItemOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   requestId?: Prisma.SortOrder
+  budgetItemId?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   qty?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
@@ -263,6 +277,7 @@ export type ExpenseItemScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ExpenseItemScalarWhereWithAggregatesInput | Prisma.ExpenseItemScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"ExpenseItem"> | string
   requestId?: Prisma.StringWithAggregatesFilter<"ExpenseItem"> | string
+  budgetItemId?: Prisma.StringNullableWithAggregatesFilter<"ExpenseItem"> | string | null
   name?: Prisma.StringWithAggregatesFilter<"ExpenseItem"> | string
   qty?: Prisma.IntWithAggregatesFilter<"ExpenseItem"> | number
   unitPrice?: Prisma.DecimalWithAggregatesFilter<"ExpenseItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -274,11 +289,13 @@ export type ExpenseItemCreateInput = {
   qty: number
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   request: Prisma.ExpenseRequestCreateNestedOneWithoutItemsInput
+  budgetItem?: Prisma.ExpenseBudgetItemCreateNestedOneWithoutRequestItemsInput
 }
 
 export type ExpenseItemUncheckedCreateInput = {
   id?: string
   requestId: string
+  budgetItemId?: string | null
   name: string
   qty: number
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -290,11 +307,13 @@ export type ExpenseItemUpdateInput = {
   qty?: Prisma.IntFieldUpdateOperationsInput | number
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   request?: Prisma.ExpenseRequestUpdateOneRequiredWithoutItemsNestedInput
+  budgetItem?: Prisma.ExpenseBudgetItemUpdateOneWithoutRequestItemsNestedInput
 }
 
 export type ExpenseItemUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   requestId?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   qty?: Prisma.IntFieldUpdateOperationsInput | number
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -303,6 +322,7 @@ export type ExpenseItemUncheckedUpdateInput = {
 export type ExpenseItemCreateManyInput = {
   id?: string
   requestId: string
+  budgetItemId?: string | null
   name: string
   qty: number
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -318,6 +338,7 @@ export type ExpenseItemUpdateManyMutationInput = {
 export type ExpenseItemUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   requestId?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   qty?: Prisma.IntFieldUpdateOperationsInput | number
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -336,6 +357,7 @@ export type ExpenseItemOrderByRelationAggregateInput = {
 export type ExpenseItemCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   requestId?: Prisma.SortOrder
+  budgetItemId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   qty?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
@@ -349,6 +371,7 @@ export type ExpenseItemAvgOrderByAggregateInput = {
 export type ExpenseItemMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   requestId?: Prisma.SortOrder
+  budgetItemId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   qty?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
@@ -357,6 +380,7 @@ export type ExpenseItemMaxOrderByAggregateInput = {
 export type ExpenseItemMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   requestId?: Prisma.SortOrder
+  budgetItemId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   qty?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
@@ -409,15 +433,59 @@ export type ExpenseItemUncheckedUpdateManyWithoutRequestNestedInput = {
   deleteMany?: Prisma.ExpenseItemScalarWhereInput | Prisma.ExpenseItemScalarWhereInput[]
 }
 
+export type ExpenseItemCreateNestedManyWithoutBudgetItemInput = {
+  create?: Prisma.XOR<Prisma.ExpenseItemCreateWithoutBudgetItemInput, Prisma.ExpenseItemUncheckedCreateWithoutBudgetItemInput> | Prisma.ExpenseItemCreateWithoutBudgetItemInput[] | Prisma.ExpenseItemUncheckedCreateWithoutBudgetItemInput[]
+  connectOrCreate?: Prisma.ExpenseItemCreateOrConnectWithoutBudgetItemInput | Prisma.ExpenseItemCreateOrConnectWithoutBudgetItemInput[]
+  createMany?: Prisma.ExpenseItemCreateManyBudgetItemInputEnvelope
+  connect?: Prisma.ExpenseItemWhereUniqueInput | Prisma.ExpenseItemWhereUniqueInput[]
+}
+
+export type ExpenseItemUncheckedCreateNestedManyWithoutBudgetItemInput = {
+  create?: Prisma.XOR<Prisma.ExpenseItemCreateWithoutBudgetItemInput, Prisma.ExpenseItemUncheckedCreateWithoutBudgetItemInput> | Prisma.ExpenseItemCreateWithoutBudgetItemInput[] | Prisma.ExpenseItemUncheckedCreateWithoutBudgetItemInput[]
+  connectOrCreate?: Prisma.ExpenseItemCreateOrConnectWithoutBudgetItemInput | Prisma.ExpenseItemCreateOrConnectWithoutBudgetItemInput[]
+  createMany?: Prisma.ExpenseItemCreateManyBudgetItemInputEnvelope
+  connect?: Prisma.ExpenseItemWhereUniqueInput | Prisma.ExpenseItemWhereUniqueInput[]
+}
+
+export type ExpenseItemUpdateManyWithoutBudgetItemNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseItemCreateWithoutBudgetItemInput, Prisma.ExpenseItemUncheckedCreateWithoutBudgetItemInput> | Prisma.ExpenseItemCreateWithoutBudgetItemInput[] | Prisma.ExpenseItemUncheckedCreateWithoutBudgetItemInput[]
+  connectOrCreate?: Prisma.ExpenseItemCreateOrConnectWithoutBudgetItemInput | Prisma.ExpenseItemCreateOrConnectWithoutBudgetItemInput[]
+  upsert?: Prisma.ExpenseItemUpsertWithWhereUniqueWithoutBudgetItemInput | Prisma.ExpenseItemUpsertWithWhereUniqueWithoutBudgetItemInput[]
+  createMany?: Prisma.ExpenseItemCreateManyBudgetItemInputEnvelope
+  set?: Prisma.ExpenseItemWhereUniqueInput | Prisma.ExpenseItemWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseItemWhereUniqueInput | Prisma.ExpenseItemWhereUniqueInput[]
+  delete?: Prisma.ExpenseItemWhereUniqueInput | Prisma.ExpenseItemWhereUniqueInput[]
+  connect?: Prisma.ExpenseItemWhereUniqueInput | Prisma.ExpenseItemWhereUniqueInput[]
+  update?: Prisma.ExpenseItemUpdateWithWhereUniqueWithoutBudgetItemInput | Prisma.ExpenseItemUpdateWithWhereUniqueWithoutBudgetItemInput[]
+  updateMany?: Prisma.ExpenseItemUpdateManyWithWhereWithoutBudgetItemInput | Prisma.ExpenseItemUpdateManyWithWhereWithoutBudgetItemInput[]
+  deleteMany?: Prisma.ExpenseItemScalarWhereInput | Prisma.ExpenseItemScalarWhereInput[]
+}
+
+export type ExpenseItemUncheckedUpdateManyWithoutBudgetItemNestedInput = {
+  create?: Prisma.XOR<Prisma.ExpenseItemCreateWithoutBudgetItemInput, Prisma.ExpenseItemUncheckedCreateWithoutBudgetItemInput> | Prisma.ExpenseItemCreateWithoutBudgetItemInput[] | Prisma.ExpenseItemUncheckedCreateWithoutBudgetItemInput[]
+  connectOrCreate?: Prisma.ExpenseItemCreateOrConnectWithoutBudgetItemInput | Prisma.ExpenseItemCreateOrConnectWithoutBudgetItemInput[]
+  upsert?: Prisma.ExpenseItemUpsertWithWhereUniqueWithoutBudgetItemInput | Prisma.ExpenseItemUpsertWithWhereUniqueWithoutBudgetItemInput[]
+  createMany?: Prisma.ExpenseItemCreateManyBudgetItemInputEnvelope
+  set?: Prisma.ExpenseItemWhereUniqueInput | Prisma.ExpenseItemWhereUniqueInput[]
+  disconnect?: Prisma.ExpenseItemWhereUniqueInput | Prisma.ExpenseItemWhereUniqueInput[]
+  delete?: Prisma.ExpenseItemWhereUniqueInput | Prisma.ExpenseItemWhereUniqueInput[]
+  connect?: Prisma.ExpenseItemWhereUniqueInput | Prisma.ExpenseItemWhereUniqueInput[]
+  update?: Prisma.ExpenseItemUpdateWithWhereUniqueWithoutBudgetItemInput | Prisma.ExpenseItemUpdateWithWhereUniqueWithoutBudgetItemInput[]
+  updateMany?: Prisma.ExpenseItemUpdateManyWithWhereWithoutBudgetItemInput | Prisma.ExpenseItemUpdateManyWithWhereWithoutBudgetItemInput[]
+  deleteMany?: Prisma.ExpenseItemScalarWhereInput | Prisma.ExpenseItemScalarWhereInput[]
+}
+
 export type ExpenseItemCreateWithoutRequestInput = {
   id?: string
   name: string
   qty: number
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetItem?: Prisma.ExpenseBudgetItemCreateNestedOneWithoutRequestItemsInput
 }
 
 export type ExpenseItemUncheckedCreateWithoutRequestInput = {
   id?: string
+  budgetItemId?: string | null
   name: string
   qty: number
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -455,13 +523,57 @@ export type ExpenseItemScalarWhereInput = {
   NOT?: Prisma.ExpenseItemScalarWhereInput | Prisma.ExpenseItemScalarWhereInput[]
   id?: Prisma.StringFilter<"ExpenseItem"> | string
   requestId?: Prisma.StringFilter<"ExpenseItem"> | string
+  budgetItemId?: Prisma.StringNullableFilter<"ExpenseItem"> | string | null
   name?: Prisma.StringFilter<"ExpenseItem"> | string
   qty?: Prisma.IntFilter<"ExpenseItem"> | number
   unitPrice?: Prisma.DecimalFilter<"ExpenseItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
+export type ExpenseItemCreateWithoutBudgetItemInput = {
+  id?: string
+  name: string
+  qty: number
+  unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  request: Prisma.ExpenseRequestCreateNestedOneWithoutItemsInput
+}
+
+export type ExpenseItemUncheckedCreateWithoutBudgetItemInput = {
+  id?: string
+  requestId: string
+  name: string
+  qty: number
+  unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
+export type ExpenseItemCreateOrConnectWithoutBudgetItemInput = {
+  where: Prisma.ExpenseItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExpenseItemCreateWithoutBudgetItemInput, Prisma.ExpenseItemUncheckedCreateWithoutBudgetItemInput>
+}
+
+export type ExpenseItemCreateManyBudgetItemInputEnvelope = {
+  data: Prisma.ExpenseItemCreateManyBudgetItemInput | Prisma.ExpenseItemCreateManyBudgetItemInput[]
+  skipDuplicates?: boolean
+}
+
+export type ExpenseItemUpsertWithWhereUniqueWithoutBudgetItemInput = {
+  where: Prisma.ExpenseItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.ExpenseItemUpdateWithoutBudgetItemInput, Prisma.ExpenseItemUncheckedUpdateWithoutBudgetItemInput>
+  create: Prisma.XOR<Prisma.ExpenseItemCreateWithoutBudgetItemInput, Prisma.ExpenseItemUncheckedCreateWithoutBudgetItemInput>
+}
+
+export type ExpenseItemUpdateWithWhereUniqueWithoutBudgetItemInput = {
+  where: Prisma.ExpenseItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.ExpenseItemUpdateWithoutBudgetItemInput, Prisma.ExpenseItemUncheckedUpdateWithoutBudgetItemInput>
+}
+
+export type ExpenseItemUpdateManyWithWhereWithoutBudgetItemInput = {
+  where: Prisma.ExpenseItemScalarWhereInput
+  data: Prisma.XOR<Prisma.ExpenseItemUpdateManyMutationInput, Prisma.ExpenseItemUncheckedUpdateManyWithoutBudgetItemInput>
+}
+
 export type ExpenseItemCreateManyRequestInput = {
   id?: string
+  budgetItemId?: string | null
   name: string
   qty: number
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -472,10 +584,12 @@ export type ExpenseItemUpdateWithoutRequestInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   qty?: Prisma.IntFieldUpdateOperationsInput | number
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  budgetItem?: Prisma.ExpenseBudgetItemUpdateOneWithoutRequestItemsNestedInput
 }
 
 export type ExpenseItemUncheckedUpdateWithoutRequestInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   qty?: Prisma.IntFieldUpdateOperationsInput | number
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -483,6 +597,39 @@ export type ExpenseItemUncheckedUpdateWithoutRequestInput = {
 
 export type ExpenseItemUncheckedUpdateManyWithoutRequestInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  qty?: Prisma.IntFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
+export type ExpenseItemCreateManyBudgetItemInput = {
+  id?: string
+  requestId: string
+  name: string
+  qty: number
+  unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
+export type ExpenseItemUpdateWithoutBudgetItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  qty?: Prisma.IntFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  request?: Prisma.ExpenseRequestUpdateOneRequiredWithoutItemsNestedInput
+}
+
+export type ExpenseItemUncheckedUpdateWithoutBudgetItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requestId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  qty?: Prisma.IntFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
+export type ExpenseItemUncheckedUpdateManyWithoutBudgetItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requestId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   qty?: Prisma.IntFieldUpdateOperationsInput | number
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -493,57 +640,69 @@ export type ExpenseItemUncheckedUpdateManyWithoutRequestInput = {
 export type ExpenseItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   requestId?: boolean
+  budgetItemId?: boolean
   name?: boolean
   qty?: boolean
   unitPrice?: boolean
   request?: boolean | Prisma.ExpenseRequestDefaultArgs<ExtArgs>
+  budgetItem?: boolean | Prisma.ExpenseItem$budgetItemArgs<ExtArgs>
 }, ExtArgs["result"]["expenseItem"]>
 
 export type ExpenseItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   requestId?: boolean
+  budgetItemId?: boolean
   name?: boolean
   qty?: boolean
   unitPrice?: boolean
   request?: boolean | Prisma.ExpenseRequestDefaultArgs<ExtArgs>
+  budgetItem?: boolean | Prisma.ExpenseItem$budgetItemArgs<ExtArgs>
 }, ExtArgs["result"]["expenseItem"]>
 
 export type ExpenseItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   requestId?: boolean
+  budgetItemId?: boolean
   name?: boolean
   qty?: boolean
   unitPrice?: boolean
   request?: boolean | Prisma.ExpenseRequestDefaultArgs<ExtArgs>
+  budgetItem?: boolean | Prisma.ExpenseItem$budgetItemArgs<ExtArgs>
 }, ExtArgs["result"]["expenseItem"]>
 
 export type ExpenseItemSelectScalar = {
   id?: boolean
   requestId?: boolean
+  budgetItemId?: boolean
   name?: boolean
   qty?: boolean
   unitPrice?: boolean
 }
 
-export type ExpenseItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requestId" | "name" | "qty" | "unitPrice", ExtArgs["result"]["expenseItem"]>
+export type ExpenseItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requestId" | "budgetItemId" | "name" | "qty" | "unitPrice", ExtArgs["result"]["expenseItem"]>
 export type ExpenseItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   request?: boolean | Prisma.ExpenseRequestDefaultArgs<ExtArgs>
+  budgetItem?: boolean | Prisma.ExpenseItem$budgetItemArgs<ExtArgs>
 }
 export type ExpenseItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   request?: boolean | Prisma.ExpenseRequestDefaultArgs<ExtArgs>
+  budgetItem?: boolean | Prisma.ExpenseItem$budgetItemArgs<ExtArgs>
 }
 export type ExpenseItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   request?: boolean | Prisma.ExpenseRequestDefaultArgs<ExtArgs>
+  budgetItem?: boolean | Prisma.ExpenseItem$budgetItemArgs<ExtArgs>
 }
 
 export type $ExpenseItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ExpenseItem"
   objects: {
     request: Prisma.$ExpenseRequestPayload<ExtArgs>
+    budgetItem: Prisma.$ExpenseBudgetItemPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     requestId: string
+    budgetItemId: string | null
     name: string
     qty: number
     unitPrice: runtime.Decimal
@@ -942,6 +1101,7 @@ readonly fields: ExpenseItemFieldRefs;
 export interface Prisma__ExpenseItemClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   request<T extends Prisma.ExpenseRequestDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseRequestDefaultArgs<ExtArgs>>): Prisma.Prisma__ExpenseRequestClient<runtime.Types.Result.GetResult<Prisma.$ExpenseRequestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  budgetItem<T extends Prisma.ExpenseItem$budgetItemArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExpenseItem$budgetItemArgs<ExtArgs>>): Prisma.Prisma__ExpenseBudgetItemClient<runtime.Types.Result.GetResult<Prisma.$ExpenseBudgetItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -973,6 +1133,7 @@ export interface Prisma__ExpenseItemClient<T, Null = never, ExtArgs extends runt
 export interface ExpenseItemFieldRefs {
   readonly id: Prisma.FieldRef<"ExpenseItem", 'String'>
   readonly requestId: Prisma.FieldRef<"ExpenseItem", 'String'>
+  readonly budgetItemId: Prisma.FieldRef<"ExpenseItem", 'String'>
   readonly name: Prisma.FieldRef<"ExpenseItem", 'String'>
   readonly qty: Prisma.FieldRef<"ExpenseItem", 'Int'>
   readonly unitPrice: Prisma.FieldRef<"ExpenseItem", 'Decimal'>
@@ -1374,6 +1535,25 @@ export type ExpenseItemDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many ExpenseItems to delete.
    */
   limit?: number
+}
+
+/**
+ * ExpenseItem.budgetItem
+ */
+export type ExpenseItem$budgetItemArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseBudgetItem
+   */
+  select?: Prisma.ExpenseBudgetItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseBudgetItem
+   */
+  omit?: Prisma.ExpenseBudgetItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseBudgetItemInclude<ExtArgs> | null
+  where?: Prisma.ExpenseBudgetItemWhereInput
 }
 
 /**

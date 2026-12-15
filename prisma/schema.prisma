@@ -169,6 +169,7 @@ model AcademicYear {
   schedules           Schedule[]
   students            UserData[]           @relation("UserAcademicYear")
   violationTypes      ViolationType[]
+  expenseBudgets      ExpenseBudgetAccount[]
 
   @@map("academic_years")
 }
@@ -833,6 +834,12 @@ model ExpenseBudgetAccount {
   majorId         String?
   major           Major?    @relation(fields: [majorId], references: [id], onDelete: SetNull)
   academicYear    String
+  academicYearId  String?
+  academicYearRef AcademicYear? @relation(fields: [academicYearId], references: [id], onDelete: SetNull)
+  pjUserId        String?
+  pjUserName      String?
+  startDate       DateTime?
+  endDate         DateTime?
   amount          Decimal   @db.Decimal(15, 2)
   status          String    @default("DISUSUN")
   reviewNote      String?
@@ -848,10 +855,28 @@ model ExpenseBudgetAccount {
   updatedAt       DateTime  @updatedAt
 
   requests ExpenseRequest[]
+  items    ExpenseBudgetItem[]
 
   @@index([unit, academicYear])
   @@index([status])
   @@map("expense_budget_accounts")
+}
+
+/// Rincian item anggaran; amount akun = jumlah seluruh subtotal item.
+model ExpenseBudgetItem {
+  id              String               @id @default(cuid())
+  budgetAccountId String
+  budgetAccount   ExpenseBudgetAccount @relation(fields: [budgetAccountId], references: [id], onDelete: Cascade)
+  position        Int                  @default(0)
+  name            String
+  unitPrice       Decimal              @db.Decimal(15, 2)
+  qty             Int
+  subtotal        Decimal              @db.Decimal(15, 2)
+
+  requestItems ExpenseItem[]
+
+  @@index([budgetAccountId])
+  @@map("expense_budget_items")
 }
 
 /// Plafon anggaran per unit per tahun ajaran (R08).
@@ -871,14 +896,17 @@ model ExpenseUnitCap {
 }
 
 model ExpenseItem {
-  id        String         @id @default(cuid())
-  requestId String
-  request   ExpenseRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
-  name      String
-  qty       Int
-  unitPrice Decimal        @db.Decimal(15, 2)
+  id           String             @id @default(cuid())
+  requestId    String
+  request      ExpenseRequest     @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  budgetItemId String?
+  budgetItem   ExpenseBudgetItem? @relation(fields: [budgetItemId], references: [id], onDelete: SetNull)
+  name         String
+  qty          Int
+  unitPrice    Decimal            @db.Decimal(15, 2)
 
   @@index([requestId])
+  @@index([budgetItemId])
   @@map("expense_items")
 }
 

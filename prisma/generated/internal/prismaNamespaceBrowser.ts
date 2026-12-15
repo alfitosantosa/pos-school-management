@@ -89,6 +89,7 @@ export const ModelName = {
   TahfidzGroup: 'TahfidzGroup',
   ExpenseRequest: 'ExpenseRequest',
   ExpenseBudgetAccount: 'ExpenseBudgetAccount',
+  ExpenseBudgetItem: 'ExpenseBudgetItem',
   ExpenseUnitCap: 'ExpenseUnitCap',
   ExpenseItem: 'ExpenseItem',
   ExpenseApproval: 'ExpenseApproval',
@@ -755,6 +756,11 @@ export const ExpenseBudgetAccountScalarFieldEnum = {
   unit: 'unit',
   majorId: 'majorId',
   academicYear: 'academicYear',
+  academicYearId: 'academicYearId',
+  pjUserId: 'pjUserId',
+  pjUserName: 'pjUserName',
+  startDate: 'startDate',
+  endDate: 'endDate',
   amount: 'amount',
   status: 'status',
   reviewNote: 'reviewNote',
@@ -771,6 +777,19 @@ export const ExpenseBudgetAccountScalarFieldEnum = {
 } as const
 
 export type ExpenseBudgetAccountScalarFieldEnum = (typeof ExpenseBudgetAccountScalarFieldEnum)[keyof typeof ExpenseBudgetAccountScalarFieldEnum]
+
+
+export const ExpenseBudgetItemScalarFieldEnum = {
+  id: 'id',
+  budgetAccountId: 'budgetAccountId',
+  position: 'position',
+  name: 'name',
+  unitPrice: 'unitPrice',
+  qty: 'qty',
+  subtotal: 'subtotal'
+} as const
+
+export type ExpenseBudgetItemScalarFieldEnum = (typeof ExpenseBudgetItemScalarFieldEnum)[keyof typeof ExpenseBudgetItemScalarFieldEnum]
 
 
 export const ExpenseUnitCapScalarFieldEnum = {
@@ -790,6 +809,7 @@ export type ExpenseUnitCapScalarFieldEnum = (typeof ExpenseUnitCapScalarFieldEnu
 export const ExpenseItemScalarFieldEnum = {
   id: 'id',
   requestId: 'requestId',
+  budgetItemId: 'budgetItemId',
   name: 'name',
   qty: 'qty',
   unitPrice: 'unitPrice'

@@ -17,7 +17,7 @@ export type ExpenseDecision = "APPROVED" | "REJECTED" | "REVISION";
 export type ReceiptStatus = "PENDING" | "VALID" | "NEED_FIX";
 export type LpjStatus = "DRAFT" | "SUBMITTED" | "REVISION" | "APPROVED";
 export type SettlementType = "RETURN_CHANGE" | "SHORTFALL";
-export type AttachmentKind = "SUPPORT" | "TRANSFER" | "RECEIPT" | "RETURN";
+export type AttachmentKind = "SUPPORT" | "QUOTATION" | "TRANSFER" | "RECEIPT" | "RETURN";
 
 export interface ExpenseRegister {
   id: string;
@@ -33,6 +33,7 @@ export interface ExpenseUser {
 
 export interface ExpenseItem {
   id: string;
+  budgetItemId?: string | null;
   name: string;
   qty: number;
   unitPrice: string;
@@ -180,6 +181,7 @@ export type ExpenseListResponse = import("@/lib/pagination").PaginationResponse<
 };
 
 export interface ExpenseInputItem {
+  budgetItemId?: string;
   name: string;
   qty: number;
   unitPrice: number;
@@ -367,6 +369,15 @@ export interface ExpenseDashboardResult {
 
 export type BudgetStatus = "DISUSUN" | "DIANGGARKAN";
 
+export interface ExpenseBudgetItem {
+  id: string;
+  position: number;
+  name: string;
+  qty: number;
+  unitPrice: string;
+  subtotal: string;
+}
+
 export interface ExpenseBudgetAccount {
   id: string;
   name: string;
@@ -374,7 +385,13 @@ export interface ExpenseBudgetAccount {
   category: string;
   unit: string;
   academicYear: string;
+  academicYearId: string | null;
+  pjUserId: string | null;
+  pjUserName: string | null;
+  startDate: string | null;
+  endDate: string | null;
   amount: string;
+  items: ExpenseBudgetItem[];
   status: BudgetStatus;
   reviewNote: string | null;
   submittedById: string | null;
@@ -392,6 +409,12 @@ export interface ExpenseBudgetAccount {
   updatedAt: string;
 }
 
+export interface ExpenseBudgetItemInput {
+  name: string;
+  qty: number;
+  unitPrice: number;
+}
+
 export interface ExpenseBudgetInput {
   name: string;
   description?: string;
@@ -399,7 +422,13 @@ export interface ExpenseBudgetInput {
   unit: string;
   majorId?: string;
   academicYear: string;
-  amount: number;
+  /** Diabaikan bila items diisi: amount selalu dihitung dari rincian item. */
+  amount?: number;
+  items?: ExpenseBudgetItemInput[];
+  startDate?: string;
+  endDate?: string;
+  pjUserId?: string;
+  pjUserName?: string;
 }
 
 export interface ExpenseUnitCap {

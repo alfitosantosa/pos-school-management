@@ -435,6 +435,7 @@ export const ModelName = {
   TahfidzGroup: 'TahfidzGroup',
   ExpenseRequest: 'ExpenseRequest',
   ExpenseBudgetAccount: 'ExpenseBudgetAccount',
+  ExpenseBudgetItem: 'ExpenseBudgetItem',
   ExpenseUnitCap: 'ExpenseUnitCap',
   ExpenseItem: 'ExpenseItem',
   ExpenseApproval: 'ExpenseApproval',
@@ -462,7 +463,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "userData" | "role" | "academicYear" | "major" | "class" | "subject" | "schedule" | "attendance" | "violationType" | "violation" | "paymentType" | "paymentItems" | "paymentItemsRoutine" | "paymentSubmission" | "payment" | "paymentTransaction" | "accountBank" | "calendarEvent" | "gradeType" | "gradeConfiguration" | "grade" | "reportCard" | "gradeScale" | "assignment" | "assignmentSubmission" | "notification" | "dashboardContent" | "announcement" | "tahfidzRecord" | "surahQuran" | "teacherAttendance" | "tahfidzGroup" | "expenseRequest" | "expenseBudgetAccount" | "expenseUnitCap" | "expenseItem" | "expenseApproval" | "expenseDisbursement" | "expenseReceipt" | "expenseSettlement" | "expenseLpj" | "expenseAttachment" | "expenseAuditLog" | "expenseNotification" | "expenseSetting" | "expenseCounter"
+    modelProps: "user" | "session" | "account" | "verification" | "userData" | "role" | "academicYear" | "major" | "class" | "subject" | "schedule" | "attendance" | "violationType" | "violation" | "paymentType" | "paymentItems" | "paymentItemsRoutine" | "paymentSubmission" | "payment" | "paymentTransaction" | "accountBank" | "calendarEvent" | "gradeType" | "gradeConfiguration" | "grade" | "reportCard" | "gradeScale" | "assignment" | "assignmentSubmission" | "notification" | "dashboardContent" | "announcement" | "tahfidzRecord" | "surahQuran" | "teacherAttendance" | "tahfidzGroup" | "expenseRequest" | "expenseBudgetAccount" | "expenseBudgetItem" | "expenseUnitCap" | "expenseItem" | "expenseApproval" | "expenseDisbursement" | "expenseReceipt" | "expenseSettlement" | "expenseLpj" | "expenseAttachment" | "expenseAuditLog" | "expenseNotification" | "expenseSetting" | "expenseCounter"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3278,6 +3279,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ExpenseBudgetItem: {
+      payload: Prisma.$ExpenseBudgetItemPayload<ExtArgs>
+      fields: Prisma.ExpenseBudgetItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExpenseBudgetItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBudgetItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExpenseBudgetItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBudgetItemPayload>
+        }
+        findFirst: {
+          args: Prisma.ExpenseBudgetItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBudgetItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExpenseBudgetItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBudgetItemPayload>
+        }
+        findMany: {
+          args: Prisma.ExpenseBudgetItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBudgetItemPayload>[]
+        }
+        create: {
+          args: Prisma.ExpenseBudgetItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBudgetItemPayload>
+        }
+        createMany: {
+          args: Prisma.ExpenseBudgetItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ExpenseBudgetItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBudgetItemPayload>[]
+        }
+        delete: {
+          args: Prisma.ExpenseBudgetItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBudgetItemPayload>
+        }
+        update: {
+          args: Prisma.ExpenseBudgetItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBudgetItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.ExpenseBudgetItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExpenseBudgetItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ExpenseBudgetItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBudgetItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.ExpenseBudgetItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExpenseBudgetItemPayload>
+        }
+        aggregate: {
+          args: Prisma.ExpenseBudgetItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExpenseBudgetItem>
+        }
+        groupBy: {
+          args: Prisma.ExpenseBudgetItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExpenseBudgetItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExpenseBudgetItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExpenseBudgetItemCountAggregateOutputType> | number
+        }
+      }
+    }
     ExpenseUnitCap: {
       payload: Prisma.$ExpenseUnitCapPayload<ExtArgs>
       fields: Prisma.ExpenseUnitCapFieldRefs
@@ -4841,6 +4916,11 @@ export const ExpenseBudgetAccountScalarFieldEnum = {
   unit: 'unit',
   majorId: 'majorId',
   academicYear: 'academicYear',
+  academicYearId: 'academicYearId',
+  pjUserId: 'pjUserId',
+  pjUserName: 'pjUserName',
+  startDate: 'startDate',
+  endDate: 'endDate',
   amount: 'amount',
   status: 'status',
   reviewNote: 'reviewNote',
@@ -4857,6 +4937,19 @@ export const ExpenseBudgetAccountScalarFieldEnum = {
 } as const
 
 export type ExpenseBudgetAccountScalarFieldEnum = (typeof ExpenseBudgetAccountScalarFieldEnum)[keyof typeof ExpenseBudgetAccountScalarFieldEnum]
+
+
+export const ExpenseBudgetItemScalarFieldEnum = {
+  id: 'id',
+  budgetAccountId: 'budgetAccountId',
+  position: 'position',
+  name: 'name',
+  unitPrice: 'unitPrice',
+  qty: 'qty',
+  subtotal: 'subtotal'
+} as const
+
+export type ExpenseBudgetItemScalarFieldEnum = (typeof ExpenseBudgetItemScalarFieldEnum)[keyof typeof ExpenseBudgetItemScalarFieldEnum]
 
 
 export const ExpenseUnitCapScalarFieldEnum = {
@@ -4876,6 +4969,7 @@ export type ExpenseUnitCapScalarFieldEnum = (typeof ExpenseUnitCapScalarFieldEnu
 export const ExpenseItemScalarFieldEnum = {
   id: 'id',
   requestId: 'requestId',
+  budgetItemId: 'budgetItemId',
   name: 'name',
   qty: 'qty',
   unitPrice: 'unitPrice'
@@ -5358,6 +5452,7 @@ export type GlobalOmitConfig = {
   tahfidzGroup?: Prisma.TahfidzGroupOmit
   expenseRequest?: Prisma.ExpenseRequestOmit
   expenseBudgetAccount?: Prisma.ExpenseBudgetAccountOmit
+  expenseBudgetItem?: Prisma.ExpenseBudgetItemOmit
   expenseUnitCap?: Prisma.ExpenseUnitCapOmit
   expenseItem?: Prisma.ExpenseItemOmit
   expenseApproval?: Prisma.ExpenseApprovalOmit

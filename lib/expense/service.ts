@@ -144,6 +144,7 @@ function toDetailDto(request: RequestWithDetail): ExpenseRequestDetail {
     updatedAt: request.updatedAt.toISOString(),
     items: request.items.map((i) => ({
       id: i.id,
+      budgetItemId: i.budgetItemId,
       name: i.name,
       qty: i.qty,
       unitPrice: i.unitPrice.toString(),
@@ -224,12 +225,12 @@ function toDetailDto(request: RequestWithDetail): ExpenseRequestDetail {
   };
 }
 
-type AttachmentInput = { key: string; fileName: string; mimeType: string; size: number };
+type AttachmentInput = { kind?: AttachmentKind; key: string; fileName: string; mimeType: string; size: number };
 
 async function addAttachments(tx: Tx, requestId: string, kind: AttachmentKind, files: AttachmentInput[] | undefined, link: { receiptId?: string; disbursementId?: string; settlementId?: string } = {}) {
   for (const file of files ?? []) {
     await tx.expenseAttachment.create({
-      data: { requestId, kind, key: file.key, fileName: file.fileName, mimeType: file.mimeType, size: file.size, ...link },
+      data: { requestId, kind: file.kind ?? kind, key: file.key, fileName: file.fileName, mimeType: file.mimeType, size: file.size, ...link },
     });
   }
 }
@@ -420,6 +421,7 @@ export async function createRequest(actor: ExpenseActor, input: ExpenseRequestIn
   const unit = actor.unit || account.unit;
   if (unit !== account.unit) throw new ExpenseAuthError("Akun anggaran bukan milik unit Anda", 403);
   await assertWithinAccount(account, total, input.neededDate);
+  await assertItemsFromBudget(account.id, input.items);
   await assertOpened(input.neededDate);
 
   const created = await prisma.$transaction(async (tx) => {
@@ -439,7 +441,14 @@ export async function createRequest(actor: ExpenseActor, input: ExpenseRequestIn
         treasurerName: actor.name,
         budgetAccountId: account.id,
         academicYear: account.academicYear,
-        items: { create: input.items.map((item) => ({ name: item.name, qty: item.qty, unitPrice: decimal(item.unitPrice) })) },
+        items: {
+          create: input.items.map((item) => ({
+            budgetItemId: item.budgetItemId ?? null,
+            name: item.name,
+            qty: item.qty,
+            unitPrice: decimal(item.unitPrice),
+          })),
+        },
       },
     });
     await addAttachments(tx, request.id, "SUPPORT", input.attachments);
@@ -451,11 +460,20 @@ export async function createRequest(actor: ExpenseActor, input: ExpenseRequestIn
 }
 
 /** R08: total pengajuan ≤ sisa akun; R07: tanggal dibutuhkan di dalam tahun ajaran akun. */
-async function assertWithinAccount(account: { id: string; amount: Prisma.Decimal; academicYear: string; status: string }, total: number, neededDate: string) {
+async function assertWithinAccount(
+  account: { id: string; amount: Prisma.Decimal; academicYear: string; status: string },
+  total: number,
+  neededDate: string,
+  excludeRequestId?: string
+) {
   if (account.status !== "DIANGGARKAN") throw new ExpenseAuthError("Akun anggaran belum disahkan", 400);
 
   const active = await prisma.expenseRequest.aggregate({
-    where: { budgetAccountId: account.id, status: { in: ACTIVE_REQUEST_STATUSES } },
+    where: {
+      budgetAccountId: account.id,
+      status: { in: ACTIVE_REQUEST_STATUSES },
+      ...(excludeRequestId ? { id: { not: excludeRequestId } } : {}),
+    },
     _sum: { totalRequested: true },
   });
   const committed = num(active._sum.totalRequested);
@@ -470,6 +488,48 @@ async function assertWithinAccount(account: { id: string; amount: Prisma.Decimal
     const start = new Date(Date.UTC(startYear, 6, 1));
     const end = new Date(Date.UTC(startYear + 1, 5, 30, 23, 59, 59));
     if (date < start || date > end) throw new ExpenseAuthError(`Tanggal dibutuhkan di luar tahun ajaran ${account.academicYear}`, 400);
+  }
+}
+
+/**
+ * Phase 2: item pengajuan mengacu ke rincian anggaran.
+ * Per item: akumulasi nominal pengajuan aktif ≤ subtotal pagu item.
+ */
+async function assertItemsFromBudget(
+  budgetAccountId: string,
+  items: { budgetItemId?: string; name: string; qty: number; unitPrice: number }[],
+  excludeRequestId?: string
+) {
+  const budgetItems = await prisma.expenseBudgetItem.findMany({ where: { budgetAccountId } });
+  if (!budgetItems.length) return; // akun lama tanpa rincian item
+  const budgetIds = new Set(budgetItems.map((row) => row.id));
+  const perItem = new Map<string, number>();
+  for (const item of items) {
+    if (!item.budgetItemId || !budgetIds.has(item.budgetItemId)) {
+      throw new ExpenseAuthError("Item pengajuan harus berasal dari rincian anggaran", 400);
+    }
+    perItem.set(item.budgetItemId, (perItem.get(item.budgetItemId) ?? 0) + money(item.qty * item.unitPrice));
+  }
+  const existing = await prisma.expenseItem.findMany({
+    where: {
+      budgetItemId: { in: [...perItem.keys()] },
+      request: {
+        status: { in: ACTIVE_REQUEST_STATUSES },
+        ...(excludeRequestId ? { id: { not: excludeRequestId } } : {}),
+      },
+    },
+    select: { budgetItemId: true, qty: true, unitPrice: true },
+  });
+  for (const row of existing) {
+    if (!row.budgetItemId) continue;
+    perItem.set(row.budgetItemId, (perItem.get(row.budgetItemId) ?? 0) + money(row.qty * num(row.unitPrice)));
+  }
+  for (const budgetItem of budgetItems) {
+    const used = perItem.get(budgetItem.id);
+    if (!used) continue;
+    if (money(used) > num(budgetItem.subtotal)) {
+      throw new ExpenseAuthError(`Nominal pengajuan item "${budgetItem.name}" melebihi pagu item (Rp ${money(num(budgetItem.subtotal)).toLocaleString("id-ID")})`, 400);
+    }
   }
 }
 
@@ -497,7 +557,8 @@ export async function updateRequest(actor: ExpenseActor, id: string, input: Expe
     (input.budgetAccountId ? await prisma.expenseBudgetAccount.findUnique({ where: { id: input.budgetAccountId } }) : null);
   if (!account) throw new ExpenseAuthError("Akun anggaran pengajuan tidak ditemukan", 400);
   if (actor.unit && actor.unit !== account.unit) throw new ExpenseAuthError("Akun anggaran bukan milik unit Anda", 403);
-  await assertWithinAccount(account, total, input.neededDate);
+  await assertWithinAccount(account, total, input.neededDate, id);
+  await assertItemsFromBudget(account.id, input.items, id);
   await assertOpened(input.neededDate);
 
   await prisma.$transaction(async (tx) => {
@@ -514,7 +575,14 @@ export async function updateRequest(actor: ExpenseActor, id: string, input: Expe
         majorId: account.majorId,
         neededDate: new Date(input.neededDate),
         totalRequested: decimal(total),
-        items: { create: input.items.map((item) => ({ name: item.name, qty: item.qty, unitPrice: decimal(item.unitPrice) })) },
+        items: {
+          create: input.items.map((item) => ({
+            budgetItemId: item.budgetItemId ?? null,
+            name: item.name,
+            qty: item.qty,
+            unitPrice: decimal(item.unitPrice),
+          })),
+        },
       },
     });
     await addAttachments(tx, id, "SUPPORT", input.attachments);
@@ -534,11 +602,14 @@ export async function submitRequest(actor: ExpenseActor, id: string) {
     throw new ExpenseAuthError("Hanya draf atau pengajuan revisi yang bisa diajukan", 400);
   }
   if (!existing.items.length) throw new ExpenseAuthError("Rincian item masih kosong", 400);
+  if (!existing.attachments.some((file) => file.kind === "QUOTATION")) {
+    throw new ExpenseAuthError("Lampirkan quotation sebelum pengajuan diajukan", 400);
+  }
   const account = existing.budgetAccountId
     ? await prisma.expenseBudgetAccount.findUnique({ where: { id: existing.budgetAccountId } })
     : null;
   if (!account) throw new ExpenseAuthError("Pengajuan belum terikat akun anggaran", 400);
-  await assertWithinAccount(account, num(existing.totalRequested), existing.neededDate.toISOString());
+  await assertWithinAccount(account, num(existing.totalRequested), existing.neededDate.toISOString(), id);
 
   await prisma.$transaction(async (tx) => {
     await tx.expenseRequest.update({
@@ -586,11 +657,17 @@ export async function recordDisbursement(actor: ExpenseActor, id: string, input:
 
   const approved = num(existing.totalApproved ?? existing.totalRequested);
   const already = existing.disbursements.reduce((sum, d) => sum + num(d.amount), 0);
-  if (money(already + input.amount) > approved) throw new ExpenseAuthError("Pencairan melebihi nominal yang disetujui", 400);
+  if (already > 0) throw new ExpenseAuthError("Pengajuan ini sudah dicairkan", 400);
+  if (money(input.amount) !== money(approved)) {
+    throw new ExpenseAuthError(`Nominal pencairan harus sama dengan total pengajuan (Rp ${money(approved).toLocaleString("id-ID")})`, 400);
+  }
   if (!input.attachment) throw new ExpenseAuthError("Bukti transfer wajib diunggah", 400);
   await assertOpened(input.transferDate);
 
   const dueDays = await lpjDueDays();
+  const budget = existing.budgetAccountId
+    ? await prisma.expenseBudgetAccount.findUnique({ where: { id: existing.budgetAccountId }, select: { endDate: true } })
+    : null;
 
   await prisma.$transaction(async (tx) => {
     const disbursement = await tx.expenseDisbursement.create({
@@ -606,7 +683,8 @@ export async function recordDisbursement(actor: ExpenseActor, id: string, input:
       },
     });
     await addAttachments(tx, id, "TRANSFER", input.attachment ? [input.attachment] : [], { disbursementId: disbursement.id });
-    const due = new Date(input.transferDate);
+    // Phase 2: tanggal selesai anggaran menjadi acuan deadline LPJ (+ tenggat hari dari pengaturan).
+    const due = budget?.endDate ? new Date(budget.endDate) : new Date(input.transferDate);
     due.setDate(due.getDate() + dueDays);
     await tx.expenseRequest.update({ where: { id }, data: { status: "DISBURSED", lpjDueDate: due } });
     await writeAudit(tx, id, actor, "DISBURSE", `Rp ${input.amount}`, { status: existing.status }, { status: "DISBURSED" });

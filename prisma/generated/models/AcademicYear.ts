@@ -206,6 +206,7 @@ export type AcademicYearWhereInput = {
   schedules?: Prisma.ScheduleListRelationFilter
   students?: Prisma.UserDataListRelationFilter
   violationTypes?: Prisma.ViolationTypeListRelationFilter
+  expenseBudgets?: Prisma.ExpenseBudgetAccountListRelationFilter
 }
 
 export type AcademicYearOrderByWithRelationInput = {
@@ -224,6 +225,7 @@ export type AcademicYearOrderByWithRelationInput = {
   schedules?: Prisma.ScheduleOrderByRelationAggregateInput
   students?: Prisma.UserDataOrderByRelationAggregateInput
   violationTypes?: Prisma.ViolationTypeOrderByRelationAggregateInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountOrderByRelationAggregateInput
 }
 
 export type AcademicYearWhereUniqueInput = Prisma.AtLeast<{
@@ -245,6 +247,7 @@ export type AcademicYearWhereUniqueInput = Prisma.AtLeast<{
   schedules?: Prisma.ScheduleListRelationFilter
   students?: Prisma.UserDataListRelationFilter
   violationTypes?: Prisma.ViolationTypeListRelationFilter
+  expenseBudgets?: Prisma.ExpenseBudgetAccountListRelationFilter
 }, "id" | "year">
 
 export type AcademicYearOrderByWithAggregationInput = {
@@ -289,6 +292,7 @@ export type AcademicYearCreateInput = {
   schedules?: Prisma.ScheduleCreateNestedManyWithoutAcademicYearInput
   students?: Prisma.UserDataCreateNestedManyWithoutAcademicYearInput
   violationTypes?: Prisma.ViolationTypeCreateNestedManyWithoutAcademicYearInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutAcademicYearRefInput
 }
 
 export type AcademicYearUncheckedCreateInput = {
@@ -307,6 +311,7 @@ export type AcademicYearUncheckedCreateInput = {
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutAcademicYearInput
   students?: Prisma.UserDataUncheckedCreateNestedManyWithoutAcademicYearInput
   violationTypes?: Prisma.ViolationTypeUncheckedCreateNestedManyWithoutAcademicYearInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutAcademicYearRefInput
 }
 
 export type AcademicYearUpdateInput = {
@@ -325,6 +330,7 @@ export type AcademicYearUpdateInput = {
   schedules?: Prisma.ScheduleUpdateManyWithoutAcademicYearNestedInput
   students?: Prisma.UserDataUpdateManyWithoutAcademicYearNestedInput
   violationTypes?: Prisma.ViolationTypeUpdateManyWithoutAcademicYearNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutAcademicYearRefNestedInput
 }
 
 export type AcademicYearUncheckedUpdateInput = {
@@ -343,6 +349,7 @@ export type AcademicYearUncheckedUpdateInput = {
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutAcademicYearNestedInput
   students?: Prisma.UserDataUncheckedUpdateManyWithoutAcademicYearNestedInput
   violationTypes?: Prisma.ViolationTypeUncheckedUpdateManyWithoutAcademicYearNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutAcademicYearRefNestedInput
 }
 
 export type AcademicYearCreateManyInput = {
@@ -531,6 +538,22 @@ export type AcademicYearUpdateOneWithoutGradeScalesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AcademicYearUpdateToOneWithWhereWithoutGradeScalesInput, Prisma.AcademicYearUpdateWithoutGradeScalesInput>, Prisma.AcademicYearUncheckedUpdateWithoutGradeScalesInput>
 }
 
+export type AcademicYearCreateNestedOneWithoutExpenseBudgetsInput = {
+  create?: Prisma.XOR<Prisma.AcademicYearCreateWithoutExpenseBudgetsInput, Prisma.AcademicYearUncheckedCreateWithoutExpenseBudgetsInput>
+  connectOrCreate?: Prisma.AcademicYearCreateOrConnectWithoutExpenseBudgetsInput
+  connect?: Prisma.AcademicYearWhereUniqueInput
+}
+
+export type AcademicYearUpdateOneWithoutExpenseBudgetsNestedInput = {
+  create?: Prisma.XOR<Prisma.AcademicYearCreateWithoutExpenseBudgetsInput, Prisma.AcademicYearUncheckedCreateWithoutExpenseBudgetsInput>
+  connectOrCreate?: Prisma.AcademicYearCreateOrConnectWithoutExpenseBudgetsInput
+  upsert?: Prisma.AcademicYearUpsertWithoutExpenseBudgetsInput
+  disconnect?: Prisma.AcademicYearWhereInput | boolean
+  delete?: Prisma.AcademicYearWhereInput | boolean
+  connect?: Prisma.AcademicYearWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AcademicYearUpdateToOneWithWhereWithoutExpenseBudgetsInput, Prisma.AcademicYearUpdateWithoutExpenseBudgetsInput>, Prisma.AcademicYearUncheckedUpdateWithoutExpenseBudgetsInput>
+}
+
 export type AcademicYearCreateWithoutStudentsInput = {
   id?: string
   year: string
@@ -546,6 +569,7 @@ export type AcademicYearCreateWithoutStudentsInput = {
   reportCards?: Prisma.ReportCardCreateNestedManyWithoutAcademicYearInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutAcademicYearInput
   violationTypes?: Prisma.ViolationTypeCreateNestedManyWithoutAcademicYearInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutAcademicYearRefInput
 }
 
 export type AcademicYearUncheckedCreateWithoutStudentsInput = {
@@ -563,6 +587,7 @@ export type AcademicYearUncheckedCreateWithoutStudentsInput = {
   reportCards?: Prisma.ReportCardUncheckedCreateNestedManyWithoutAcademicYearInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutAcademicYearInput
   violationTypes?: Prisma.ViolationTypeUncheckedCreateNestedManyWithoutAcademicYearInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutAcademicYearRefInput
 }
 
 export type AcademicYearCreateOrConnectWithoutStudentsInput = {
@@ -596,6 +621,7 @@ export type AcademicYearUpdateWithoutStudentsInput = {
   reportCards?: Prisma.ReportCardUpdateManyWithoutAcademicYearNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutAcademicYearNestedInput
   violationTypes?: Prisma.ViolationTypeUpdateManyWithoutAcademicYearNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutAcademicYearRefNestedInput
 }
 
 export type AcademicYearUncheckedUpdateWithoutStudentsInput = {
@@ -613,6 +639,7 @@ export type AcademicYearUncheckedUpdateWithoutStudentsInput = {
   reportCards?: Prisma.ReportCardUncheckedUpdateManyWithoutAcademicYearNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutAcademicYearNestedInput
   violationTypes?: Prisma.ViolationTypeUncheckedUpdateManyWithoutAcademicYearNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutAcademicYearRefNestedInput
 }
 
 export type AcademicYearCreateWithoutClassesInput = {
@@ -630,6 +657,7 @@ export type AcademicYearCreateWithoutClassesInput = {
   schedules?: Prisma.ScheduleCreateNestedManyWithoutAcademicYearInput
   students?: Prisma.UserDataCreateNestedManyWithoutAcademicYearInput
   violationTypes?: Prisma.ViolationTypeCreateNestedManyWithoutAcademicYearInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutAcademicYearRefInput
 }
 
 export type AcademicYearUncheckedCreateWithoutClassesInput = {
@@ -647,6 +675,7 @@ export type AcademicYearUncheckedCreateWithoutClassesInput = {
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutAcademicYearInput
   students?: Prisma.UserDataUncheckedCreateNestedManyWithoutAcademicYearInput
   violationTypes?: Prisma.ViolationTypeUncheckedCreateNestedManyWithoutAcademicYearInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutAcademicYearRefInput
 }
 
 export type AcademicYearCreateOrConnectWithoutClassesInput = {
@@ -680,6 +709,7 @@ export type AcademicYearUpdateWithoutClassesInput = {
   schedules?: Prisma.ScheduleUpdateManyWithoutAcademicYearNestedInput
   students?: Prisma.UserDataUpdateManyWithoutAcademicYearNestedInput
   violationTypes?: Prisma.ViolationTypeUpdateManyWithoutAcademicYearNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutAcademicYearRefNestedInput
 }
 
 export type AcademicYearUncheckedUpdateWithoutClassesInput = {
@@ -697,6 +727,7 @@ export type AcademicYearUncheckedUpdateWithoutClassesInput = {
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutAcademicYearNestedInput
   students?: Prisma.UserDataUncheckedUpdateManyWithoutAcademicYearNestedInput
   violationTypes?: Prisma.ViolationTypeUncheckedUpdateManyWithoutAcademicYearNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutAcademicYearRefNestedInput
 }
 
 export type AcademicYearCreateWithoutSchedulesInput = {
@@ -714,6 +745,7 @@ export type AcademicYearCreateWithoutSchedulesInput = {
   reportCards?: Prisma.ReportCardCreateNestedManyWithoutAcademicYearInput
   students?: Prisma.UserDataCreateNestedManyWithoutAcademicYearInput
   violationTypes?: Prisma.ViolationTypeCreateNestedManyWithoutAcademicYearInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutAcademicYearRefInput
 }
 
 export type AcademicYearUncheckedCreateWithoutSchedulesInput = {
@@ -731,6 +763,7 @@ export type AcademicYearUncheckedCreateWithoutSchedulesInput = {
   reportCards?: Prisma.ReportCardUncheckedCreateNestedManyWithoutAcademicYearInput
   students?: Prisma.UserDataUncheckedCreateNestedManyWithoutAcademicYearInput
   violationTypes?: Prisma.ViolationTypeUncheckedCreateNestedManyWithoutAcademicYearInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutAcademicYearRefInput
 }
 
 export type AcademicYearCreateOrConnectWithoutSchedulesInput = {
@@ -764,6 +797,7 @@ export type AcademicYearUpdateWithoutSchedulesInput = {
   reportCards?: Prisma.ReportCardUpdateManyWithoutAcademicYearNestedInput
   students?: Prisma.UserDataUpdateManyWithoutAcademicYearNestedInput
   violationTypes?: Prisma.ViolationTypeUpdateManyWithoutAcademicYearNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutAcademicYearRefNestedInput
 }
 
 export type AcademicYearUncheckedUpdateWithoutSchedulesInput = {
@@ -781,6 +815,7 @@ export type AcademicYearUncheckedUpdateWithoutSchedulesInput = {
   reportCards?: Prisma.ReportCardUncheckedUpdateManyWithoutAcademicYearNestedInput
   students?: Prisma.UserDataUncheckedUpdateManyWithoutAcademicYearNestedInput
   violationTypes?: Prisma.ViolationTypeUncheckedUpdateManyWithoutAcademicYearNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutAcademicYearRefNestedInput
 }
 
 export type AcademicYearCreateWithoutViolationTypesInput = {
@@ -798,6 +833,7 @@ export type AcademicYearCreateWithoutViolationTypesInput = {
   reportCards?: Prisma.ReportCardCreateNestedManyWithoutAcademicYearInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutAcademicYearInput
   students?: Prisma.UserDataCreateNestedManyWithoutAcademicYearInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutAcademicYearRefInput
 }
 
 export type AcademicYearUncheckedCreateWithoutViolationTypesInput = {
@@ -815,6 +851,7 @@ export type AcademicYearUncheckedCreateWithoutViolationTypesInput = {
   reportCards?: Prisma.ReportCardUncheckedCreateNestedManyWithoutAcademicYearInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutAcademicYearInput
   students?: Prisma.UserDataUncheckedCreateNestedManyWithoutAcademicYearInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutAcademicYearRefInput
 }
 
 export type AcademicYearCreateOrConnectWithoutViolationTypesInput = {
@@ -848,6 +885,7 @@ export type AcademicYearUpdateWithoutViolationTypesInput = {
   reportCards?: Prisma.ReportCardUpdateManyWithoutAcademicYearNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutAcademicYearNestedInput
   students?: Prisma.UserDataUpdateManyWithoutAcademicYearNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutAcademicYearRefNestedInput
 }
 
 export type AcademicYearUncheckedUpdateWithoutViolationTypesInput = {
@@ -865,6 +903,7 @@ export type AcademicYearUncheckedUpdateWithoutViolationTypesInput = {
   reportCards?: Prisma.ReportCardUncheckedUpdateManyWithoutAcademicYearNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutAcademicYearNestedInput
   students?: Prisma.UserDataUncheckedUpdateManyWithoutAcademicYearNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutAcademicYearRefNestedInput
 }
 
 export type AcademicYearCreateWithoutCalendarEventsInput = {
@@ -882,6 +921,7 @@ export type AcademicYearCreateWithoutCalendarEventsInput = {
   schedules?: Prisma.ScheduleCreateNestedManyWithoutAcademicYearInput
   students?: Prisma.UserDataCreateNestedManyWithoutAcademicYearInput
   violationTypes?: Prisma.ViolationTypeCreateNestedManyWithoutAcademicYearInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutAcademicYearRefInput
 }
 
 export type AcademicYearUncheckedCreateWithoutCalendarEventsInput = {
@@ -899,6 +939,7 @@ export type AcademicYearUncheckedCreateWithoutCalendarEventsInput = {
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutAcademicYearInput
   students?: Prisma.UserDataUncheckedCreateNestedManyWithoutAcademicYearInput
   violationTypes?: Prisma.ViolationTypeUncheckedCreateNestedManyWithoutAcademicYearInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutAcademicYearRefInput
 }
 
 export type AcademicYearCreateOrConnectWithoutCalendarEventsInput = {
@@ -932,6 +973,7 @@ export type AcademicYearUpdateWithoutCalendarEventsInput = {
   schedules?: Prisma.ScheduleUpdateManyWithoutAcademicYearNestedInput
   students?: Prisma.UserDataUpdateManyWithoutAcademicYearNestedInput
   violationTypes?: Prisma.ViolationTypeUpdateManyWithoutAcademicYearNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutAcademicYearRefNestedInput
 }
 
 export type AcademicYearUncheckedUpdateWithoutCalendarEventsInput = {
@@ -949,6 +991,7 @@ export type AcademicYearUncheckedUpdateWithoutCalendarEventsInput = {
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutAcademicYearNestedInput
   students?: Prisma.UserDataUncheckedUpdateManyWithoutAcademicYearNestedInput
   violationTypes?: Prisma.ViolationTypeUncheckedUpdateManyWithoutAcademicYearNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutAcademicYearRefNestedInput
 }
 
 export type AcademicYearCreateWithoutGradeConfigurationsInput = {
@@ -966,6 +1009,7 @@ export type AcademicYearCreateWithoutGradeConfigurationsInput = {
   schedules?: Prisma.ScheduleCreateNestedManyWithoutAcademicYearInput
   students?: Prisma.UserDataCreateNestedManyWithoutAcademicYearInput
   violationTypes?: Prisma.ViolationTypeCreateNestedManyWithoutAcademicYearInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutAcademicYearRefInput
 }
 
 export type AcademicYearUncheckedCreateWithoutGradeConfigurationsInput = {
@@ -983,6 +1027,7 @@ export type AcademicYearUncheckedCreateWithoutGradeConfigurationsInput = {
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutAcademicYearInput
   students?: Prisma.UserDataUncheckedCreateNestedManyWithoutAcademicYearInput
   violationTypes?: Prisma.ViolationTypeUncheckedCreateNestedManyWithoutAcademicYearInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutAcademicYearRefInput
 }
 
 export type AcademicYearCreateOrConnectWithoutGradeConfigurationsInput = {
@@ -1016,6 +1061,7 @@ export type AcademicYearUpdateWithoutGradeConfigurationsInput = {
   schedules?: Prisma.ScheduleUpdateManyWithoutAcademicYearNestedInput
   students?: Prisma.UserDataUpdateManyWithoutAcademicYearNestedInput
   violationTypes?: Prisma.ViolationTypeUpdateManyWithoutAcademicYearNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutAcademicYearRefNestedInput
 }
 
 export type AcademicYearUncheckedUpdateWithoutGradeConfigurationsInput = {
@@ -1033,6 +1079,7 @@ export type AcademicYearUncheckedUpdateWithoutGradeConfigurationsInput = {
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutAcademicYearNestedInput
   students?: Prisma.UserDataUncheckedUpdateManyWithoutAcademicYearNestedInput
   violationTypes?: Prisma.ViolationTypeUncheckedUpdateManyWithoutAcademicYearNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutAcademicYearRefNestedInput
 }
 
 export type AcademicYearCreateWithoutReportCardsInput = {
@@ -1050,6 +1097,7 @@ export type AcademicYearCreateWithoutReportCardsInput = {
   schedules?: Prisma.ScheduleCreateNestedManyWithoutAcademicYearInput
   students?: Prisma.UserDataCreateNestedManyWithoutAcademicYearInput
   violationTypes?: Prisma.ViolationTypeCreateNestedManyWithoutAcademicYearInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutAcademicYearRefInput
 }
 
 export type AcademicYearUncheckedCreateWithoutReportCardsInput = {
@@ -1067,6 +1115,7 @@ export type AcademicYearUncheckedCreateWithoutReportCardsInput = {
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutAcademicYearInput
   students?: Prisma.UserDataUncheckedCreateNestedManyWithoutAcademicYearInput
   violationTypes?: Prisma.ViolationTypeUncheckedCreateNestedManyWithoutAcademicYearInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutAcademicYearRefInput
 }
 
 export type AcademicYearCreateOrConnectWithoutReportCardsInput = {
@@ -1100,6 +1149,7 @@ export type AcademicYearUpdateWithoutReportCardsInput = {
   schedules?: Prisma.ScheduleUpdateManyWithoutAcademicYearNestedInput
   students?: Prisma.UserDataUpdateManyWithoutAcademicYearNestedInput
   violationTypes?: Prisma.ViolationTypeUpdateManyWithoutAcademicYearNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutAcademicYearRefNestedInput
 }
 
 export type AcademicYearUncheckedUpdateWithoutReportCardsInput = {
@@ -1117,6 +1167,7 @@ export type AcademicYearUncheckedUpdateWithoutReportCardsInput = {
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutAcademicYearNestedInput
   students?: Prisma.UserDataUncheckedUpdateManyWithoutAcademicYearNestedInput
   violationTypes?: Prisma.ViolationTypeUncheckedUpdateManyWithoutAcademicYearNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutAcademicYearRefNestedInput
 }
 
 export type AcademicYearCreateWithoutGradeScalesInput = {
@@ -1134,6 +1185,7 @@ export type AcademicYearCreateWithoutGradeScalesInput = {
   schedules?: Prisma.ScheduleCreateNestedManyWithoutAcademicYearInput
   students?: Prisma.UserDataCreateNestedManyWithoutAcademicYearInput
   violationTypes?: Prisma.ViolationTypeCreateNestedManyWithoutAcademicYearInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutAcademicYearRefInput
 }
 
 export type AcademicYearUncheckedCreateWithoutGradeScalesInput = {
@@ -1151,6 +1203,7 @@ export type AcademicYearUncheckedCreateWithoutGradeScalesInput = {
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutAcademicYearInput
   students?: Prisma.UserDataUncheckedCreateNestedManyWithoutAcademicYearInput
   violationTypes?: Prisma.ViolationTypeUncheckedCreateNestedManyWithoutAcademicYearInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutAcademicYearRefInput
 }
 
 export type AcademicYearCreateOrConnectWithoutGradeScalesInput = {
@@ -1184,6 +1237,7 @@ export type AcademicYearUpdateWithoutGradeScalesInput = {
   schedules?: Prisma.ScheduleUpdateManyWithoutAcademicYearNestedInput
   students?: Prisma.UserDataUpdateManyWithoutAcademicYearNestedInput
   violationTypes?: Prisma.ViolationTypeUpdateManyWithoutAcademicYearNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutAcademicYearRefNestedInput
 }
 
 export type AcademicYearUncheckedUpdateWithoutGradeScalesInput = {
@@ -1197,6 +1251,95 @@ export type AcademicYearUncheckedUpdateWithoutGradeScalesInput = {
   calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutAcademicYearNestedInput
   classes?: Prisma.ClassUncheckedUpdateManyWithoutAcademicYearNestedInput
   gradeConfigurations?: Prisma.GradeConfigurationUncheckedUpdateManyWithoutAcademicYearNestedInput
+  reportCards?: Prisma.ReportCardUncheckedUpdateManyWithoutAcademicYearNestedInput
+  schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutAcademicYearNestedInput
+  students?: Prisma.UserDataUncheckedUpdateManyWithoutAcademicYearNestedInput
+  violationTypes?: Prisma.ViolationTypeUncheckedUpdateManyWithoutAcademicYearNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutAcademicYearRefNestedInput
+}
+
+export type AcademicYearCreateWithoutExpenseBudgetsInput = {
+  id?: string
+  year: string
+  startDate: Date | string
+  endDate: Date | string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutAcademicYearInput
+  classes?: Prisma.ClassCreateNestedManyWithoutAcademicYearInput
+  gradeConfigurations?: Prisma.GradeConfigurationCreateNestedManyWithoutAcademicYearInput
+  gradeScales?: Prisma.GradeScaleCreateNestedManyWithoutAcademicYearInput
+  reportCards?: Prisma.ReportCardCreateNestedManyWithoutAcademicYearInput
+  schedules?: Prisma.ScheduleCreateNestedManyWithoutAcademicYearInput
+  students?: Prisma.UserDataCreateNestedManyWithoutAcademicYearInput
+  violationTypes?: Prisma.ViolationTypeCreateNestedManyWithoutAcademicYearInput
+}
+
+export type AcademicYearUncheckedCreateWithoutExpenseBudgetsInput = {
+  id?: string
+  year: string
+  startDate: Date | string
+  endDate: Date | string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutAcademicYearInput
+  classes?: Prisma.ClassUncheckedCreateNestedManyWithoutAcademicYearInput
+  gradeConfigurations?: Prisma.GradeConfigurationUncheckedCreateNestedManyWithoutAcademicYearInput
+  gradeScales?: Prisma.GradeScaleUncheckedCreateNestedManyWithoutAcademicYearInput
+  reportCards?: Prisma.ReportCardUncheckedCreateNestedManyWithoutAcademicYearInput
+  schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutAcademicYearInput
+  students?: Prisma.UserDataUncheckedCreateNestedManyWithoutAcademicYearInput
+  violationTypes?: Prisma.ViolationTypeUncheckedCreateNestedManyWithoutAcademicYearInput
+}
+
+export type AcademicYearCreateOrConnectWithoutExpenseBudgetsInput = {
+  where: Prisma.AcademicYearWhereUniqueInput
+  create: Prisma.XOR<Prisma.AcademicYearCreateWithoutExpenseBudgetsInput, Prisma.AcademicYearUncheckedCreateWithoutExpenseBudgetsInput>
+}
+
+export type AcademicYearUpsertWithoutExpenseBudgetsInput = {
+  update: Prisma.XOR<Prisma.AcademicYearUpdateWithoutExpenseBudgetsInput, Prisma.AcademicYearUncheckedUpdateWithoutExpenseBudgetsInput>
+  create: Prisma.XOR<Prisma.AcademicYearCreateWithoutExpenseBudgetsInput, Prisma.AcademicYearUncheckedCreateWithoutExpenseBudgetsInput>
+  where?: Prisma.AcademicYearWhereInput
+}
+
+export type AcademicYearUpdateToOneWithWhereWithoutExpenseBudgetsInput = {
+  where?: Prisma.AcademicYearWhereInput
+  data: Prisma.XOR<Prisma.AcademicYearUpdateWithoutExpenseBudgetsInput, Prisma.AcademicYearUncheckedUpdateWithoutExpenseBudgetsInput>
+}
+
+export type AcademicYearUpdateWithoutExpenseBudgetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  year?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutAcademicYearNestedInput
+  classes?: Prisma.ClassUpdateManyWithoutAcademicYearNestedInput
+  gradeConfigurations?: Prisma.GradeConfigurationUpdateManyWithoutAcademicYearNestedInput
+  gradeScales?: Prisma.GradeScaleUpdateManyWithoutAcademicYearNestedInput
+  reportCards?: Prisma.ReportCardUpdateManyWithoutAcademicYearNestedInput
+  schedules?: Prisma.ScheduleUpdateManyWithoutAcademicYearNestedInput
+  students?: Prisma.UserDataUpdateManyWithoutAcademicYearNestedInput
+  violationTypes?: Prisma.ViolationTypeUpdateManyWithoutAcademicYearNestedInput
+}
+
+export type AcademicYearUncheckedUpdateWithoutExpenseBudgetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  year?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutAcademicYearNestedInput
+  classes?: Prisma.ClassUncheckedUpdateManyWithoutAcademicYearNestedInput
+  gradeConfigurations?: Prisma.GradeConfigurationUncheckedUpdateManyWithoutAcademicYearNestedInput
+  gradeScales?: Prisma.GradeScaleUncheckedUpdateManyWithoutAcademicYearNestedInput
   reportCards?: Prisma.ReportCardUncheckedUpdateManyWithoutAcademicYearNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutAcademicYearNestedInput
   students?: Prisma.UserDataUncheckedUpdateManyWithoutAcademicYearNestedInput
@@ -1217,6 +1360,7 @@ export type AcademicYearCountOutputType = {
   schedules: number
   students: number
   violationTypes: number
+  expenseBudgets: number
 }
 
 export type AcademicYearCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1228,6 +1372,7 @@ export type AcademicYearCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   schedules?: boolean | AcademicYearCountOutputTypeCountSchedulesArgs
   students?: boolean | AcademicYearCountOutputTypeCountStudentsArgs
   violationTypes?: boolean | AcademicYearCountOutputTypeCountViolationTypesArgs
+  expenseBudgets?: boolean | AcademicYearCountOutputTypeCountExpenseBudgetsArgs
 }
 
 /**
@@ -1296,6 +1441,13 @@ export type AcademicYearCountOutputTypeCountViolationTypesArgs<ExtArgs extends r
   where?: Prisma.ViolationTypeWhereInput
 }
 
+/**
+ * AcademicYearCountOutputType without action
+ */
+export type AcademicYearCountOutputTypeCountExpenseBudgetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseBudgetAccountWhereInput
+}
+
 
 export type AcademicYearSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1313,6 +1465,7 @@ export type AcademicYearSelect<ExtArgs extends runtime.Types.Extensions.Internal
   schedules?: boolean | Prisma.AcademicYear$schedulesArgs<ExtArgs>
   students?: boolean | Prisma.AcademicYear$studentsArgs<ExtArgs>
   violationTypes?: boolean | Prisma.AcademicYear$violationTypesArgs<ExtArgs>
+  expenseBudgets?: boolean | Prisma.AcademicYear$expenseBudgetsArgs<ExtArgs>
   _count?: boolean | Prisma.AcademicYearCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["academicYear"]>
 
@@ -1356,6 +1509,7 @@ export type AcademicYearInclude<ExtArgs extends runtime.Types.Extensions.Interna
   schedules?: boolean | Prisma.AcademicYear$schedulesArgs<ExtArgs>
   students?: boolean | Prisma.AcademicYear$studentsArgs<ExtArgs>
   violationTypes?: boolean | Prisma.AcademicYear$violationTypesArgs<ExtArgs>
+  expenseBudgets?: boolean | Prisma.AcademicYear$expenseBudgetsArgs<ExtArgs>
   _count?: boolean | Prisma.AcademicYearCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AcademicYearIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1372,6 +1526,7 @@ export type $AcademicYearPayload<ExtArgs extends runtime.Types.Extensions.Intern
     schedules: Prisma.$SchedulePayload<ExtArgs>[]
     students: Prisma.$UserDataPayload<ExtArgs>[]
     violationTypes: Prisma.$ViolationTypePayload<ExtArgs>[]
+    expenseBudgets: Prisma.$ExpenseBudgetAccountPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1783,6 +1938,7 @@ export interface Prisma__AcademicYearClient<T, Null = never, ExtArgs extends run
   schedules<T extends Prisma.AcademicYear$schedulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicYear$schedulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SchedulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   students<T extends Prisma.AcademicYear$studentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicYear$studentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserDataPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   violationTypes<T extends Prisma.AcademicYear$violationTypesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicYear$violationTypesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ViolationTypePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  expenseBudgets<T extends Prisma.AcademicYear$expenseBudgetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicYear$expenseBudgetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseBudgetAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2401,6 +2557,30 @@ export type AcademicYear$violationTypesArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.ViolationTypeScalarFieldEnum | Prisma.ViolationTypeScalarFieldEnum[]
+}
+
+/**
+ * AcademicYear.expenseBudgets
+ */
+export type AcademicYear$expenseBudgetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseBudgetAccount
+   */
+  select?: Prisma.ExpenseBudgetAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseBudgetAccount
+   */
+  omit?: Prisma.ExpenseBudgetAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseBudgetAccountInclude<ExtArgs> | null
+  where?: Prisma.ExpenseBudgetAccountWhereInput
+  orderBy?: Prisma.ExpenseBudgetAccountOrderByWithRelationInput | Prisma.ExpenseBudgetAccountOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseBudgetAccountWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseBudgetAccountScalarFieldEnum | Prisma.ExpenseBudgetAccountScalarFieldEnum[]
 }
 
 /**

@@ -95,6 +95,7 @@ async function ensureRequest(actor: ExpenseActor, accountIdValue: string, label:
     neededDate,
     purpose,
     items: [{ name: "Rincian demo", qty: 1, unitPrice: amount }],
+    attachments: [{ kind: "QUOTATION", ...(await makeAttachment("pdf")) }],
   });
   return created.id;
 }

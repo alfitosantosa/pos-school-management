@@ -232,6 +232,11 @@ export type ExpenseRequest = Prisma.ExpenseRequestModel
  */
 export type ExpenseBudgetAccount = Prisma.ExpenseBudgetAccountModel
 /**
+ * Model ExpenseBudgetItem
+ * Rincian item anggaran; amount akun = jumlah seluruh subtotal item.
+ */
+export type ExpenseBudgetItem = Prisma.ExpenseBudgetItemModel
+/**
  * Model ExpenseUnitCap
  * Plafon anggaran per unit per tahun ajaran (R08).
  */

@@ -10,7 +10,9 @@ import {
   useSubmitExpenseBudget,
   useUpdateExpenseBudget,
 } from "@/app/(hooks)/hooks/Expense/useExpense";
+import { useGetAcademicYears } from "@/app/(hooks)/hooks/AcademicYears/useAcademicYear";
 import { useGetMajors } from "@/app/(hooks)/hooks/Majors/useMajors";
+import { useGetUsers } from "@/app/(hooks)/hooks/Users/useUsers";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import Loading from "@/components/loading";
 import { Button, Card, CardTitle, Field, Money, PageHeader, SelectInput, SoftBadge, TextArea, TextInput } from "@/components/expense/ui";
@@ -31,7 +33,7 @@ import {
 import { formatRupiah, parseRupiahInput } from "@/lib/expense/money";
 import { useSession } from "@/lib/authClients";
 import * as React from "react";
-import { MoreHorizontal } from "lucide-react";
+import { MoreHorizontal, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 /** Tahun ajaran berjalan: 1 Jul–30 Jun. */
@@ -41,9 +43,41 @@ function currentAcademicYear() {
   return `${start}/${start + 1}`;
 }
 
-type BudgetForm = { name: string; description: string; category: string; unit: string; academicYear: string; amount: string };
+type BudgetItemRow = { key: number; name: string; qty: string; unitPrice: string };
+type BudgetForm = {
+  name: string;
+  description: string;
+  category: string;
+  unit: string;
+  academicYear: string;
+  startDate: string;
+  endDate: string;
+  pjUserId: string;
+  items: BudgetItemRow[];
+};
 
-const EMPTY_FORM: BudgetForm = { name: "", description: "", category: EXPENSE_CATEGORIES[0], unit: "", academicYear: currentAcademicYear(), amount: "" };
+const newItemRow = (key: number): BudgetItemRow => ({ key, name: "", qty: "1", unitPrice: "" });
+
+const EMPTY_FORM: BudgetForm = {
+  name: "",
+  description: "",
+  category: EXPENSE_CATEGORIES[0],
+  unit: "",
+  academicYear: currentAcademicYear(),
+  startDate: "",
+  endDate: "",
+  pjUserId: "",
+  items: [newItemRow(1)],
+};
+
+const toDateInput = (value: string | null) => (value ? value.slice(0, 10) : "");
+
+const itemTotal = (items: BudgetItemRow[]) => items.reduce((sum, item) => sum + Number(item.qty || 0) * parseRupiahInput(item.unitPrice), 0);
+
+const toItemPayload = (items: BudgetItemRow[]) =>
+  items
+    .map((item) => ({ name: item.name.trim(), qty: Number(item.qty || 0), unitPrice: parseRupiahInput(item.unitPrice) }))
+    .filter((item) => item.name || item.unitPrice > 0);
 
 export default function BudgetPage() {
   const { data: session, isPending } = useSession();
@@ -59,7 +93,10 @@ export default function BudgetPage() {
   const remove = useDeleteExpenseBudget();
   const caps = useExpenseCaps();
   const { data: majors } = useGetMajors();
+  const { data: academicYears } = useGetAcademicYears();
+  const { data: users } = useGetUsers();
   const setCap = useSetExpenseCap();
+  const nextItemKey = React.useRef(2);
   const [capUnit, setCapUnit] = React.useState<string>("");
   const [capAmount, setCapAmount] = React.useState("");
 
@@ -74,9 +111,25 @@ export default function BudgetPage() {
     return [...fromMajors, ...new Set(legacy)];
   }, [majors, budgets.data]);
 
+  const academicYearOptions = React.useMemo(() => {
+    const fromMaster = (academicYears ?? []).map((year) => year.year);
+    return fromMaster.length ? fromMaster : [currentAcademicYear()];
+  }, [academicYears]);
+
+  const pjOptions = React.useMemo(
+    () => (users ?? []).filter((user) => user.isActive !== false).map((user) => ({ id: user.userId ?? user.id, name: user.name })).sort((a, b) => a.name.localeCompare(b.name)),
+    [users]
+  );
+
   React.useEffect(() => {
     if (ownUnit) setForm((prev) => ({ ...prev, unit: prev.unit || ownUnit }));
   }, [ownUnit]);
+
+  React.useEffect(() => {
+    const self = (users ?? []).find((user) => user.userId === session?.user?.id || user.id === userData?.id);
+    const selfId = self?.userId ?? self?.id;
+    if (selfId) setForm((prev) => (prev.pjUserId ? prev : { ...prev, pjUserId: selfId }));
+  }, [users, userData?.id, session?.user?.id]);
 
   const canOpen = hasExpenseRole(role, [...EXPENSE_PAGE_ROLES.anggaran]);
   const canSubmit = hasExpenseRole(role, [...EXPENSE_KEPSEK_ROLES, ...EXPENSE_FINANCE_ADMIN_ROLES]);
@@ -92,10 +145,38 @@ export default function BudgetPage() {
     );
   }
 
+  const buildPayload = (value: BudgetForm) => {
+    const pj = pjOptions.find((user) => user.id === value.pjUserId);
+    return {
+      name: value.name,
+      description: value.description,
+      category: value.category,
+      unit: value.unit,
+      academicYear: value.academicYear,
+      startDate: value.startDate || undefined,
+      endDate: value.endDate || undefined,
+      pjUserId: value.pjUserId || undefined,
+      pjUserName: pj?.name,
+      items: toItemPayload(value.items),
+    };
+  };
+
+  const validateBudget = (value: BudgetForm) => {
+    if (!value.name.trim()) return "Nama akun wajib diisi";
+    if (!value.startDate || !value.endDate) return "Tanggal mulai dan selesai kegiatan wajib diisi";
+    if (value.endDate < value.startDate) return "Tanggal selesai harus sama atau setelah tanggal mulai";
+    const rows = toItemPayload(value.items);
+    if (!rows.length) return "Tambahkan minimal satu rincian item";
+    if (rows.some((item) => !item.name || item.qty <= 0 || item.unitPrice <= 0)) return "Lengkapi nama, jumlah, dan nominal setiap item";
+    return null;
+  };
+
   const handleCreate = async () => {
+    const error = validateBudget(form);
+    if (error) return toast.error(error);
     try {
-      await create.mutateAsync({ ...form, amount: parseRupiahInput(form.amount) });
-      setForm({ ...EMPTY_FORM, unit: ownUnit, academicYear: form.academicYear });
+      await create.mutateAsync(buildPayload(form));
+      setForm({ ...EMPTY_FORM, unit: ownUnit, academicYear: form.academicYear, items: [newItemRow(nextItemKey.current++)] });
       setShowForm(false);
       toast.success("Akun anggaran disimpan");
     } catch (error) {
@@ -120,16 +201,10 @@ export default function BudgetPage() {
 
   const handleEdit = async () => {
     if (!editing) return;
+    const error = validateBudget(editing);
+    if (error) return toast.error(error);
     try {
-      await update.mutateAsync({
-        id: editing.id,
-        name: editing.name,
-        description: editing.description,
-        category: editing.category,
-        unit: editing.unit,
-        academicYear: editing.academicYear,
-        amount: parseRupiahInput(editing.amount),
-      });
+      await update.mutateAsync({ id: editing.id, ...buildPayload(editing) });
       setEditing(null);
       toast.success("Akun anggaran diperbarui");
     } catch (error) {
@@ -153,8 +228,8 @@ export default function BudgetPage() {
         <Card className="p-5">
           <CardTitle>Akun anggaran baru</CardTitle>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <Field label="Nama akun">
-              <TextInput value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Contoh: Kegiatan belajar mengajar" />
+            <Field label="Nama kegiatan">
+              <TextInput value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Contoh: Persami sekolah" />
             </Field>
             <Field label="Kategori">
               <SelectInput value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })}>
@@ -174,16 +249,101 @@ export default function BudgetPage() {
                 ))}
               </SelectInput>
             </Field>
-            <Field label="Tahun ajaran">
-              <TextInput value={form.academicYear} onChange={(event) => setForm({ ...form, academicYear: event.target.value })} placeholder="2025/2026" />
+            <Field label="Tahun anggaran">
+              <SelectInput value={form.academicYear} onChange={(event) => setForm({ ...form, academicYear: event.target.value })}>
+                {academicYearOptions.map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </SelectInput>
             </Field>
-            <Field label="Nominal" hint={formatRupiah(parseRupiahInput(form.amount))}>
-              <TextInput value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} inputMode="numeric" placeholder="0" />
+            <Field label="Tanggal mulai kegiatan">
+              <TextInput type="date" value={form.startDate} onChange={(event) => setForm({ ...form, startDate: event.target.value })} />
+            </Field>
+            <Field label="Tanggal selesai kegiatan" hint="Menjadi acuan batas waktu pembuatan LPJ.">
+              <TextInput type="date" value={form.endDate} onChange={(event) => setForm({ ...form, endDate: event.target.value })} />
+            </Field>
+            <Field label="Penanggung jawab (PJ)">
+              <SelectInput value={form.pjUserId} onChange={(event) => setForm({ ...form, pjUserId: event.target.value })}>
+                <option value="">Pilih penanggung jawab</option>
+                {pjOptions.map((user) => (
+                  <option key={user.id} value={user.id}>
+                    {user.name}
+                  </option>
+                ))}
+              </SelectInput>
             </Field>
             <Field label="Deskripsi">
               <TextArea value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} placeholder="Rencana penggunaan anggaran" />
             </Field>
           </div>
+
+          <div className="my-5 h-px bg-zinc-200" />
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Rincian item anggaran</CardTitle>
+              <p className="mt-1 text-xs text-zinc-500">Nominal anggaran dihitung otomatis dari total seluruh item.</p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-8 text-xs"
+              onClick={() => setForm((prev) => ({ ...prev, items: [...prev.items, newItemRow(nextItemKey.current++)] }))}
+            >
+              <Plus className="h-3.5 w-3.5" /> Tambah item
+            </Button>
+          </div>
+          <div className="mt-3">
+            <div className="grid grid-cols-[minmax(0,1fr)_80px_150px_130px_28px] items-center gap-3 px-1 py-2 text-xs text-zinc-500">
+              <span>Item</span>
+              <span>Jumlah unit</span>
+              <span>Nominal per unit</span>
+              <span>Subtotal</span>
+              <span />
+            </div>
+            <div className="divide-y divide-zinc-100">
+              {form.items.map((item) => {
+                const subtotal = Number(item.qty || 0) * parseRupiahInput(item.unitPrice);
+                return (
+                  <div key={item.key} className="grid grid-cols-[minmax(0,1fr)_80px_150px_130px_28px] items-center gap-3 py-2">
+                    <TextInput
+                      value={item.name}
+                      onChange={(event) => setForm((prev) => ({ ...prev, items: prev.items.map((row) => (row.key === item.key ? { ...row, name: event.target.value } : row)) }))}
+                      placeholder="Nama item"
+                    />
+                    <TextInput
+                      type="number"
+                      min={1}
+                      value={item.qty}
+                      onChange={(event) => setForm((prev) => ({ ...prev, items: prev.items.map((row) => (row.key === item.key ? { ...row, qty: event.target.value } : row)) }))}
+                    />
+                    <TextInput
+                      inputMode="numeric"
+                      value={item.unitPrice}
+                      onChange={(event) => setForm((prev) => ({ ...prev, items: prev.items.map((row) => (row.key === item.key ? { ...row, unitPrice: event.target.value } : row)) }))}
+                      placeholder="Rp 0"
+                    />
+                    <span className="text-sm tabular-nums text-zinc-900">{formatRupiah(subtotal)}</span>
+                    <button
+                      type="button"
+                      aria-label="Hapus item"
+                      disabled={form.items.length === 1}
+                      onClick={() => setForm((prev) => ({ ...prev, items: prev.items.filter((row) => row.key !== item.key) }))}
+                      className="text-zinc-400 hover:text-red-600 disabled:opacity-30"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-3 flex items-center justify-end gap-3 border-t border-zinc-100 pt-3 text-sm">
+              <span className="text-zinc-500">Total pagu anggaran</span>
+              <span className="text-[16px] font-semibold tabular-nums text-zinc-950">{formatRupiah(itemTotal(form.items))}</span>
+            </div>
+          </div>
+
           <div className="mt-4 flex justify-end">
             <Button loading={create.isPending} onClick={handleCreate}>
               Simpan akun
@@ -319,7 +479,17 @@ export default function BudgetPage() {
                                     category: account.category,
                                     unit: account.unit,
                                     academicYear: account.academicYear,
-                                    amount: String(account.amount),
+                                    startDate: toDateInput(account.startDate),
+                                    endDate: toDateInput(account.endDate),
+                                    pjUserId: account.pjUserId ?? "",
+                                    items: account.items.length
+                                      ? account.items.map((item, index) => ({
+                                          key: index + 1,
+                                          name: item.name,
+                                          qty: String(item.qty),
+                                          unitPrice: String(Number(item.unitPrice)),
+                                        }))
+                                      : [newItemRow(1)],
                                   })
                                 }
                               >
@@ -401,8 +571,8 @@ export default function BudgetPage() {
             <DialogTitle>Edit akun anggaran</DialogTitle>
           </DialogHeader>
           {editing ? (
-            <div className="grid gap-4">
-              <Field label="Nama akun">
+            <div className="grid max-h-[70vh] gap-4 overflow-y-auto pr-1">
+              <Field label="Nama kegiatan">
                 <TextInput value={editing.name} onChange={(event) => setEditing({ ...editing, name: event.target.value })} />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -418,16 +588,92 @@ export default function BudgetPage() {
                 <Field label="Unit">
                   <TextInput value={editing.unit} disabled />
                 </Field>
-                <Field label="Tahun ajaran">
-                  <TextInput value={editing.academicYear} onChange={(event) => setEditing({ ...editing, academicYear: event.target.value })} />
+                <Field label="Tahun anggaran">
+                  <SelectInput value={editing.academicYear} onChange={(event) => setEditing({ ...editing, academicYear: event.target.value })}>
+                    {academicYearOptions.map((year) => (
+                      <option key={year} value={year}>
+                        {year}
+                      </option>
+                    ))}
+                  </SelectInput>
                 </Field>
-                <Field label="Nominal" hint={formatRupiah(parseRupiahInput(editing.amount))}>
-                  <TextInput value={editing.amount} inputMode="numeric" onChange={(event) => setEditing({ ...editing, amount: event.target.value })} />
+                <Field label="Penanggung jawab (PJ)">
+                  <SelectInput value={editing.pjUserId} onChange={(event) => setEditing({ ...editing, pjUserId: event.target.value })}>
+                    <option value="">Pilih penanggung jawab</option>
+                    {pjOptions.map((user) => (
+                      <option key={user.id} value={user.id}>
+                        {user.name}
+                      </option>
+                    ))}
+                  </SelectInput>
+                </Field>
+                <Field label="Tanggal mulai kegiatan">
+                  <TextInput type="date" value={editing.startDate} onChange={(event) => setEditing({ ...editing, startDate: event.target.value })} />
+                </Field>
+                <Field label="Tanggal selesai kegiatan">
+                  <TextInput type="date" value={editing.endDate} onChange={(event) => setEditing({ ...editing, endDate: event.target.value })} />
                 </Field>
               </div>
               <Field label="Deskripsi">
                 <TextArea value={editing.description} onChange={(event) => setEditing({ ...editing, description: event.target.value })} />
               </Field>
+              <div>
+                <div className="flex items-center justify-between">
+                  <p className="text-[13px] font-medium text-zinc-900">Rincian item anggaran</p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-8 text-xs"
+                    onClick={() => setEditing((prev) => (prev ? { ...prev, items: [...prev.items, newItemRow(nextItemKey.current++)] } : prev))}
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Tambah item
+                  </Button>
+                </div>
+                <div className="mt-2 divide-y divide-zinc-100">
+                  {editing.items.map((item) => {
+                    const subtotal = Number(item.qty || 0) * parseRupiahInput(item.unitPrice);
+                    return (
+                      <div key={item.key} className="grid grid-cols-[minmax(0,1fr)_70px_130px_110px_28px] items-center gap-2 py-2">
+                        <TextInput
+                          value={item.name}
+                          onChange={(event) =>
+                            setEditing((prev) => (prev ? { ...prev, items: prev.items.map((row) => (row.key === item.key ? { ...row, name: event.target.value } : row)) } : prev))
+                          }
+                        />
+                        <TextInput
+                          type="number"
+                          min={1}
+                          value={item.qty}
+                          onChange={(event) =>
+                            setEditing((prev) => (prev ? { ...prev, items: prev.items.map((row) => (row.key === item.key ? { ...row, qty: event.target.value } : row)) } : prev))
+                          }
+                        />
+                        <TextInput
+                          inputMode="numeric"
+                          value={item.unitPrice}
+                          onChange={(event) =>
+                            setEditing((prev) => (prev ? { ...prev, items: prev.items.map((row) => (row.key === item.key ? { ...row, unitPrice: event.target.value } : row)) } : prev))
+                          }
+                        />
+                        <span className="text-xs tabular-nums text-zinc-700">{formatRupiah(subtotal)}</span>
+                        <button
+                          type="button"
+                          aria-label="Hapus item"
+                          disabled={editing.items.length === 1}
+                          onClick={() => setEditing((prev) => (prev ? { ...prev, items: prev.items.filter((row) => row.key !== item.key) } : prev))}
+                          className="text-zinc-400 hover:text-red-600 disabled:opacity-30"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="mt-2 flex items-center justify-end gap-3 border-t border-zinc-100 pt-2 text-sm">
+                  <span className="text-zinc-500">Total</span>
+                  <span className="font-semibold tabular-nums text-zinc-950">{formatRupiah(itemTotal(editing.items))}</span>
+                </div>
+              </div>
             </div>
           ) : null}
           <DialogFooter>

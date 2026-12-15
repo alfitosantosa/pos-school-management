@@ -64,6 +64,7 @@ async function main() {
     budgetAccountId: account.id,
     neededDate: `${YEAR.slice(0, 4)}-09-01`,
     items: [{ name: "UAT item", qty: 1, unitPrice: 200_000 }],
+    attachments: [{ kind: "QUOTATION", key: `uat-quotation-${crypto.randomUUID()}.pdf`, fileName: "quotation.pdf", mimeType: "application/pdf", size: 1024 }],
   });
   check("P1 pengajuan tersimpan sebagai Draf", Boolean(draft.id));
 

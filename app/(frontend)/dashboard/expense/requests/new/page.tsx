@@ -25,7 +25,7 @@ import { useRouter } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
 
-type ItemRow = { key: number; name: string; qty: string; price: string };
+type ItemRow = { key: number; budgetItemId?: string; name: string; qty: string; price: string };
 
 function RupiahInput({
   value,
@@ -68,7 +68,19 @@ export default function NewRequestPage() {
   const total = items.reduce((sum, item) => sum + Number(item.qty || 0) * parseRupiahInput(item.price), 0);
   const canAct = hasExpenseRole(userData?.role?.name, EXPENSE_TREASURER_ROLES);
   const account = accounts.data?.find((row) => row.id === accountId);
+  const budgetItems = account?.items ?? [];
+  const fromBudget = budgetItems.length > 0;
   const loading = isPending || isLoadingUser;
+
+  // Phase 2: item pengajuan otomatis muncul dari rincian anggaran yang dipilih.
+  React.useEffect(() => {
+    if (!accountId) return;
+    const selected = accounts.data?.find((row) => row.id === accountId);
+    const rows = selected?.items ?? [];
+    if (!rows.length) return;
+    setItems(rows.map((item) => ({ key: item.position + 1, budgetItemId: item.id, name: item.name, qty: String(item.qty), price: String(Number(item.unitPrice)) })));
+    nextKey.current = rows.length + 1;
+  }, [accountId, accounts.data]);
 
   const updateItem = (key: number, patch: Partial<ItemRow>) =>
     setItems((rows) => rows.map((row) => (row.key === key ? { ...row, ...patch } : row)));
@@ -82,12 +94,16 @@ export default function NewRequestPage() {
   const handleCreate = async () => {
     if (!accountId) return toast.error("Pilih akun anggaran");
     if (!neededDate) return toast.error("Tanggal dibutuhkan wajib diisi");
+    if (!attachment) return toast.error("Quotation wajib dilampirkan");
     const rows = items
-      .map((item) => ({ name: item.name.trim(), qty: Number(item.qty || 0), unitPrice: parseRupiahInput(item.price) }))
+      .map((item) => ({ budgetItemId: item.budgetItemId, name: item.name.trim(), qty: Number(item.qty || 0), unitPrice: parseRupiahInput(item.price) }))
       .filter((item) => item.name || item.unitPrice > 0);
     if (!rows.length) return toast.error("Tambahkan minimal satu item");
     if (rows.some((item) => !item.name || item.qty <= 0 || item.unitPrice <= 0)) {
       return toast.error("Lengkapi nama, jumlah, dan harga satuan setiap item");
+    }
+    if (fromBudget && rows.some((item) => !item.budgetItemId)) {
+      return toast.error("Item pengajuan harus berasal dari rincian anggaran");
     }
 
     try {
@@ -96,7 +112,7 @@ export default function NewRequestPage() {
         neededDate,
         purpose: purpose.trim() || undefined,
         items: rows,
-        attachments: attachment ? [attachment] : undefined,
+        attachments: [attachment],
       });
       toast.success("Draf pengajuan disimpan, menunggu Kepala Sekolah meneruskan");
       router.push(`/dashboard/expense/requests/${result.id}`);
@@ -151,10 +167,17 @@ export default function NewRequestPage() {
           <div className="my-6 h-px bg-zinc-200" />
 
           <div className="flex items-center justify-between">
-            <CardTitle>Rincian item</CardTitle>
-            <Button type="button" variant="outline" className="h-8 text-xs" onClick={addItem}>
-              <Plus className="h-3.5 w-3.5" /> Tambah item
-            </Button>
+            <div>
+              <CardTitle>Rincian item</CardTitle>
+              <p className="mt-1 text-xs text-zinc-500">
+                {fromBudget ? "Item dari rincian anggaran; isi nominal sesuai harga aktual di quotation." : "Pilih akun anggaran untuk memuat item dari rincian anggaran."}
+              </p>
+            </div>
+            {fromBudget ? null : (
+              <Button type="button" variant="outline" className="h-8 text-xs" onClick={addItem}>
+                <Plus className="h-3.5 w-3.5" /> Tambah item
+              </Button>
+            )}
           </div>
 
           <div className="mt-3">
@@ -173,13 +196,17 @@ export default function NewRequestPage() {
                   const subtotal = Number(item.qty || 0) * parseRupiahInput(item.price);
                   return (
                     <div key={item.key} className="grid grid-cols-[minmax(0,1fr)_72px_150px_120px_28px] items-center gap-3 py-2">
-                      <TextInput value={item.name} onChange={(e) => updateItem(item.key, { name: e.target.value })} placeholder="Nama item" />
+                      <TextInput value={item.name} onChange={(e) => updateItem(item.key, { name: e.target.value })} placeholder="Nama item" disabled={fromBudget} />
                       <TextInput type="number" min={1} value={item.qty} onChange={(e) => updateItem(item.key, { qty: e.target.value })} placeholder="1" />
                       <RupiahInput value={item.price} onChange={(value) => updateItem(item.key, { price: value })} placeholder="Rp 0" />
                       <span className="text-sm text-zinc-900 tabular-nums">{formatRupiah(subtotal)}</span>
-                      <button type="button" aria-label="Hapus item" onClick={() => removeItem(item.key)} className="text-zinc-400 hover:text-red-600">
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      {fromBudget ? (
+                        <span />
+                      ) : (
+                        <button type="button" aria-label="Hapus item" onClick={() => removeItem(item.key)} className="text-zinc-400 hover:text-red-600">
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
                     </div>
                   );
                 })}
@@ -190,9 +217,9 @@ export default function NewRequestPage() {
           <div className="my-6 h-px bg-zinc-200" />
 
           <UploadField
-            label="Lampiran"
-            hint="Unggah rencana anggaran atau penawaran (PDF/JPG, maks 1 MB)"
-            kind="SUPPORT"
+            label="Lampiran quotation (wajib)"
+            hint="Unggah penawaran/quotation sesuai harga aktual (PDF/JPG, maks 1 MB)"
+            kind="QUOTATION"
             value={attachment}
             onChange={setAttachment}
           />

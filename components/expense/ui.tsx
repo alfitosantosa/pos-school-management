@@ -10,9 +10,10 @@ import {
   ReceiptStatus,
 } from "@/app/(types)/types/expense-types";
 import { EXPENSE_STATUS_LABEL, EXPENSE_STATUS_STYLE, LPJ_STATUS_LABEL, RECEIPT_STATUS_LABEL, RECEIPT_STATUS_STYLE } from "@/lib/expense/constants";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { formatRupiah } from "@/lib/expense/money";
 import { cn } from "@/lib/utils";
-import { Check, FileText, Loader2, Upload } from "lucide-react";
+import { Check, ExternalLink, FileText, Loader2, Upload } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 
@@ -234,33 +235,86 @@ export function FileRow({
   badge?: React.ReactNode;
 }) {
   const ext = (mimeType ?? name).split(/[/.]/).pop()?.toUpperCase();
+  const [open, setOpen] = React.useState(false);
+  const previewKind = attachmentKind(name, mimeType);
+
   return (
-    <div className="mt-2 flex h-12 items-center gap-3 rounded-lg border border-zinc-200 bg-white px-3">
-      <span className="flex h-8 w-8 items-center justify-center rounded-md bg-zinc-100 text-zinc-500">
-        <FileText className="h-4 w-4" />
-      </span>
-      <div className="min-w-0 flex-1">
+    <>
+      <div className="mt-2 flex h-12 items-center gap-3 rounded-lg border border-zinc-200 bg-white px-3">
+        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-zinc-100 text-zinc-500">
+          <FileText className="h-4 w-4" />
+        </span>
+        <div className="min-w-0 flex-1">
+          {url ? (
+            <button type="button" onClick={() => setOpen(true)} className="block max-w-full truncate text-left text-[13px] font-medium text-zinc-900 hover:underline">
+              {name}
+            </button>
+          ) : (
+            <p className="truncate text-[13px] font-medium text-zinc-900">{name}</p>
+          )}
+          <p className="text-xs text-zinc-500">
+            {size ? formatFileSize(size) : ""}
+            {size && ext ? " · " : ""}
+            {ext}
+          </p>
+        </div>
+        {badge ?? (uploaded ? <SoftBadge tone="success">Terunggah</SoftBadge> : null)}
         {url ? (
-          <a href={url} target="_blank" rel="noreferrer" className="block truncate text-[13px] font-medium text-zinc-900 hover:underline">
-            {name}
-          </a>
-        ) : (
-          <p className="truncate text-[13px] font-medium text-zinc-900">{name}</p>
-        )}
-        <p className="text-xs text-zinc-500">
-          {size ? formatFileSize(size) : ""}
-          {size && ext ? " · " : ""}
-          {ext}
-        </p>
+          <Button type="button" variant="outline" className="h-8 px-3 text-xs" onClick={() => setOpen(true)}>
+            Lihat
+          </Button>
+        ) : null}
+        {onRemove ? (
+          <button type="button" onClick={onRemove} className="text-xs text-zinc-500 hover:text-zinc-900">
+            Hapus
+          </button>
+        ) : null}
       </div>
-      {badge ?? (uploaded ? <SoftBadge tone="success">Terunggah</SoftBadge> : null)}
-      {onRemove ? (
-        <button type="button" onClick={onRemove} className="text-xs text-zinc-500 hover:text-zinc-900">
-          Hapus
-        </button>
+
+      {url ? (
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent className={previewKind === "image" ? "sm:max-w-3xl" : "sm:max-w-4xl"}>
+            <DialogHeader>
+              <DialogTitle className="truncate pr-8">{name}</DialogTitle>
+              <DialogDescription>
+                {size ? `${formatFileSize(size)} · ` : ""}
+                {ext ?? "Berkas"}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="min-h-[200px] overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50">
+              {previewKind === "image" ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={url} alt={name} className="mx-auto max-h-[70vh] w-auto object-contain" />
+              ) : previewKind === "pdf" ? (
+                <iframe src={url} title={name} className="h-[70vh] w-full bg-white" />
+              ) : (
+                <div className="flex h-[200px] flex-col items-center justify-center gap-2 px-6 text-center">
+                  <FileText className="h-8 w-8 text-zinc-400" />
+                  <p className="text-sm text-zinc-600">Pratinjau tidak tersedia untuk jenis berkas ini.</p>
+                  <p className="text-xs text-zinc-400">Buka di tab baru untuk melihat atau mengunduh.</p>
+                </div>
+              )}
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" className="h-9 px-4 text-sm" onClick={() => setOpen(false)}>
+                Tutup
+              </Button>
+              <Button type="button" className="h-9 px-4 text-sm" onClick={() => window.open(url, "_blank", "noopener,noreferrer")}>
+                <ExternalLink className="h-3.5 w-3.5" /> Buka di tab baru
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       ) : null}
-    </div>
+    </>
   );
+}
+
+export function attachmentKind(name: string, mimeType?: string | null): "image" | "pdf" | "other" {
+  const mime = (mimeType ?? "").toLowerCase();
+  if (mime.startsWith("image/") || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(name)) return "image";
+  if (mime === "application/pdf" || /\.pdf$/i.test(name)) return "pdf";
+  return "other";
 }
 
 export function AttachmentList({ attachments }: { attachments: ExpenseAttachment[] }) {
