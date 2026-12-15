@@ -4,7 +4,9 @@ import { useGetClasses } from "@/app/(hooks)/hooks/Classes/useClass";
 import { useGetMajors } from "@/app/(hooks)/hooks/Majors/useMajors";
 import { useGetRoles } from "@/app/(hooks)/hooks/Roles/useRoles";
 import { useGetTahfidzGroup } from "@/app/(hooks)/hooks/TahfidzGroup/useTahfidzGroup";
-import { useGetUsersPaginated } from "@/app/(hooks)/hooks/Users/useUsers";
+import { useGetUsers, useGetUsersPaginated } from "@/app/(hooks)/hooks/Users/useUsers";
+import { exportUsersToExcel } from "@/app/(action)/createExcel/users/exportUsers";
+import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import unauthorized from "@/app/unauthorized";
 import { DeleteUserBulkDialog, DeleteUserDialog, UserData, UserFormDialog } from "@/components/dialog/DialogUser";
@@ -18,14 +20,14 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useSession } from "@/lib/authClients";
 import { ColumnDef, flexRender, getCoreRowModel, PaginationState, SortingState, useReactTable, VisibilityState } from "@tanstack/react-table";
-import { ArrowUpDown, BookOpen, ChevronDown, GraduationCap, Image as ImageIcon, Mail, MoreHorizontal, Pencil, Plus, Shield, Trash2, User } from "lucide-react";
+import { ArrowUpDown, BookOpen, ChevronDown, Download, GraduationCap, Image as ImageIcon, Mail, MoreHorizontal, Pencil, Plus, Shield, Trash2, User } from "lucide-react";
 import Image from "next/image";
 import * as React from "react";
 
 // Import hooks
 // Import dialog components
 // Dashboard Component - Only rendered after role verification
-function UserDashboard() {
+function UserDashboard({ canManage }: { canManage: boolean }) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [pagination, setPagination] = React.useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
@@ -93,7 +95,7 @@ function UserDashboard() {
   const { data: majorsData, isLoading: isLoadingMajors } = useGetMajors();
 
   // Define columns with useMemo to prevent recreation
-  const columns = React.useMemo<ColumnDef<UserData>[]>(
+  const baseColumns: ColumnDef<UserData>[] = React.useMemo(
     () => [
       {
         id: "select",
@@ -327,6 +329,16 @@ function UserDashboard() {
   );
 
   // Server-side pagination: the table only holds the current page.
+  const columns = React.useMemo(
+    () => baseColumns.filter((column) => canManage || (column.id !== "select" && column.id !== "actions")),
+    [baseColumns, canManage]
+  );
+
+  const { data: allUsers, isFetching: isFetchingAllUsers } = useGetUsers();
+  const handleExport = () => {
+    void exportUsersToExcel(allUsers ?? []);
+  };
+
   const table = useReactTable({
     data: usersData,
     columns: columns as unknown as ColumnDef<(typeof usersData)[number]>[],
@@ -520,17 +532,24 @@ function UserDashboard() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {table.getSelectedRowModel().rows.length > 0 && (
+          <Button variant="outline" onClick={handleExport} disabled={isFetchingAllUsers || !allUsers?.length}>
+            <Download className="mr-2 h-4 w-4" />
+            Export Excel
+          </Button>
+
+          {canManage && table.getSelectedRowModel().rows.length > 0 && (
             <Button variant="destructive" onClick={handleBulkDeleteClick} className="flex items-center gap-2">
               <Trash2 className="h-4 w-4" />
               Hapus {table.getSelectedRowModel().rows.length} User
             </Button>
           )}
 
-          <Button onClick={() => setCreateDialogOpen(true)}>
-            <Plus className="mr-2 h-4 w-4" />
-            Tambah User
-          </Button>
+          {canManage ? (
+            <Button onClick={() => setCreateDialogOpen(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              Tambah User
+            </Button>
+          ) : null}
         </div>
       </div>
 
@@ -603,12 +622,14 @@ export default function UserDataTable() {
     return <Loading />;
   }
 
-  // Check if user is Admin
-  if (userRole !== "Admin") {
+  // Admin: kelola penuh. Bendahara Pemasukan: baca + ekspor data users.
+  const isAdmin = isSystemAdminRole(userRole) || userRole === "Admin";
+  const canView = isAdmin || isIncomeTreasurerRole(userRole);
+  if (!canView) {
     unauthorized();
     return null;
   }
 
   // Render dashboard only after authorization is confirmed
-  return <UserDashboard />;
+  return <UserDashboard canManage={isAdmin} />;
 }

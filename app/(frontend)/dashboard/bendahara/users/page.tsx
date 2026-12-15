@@ -3,6 +3,8 @@
 import { useGetClassByIdMajor } from "@/app/(hooks)/hooks/Classes/useGetClassById";
 import { useGetTahfidzGroup } from "@/app/(hooks)/hooks/TahfidzGroup/useTahfidzGroup";
 import { useGetBetterAuth } from "@/app/(hooks)/hooks/Users/useBetterAuth";
+import { useGetUsers } from "@/app/(hooks)/hooks/Users/useUsers";
+import { exportUsersToExcel } from "@/app/(action)/createExcel/users/exportUsers";
 import { useGetStudentByIdMajor } from "@/app/(hooks)/hooks/Users/useGetStudentById";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import { majorTypes } from "@/app/(types)";
@@ -18,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useSession } from "@/lib/authClients";
 import { ColumnDef, ColumnFiltersState, flexRender, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, SortingState, useReactTable, VisibilityState } from "@tanstack/react-table";
-import { ArrowUpDown, BookOpen, ChevronDown, GraduationCap, Image as ImageIcon, Mail, MoreHorizontal, Pencil, Plus, Shield, Trash2, User } from "lucide-react";
+import { ArrowUpDown, BookOpen, ChevronDown, Download, GraduationCap, Image as ImageIcon, Mail, MoreHorizontal, Pencil, Plus, Shield, Trash2, User } from "lucide-react";
 import Image from "next/image";
 import { unauthorized } from "next/navigation";
 import * as React from "react";
@@ -49,6 +51,7 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
   // Fetch data with proper error handling
   const { data: usersData = [], isLoading, refetch, error } = useGetStudentByIdMajor(majorData.id);
   const { data: betterAuthUsers = [] } = useGetBetterAuth();
+  const { data: allUsers, isFetching: isFetchingAllUsers } = useGetUsers();
 
   // Helper function to get betterAuth user info
   const getBetterAuthUserInfo = React.useCallback(
@@ -616,6 +619,11 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
               Hapus {table.getFilteredSelectedRowModel().rows.length} User
             </Button>
           )}
+
+          <Button variant="outline" onClick={() => void exportUsersToExcel(allUsers ?? [])} disabled={isFetchingAllUsers || !allUsers?.length}>
+            <Download className="mr-2 h-4 w-4" />
+            Export Excel (Semua Unit)
+          </Button>
 
           <Button onClick={() => setCreateDialogOpen(true)}>
             <Plus className="mr-2 h-4 w-4" />
