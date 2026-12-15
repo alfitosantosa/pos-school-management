@@ -18,6 +18,7 @@ import Loading from "@/components/loading";
 import { Button, Card, CardTitle, Field, Money, PageHeader, SelectInput, SoftBadge, TextArea, TextInput } from "@/components/expense/ui";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   BUDGET_STATUS_LABEL,
@@ -31,9 +32,10 @@ import {
   hasExpenseRole,
 } from "@/lib/expense/constants";
 import { formatRupiah, parseRupiahInput } from "@/lib/expense/money";
+import { cn } from "@/lib/utils";
 import { useSession } from "@/lib/authClients";
 import * as React from "react";
-import { MoreHorizontal, Plus, Trash2 } from "lucide-react";
+import { Check, ChevronDown, MoreHorizontal, Plus, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 /** Tahun ajaran berjalan: 1 Jul–30 Jun. */
@@ -57,6 +59,8 @@ type BudgetForm = {
 };
 
 const newItemRow = (key: number): BudgetItemRow => ({ key, name: "", qty: "1", unitPrice: "" });
+
+const PJ_EXCLUDED_ROLES = ["student", "parent", "murid", "siswa", "orang tua", "orangtua"];
 
 const EMPTY_FORM: BudgetForm = {
   name: "",
@@ -117,7 +121,11 @@ export default function BudgetPage() {
   }, [academicYears]);
 
   const pjOptions = React.useMemo(
-    () => (users ?? []).filter((user) => user.isActive !== false).map((user) => ({ id: user.userId ?? user.id, name: user.name })).sort((a, b) => a.name.localeCompare(b.name)),
+    () =>
+      (users ?? [])
+        .filter((user) => user.isActive !== false && !PJ_EXCLUDED_ROLES.includes((user.role?.name ?? "").trim().toLowerCase()))
+        .map((user) => ({ id: user.userId ?? user.id, name: user.name }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
     [users]
   );
 
@@ -265,14 +273,7 @@ export default function BudgetPage() {
               <TextInput type="date" value={form.endDate} onChange={(event) => setForm({ ...form, endDate: event.target.value })} />
             </Field>
             <Field label="Penanggung jawab (PJ)">
-              <SelectInput value={form.pjUserId} onChange={(event) => setForm({ ...form, pjUserId: event.target.value })}>
-                <option value="">Pilih penanggung jawab</option>
-                {pjOptions.map((user) => (
-                  <option key={user.id} value={user.id}>
-                    {user.name}
-                  </option>
-                ))}
-              </SelectInput>
+              <PjCombobox options={pjOptions} value={form.pjUserId} onValueChange={(value) => setForm({ ...form, pjUserId: value })} />
             </Field>
             <Field label="Deskripsi">
               <TextArea value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} placeholder="Rencana penggunaan anggaran" />
@@ -598,14 +599,7 @@ export default function BudgetPage() {
                   </SelectInput>
                 </Field>
                 <Field label="Penanggung jawab (PJ)">
-                  <SelectInput value={editing.pjUserId} onChange={(event) => setEditing({ ...editing, pjUserId: event.target.value })}>
-                    <option value="">Pilih penanggung jawab</option>
-                    {pjOptions.map((user) => (
-                      <option key={user.id} value={user.id}>
-                        {user.name}
-                      </option>
-                    ))}
-                  </SelectInput>
+                  <PjCombobox options={pjOptions} value={editing.pjUserId} onValueChange={(value) => setEditing({ ...editing, pjUserId: value })} />
                 </Field>
                 <Field label="Tanggal mulai kegiatan">
                   <TextInput type="date" value={editing.startDate} onChange={(event) => setEditing({ ...editing, startDate: event.target.value })} />
@@ -687,5 +681,87 @@ export default function BudgetPage() {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+function PjCombobox({ options, value, onValueChange }: { options: { id: string; name: string }[]; value: string; onValueChange: (value: string) => void }) {
+  const [open, setOpen] = React.useState(false);
+  const [search, setSearch] = React.useState("");
+  const selected = options.find((option) => option.id === value) ?? null;
+  const filtered = React.useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return query ? options.filter((option) => option.name.toLowerCase().includes(query)) : options;
+  }, [options, search]);
+
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setSearch("");
+      }}
+    >
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          role="combobox"
+          aria-expanded={open}
+          className={cn(
+            "flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-zinc-200 bg-white px-3 text-left text-sm text-zinc-900 outline-none focus-visible:border-zinc-400 focus-visible:ring-2 focus-visible:ring-zinc-100",
+            !selected && "text-zinc-400"
+          )}
+        >
+          <span className="truncate">{selected ? selected.name : "Pilih penanggung jawab"}</span>
+          <span className="flex shrink-0 items-center gap-1">
+            {selected ? (
+              <X
+                className="h-4 w-4 opacity-50 hover:opacity-100"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onValueChange("");
+                }}
+              />
+            ) : null}
+            <ChevronDown className="h-4 w-4 opacity-50" />
+          </span>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" sideOffset={4} className="w-[var(--radix-popover-trigger-width)] p-0">
+        <div className="flex items-center gap-2 border-b px-3 py-2">
+          <Search className="h-4 w-4 shrink-0 text-zinc-400" />
+          <input
+            autoFocus
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Cari nama penanggung jawab..."
+            className="h-7 w-full bg-transparent text-sm outline-none placeholder:text-zinc-400"
+          />
+        </div>
+        <div className="max-h-64 overflow-y-auto p-1">
+          {filtered.length === 0 ? (
+            <p className="py-6 text-center text-sm text-zinc-400">Tidak ada yang cocok</p>
+          ) : (
+            filtered.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => {
+                  onValueChange(option.id);
+                  setOpen(false);
+                  setSearch("");
+                }}
+                className={cn(
+                  "flex w-full items-center justify-between gap-2 rounded-md px-2 py-2 text-left text-sm hover:bg-zinc-100",
+                  option.id === value && "bg-zinc-100"
+                )}
+              >
+                <span className="truncate">{option.name}</span>
+                <Check className={cn("h-4 w-4 shrink-0", option.id === value ? "opacity-100" : "opacity-0")} />
+              </button>
+            ))
+          )}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
