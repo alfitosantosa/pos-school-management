@@ -1716,6 +1716,7 @@ function PaymentDataTable({
   const totalPaid = summary.totalPaid;
 
   const columnLabels: Record<string, string> = {
+    expand: "Item",
     student: "Siswa",
     receiptNumber: "No. Kwitansi",
     month: "Bulan",
@@ -1724,8 +1725,10 @@ function PaymentDataTable({
     major: "Branch",
     accountBank: "Bank",
     paymentDate: "Tgl Bayar",
+    createdAt: "Tgl Bayar",
     transferDate: "Tgl Transfer",
     dueDate: "Jatuh Tempo",
+    actions: "Aksi",
   };
 
   // ✅ Include dateRange in active filter detection

@@ -927,15 +927,22 @@ function BillingDataTable({ majorData }: { majorData: { id: string; name: string
   const unpaidCount = summary.unpaidCount;
 
   const columnLabels: Record<string, string> = {
+    class: "Kelas",
     student: "Siswa",
     name: "Nama Item",
+    skuType: "SKU",
+    owner: "Owner",
     amount: "Nominal",
     quantity: "Qty",
     subtotal: "Subtotal",
     month: "Bulan",
+    year: "Tahun",
     isPaid: "Status Bayar",
     isActive: "Status",
     receipt: "Kwitansi",
+    createdAt: "Dibuat",
+    updatedAt: "Diubah",
+    actions: "Aksi",
   };
 
   const hasActiveFilter = searchInput || paidFilter !== "all" || classFilter !== "all" || monthFilter !== "all" || yearFilter !== "all" || skuFilter !== "all" || dateRange;

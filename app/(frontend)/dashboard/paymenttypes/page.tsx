@@ -68,6 +68,9 @@ const OWNER_OPTIONS = [
 const COLUMN_LABELS = {
   name: "Nama Pembayaran",
   description: "Deskripsi",
+  owner: "Owner",
+  "major.name": "Branch",
+  skuType: "SKU",
   amount: "Jumlah",
   quantity: "Quantity",
   subtotal: "Subtotal",
@@ -75,6 +78,7 @@ const COLUMN_LABELS = {
   isFixedQuantity: "Fixed Qty",
   isMonthly: "Tipe",
   isActive: "Status",
+  actions: "Aksi",
 } as const;
 
 const paymentTypeSchema = z.object({
