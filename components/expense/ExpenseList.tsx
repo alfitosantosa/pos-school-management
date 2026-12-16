@@ -121,20 +121,21 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
       />
 
       <Card>
-        <div className="flex items-center justify-between gap-4 border-b border-zinc-200 px-5 py-3">
+        <div className="flex flex-col gap-3 border-b border-zinc-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
           <div className="flex items-center gap-2 text-[13px] text-zinc-500">
             <span>{pagination?.total ?? 0} pengajuan</span>
             {isFetching ? <span className="text-zinc-400">memuat…</span> : null}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
             {canFilterStatus ? (
               <select
+                aria-label="Filter status"
                 value={status}
                 onChange={(e) => {
                   setStatus(e.target.value);
                   setPage(1);
                 }}
-                className="h-9 rounded-lg border border-zinc-200 bg-white px-2.5 text-[13px] text-zinc-900 outline-none"
+                className="h-10 min-w-0 flex-1 rounded-lg border border-zinc-200 bg-white px-2.5 text-[13px] text-zinc-900 outline-none sm:h-9 sm:flex-none"
               >
                 <option value="">Semua status</option>
                 {Object.entries(EXPENSE_STATUS_LABEL).map(([value, label]) => (
@@ -146,12 +147,13 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
             ) : null}
             {canFilterUnit ? (
               <select
+                aria-label="Filter unit"
                 value={unit}
                 onChange={(e) => {
                   setUnit(e.target.value);
                   setPage(1);
                 }}
-                className="h-9 rounded-lg border border-zinc-200 bg-white px-2.5 text-[13px] text-zinc-900 outline-none"
+                className="h-10 min-w-0 flex-1 rounded-lg border border-zinc-200 bg-white px-2.5 text-[13px] text-zinc-900 outline-none sm:h-9 sm:flex-none"
               >
                 <option value="">Semua unit</option>
                 {(majors ?? []).map((item) => (
@@ -161,13 +163,14 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
                 ))}
               </select>
             ) : null}
-            <label className="flex h-9 w-64 items-center gap-2 rounded-lg border border-zinc-200 px-2.5">
-              <Search className="h-3.5 w-3.5 text-zinc-400" />
+            <label className="flex h-10 w-full min-w-0 items-center gap-2 rounded-lg border border-zinc-200 px-2.5 sm:h-9 sm:w-64">
+              <Search className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
               <input
+                aria-label="Cari pengajuan"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari nomor atau nama…"
-                className="w-full bg-transparent text-[13px] outline-none placeholder:text-zinc-400"
+                className="w-full min-w-0 bg-transparent text-[13px] outline-none placeholder:text-zinc-400"
               />
             </label>
           </div>
@@ -187,8 +190,36 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
             />
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[900px] text-left text-[13px]">
+          <>
+            <div className="divide-y divide-zinc-100 md:hidden">
+              {rows.map((row) => (
+                <button
+                  key={row.id}
+                  type="button"
+                  onClick={() => router.push(`${basePath}/${row.id}`)}
+                  className="block w-full px-4 py-4 text-left transition hover:bg-zinc-50"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-zinc-900">{row.name}</p>
+                      <p className="mt-0.5 text-xs text-zinc-500">{row.number} · {row.unit}</p>
+                    </div>
+                    <StatusBadge status={row.status} />
+                  </div>
+                  {row.purpose ? <p className="mt-2 line-clamp-2 text-xs text-zinc-500">{row.purpose}</p> : null}
+                  <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                    <div><span className="text-zinc-500">Diajukan</span><p className="font-medium text-zinc-900"><Money value={row.totalRequested} /></p></div>
+                    <div><span className="text-zinc-500">Disetujui</span><p className="font-medium text-zinc-900">{row.totalApproved ? <Money value={row.totalApproved} /> : "—"}</p></div>
+                    <div><span className="text-zinc-500">Dicairkan</span><p className="font-medium text-zinc-900"><Money value={row.disbursed} /></p></div>
+                    <div><span className="text-zinc-500">Terpakai</span><p className="font-medium text-zinc-900"><Money value={row.receipts} /></p></div>
+                  </div>
+                  <p className="mt-2 text-xs text-zinc-500">Bendahara: {row.treasurerName} · {dateFmt.format(new Date(row.neededDate))}</p>
+                  {isOverdue(row) ? <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-amber-700"><AlertTriangle className="h-3 w-3" /> LPJ terlambat</p> : null}
+                </button>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[900px] text-left text-[13px]">
               <thead>
                 <tr className="border-b border-zinc-200 text-[12px] text-zinc-500">
                   <th className="px-5 py-3 font-medium">Nomor</th>
@@ -246,10 +277,11 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
 
-        <div className="flex items-center justify-between gap-4 border-t border-zinc-200 px-5 py-3 text-[13px]">
+        <div className="flex flex-col gap-2 border-t border-zinc-200 px-4 py-3 text-[13px] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
           <span className="text-zinc-500">
             Halaman {pagination?.page ?? page} dari {totalPages}
           </span>

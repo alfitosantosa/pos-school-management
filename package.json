@@ -8,7 +8,8 @@
     "build:webpack": "next build --webpack",
     "build:turbopack": "next build --turbopack",
     "start": "NODE_ENV=production next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "bun test"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",

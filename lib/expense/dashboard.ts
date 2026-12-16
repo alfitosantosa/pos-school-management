@@ -1,4 +1,4 @@
-import { canApprove, isDirector, isFinanceAdmin, ExpenseActor, visibilityFilter } from "./access";
+import { canApprove, canCrossUnit, isDirector, isFinanceAdmin, ExpenseActor, visibilityFilter } from "./access";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/prisma/generated/client";
 
@@ -68,7 +68,7 @@ export async function expenseDashboard(actor: ExpenseActor, searchParams: URLSea
 
   // Unit filter is only honored for approvers; a treasurer is always pinned to their own unit.
   const unit = searchParams.get("unit");
-  const scopedUnit = unit && canApprove(actor) ? unit : undefined;
+  const scopedUnit = unit && canCrossUnit(actor) ? unit : undefined;
   if (scopedUnit) where.unit = scopedUnit;
 
   const rows = await prisma.expenseRequest.findMany({
@@ -92,7 +92,7 @@ export async function expenseDashboard(actor: ExpenseActor, searchParams: URLSea
 
   const accountWhere: Prisma.ExpenseBudgetAccountWhereInput = { status: "DIANGGARKAN" };
   if (scopedUnit) accountWhere.unit = scopedUnit;
-  if (!canApprove(actor) && actor.unit) accountWhere.unit = actor.unit;
+  else if (!canCrossUnit(actor) && actor.unit) accountWhere.unit = actor.unit;
   const accounts = await prisma.expenseBudgetAccount.findMany({ where: accountWhere, select: { unit: true, amount: true } });
 
   const budgetTotal = accounts.reduce((sum, account) => sum + num(account.amount), 0);
@@ -174,7 +174,7 @@ export async function expenseDashboard(actor: ExpenseActor, searchParams: URLSea
 /** PRD §7 panel Perlu keputusan. Admin & Admin Keuangan melihat antrean; Bendahara/Kepala Sekolah tidak perlu panel. */
 async function pendingDecisions(actor: ExpenseActor, unit?: string) {
   if (!canApprove(actor)) return { requests: 0, budgets: 0 };
-  const scopeUnit = unit ?? (!isDirector(actor) && !isFinanceAdmin(actor) ? (actor.unit ?? undefined) : undefined);
+  const scopeUnit = unit ?? (!canCrossUnit(actor) ? (actor.unit ?? undefined) : undefined);
   const [requests, budgets] = await Promise.all([
     prisma.expenseRequest.count({ where: { status: "SUBMITTED", ...(scopeUnit ? { unit: scopeUnit } : {}) } }),
     prisma.expenseBudgetAccount.count({ where: { status: "DISUSUN", submittedAt: { not: null }, ...(scopeUnit ? { unit: scopeUnit } : {}) } }),

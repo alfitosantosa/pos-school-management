@@ -20,7 +20,7 @@ import {
   UploadField,
 } from "@/components/expense/ui";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { EXPENSE_APPROVER_ROLES, EXPENSE_CATEGORIES, hasExpenseRole, categoryLabel } from "@/lib/expense/constants";
+import { EXPENSE_CATEGORIES, EXPENSE_PAGE_ROLES, EXPENSE_TREASURER_ROLES, hasExpenseRole, categoryLabel } from "@/lib/expense/constants";
 import { formatRupiah, parseRupiahInput } from "@/lib/expense/money";
 import { useSession } from "@/lib/authClients";
 import { useParams, useRouter } from "next/navigation";
@@ -65,8 +65,8 @@ export default function ReceiptsPage() {
   const [refund, setRefund] = React.useState({ amount: "", date: today(), method: "" });
   const [refundProof, setRefundProof] = React.useState<ExpenseAttachmentInput | null>(null);
 
-  const canTreasurer = (userData?.role?.name ?? "").toLowerCase() === "bendahara";
-  const canApprove = hasExpenseRole(userData?.role?.name, EXPENSE_APPROVER_ROLES);
+  const canTreasurer = hasExpenseRole(userData?.role?.name, EXPENSE_TREASURER_ROLES);
+  const canApprove = hasExpenseRole(userData?.role?.name, [...EXPENSE_PAGE_ROLES.verifikasi]);
   const canRecord = canTreasurer && !!detail && ["DISBURSED", "IN_USE", "LPJ_REVISION"].includes(detail.status);
   const receipts = detail?.receipts ?? [];
   const receiptFiles = (detail?.attachments ?? []).filter((file) => file.kind === "RECEIPT");
@@ -149,9 +149,11 @@ export default function ReceiptsPage() {
         title="Pemakaian & bon"
         description="Catat setiap pembelian beserta bonnya. Sisa dana langsung terbarui, tanpa hitung manual."
         actions={
-          <Button type="button" className="h-9" onClick={() => router.push(`/dashboard/expense/lpj/${id}`)}>
-            Ajukan LPJ
-          </Button>
+          canTreasurer && detail && ["DISBURSED", "IN_USE", "LPJ_REVISION"].includes(detail.status) ? (
+            <Button type="button" className="h-10 sm:h-9" onClick={() => router.push(`/dashboard/expense/lpj/${id}`)}>
+              Ajukan LPJ
+            </Button>
+          ) : undefined
         }
       />
 
@@ -187,7 +189,7 @@ export default function ReceiptsPage() {
         </div>
 
         <div className="mt-5">
-          <div className="grid grid-cols-[64px_minmax(0,1fr)_180px_130px_80px_170px] items-center gap-3 border-b border-zinc-200 pb-2">
+          <div className="hidden grid-cols-[64px_minmax(0,1fr)_180px_130px_80px_170px] items-center gap-3 border-b border-zinc-200 pb-2 md:grid">
             <span className={th}>Tanggal</span>
             <span className={th}>Keterangan</span>
             <span className={th}>Toko</span>
@@ -204,10 +206,10 @@ export default function ReceiptsPage() {
           ) : (
             <div className="divide-y divide-zinc-100">
               {receipts.map((receipt) => (
-                <div key={receipt.id} className="grid grid-cols-[64px_minmax(0,1fr)_180px_130px_80px_170px] items-center gap-3 py-3">
-                  <span className={td}>{new Date(receipt.date).toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit" })}</span>
-                  <span className={td}>{receipt.description}</span>
-                  <span className="truncate text-sm text-zinc-600">{receipt.vendor || "—"}</span>
+                <div key={receipt.id} className="grid grid-cols-1 gap-2 py-4 md:grid-cols-[64px_minmax(0,1fr)_180px_130px_80px_170px] md:items-center md:gap-3 md:py-3">
+                  <span className={td}><span className="md:hidden">Tanggal: </span>{new Date(receipt.date).toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit" })}</span>
+                  <span className={td}><span className="md:hidden">Keterangan: </span>{receipt.description}</span>
+                  <span className="truncate text-sm text-zinc-600"><span className="md:hidden">Toko: </span>{receipt.vendor || "—"}</span>
                   <Money value={receipt.amount} className={td} />
                   {receipt.attachments.length ? <SoftBadge tone="success">Ada</SoftBadge> : <SoftBadge tone="warning">Belum ada</SoftBadge>}
                   <div className="flex flex-wrap items-center gap-1.5">

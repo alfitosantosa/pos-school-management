@@ -1,8 +1,8 @@
-import { handlePrismaError } from "@/lib/errorHandlerBackend";
 import { prisma } from "@/lib/prisma";
+import { assertStudentReadable, getIncomeActor, incomeError } from "@/lib/income/access";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(_: NextRequest, { params }: { params: Promise<{ studentId: string }> }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ studentId: string }> }) {
   const { studentId } = await params;
 
   if (!studentId) {
@@ -10,6 +10,8 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ studen
   }
 
   try {
+    const actor = await getIncomeActor(request);
+    await assertStudentReadable(actor, studentId);
     const payments = await prisma.payment.findMany({
       where: { studentId: studentId },
       include: {
@@ -20,6 +22,6 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ studen
     });
     return NextResponse.json(payments);
   } catch (error) {
-    return handlePrismaError(error);
+    return incomeError(error);
   }
 }

@@ -42,7 +42,12 @@ export function isSuper(actor: ExpenseActor) {
   return EXPENSE_ADMIN_ROLES.includes(norm(actor.role));
 }
 
-/** Everyone who may read across units: Kepala Sekolah, Direktur, Admin Keuangan, Admin. */
+/** Everyone who may read across units: Direktur, Admin Keuangan, Admin. Kepala Sekolah is unit-scoped. */
+export function canCrossUnit(actor: ExpenseActor) {
+  return isDirector(actor) || isFinanceAdmin(actor);
+}
+
+/** Everyone who may review a request: Kepala Sekolah, Direktur, Admin Keuangan, Admin. */
 export function canApprove(actor: ExpenseActor) {
   return EXPENSE_APPROVER_ROLES.includes(norm(actor.role));
 }
@@ -115,7 +120,7 @@ export const requireSuper = requireAdmin;
 
 /** Direktur, Admin Keuangan, dan Admin melihat semua unit; Bendahara dan Kepala Sekolah terikat unitnya. */
 export function visibilityFilter(actor: ExpenseActor): { unit?: string; treasurerId?: string } {
-  if (isDirector(actor) || isFinanceAdmin(actor)) return {};
+  if (canCrossUnit(actor)) return {};
   return actor.unit ? { unit: actor.unit } : { treasurerId: actor.id };
 }
 

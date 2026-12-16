@@ -163,7 +163,6 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
     majorId: queryMajorId,
   });
 
-  console.log(rawData);
 
   const data = rawData as DashboardData | undefined;
   const summary = data?.summary ?? { total: 0, sumTransaction: 0 };
@@ -638,7 +637,7 @@ export default function DashboardPage() {
     return null;
   }
 
-  const isAdmin = userRole === "Admin";
+  const isAdmin = isSystemAdminRole(userRole);
   const userMajorId = userData?.major?.id;
 
   return <PaymentDashboard isAdmin={isAdmin} userMajorId={userMajorId} />;

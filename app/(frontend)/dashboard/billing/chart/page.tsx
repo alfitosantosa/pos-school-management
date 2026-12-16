@@ -762,7 +762,7 @@ export default function UnpaidDashboardPage() {
     return null;
   }
 
-  const isAdmin = userRole === "Admin";
+  const isAdmin = isSystemAdminRole(userRole);
   const userMajorId = userData?.major?.id;
 
   return <UnpaidPaymentDashboard isAdmin={isAdmin} userMajorId={userMajorId} />;

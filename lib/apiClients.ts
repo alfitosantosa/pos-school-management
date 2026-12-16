@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * Lightweight API client using native fetch
- * Replaces axios for better performance and smaller bundle size
+ * Lightweight API client using native fetch.
+ * Replaces axios for better performance and smaller bundle size.
+ * Non-2xx responses throw an Error carrying the backend message.
  */
 
 interface FetchOptions extends RequestInit {
@@ -15,9 +16,6 @@ interface ApiResponse<T = unknown> {
   statusText: string;
 }
 
-/**
- * Build URL with query parameters
- */
 function buildUrl(url: string, params?: Record<string, string | number | boolean>): string {
   if (!params) return url;
 
@@ -30,13 +28,49 @@ function buildUrl(url: string, params?: Record<string, string | number | boolean
   return queryString ? `${url}?${queryString}` : url;
 }
 
-/**
- * Make a GET request
- */
-export async function apiGet<T = unknown>(url: string, options?: FetchOptions): Promise<ApiResponse<T>> {
-  const fullUrl = buildUrl(url, options?.params);
+async function parseBody(response: Response): Promise<unknown> {
+  if (response.status === 204) return null;
+  const text = await response.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
 
-  const response = await fetch(fullUrl, {
+function errorMessage(data: unknown, status: number): string {
+  if (data && typeof data === "object") {
+    const record = data as { message?: unknown; error?: unknown };
+    if (typeof record.message === "string" && record.message.trim()) return record.message;
+    if (typeof record.error === "string" && record.error.trim()) return record.error;
+  }
+  if (typeof data === "string" && data.trim()) return data;
+  return `Permintaan gagal (${status})`;
+}
+
+async function request<T>(url: string, options: FetchOptions = {}): Promise<ApiResponse<T>> {
+  const { params, ...init } = options;
+  const fullUrl = buildUrl(url, params);
+  const response = await fetch(fullUrl, init);
+  const data = await parseBody(response);
+
+  if (!response.ok) {
+    const error = new Error(errorMessage(data, response.status));
+    error.name = "ApiError";
+    throw error;
+  }
+
+  return {
+    data: data as T,
+    status: response.status,
+    statusText: response.statusText,
+  };
+}
+
+/** Make a GET request */
+export async function apiGet<T = unknown>(url: string, options?: FetchOptions): Promise<ApiResponse<T>> {
+  return request<T>(url, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
@@ -44,64 +78,37 @@ export async function apiGet<T = unknown>(url: string, options?: FetchOptions): 
     },
     ...options,
   });
-
-  const data = await response.json();
-  return {
-    data,
-    status: response.status,
-    statusText: response.statusText,
-  };
 }
 
-/**
- * Make a POST request
- */
+/** Make a POST request */
 export async function apiPost<T = unknown>(url: string, body?: unknown, options?: FetchOptions): Promise<ApiResponse<T>> {
-  const response = await fetch(url, {
+  return request<T>(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       ...options?.headers,
     },
-    body: body ? JSON.stringify(body) : undefined,
+    body: body === undefined ? undefined : JSON.stringify(body),
     ...options,
   });
-
-  const data = await response.json();
-  return {
-    data,
-    status: response.status,
-    statusText: response.statusText,
-  };
 }
 
-/**
- * Make a PUT request
- */
+/** Make a PUT request */
 export async function apiPut<T = unknown>(url: string, body?: unknown, options?: FetchOptions): Promise<ApiResponse<T>> {
-  const response = await fetch(url, {
+  return request<T>(url, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
       ...options?.headers,
     },
-    body: body ? JSON.stringify(body) : undefined,
+    body: body === undefined ? undefined : JSON.stringify(body),
     ...options,
   });
-
-  const data = await response.json();
-  return {
-    data,
-    status: response.status,
-    statusText: response.statusText,
-  };
 }
 
-/**
- * Make a DELETE request
- */
+/** Make a DELETE request */
 export async function apiDelete<T = unknown>(url: string, options?: FetchOptions): Promise<ApiResponse<T>> {
-  const response = await fetch(url, {
+  return request<T>(url, {
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",
@@ -109,33 +116,17 @@ export async function apiDelete<T = unknown>(url: string, options?: FetchOptions
     },
     ...options,
   });
-
-  const data = await response.json();
-  return {
-    data,
-    status: response.status,
-    statusText: response.statusText,
-  };
 }
 
-/**
- * Make a PATCH request
- */
+/** Make a PATCH request */
 export async function apiPatch<T = unknown>(url: string, body?: unknown, options?: FetchOptions): Promise<ApiResponse<T>> {
-  const response = await fetch(url, {
+  return request<T>(url, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
       ...options?.headers,
     },
-    body: body ? JSON.stringify(body) : undefined,
+    body: body === undefined ? undefined : JSON.stringify(body),
     ...options,
   });
-
-  const data = await response.json();
-  return {
-    data,
-    status: response.status,
-    statusText: response.statusText,
-  };
 }

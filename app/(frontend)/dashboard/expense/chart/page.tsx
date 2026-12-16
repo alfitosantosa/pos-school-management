@@ -353,7 +353,27 @@ function ExpenseChart({ userUnit, isAdmin, canReview }: { userUnit?: string; isA
                 <CardDescription className="text-xs">Breakdown lengkap per bulan</CardDescription>
               </CardHeader>
               <CardContent className="p-0">
-                <div className="overflow-x-auto">
+                <div className="divide-y md:hidden">
+                  {byMonth.map((row, i) => {
+                    const pct = summary.requested > 0 ? Math.round((row.requested / summary.requested) * 100) : 0;
+                    return (
+                      <div key={i} className="space-y-2 px-4 py-4 text-sm">
+                        <div className="flex items-center justify-between">
+                          <p className="font-medium">{monthLabel(row.year, row.month)}</p>
+                          <span className="text-xs text-muted-foreground">{pct}%</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                          <div><span className="text-muted-foreground">Jumlah</span><p>{fmtNum(row.count)}</p></div>
+                          <div><span className="text-muted-foreground">Ajuan</span><p className="font-semibold text-blue-600">{fmtFull(row.requested)}</p></div>
+                          <div><span className="text-muted-foreground">Dicairkan</span><p>{fmt(row.disbursed)}</p></div>
+                          <div><span className="text-muted-foreground">Terpakai</span><p>{fmt(row.receipts)}</p></div>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-muted"><div className="h-1.5 rounded-full bg-blue-500" style={{ width: `${pct}%` }} /></div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="hidden overflow-x-auto md:block">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b bg-muted/40">
@@ -475,7 +495,30 @@ function ExpenseChart({ userUnit, isAdmin, canReview }: { userUnit?: string; isA
                 <CardTitle className="text-base">Rincian per Unit</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <div className="overflow-x-auto">
+                <div className="divide-y md:hidden">
+                  {byUnit.map((row, i) => {
+                    const pct = summary.requested > 0 ? Math.round((row.requested / summary.requested) * 100) : 0;
+                    return (
+                      <div key={i} className="space-y-2 px-4 py-4 text-sm">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: PALETTE[i % PALETTE.length] }} />
+                            <p className="truncate font-medium">{row.unit}</p>
+                          </div>
+                          <span className="shrink-0 text-xs text-muted-foreground">{pct}%</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                          <div><span className="text-muted-foreground">Anggaran</span><p>{fmtFull(row.budget)}</p></div>
+                          <div><span className="text-muted-foreground">Ajuan</span><p className="font-semibold">{fmtFull(row.requested)}</p></div>
+                          <div><span className="text-muted-foreground">Realisasi</span><p>{fmt(row.receipts)}</p></div>
+                          <div><span className="text-muted-foreground">Dicairkan</span><p>{fmt(row.disbursed)}</p></div>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-muted"><div className="h-1.5 rounded-full" style={{ width: `${pct}%`, backgroundColor: PALETTE[i % PALETTE.length] }} /></div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="hidden overflow-x-auto md:block">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b bg-muted/40">
@@ -585,7 +628,28 @@ function ExpenseChart({ userUnit, isAdmin, canReview }: { userUnit?: string; isA
               <CardDescription className="text-xs">Pengajuan terbaru dalam periode terpilih. Klik baris untuk membuka detail.</CardDescription>
             </CardHeader>
             <CardContent className="p-0">
-              <div className="overflow-x-auto">
+              <div className="divide-y md:hidden">
+                {requests.map((row) => (
+                  <button key={row.id} type="button" onClick={() => router.push(`/dashboard/expense/requests/${row.id}`)} className="block w-full space-y-2 px-4 py-4 text-left text-sm">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">{row.name}</p>
+                        <p className="text-xs text-muted-foreground">{row.number} · {row.unit}</p>
+                      </div>
+                      <Badge variant="outline" className="shrink-0 text-xs">
+                        {EXPENSE_STATUS_LABEL[row.status as keyof typeof EXPENSE_STATUS_LABEL] ?? row.status}
+                      </Badge>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                      <div><span className="text-muted-foreground">Anggaran</span><p>{fmtFull(row.budget)}</p></div>
+                      <div><span className="text-muted-foreground">Ajuan</span><p className="font-semibold">{fmtFull(row.requested)}</p></div>
+                      <div><span className="text-muted-foreground">Realisasi</span><p>{fmt(row.receipts)}</p></div>
+                    </div>
+                  </button>
+                ))}
+                {requests.length === 0 ? <p className="py-10 text-center text-sm text-muted-foreground">Belum ada pengajuan pada periode ini.</p> : null}
+              </div>
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b bg-muted/40">

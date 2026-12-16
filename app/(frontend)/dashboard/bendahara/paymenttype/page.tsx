@@ -388,7 +388,7 @@ function DeletePaymentTypeDialog({ open, onOpenChange, paymentTypeData, onSucces
           {/* <AlertDialogAction onClick={handleDelete} disabled={deletePaymentType.isPending} className="bg-red-600 hover:bg-red-700">
             {deletePaymentType.isPending ? "Menghapus..." : "Hapus"}
           </AlertDialogAction>   */}
-          <AlertDialogAction onClick={handleDelete} disabled={true} className="bg-red-600 hover:bg-red-700">
+          <AlertDialogAction onClick={handleDelete} disabled={deletePaymentType.isPending} className="bg-red-600 hover:bg-red-700">
             {deletePaymentType.isPending ? "Menghapus..." : "Hapus"}
           </AlertDialogAction>
         </AlertDialogFooter>

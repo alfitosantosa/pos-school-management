@@ -11,8 +11,8 @@
 //   PaymentType   PaymentType @relation(fields: [paymentTypeId], references: [id])
 //   student       UserData    @relation(fields: [studentId], references: [id])
 
-import { handlePrismaError } from "@/lib/errorHandlerBackend";
 import { prisma } from "@/lib/prisma";
+import { IncomeAuthError, assertMajorAccess, incomeError, requireIncomeActor } from "@/lib/income/access";
 import { NextRequest, NextResponse } from "next/server";
 
 interface PaymentItemsRoutineInput {
@@ -27,6 +27,7 @@ interface PaymentItemsRoutineInput {
 
 export async function POST(request: NextRequest) {
   try {
+    const actor = await requireIncomeActor(request);
     const body: PaymentItemsRoutineInput[] = await request.json();
 
     if (!Array.isArray(body) || body.length === 0) {
@@ -64,16 +65,18 @@ export async function POST(request: NextRequest) {
     const paymentTypeIds = [...new Set(body.map((item) => item.paymentTypeId))];
 
     const [existingStudents, existingPaymentTypes] = await Promise.all([
-      prisma.userData.findMany({ where: { id: { in: studentIds } }, select: { id: true } }),
-      prisma.paymentType.findMany({ where: { id: { in: paymentTypeIds } }, select: { id: true } }),
+      prisma.userData.findMany({ where: { id: { in: studentIds } }, select: { id: true, majorId: true } }),
+      prisma.paymentType.findMany({ where: { id: { in: paymentTypeIds } }, select: { id: true, majorId: true } }),
     ]);
 
+    for (const student of existingStudents) assertMajorAccess(actor, student.majorId);
     const existingStudentIds = new Set(existingStudents.map((s) => s.id));
     const missingStudents = studentIds.filter((id) => !existingStudentIds.has(id));
     if (missingStudents.length > 0) {
       return NextResponse.json({ error: `Student tidak ditemukan: ${missingStudents.join(", ")}` }, { status: 400 });
     }
 
+    for (const pt of existingPaymentTypes) assertMajorAccess(actor, pt.majorId);
     const existingPaymentTypeIds = new Set(existingPaymentTypes.map((pt) => pt.id));
     const missingPaymentTypes = paymentTypeIds.filter((id) => !existingPaymentTypeIds.has(id));
     if (missingPaymentTypes.length > 0) {
@@ -103,6 +106,6 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
-    return handlePrismaError(error);
+    return incomeError(error);
   }
 }

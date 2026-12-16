@@ -1,5 +1,5 @@
-import { handlePrismaError } from "@/lib/errorHandlerBackend";
 import { prisma } from "@/lib/prisma";
+import { incomeError, requireIncomeActor, scopedMajorId } from "@/lib/income/access";
 import { NextRequest, NextResponse } from "next/server";
 
 const MONTH_NAMES = ["januari", "februari", "maret", "april", "mei", "juni", "juli", "agustus", "september", "oktober", "november", "desember"];
@@ -33,10 +33,13 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    const actor = await requireIncomeActor(request);
+    const majorId = scopedMajorId(actor, null);
     const students = await prisma.userData.findMany({
       where: {
         classId,
         role: { name: "Student" },
+        ...(majorId ? { majorId } : {}),
       },
       select: {
         id: true,
@@ -94,6 +97,6 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(data);
   } catch (error) {
-    return handlePrismaError(error);
+    return incomeError(error);
   }
 }

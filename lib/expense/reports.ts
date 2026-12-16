@@ -1,4 +1,4 @@
-import { canApprove, ExpenseActor, visibilityFilter } from "./access";
+import { canApprove, canCrossUnit, ExpenseActor, visibilityFilter } from "./access";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/prisma/generated/client";
 import { money } from "./money";
@@ -49,10 +49,13 @@ export async function reportExpenseRequests(actor: ExpenseActor, searchParams: U
     if (from) (where.createdAt as Prisma.DateTimeFilter).gte = new Date(`${from}T00:00:00.000Z`);
     if (to) (where.createdAt as Prisma.DateTimeFilter).lte = new Date(`${to}T23:59:59.999Z`);
   }
-  const unit = searchParams.get("unit");
-  if (unit && canApprove(actor)) where.unit = unit;
   const category = searchParams.get("category");
   if (category) where.category = category;
+  const unit = searchParams.get("unit");
+  if (unit) {
+    if (canCrossUnit(actor)) where.unit = unit;
+    else if (actor.unit && unit !== actor.unit) return { rows: [], summary: { count: 0, budget: 0, requested: 0, approved: 0, disbursed: 0, receipts: 0, change: 0, remaining: 0 }, filters: { from, to, unit: null, category } };
+  }
   const status = searchParams.get("status");
   if (status) where.status = status.includes(",") ? { in: status.split(",") } : status;
   const search = searchParams.get("search")?.trim();

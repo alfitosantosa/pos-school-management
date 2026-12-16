@@ -20,8 +20,8 @@
 //   @@map("payment_items")
 // }
 
-import { handlePrismaError } from "@/lib/errorHandlerBackend";
 import { prisma } from "@/lib/prisma";
+import { IncomeAuthError, assertMajorAccess, incomeError, requireIncomeActor, scopedMajorId } from "@/lib/income/access";
 import { NextRequest, NextResponse } from "next/server";
 
 interface PaymentItemsInput {
@@ -40,6 +40,7 @@ interface PaymentItemsInput {
 
 export async function POST(request: NextRequest) {
   try {
+    const actor = await requireIncomeActor(request);
     const body: PaymentItemsInput[] = await request.json();
 
     // Validate input is array and not empty
@@ -111,8 +112,9 @@ export async function POST(request: NextRequest) {
     // Validate all students exist
     const existingStudents = await prisma.userData.findMany({
       where: { id: { in: studentIds } },
-      select: { id: true, name: true },
+      select: { id: true, name: true, majorId: true },
     });
+    for (const student of existingStudents) assertMajorAccess(actor, student.majorId);
     const existingStudentIds = new Set(existingStudents.map((s) => s.id));
 
     const missingStudents = studentIds.filter((id) => !existingStudentIds.has(id));
@@ -125,6 +127,7 @@ export async function POST(request: NextRequest) {
       where: { id: { in: paymentTypeIds } },
       select: { id: true, majorId: true },
     });
+    for (const pt of existingPaymentTypes) assertMajorAccess(actor, pt.majorId);
     const existingPaymentTypeIds = new Set(existingPaymentTypes.map((pt) => pt.id));
 
     const missingPaymentTypes = paymentTypeIds.filter((id) => !existingPaymentTypeIds.has(id));
@@ -199,25 +202,30 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
-    return handlePrismaError(error);
+    return incomeError(error);
   }
 }
 
 // Optional: GET endpoint untuk fetch payment items
 export async function GET(request: NextRequest) {
   try {
+    const actor = await requireIncomeActor(request);
     const { searchParams } = new URL(request.url);
     const studentId = searchParams.get("studentId");
     const month = searchParams.get("month");
     const year = searchParams.get("year");
-    const limit = parseInt(searchParams.get("limit") ?? "100");
-    const offset = parseInt(searchParams.get("offset") ?? "0");
+    const majorId = scopedMajorId(actor, searchParams.get("majorId"));
+    const rawLimit = Number.parseInt(searchParams.get("limit") ?? "100", 10);
+    const rawOffset = Number.parseInt(searchParams.get("offset") ?? "0", 10);
+    const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(rawLimit, 1), 200) : 100;
+    const offset = Number.isFinite(rawOffset) && rawOffset > 0 ? rawOffset : 0;
 
-    const where: Record<string, string> = {};
-
-    if (studentId) where.studentId = studentId;
-    if (month) where.month = month;
-    if (year) where.year = year;
+    const where = {
+      ...(studentId ? { studentId } : {}),
+      ...(month ? { month } : {}),
+      ...(year ? { year } : {}),
+      ...(majorId ? { student: { majorId } } : {}),
+    };
 
     const [items, total] = await Promise.all([
       prisma.paymentItems.findMany({
@@ -247,6 +255,6 @@ export async function GET(request: NextRequest) {
       { status: 200 },
     );
   } catch (error) {
-    return handlePrismaError(error);
+    return incomeError(error);
   }
 }

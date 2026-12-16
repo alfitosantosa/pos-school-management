@@ -1,14 +1,14 @@
 import { Prisma } from "@/prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import type { ExpenseBudgetAccount, ExpenseBudgetInput, BudgetStatus } from "@/app/(types)/types/expense-types";
-import { ExpenseActor, ExpenseAuthError, canApprove, isDirector, isFinanceAdmin, isKepalaSekolah, isTreasurer, visibilityFilter } from "./access";
+import { ExpenseActor, ExpenseAuthError, canApprove, canCrossUnit, isDirector, isFinanceAdmin, isKepalaSekolah, isTreasurer, visibilityFilter } from "./access";
 import { money } from "./money";
 
 const decimal = (value: number) => new Prisma.Decimal(money(value));
 const num = (value: Prisma.Decimal | null | undefined) => Number(value ?? 0);
 
 /** Pengajuan yang masih memakai anggaran akun (PRD R08: Diajukan sampai LPJ). */
-export const ACTIVE_REQUEST_STATUSES = ["SUBMITTED", "NEED_REVISION", "APPROVED", "DISBURSED", "IN_USE", "LPJ_SUBMITTED", "LPJ_REVISION"];
+export const ACTIVE_REQUEST_STATUSES = ["DRAFT", "SUBMITTED", "NEED_REVISION", "APPROVED", "DISBURSED", "IN_USE", "LPJ_SUBMITTED", "LPJ_REVISION"];
 
 type AccountRow = Prisma.ExpenseBudgetAccountGetPayload<{
   include: { requests: { select: { totalRequested: true; status: true } }; items: true };
@@ -67,11 +67,11 @@ function normalizeItems(items: ExpenseBudgetInput["items"]) {
   if (!items.length) throw new ExpenseAuthError("Minimal satu rincian item anggaran diperlukan", 400);
   const rows = items.map((item, index) => {
     const name = item.name?.trim();
-    if (!name) throw new ExpenseAuthError(`Nama item ke-${index + 1} wajib diisi`, 400);
-    if (!Number.isFinite(item.qty) || item.qty <= 0) throw new ExpenseAuthError(`Jumlah item "${name}" harus lebih dari 0`, 400);
+    if (name.length > 200) throw new ExpenseAuthError(`Nama item ke-${index + 1} terlalu panjang`, 400);
+    if (!Number.isInteger(item.qty) || item.qty <= 0) throw new ExpenseAuthError(`Jumlah item "${name}" harus bilangan bulat lebih dari 0`, 400);
     if (!Number.isFinite(item.unitPrice) || item.unitPrice <= 0) throw new ExpenseAuthError(`Nominal item "${name}" harus lebih dari 0`, 400);
     const subtotal = money(item.unitPrice * item.qty);
-    return { position: index, name, qty: Math.trunc(item.qty), unitPrice: decimal(item.unitPrice), subtotal: decimal(subtotal) };
+    return { position: index, name, qty: item.qty, unitPrice: decimal(item.unitPrice), subtotal: decimal(subtotal) };
   });
   const amount = money(rows.reduce((sum, row) => sum + Number(row.subtotal), 0));
   return { rows, amount };
@@ -99,7 +99,10 @@ export async function listBudgetAccounts(actor: ExpenseActor, searchParams: URLS
   const academicYear = searchParams.get("academicYear");
   if (academicYear) where.academicYear = academicYear;
   const unit = searchParams.get("unit");
-  if (unit && canApprove(actor)) where.unit = unit;
+  if (unit) {
+    if (canCrossUnit(actor)) where.unit = unit;
+    else if (actor.unit && unit !== actor.unit) throw new ExpenseAuthError("Anda hanya bisa melihat anggaran unit sendiri", 403);
+  }
   const search = searchParams.get("search")?.trim();
   if (search) {
     where.OR = [
@@ -170,6 +173,7 @@ export async function updateBudgetAccount(actor: ExpenseActor, id: string, input
   if (!isTreasurerOrReviewer(actor)) throw new ExpenseAuthError("Anda tidak berwenang mengubah anggaran");
   const account = await getBudgetAccount(id);
   assertEditable(account);
+  if (account.submittedAt) throw new ExpenseAuthError("Akun sedang menunggu pengesahan Direktur; minta dikembalikan dulu", 400);
   assertSameUnit(actor, account.unit);
   if (!input.name?.trim()) throw new ExpenseAuthError("Nama akun anggaran wajib diisi", 400);
   const meta = await resolveBudgetMeta(input);
@@ -207,6 +211,8 @@ export async function submitBudgetAccount(actor: ExpenseActor, id: string) {
   }
   const account = await getBudgetAccount(id);
   assertEditable(account);
+  if (account.submittedAt) throw new ExpenseAuthError("Anggaran sudah diteruskan ke Direktur", 400);
+  if (!canCrossUnit(actor) && actor.unit !== account.unit) throw new ExpenseAuthError("Anda hanya bisa meneruskan anggaran unit sendiri", 403);
 
   const updated = await prisma.expenseBudgetAccount.update({
     where: { id },
@@ -313,7 +319,7 @@ function isTreasurerOrReviewer(actor: ExpenseActor) {
 }
 
 function assertSameUnit(actor: ExpenseActor, unit: string) {
-  if (canApprove(actor)) return;
+  if (canCrossUnit(actor)) return;
   if (actor.unit !== unit) throw new ExpenseAuthError("Anda hanya bisa mengubah anggaran unit sendiri", 403);
 }
 

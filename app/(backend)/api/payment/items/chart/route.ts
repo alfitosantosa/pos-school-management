@@ -1,7 +1,7 @@
 // app/api/payment/items/dashboard/route.ts
 "use server";
 
-import { handlePrismaError } from "@/lib/errorHandlerBackend";
+import { incomeError, requireIncomeActor, scopedMajorId } from "@/lib/income/access";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/prisma/generated/client";
 import { NextRequest, NextResponse } from "next/server";
@@ -134,7 +134,7 @@ export async function GET(request: NextRequest) {
 
   const fromdate = searchParams.get("fromdate");
   const todate = searchParams.get("todate");
-  const majorId = searchParams.get("majorId") ?? undefined;
+  const requestedMajorId = searchParams.get("majorId") ?? undefined;
   const skuType = searchParams.get("skuType") ?? undefined;
 
   // ── 1. Validate dates ───────────────────────────────────────────────────
@@ -145,6 +145,8 @@ export async function GET(request: NextRequest) {
   const { startDate, endDate } = dateResult;
 
   try {
+    const actor = await requireIncomeActor(request);
+    const majorId = scopedMajorId(actor, requestedMajorId);
     // ── 2. Query: fokus isPaid (default false) ──────────────────────────
     // Best practice: dua query terpisah untuk unpaid & paid
     // sehingga agregasi lebih akurat tanpa conditional reduce
@@ -336,6 +338,6 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    return handlePrismaError(error);
+    return incomeError(error);
   }
 }

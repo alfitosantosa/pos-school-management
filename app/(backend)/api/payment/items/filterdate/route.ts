@@ -1,6 +1,6 @@
 "use server";
 import { createPaginationResponse, extractPaginationParams } from "@/lib/pagination";
-import { handlePrismaError } from "@/lib/errorHandlerBackend";
+import { incomeError, requireIncomeActor, scopedMajorId } from "@/lib/income/access";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/prisma/generated/client";
 import { NextRequest, NextResponse } from "next/server";
@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const fromdate = searchParams.get("fromdate");
   const todate = searchParams.get("todate");
-  const majorId = searchParams.get("majorId");
+  const requestedMajorId = searchParams.get("majorId");
   const status = searchParams.get("status");
   const isPaidParam = searchParams.get("isPaid");
   const skuType = searchParams.get("skuType");
@@ -26,8 +26,13 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    const actor = await requireIncomeActor(request);
+    const majorId = scopedMajorId(actor, requestedMajorId);
     const startDate = new Date(fromdate);
     const endDate = new Date(todate);
+    if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+      return NextResponse.json({ error: "Format tanggal tidak valid" }, { status: 400 });
+    }
 
     // Set time boundaries
     startDate.setHours(0, 0, 0, 1);
@@ -128,6 +133,6 @@ export async function GET(request: NextRequest) {
       summary: { totalItems, paidCount, unpaidCount: totalItems - paidCount, totalSubtotal },
     });
   } catch (error) {
-    return handlePrismaError(error);
+    return incomeError(error);
   }
 }

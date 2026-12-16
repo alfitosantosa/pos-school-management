@@ -1,20 +1,25 @@
 "use server";
-import { handlePrismaError } from "@/lib/errorHandlerBackend";
+import { incomeError, requireIncomeActor, scopedMajorId } from "@/lib/income/access";
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
   const fromdate = request.nextUrl.searchParams.get("fromdate");
   const todate = request.nextUrl.searchParams.get("todate");
-  const majorId = request.nextUrl.searchParams.get("majorId");
+  const requestedMajorId = request.nextUrl.searchParams.get("majorId");
 
   if (!fromdate || !todate) {
     return NextResponse.json({ error: "Missing fromdate or todate query parameters" }, { status: 400 });
   }
 
   try {
+    const actor = await requireIncomeActor(request);
+    const majorId = scopedMajorId(actor, requestedMajorId);
     const startDate = new Date(fromdate);
     const endDate = new Date(todate);
+    if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+      return NextResponse.json({ error: "Format tanggal tidak valid" }, { status: 400 });
+    }
 
     startDate.setHours(0, 0, 0, 0);
     endDate.setHours(23, 59, 59, 999);
@@ -142,6 +147,6 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(result);
   } catch (error) {
-    return handlePrismaError(error);
+    return incomeError(error);
   }
 }

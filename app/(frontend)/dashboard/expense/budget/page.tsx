@@ -95,14 +95,15 @@ export default function BudgetPage() {
   const endorse = useEndorseExpenseBudget();
   const update = useUpdateExpenseBudget();
   const remove = useDeleteExpenseBudget();
-  const caps = useExpenseCaps();
+  const nextItemKey = React.useRef(2);
+  const [capUnit, setCapUnit] = React.useState<string>("");
+  const [capAcademicYear, setCapAcademicYear] = React.useState<string>(currentAcademicYear());
+  const [capAmount, setCapAmount] = React.useState("");
+  const caps = useExpenseCaps(capAcademicYear);
   const { data: majors } = useGetMajors();
   const { data: academicYears } = useGetAcademicYears();
   const { data: users } = useGetUsers();
   const setCap = useSetExpenseCap();
-  const nextItemKey = React.useRef(2);
-  const [capUnit, setCapUnit] = React.useState<string>("");
-  const [capAmount, setCapAmount] = React.useState("");
 
   const [form, setForm] = React.useState<BudgetForm>(EMPTY_FORM);
   const [showForm, setShowForm] = React.useState(false);
@@ -132,6 +133,10 @@ export default function BudgetPage() {
   React.useEffect(() => {
     if (ownUnit) setForm((prev) => ({ ...prev, unit: prev.unit || ownUnit }));
   }, [ownUnit]);
+
+  React.useEffect(() => {
+    if (!capUnit && unitOptions.length) setCapUnit(unitOptions[0]);
+  }, [capUnit, unitOptions]);
 
   React.useEffect(() => {
     const self = (users ?? []).find((user) => user.userId === session?.user?.id || user.id === userData?.id);
@@ -296,7 +301,7 @@ export default function BudgetPage() {
             </Button>
           </div>
           <div className="mt-3">
-            <div className="grid grid-cols-[minmax(0,1fr)_80px_150px_130px_28px] items-center gap-3 px-1 py-2 text-xs text-zinc-500">
+            <div className="hidden grid-cols-[minmax(0,1fr)_80px_150px_130px_28px] items-center gap-3 px-1 py-2 text-xs text-zinc-500 sm:grid">
               <span>Item</span>
               <span>Jumlah unit</span>
               <span>Nominal per unit</span>
@@ -307,23 +312,29 @@ export default function BudgetPage() {
               {form.items.map((item) => {
                 const subtotal = Number(item.qty || 0) * parseRupiahInput(item.unitPrice);
                 return (
-                  <div key={item.key} className="grid grid-cols-[minmax(0,1fr)_80px_150px_130px_28px] items-center gap-3 py-2">
+                  <div key={item.key} className="grid grid-cols-2 items-center gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_80px_150px_130px_28px] sm:gap-3 sm:py-2">
+                    <div className="col-span-2 sm:col-span-1">
                     <TextInput
                       value={item.name}
                       onChange={(event) => setForm((prev) => ({ ...prev, items: prev.items.map((row) => (row.key === item.key ? { ...row, name: event.target.value } : row)) }))}
                       placeholder="Nama item"
                     />
+                    </div>
                     <TextInput
                       type="number"
                       min={1}
+                      inputMode="numeric"
+                      aria-label="Jumlah unit"
                       value={item.qty}
                       onChange={(event) => setForm((prev) => ({ ...prev, items: prev.items.map((row) => (row.key === item.key ? { ...row, qty: event.target.value } : row)) }))}
+                      placeholder="Jumlah"
                     />
                     <TextInput
                       inputMode="numeric"
+                      aria-label="Nominal per unit"
                       value={item.unitPrice}
                       onChange={(event) => setForm((prev) => ({ ...prev, items: prev.items.map((row) => (row.key === item.key ? { ...row, unitPrice: event.target.value } : row)) }))}
-                      placeholder="Rp 0"
+                      placeholder="Nominal / unit"
                     />
                     <span className="text-sm tabular-nums text-zinc-900">{formatRupiah(subtotal)}</span>
                     <button
@@ -371,7 +382,7 @@ export default function BudgetPage() {
             </div>
             <div className="w-44">
               <Field label="Tahun ajaran">
-                <TextInput value={form.academicYear} onChange={(event) => setForm({ ...form, academicYear: event.target.value })} />
+                <TextInput value={capAcademicYear} onChange={(event) => setCapAcademicYear(event.target.value)} />
               </Field>
             </div>
             <div className="w-44">
@@ -383,7 +394,7 @@ export default function BudgetPage() {
               variant="outline"
               loading={setCap.isPending}
               onClick={() =>
-                run(() => setCap.mutateAsync({ unit: capUnit, academicYear: form.academicYear, amount: parseRupiahInput(capAmount) }), "Plafon disimpan")
+                run(() => setCap.mutateAsync({ unit: capUnit || unitOptions[0] || "", academicYear: capAcademicYear, amount: parseRupiahInput(capAmount) }), "Plafon disimpan")
               }
             >
               Simpan plafon
@@ -400,6 +411,91 @@ export default function BudgetPage() {
       <Card className="p-5">
         <CardTitle>{budgets.data?.length ?? 0} akun anggaran</CardTitle>
         <div className="mt-4">
+          <div className="space-y-3 md:hidden">
+            {rows.map((account) => (
+              <div key={account.id} className="rounded-lg border border-zinc-200 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-medium text-zinc-900">{account.name}</p>
+                    <p className="text-xs text-zinc-500">{categoryLabel(account.category)} · {account.unit} · {account.academicYear}</p>
+                  </div>
+                  {account.status === "DISUSUN" && account.submittedAt ? (
+                    <SoftBadge tone="warning">Menunggu Direktur</SoftBadge>
+                  ) : (
+                    <span className={`inline-flex h-[22px] shrink-0 items-center rounded-md px-2.5 text-[12px] font-medium ${BUDGET_STATUS_STYLE[account.status]}`}>
+                      {BUDGET_STATUS_LABEL[account.status]}
+                    </span>
+                  )}
+                </div>
+                {account.reviewNote ? <p className="mt-2 text-xs text-zinc-500">{account.reviewNote}</p> : null}
+                <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
+                  <div><span className="text-zinc-500">Anggaran</span><p className="font-medium text-zinc-900"><Money value={account.amount} /></p></div>
+                  <div><span className="text-zinc-500">Ajuan</span><p className="font-medium text-zinc-900"><Money value={account.requested} /></p></div>
+                  <div><span className="text-zinc-500">Sisa</span><p className="font-medium text-zinc-900"><Money value={account.remaining} /></p></div>
+                </div>
+                {account.status === "DISUSUN" ? (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {canSubmit && !account.submittedAt ? (
+                      <Button variant="outline" onClick={() => setConfirming({ id: account.id, name: account.name, unit: account.unit, academicYear: account.academicYear, amount: account.amount })}>
+                        Teruskan
+                      </Button>
+                    ) : null}
+                    {account.submittedAt && canEndorse ? (
+                      <>
+                        <Button loading={endorse.isPending} onClick={() => run(() => endorse.mutateAsync({ id: account.id, decision: "ENDORSE" }), "Anggaran disahkan")}>
+                          Sahkan
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          onClick={() => {
+                            const note = window.prompt("Catatan pengembalian");
+                            if (note) run(() => endorse.mutateAsync({ id: account.id, decision: "RETURN", note }), "Anggaran dikembalikan");
+                          }}
+                        >
+                          Kembalikan
+                        </Button>
+                      </>
+                    ) : null}
+                    {!account.submittedAt ? (
+                      <>
+                        <Button
+                          variant="outline"
+                          onClick={() =>
+                            setEditing({
+                              id: account.id,
+                              name: account.name,
+                              description: account.description ?? "",
+                              category: account.category,
+                              unit: account.unit,
+                              academicYear: account.academicYear,
+                              startDate: toDateInput(account.startDate),
+                              endDate: toDateInput(account.endDate),
+                              pjUserId: account.pjUserId ?? "",
+                              items: account.items.length
+                                ? account.items.map((item, index) => ({ key: -(index + 1), name: item.name, qty: String(item.qty), unitPrice: String(Number(item.unitPrice)) }))
+                                : [newItemRow(1)],
+                            })
+                          }
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          onClick={() => {
+                            if (!window.confirm(`Hapus akun "${account.name}"?`)) return;
+                            void run(() => remove.mutateAsync(account.id), "Anggaran dihapus");
+                          }}
+                        >
+                          Hapus
+                        </Button>
+                      </>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            ))}
+          </div>
+          <div className="hidden md:block">
           <Table>
             <TableHeader>
               <TableRow className="text-[11px] uppercase tracking-wide text-zinc-500 hover:bg-transparent">
@@ -485,7 +581,7 @@ export default function BudgetPage() {
                                     pjUserId: account.pjUserId ?? "",
                                     items: account.items.length
                                       ? account.items.map((item, index) => ({
-                                          key: index + 1,
+                                          key: -(index + 1),
                                           name: item.name,
                                           qty: String(item.qty),
                                           unitPrice: String(Number(item.unitPrice)),
@@ -516,6 +612,7 @@ export default function BudgetPage() {
               ))}
             </TableBody>
           </Table>
+          </div>
           {rows.length === 0 ? <p className="py-8 text-center text-sm text-zinc-500">Belum ada akun anggaran.</p> : null}
         </div>
       </Card>
@@ -627,16 +724,20 @@ export default function BudgetPage() {
                   {editing.items.map((item) => {
                     const subtotal = Number(item.qty || 0) * parseRupiahInput(item.unitPrice);
                     return (
-                      <div key={item.key} className="grid grid-cols-[minmax(0,1fr)_70px_130px_110px_28px] items-center gap-2 py-2">
+                      <div key={item.key} className="grid grid-cols-2 items-center gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_70px_130px_110px_28px] sm:py-2">
+                        <div className="col-span-2 sm:col-span-1">
                         <TextInput
                           value={item.name}
                           onChange={(event) =>
                             setEditing((prev) => (prev ? { ...prev, items: prev.items.map((row) => (row.key === item.key ? { ...row, name: event.target.value } : row)) } : prev))
                           }
                         />
+                        </div>
                         <TextInput
                           type="number"
                           min={1}
+                          inputMode="numeric"
+                          aria-label="Jumlah unit"
                           value={item.qty}
                           onChange={(event) =>
                             setEditing((prev) => (prev ? { ...prev, items: prev.items.map((row) => (row.key === item.key ? { ...row, qty: event.target.value } : row)) } : prev))

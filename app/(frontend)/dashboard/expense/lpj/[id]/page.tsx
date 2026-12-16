@@ -78,7 +78,7 @@ export default function LpjPage() {
   React.useEffect(() => {
     settlementRecorded.current = false;
     if (detail) setChangeInput(formatRupiah(Math.max(0, Number(detail.totals.disbursed) - Number(detail.totals.receipts))));
-  }, [detail?.id]);
+  }, [detail?.id, detail?.totals.disbursed, detail?.totals.receipts]);
 
   const handleSave = async (submit: boolean) => {
     if (!detail || locked) return;

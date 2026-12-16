@@ -57,12 +57,12 @@ export function SoftBadge({ children, tone = "neutral" }: { children: React.Reac
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-6">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
       <div className="min-w-0">
-        <h1 className="text-[29px] font-semibold leading-tight tracking-tight text-zinc-950">{title}</h1>
+        <h1 className="text-[24px] font-semibold leading-tight tracking-tight text-zinc-950 sm:text-[29px]">{title}</h1>
         {description ? <p className="mt-1.5 max-w-[560px] text-sm leading-relaxed text-zinc-500">{description}</p> : null}
       </div>
-      {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
   );
 }
@@ -240,7 +240,7 @@ export function FileRow({
 
   return (
     <>
-      <div className="mt-2 flex h-12 items-center gap-3 rounded-lg border border-zinc-200 bg-white px-3">
+      <div className="mt-2 flex min-h-12 flex-wrap items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2">
         <span className="flex h-8 w-8 items-center justify-center rounded-md bg-zinc-100 text-zinc-500">
           <FileText className="h-4 w-4" />
         </span>
@@ -330,7 +330,7 @@ export function AttachmentList({ attachments }: { attachments: ExpenseAttachment
 
 export function CheckRow({ checked, onChange, children }: { checked: boolean; onChange: (checked: boolean) => void; children: React.ReactNode }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-lg px-1 py-2.5 text-sm text-zinc-900">
+    <label className="flex cursor-pointer items-start gap-3 rounded-lg px-1 py-3 text-sm text-zinc-900">
       <span
         onClick={(e) => {
           e.preventDefault();

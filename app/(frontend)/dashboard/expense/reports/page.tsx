@@ -8,12 +8,13 @@ import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersById
 import type { ExpenseReportFilters } from "@/app/(types)/types/expense-types";
 import { Button, Card, Money, PageHeader, SectionEmpty, SoftBadge, StatusBadge, TextInput } from "@/components/expense/ui";
 import Loading from "@/components/loading";
-import { EXPENSE_APPROVER_ROLES, EXPENSE_UNITS, categoryLabel, hasExpenseRole } from "@/lib/expense/constants";
+import { EXPENSE_APPROVER_ROLES, EXPENSE_PAGE_ROLES, EXPENSE_UNITS, categoryLabel, hasExpenseRole } from "@/lib/expense/constants";
 import { useSession } from "@/lib/authClients";
 import { formatRupiah } from "@/lib/expense/money";
 import { Download, FileSpreadsheet, FileText, Search } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
+import { unauthorized } from "next/navigation";
 
 const dateFmt = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" });
 
@@ -22,7 +23,9 @@ export default function ExpenseReportsPage() {
   const { data: majors } = useGetMajors();
   const { data: session } = useSession();
   const { data: userData } = useGetUserByIdBetterAuth(session?.user?.id as string);
-  const canFilterUnit = hasExpenseRole(userData?.role?.name, EXPENSE_APPROVER_ROLES);
+  const role = userData?.role?.name;
+  const canFilterUnit = hasExpenseRole(role, EXPENSE_APPROVER_ROLES);
+  const canOpen = hasExpenseRole(role, [...EXPENSE_PAGE_ROLES.laporan]);
   const units = majors?.length ? majors.map((major) => major.name) : [...EXPENSE_UNITS];
   const [from, setFrom] = React.useState("");
   const [to, setTo] = React.useState("");
@@ -49,6 +52,11 @@ export default function ExpenseReportsPage() {
   React.useEffect(() => {
     setPage(1);
   }, [from, to, unit, category, term]);
+
+  if (userData && !canOpen) {
+    unauthorized();
+    return null;
+  }
 
   const handleExcel = () => {
     if (!report) return toast.error("Data belum siap");
@@ -138,7 +146,28 @@ export default function ExpenseReportsPage() {
                 <SectionEmpty title="Belum ada data" description="Ubah filter periode, unit, atau kategori." />
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <>
+                <div className="divide-y divide-zinc-100 md:hidden">
+                  {pageRows.map((row) => (
+                    <div key={row.id} className="space-y-2 px-4 py-4 text-sm">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-zinc-900">{row.name}</p>
+                          <p className="text-xs text-zinc-500">{row.number} · {row.unit}</p>
+                        </div>
+                        <StatusBadge status={row.status as never} />
+                      </div>
+                      <p className="text-xs text-zinc-500">Bendahara: {row.treasurerName} · {dateFmt.format(new Date(row.createdAt))}</p>
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                        <div><span className="text-zinc-500">Diajukan</span><p className="font-medium text-zinc-900">{formatRupiah(row.requested)}</p></div>
+                        <div><span className="text-zinc-500">Dicairkan</span><p className="font-medium text-zinc-900">{formatRupiah(row.disbursed)}</p></div>
+                        <div><span className="text-zinc-500">Terpakai</span><p className="font-medium text-zinc-900">{formatRupiah(row.receipts)}</p></div>
+                        <div><span className="text-zinc-500">Sisa</span><p className="font-medium text-zinc-900">{formatRupiah(row.remaining)}</p></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[760px] text-left text-[13px]">
                   <thead>
                     <tr className="border-b border-zinc-200 text-xs text-zinc-500">
@@ -193,7 +222,8 @@ export default function ExpenseReportsPage() {
                     </tr>
                   </tfoot>
                 </table>
-              </div>
+                </div>
+              </>
             )}
 
             {rows.length > PAGE_SIZE ? (
@@ -223,7 +253,7 @@ export default function ExpenseReportsPage() {
               ["Dicairkan", summary?.disbursed],
               ["Terpakai", summary?.receipts],
               ["Kembalian", summary?.change],
-              ["Belum dipertanggungjawabkan", summary?.remaining],
+              ["Sisa dana (belum kembali)", summary?.remaining],
             ].map(([label, value]) => (
               <div key={String(label)} className="flex items-center justify-between">
                 <span className="text-zinc-500">{label}</span>

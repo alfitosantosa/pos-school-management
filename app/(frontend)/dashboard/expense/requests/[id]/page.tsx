@@ -3,7 +3,7 @@
 import { useCancelExpenseRequest, useExpenseRequest, useSubmitExpenseRequest } from "@/app/(hooks)/hooks/Expense/useExpense";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import { AttachmentList, Button, Card, CardTitle, DataRow, Money, PageHeader, SectionEmpty, StatusBadge } from "@/components/expense/ui";
-import { EXPENSE_APPROVER_ROLES, EXPENSE_KEPSEK_ROLES, EXPENSE_TREASURER_ROLES, categoryLabel, hasExpenseRole } from "@/lib/expense/constants";
+import { EXPENSE_APPROVER_ROLES, EXPENSE_DIRECTOR_ROLES, EXPENSE_FINANCE_ADMIN_ROLES, EXPENSE_KEPSEK_ROLES, EXPENSE_PAGE_ROLES, EXPENSE_TREASURER_ROLES, categoryLabel, hasExpenseRole } from "@/lib/expense/constants";
 import { useSession } from "@/lib/authClients";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
@@ -39,13 +39,19 @@ export default function RequestDetailPage() {
           ),
       });
     }
+    const isDirector = hasExpenseRole(role, EXPENSE_DIRECTOR_ROLES);
+    const isFinanceAdmin = hasExpenseRole(role, EXPENSE_FINANCE_ADMIN_ROLES);
+    const isKepsek = hasExpenseRole(role, EXPENSE_KEPSEK_ROLES);
+    const canVerify = hasExpenseRole(role, EXPENSE_PAGE_ROLES.verifikasi);
     if (detail.status === "SUBMITTED" && isApprover) list.push({ label: "Buka persetujuan", href: `/dashboard/expense/approvals/${detail.id}` });
-    if (detail.status === "APPROVED" && isApprover) list.push({ label: "Catat pencairan", href: `/dashboard/expense/disbursements/${detail.id}` });
+    if (detail.status === "APPROVED" && isFinanceAdmin) list.push({ label: "Catat pencairan", href: `/dashboard/expense/disbursements/${detail.id}` });
     if ((detail.status === "DISBURSED" || detail.status === "IN_USE") && isTreasurer) list.push({ label: "Catat bon & nota", href: `/dashboard/expense/receipts/${detail.id}` });
     if ((detail.status === "IN_USE" || detail.status === "LPJ_REVISION") && isTreasurer) list.push({ label: "Siapkan LPJ", href: `/dashboard/expense/lpj/${detail.id}` });
-    if (detail.status === "LPJ_SUBMITTED" && isApprover) list.push({ label: "Verifikasi LPJ", href: `/dashboard/expense/verifications/${detail.id}` });
-    const canCancel = detail.disbursements.length === 0 && ["DRAFT", "NEED_REVISION", "REJECTED", "SUBMITTED", "APPROVED"].includes(detail.status);
-    if (canCancel && (isTreasurer || hasExpenseRole(role, EXPENSE_KEPSEK_ROLES) || hasExpenseRole(role, ["direktur", "director"]))) {
+    if (detail.status === "LPJ_SUBMITTED" && canVerify) list.push({ label: "Verifikasi LPJ", href: `/dashboard/expense/verifications/${detail.id}` });
+    const ownerCancelable = ["DRAFT", "NEED_REVISION", "REJECTED"].includes(detail.status) && (isTreasurer || isKepsek);
+    const directorCancelable = ["SUBMITTED", "APPROVED"].includes(detail.status) && isDirector;
+    const canCancel = detail.disbursements.length === 0 && (ownerCancelable || directorCancelable);
+    if (canCancel) {
       list.push({
         label: "Batalkan pengajuan",
         action: () => {

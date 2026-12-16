@@ -61,6 +61,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StudentCombobox } from "@/components/ui/student-combobox";
+import { MobileDataCards } from "@/components/ui/mobile-data-cards";
 import {
   Table,
   TableBody,
@@ -492,8 +493,8 @@ function RoutineDataTable({
       </div>
 
       {/* ── Toolbar ── */}
-      <div className="flex items-center justify-between py-2 flex-wrap gap-y-3">
-        <div className="flex items-center space-x-2 flex-wrap gap-y-2">
+      <div className="flex flex-col gap-3 py-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-y-3">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <div className="relative">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
@@ -505,7 +506,7 @@ function RoutineDataTable({
           </div>
 
           <Select value={classFilter} onValueChange={setClassFilter}>
-            <SelectTrigger className="w-36">
+            <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="Filter Kelas" />
             </SelectTrigger>
             <SelectContent>
@@ -522,7 +523,7 @@ function RoutineDataTable({
             value={paymentTypeFilter}
             onValueChange={setPaymentTypeFilter}
           >
-            <SelectTrigger className="w-44">
+            <SelectTrigger className="w-full sm:w-44">
               <SelectValue placeholder="Filter Jenis Tagihan" />
             </SelectTrigger>
             <SelectContent>
@@ -543,7 +544,7 @@ function RoutineDataTable({
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {selectedCount > 0 && (
             <Button
               variant="destructive"
@@ -584,6 +585,12 @@ function RoutineDataTable({
 
       {/* ── Table ── */}
       <div className="rounded-md border w-full overflow-hidden">
+        <MobileDataCards
+          table={table}
+          labels={{ class: "Kelas", student: "Siswa", name: "Nama Item", paymentType: "Jenis Tagihan", quantity: "Qty", amount: "Nominal", subtotal: "Subtotal", createdAt: "Dibuat", actions: "Aksi" }}
+          className="md:hidden"
+        />
+        <div className="hidden md:block">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((hg) => (
@@ -653,6 +660,7 @@ function RoutineDataTable({
             )}
           </TableBody>
         </Table>
+        </div>
       </div>
 
       {/* ── Pagination ── */}

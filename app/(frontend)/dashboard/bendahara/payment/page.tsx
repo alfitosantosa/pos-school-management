@@ -11,10 +11,7 @@ import {
   fetchAllPaymentsForExport,
   usePaymentsByDatePaginated,
 } from "@/app/(hooks)/hooks/Payments/usePaymentByDate";
-import {
-  usePaymentItemsSetPaid,
-  usePaymentItemsUnpaidStudent,
-} from "@/app/(hooks)/hooks/Payments/usePaymentItems";
+import { usePaymentItemsUnpaidStudent } from "@/app/(hooks)/hooks/Payments/usePaymentItems";
 import { useGetStudentByIdMajor } from "@/app/(hooks)/hooks/Users/useGetStudentById";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import {
@@ -88,6 +85,7 @@ import {
   useReactTable,
   VisibilityState,
 } from "@tanstack/react-table";
+import { MobileDataCards } from "@/components/ui/mobile-data-cards";
 import { format } from "date-fns";
 import { id as localeId } from "date-fns/locale";
 import {
@@ -349,7 +347,7 @@ const paymentItemSchema = z.object({
 const paymentSchema = z.object({
   studentId: z.string().min(1, "Siswa wajib dipilih"),
   bendaharaId: z.string().min(1, "Bendahara ID wajib diisi"),
-  majorId: z.string().min(1, "Branch wajib dipilih"),
+  majorId: z.string().optional(),
   accountBankId: z.string().min(1, "Rekening bank wajib dipilih"),
   month: z.string().min(1, "Bulan wajib dipilih"),
   status: z.string().min(1, "Status wajib dipilih"),
@@ -430,7 +428,6 @@ function PaymentFormDialog({
 }) {
   const createPayment = useCreatePayment();
   const updatePayment = useUpdatePayment();
-  const setPaidMutation = usePaymentItemsSetPaid();
   const [selectedStudentId, setSelectedStudentId] = React.useState<string>("");
 
   const [totalTransfer, setTotalTransfer] = React.useState<number | "">("");
@@ -660,49 +657,31 @@ function PaymentFormDialog({
         return;
       }
 
+      const paymentItemsIds = selectedItems.map((item) => item.id);
       const paymentPayload = {
         studentId: data.studentId,
         bendaharaId: data.bendaharaId,
-        majorId: data.majorId,
+        majorId: data.majorId || userDataMajorId || "",
         accountBankId: data.accountBankId,
         month: data.month,
         amount: grandTotal,
         status: data.status,
         paymentDate: new Date(data.paymentDate).toISOString(),
-        transferDate: data.transferDate
-          ? new Date(data.transferDate).toISOString()
-          : undefined,
-        dueDate: data.dueDate
-          ? new Date(data.dueDate).toISOString()
-          : undefined,
+        transferDate: data.transferDate ? new Date(data.transferDate).toISOString() : undefined,
+        dueDate: data.dueDate ? new Date(data.dueDate).toISOString() : undefined,
         receiptNumber: data.receiptNumber,
         bankRef: data.bankRef,
         notes: data.notes || null,
+        paymentItemsIds,
       };
-
-      console.log(paymentPayload);
 
       if (editData) {
         await updatePayment.mutateAsync({ id: editData.id, ...paymentPayload });
-        const paymentItemsIds = selectedItems.map((item) => item.id);
-        await setPaidMutation.mutateAsync({
-          paymentItemsIds,
-          paymentId: editData.id,
-        });
         toast.success("Pembayaran berhasil diperbarui!");
       } else {
-        const created = await createPayment.mutateAsync(paymentPayload);
-        const newPaymentId = created?.id as string;
-        if (newPaymentId) {
-          const paymentItemsIds = selectedItems.map((item) => item.id);
-          await setPaidMutation.mutateAsync({
-            paymentItemsIds,
-            paymentId: newPaymentId,
-          });
-        }
+        await createPayment.mutateAsync(paymentPayload);
         toast.success("Pembayaran berhasil dibuat!");
       }
-      console.log(data);
       reset();
       setSelectedStudentId("");
       setUnpaidItems([]);
@@ -715,16 +694,14 @@ function PaymentFormDialog({
   };
 
   const isPending =
-    createPayment.isPending ||
-    updatePayment.isPending ||
-    setPaidMutation.isPending;
+    createPayment.isPending || updatePayment.isPending;
 
   const isSubmitDisabled =
-    isPending || selectedItemsCount === 0 || totalTransfer === grandTotal;
+    isPending || selectedItemsCount === 0 || !isTransferValid || isTransferMismatch;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl">
+      <DialogContent className="sm:max-w-3xl max-h-[92vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {editData ? "Edit Pembayaran" : "Tambah Pembayaran Baru"}
@@ -806,7 +783,7 @@ function PaymentFormDialog({
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>Status</Label>
                 <Controller
@@ -995,7 +972,7 @@ function PaymentFormDialog({
 
             {fields.length > 0 && (
               <>
-                <div className="grid grid-cols-12 gap-2 text-xs font-medium text-muted-foreground px-1">
+                <div className="hidden grid-cols-12 gap-2 text-xs font-medium text-muted-foreground px-1 sm:grid">
                   <div className="col-span-1 text-center">Pilih</div>
                   <div className="col-span-2">Jenis Transaksi</div>
                   <div className="col-span-2">Status</div>
@@ -1014,7 +991,7 @@ function PaymentFormDialog({
                     return (
                       <div
                         key={field.id}
-                        className={`grid border p-2 rounded-lg grid-cols-12 gap-1 items-center transition-all ${isSelected ? "bg-blue-50 border-blue-200" : "bg-muted/20 opacity-60"}`}
+                        className={`grid border p-3 rounded-lg grid-cols-2 gap-2 items-center transition-all sm:grid-cols-12 ${isSelected ? "bg-blue-50 border-blue-200" : "bg-muted/20 opacity-60"}`}
                       >
                         <div className="col-span-1 flex justify-center">
                           <Checkbox
@@ -1022,14 +999,14 @@ function PaymentFormDialog({
                             onCheckedChange={() => toggleItemSelection(index)}
                           />
                         </div>
-                        <div className="col-span-2">
+                        <div className="col-span-1 min-w-0 sm:col-span-2">
                           <div className="flex items-center gap-2">
-                            <p className="text-sm font-medium">
+                            <p className="text-sm font-medium break-words">
                               {currentItem?.name}
                             </p>
                           </div>
                         </div>
-                        <div className="col-span-2">
+                        <div className="col-span-1 text-right sm:col-span-2 sm:text-left">
                           {" "}
                           {isPaid ? (
                             <Badge className="bg-green-600 text-white ">
@@ -1042,22 +1019,22 @@ function PaymentFormDialog({
                           )}
                         </div>
 
-                        <div className="col-span-2 text-center">
+                        <div className="col-span-1 text-right sm:col-span-2 sm:text-center">
                           <Badge variant="outline" className="text-xs">
                             {currentItem?.month} {currentItem?.year}
                           </Badge>
                         </div>
-                        <div className="col-span-2">
+                        <div className="col-span-1 sm:col-span-2">
                           <p className="text-sm">
                             {formatRupiah(currentItem?.amount ?? 0)}
                           </p>
                         </div>
-                        <div className="col-span-1 text-center">
+                        <div className="col-span-1 text-right sm:col-span-1 sm:text-center">
                           <p className="text-sm font-medium">
                             {currentItem?.quantity}
                           </p>
                         </div>
-                        <div className="col-span-2  text-right">
+                        <div className="col-span-2 text-right sm:col-span-2">
                           <p className="text-sm font-semibold tabular-nums">
                             {formatRupiah(currentItem?.subtotal ?? 0)}
                           </p>
@@ -1281,7 +1258,7 @@ function DeletePaymentDialog({
           </AlertDialogAction> */}
           <AlertDialogAction
             onClick={handleDelete}
-            disabled={true}
+            disabled={deletePayment.isPending}
             className="bg-red-600 hover:bg-red-700"
           >
             {deletePayment.isPending ? "Menghapus..." : "Hapus"}
@@ -1763,8 +1740,8 @@ function PaymentDataTable({
       <div className="font-bold text-3xl mb-3">Data Pembayaran</div>
       <Badge>{userDataMajor.name}</Badge>
       {/* Toolbar */}
-      <div className="flex items-center justify-between py-4 flex-wrap gap-y-3">
-        <div className="flex items-center space-x-2 flex-wrap gap-y-2">
+      <div className="flex flex-col gap-3 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-y-3">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <div className="relative">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
@@ -1775,7 +1752,7 @@ function PaymentDataTable({
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-36">
+            <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="Filter Status" />
             </SelectTrigger>
             <SelectContent>
@@ -1792,7 +1769,7 @@ function PaymentDataTable({
             />
           </div>
           <Select value={monthFilter} onValueChange={setMonthFilter}>
-            <SelectTrigger className="w-36">
+            <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="Filter Bulan" />
             </SelectTrigger>
             <SelectContent>
@@ -1918,6 +1895,8 @@ function PaymentDataTable({
 
       {/* Table */}
       <div className={`rounded-md border w-full overflow-hidden transition-opacity ${isFetching ? "opacity-60" : ""}`}>
+        <MobileDataCards table={table} labels={columnLabels} className="md:hidden" />
+        <div className="hidden md:block">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((hg) => (
@@ -1994,10 +1973,11 @@ function PaymentDataTable({
             )}
           </TableBody>
         </Table>
+        </div>
       </div>
 
       {/* Pagination */}
-      <div className="flex items-center justify-between space-x-2 py-4">
+      <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:space-x-2">
         <div className="flex flex-1 items-center gap-3 text-sm text-muted-foreground">
           <span>
             {table.getSelectedRowModel().rows.length} dari {totalPayments}{" "}

@@ -33,6 +33,7 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import * as z from "zod";
 import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
+import { MobileDataCards } from "@/components/ui/mobile-data-cards";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 export type PaymentTypeData = {
@@ -320,7 +321,6 @@ function SingleItemDialog({
           month,
           year: data.year,
         });
-        console.log(data);
         toast.success("Item tagihan berhasil dibuat!");
       }
       reset();
@@ -582,7 +582,7 @@ function DeleteItemDialog({ open, onOpenChange, itemData, onSuccess }: { open: b
           {/* <AlertDialogAction onClick={handleDelete} disabled={deleteItem.isPending} className="bg-red-600 hover:bg-red-700">
             {deleteItem.isPending ? "Menghapus..." : "Hapus"}
           </AlertDialogAction> */}
-          <AlertDialogAction onClick={handleDelete} disabled={true} className="bg-red-600 hover:bg-red-700">
+          <AlertDialogAction onClick={handleDelete} disabled={deleteItem.isPending} className="bg-red-600 hover:bg-red-700">
             {deleteItem.isPending ? "Menghapus..." : "Hapus"}
           </AlertDialogAction>
         </AlertDialogFooter>
@@ -954,8 +954,8 @@ function BillingDataTable({ majorData }: { majorData: { id: string; name: string
       <div className="font-bold text-3xl mb-3">Data Tagihan</div>
       <Badge>{majorData?.name}</Badge>
       {/* Toolbar */}
-      <div className="flex items-center justify-between py-4 flex-wrap gap-y-3">
-        <div className="flex items-center space-x-2 flex-wrap gap-y-2">
+      <div className="flex flex-col gap-3 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-y-3">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <div className="relative">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input placeholder="Cari siswa, item, kwitansi..." value={searchInput} onChange={(e) => setSearchInput(e.target.value)} className="max-w-xs pl-8" />
@@ -965,7 +965,7 @@ function BillingDataTable({ majorData }: { majorData: { id: string; name: string
           </div>
 
           <Select value={classFilter} onValueChange={setClassFilter}>
-            <SelectTrigger className="w-36">
+              <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="Filter Kelas" />
             </SelectTrigger>
             <SelectContent>
@@ -979,7 +979,7 @@ function BillingDataTable({ majorData }: { majorData: { id: string; name: string
           </Select>
 
           <Select value={paidFilter} onValueChange={setPaidFilter}>
-            <SelectTrigger className="w-36">
+              <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="Status Bayar" />
             </SelectTrigger>
             <SelectContent>
@@ -990,7 +990,7 @@ function BillingDataTable({ majorData }: { majorData: { id: string; name: string
           </Select>
 
           <Select value={monthFilter} onValueChange={setMonthFilter}>
-            <SelectTrigger className="w-36">
+              <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="Filter Bulan" />
             </SelectTrigger>
             <SelectContent>
@@ -1005,7 +1005,7 @@ function BillingDataTable({ majorData }: { majorData: { id: string; name: string
 
           {/* filter tahun  */}
           <Select value={yearFilter} onValueChange={setYearFilter}>
-            <SelectTrigger className="w-36">
+              <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="Filter Tahun" />
             </SelectTrigger>
             <SelectContent>
@@ -1019,7 +1019,7 @@ function BillingDataTable({ majorData }: { majorData: { id: string; name: string
           </Select>
           {/* filter SKU */}
           <Select value={skuFilter} onValueChange={setSkuFilter}>
-            <SelectTrigger className="w-36">
+              <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="Filter SKU" />
             </SelectTrigger>
             <SelectContent>
@@ -1140,6 +1140,8 @@ function BillingDataTable({ majorData }: { majorData: { id: string; name: string
 
       {/* Table */}
       <div className={`rounded-md border w-full overflow-hidden transition-opacity ${isFetching ? "opacity-60" : ""}`}>
+        <MobileDataCards table={table} labels={columnLabels} className="md:hidden" />
+        <div className="hidden md:block">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((hg) => (
@@ -1175,10 +1177,11 @@ function BillingDataTable({ majorData }: { majorData: { id: string; name: string
             }
           </TableBody>
         </Table>
+        </div>
       </div>
 
       {/* Pagination */}
-      <div className="flex items-center justify-between space-x-2 py-4">
+      <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:space-x-2">
         <div className="flex flex-1 items-center gap-3 text-sm text-muted-foreground">
           <span>{table.getSelectedRowModel().rows.length} dari {totalItems} baris dipilih.</span>
           <DataTablePageSize table={table} />
@@ -1254,11 +1257,9 @@ export default function BillingPage() {
 
   if (isPending || isLoadingUserData) return <Loading />;
   // Check if user is Admin
-  if (userRole !== "Admin") {
-    if (!isIncomeTreasurerRole(userRole)) {
-      unauthorized();
-      return null;
-    }
+  if (!isSystemAdminRole(userRole) && !isIncomeTreasurerRole(userRole)) {
+    unauthorized();
+    return null;
   }
   return <BillingDataTable majorData={majorData} />;
 }

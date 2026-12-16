@@ -11,23 +11,25 @@
 //   PaymentType   PaymentType @relation(fields: [paymentTypeId], references: [id])
 //   student       UserData    @relation(fields: [studentId], references: [id])
 
-import { handlePrismaError } from "@/lib/errorHandlerBackend";
 import { prisma } from "@/lib/prisma";
+import { incomeError, requireIncomeActor, scopedMajorId } from "@/lib/income/access";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(
-  _: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ majorId: string }> },
 ) {
-  const { majorId } = await params;
+  const requested = await params;
 
-  if (!majorId) {
+  if (!requested.majorId) {
     return NextResponse.json(
       { error: "Dibutuhkan Id Sekolah" },
       { status: 400 },
     );
   }
   try {
+    const actor = await requireIncomeActor(request);
+    const majorId = scopedMajorId(actor, requested.majorId);
     const paymentItems = await prisma.paymentItemsRoutine.findMany({
       where: {
         student: {
@@ -48,6 +50,6 @@ export async function GET(
     });
     return Response.json(paymentItems);
   } catch (error) {
-    return handlePrismaError(error);
+    return incomeError(error);
   }
 }

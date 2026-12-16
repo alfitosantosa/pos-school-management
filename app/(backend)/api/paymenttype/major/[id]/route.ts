@@ -1,10 +1,12 @@
-import { handlePrismaError } from "@/lib/errorHandlerBackend";
 import { prisma } from "@/lib/prisma";
+import { incomeError, requireIncomeActor, scopedMajorId } from "@/lib/income/access";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const requested = await params;
   try {
+    const actor = await requireIncomeActor(request);
+    const id = scopedMajorId(actor, requested.id);
     const paymentTypes = await prisma.paymentType.findMany({
       where: {
         majorId: id,
@@ -15,6 +17,6 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
     });
     return NextResponse.json(paymentTypes);
   } catch (error) {
-    return handlePrismaError(error);
+    return incomeError(error);
   }
 }

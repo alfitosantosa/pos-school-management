@@ -8,6 +8,7 @@ import { useGetMajors } from "@/app/(hooks)/hooks/Majors/useMajors";
 import { PaymentRecapRow, usePaymentRecap } from "@/app/(hooks)/hooks/Payments/usePaymentItems";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import Loading from "@/components/loading";
+import { MobileDataCards } from "@/components/ui/mobile-data-cards";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,6 +19,7 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 import { useSession } from "@/lib/authClients";
 import { ColumnDef, flexRender, getCoreRowModel, getPaginationRowModel, useReactTable } from "@tanstack/react-table";
 import { Building2, CheckCircle2, CreditCard, Download, FileText, GraduationCap, Search, Users, Wallet, X } from "lucide-react";
+import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 import { unauthorized } from "next/navigation";
 import * as React from "react";
 
@@ -397,6 +399,8 @@ function PaymentRecapContent({ lockedMajorId }: { lockedMajorId?: string }) {
           </Card>
 
           <div className="rounded-md border w-full overflow-hidden">
+            <MobileDataCards table={table} className="md:hidden" />
+            <div className="hidden md:block">
             <Table>
               <TableHeader>
                 {table.getHeaderGroups().map((headerGroup) => (
@@ -453,9 +457,10 @@ function PaymentRecapContent({ lockedMajorId }: { lockedMajorId?: string }) {
                 </TableRow>
               </TableFooter>
             </Table>
+            </div>
           </div>
 
-          <div className="flex items-center justify-between space-x-2 py-4">
+          <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:space-x-2">
             <div className="flex flex-1 items-center gap-3 text-sm text-muted-foreground">
               <span>
                 {table.getFilteredRowModel().rows.length} siswa
@@ -489,11 +494,11 @@ export default function PaymentRecapPage() {
 
   if (isPending || isLoadingUserData) return <Loading />;
 
-  const role = userData?.role?.name?.toLowerCase() ?? "";
-  if (!role.includes("admin") && !role.includes("bendahara")) {
+  const role = userData?.role?.name;
+  if (!isSystemAdminRole(role) && !isIncomeTreasurerRole(role)) {
     unauthorized();
     return null;
   }
 
-  return <PaymentRecapContent lockedMajorId={role.includes("bendahara") ? userData?.major?.id : undefined} />;
+  return <PaymentRecapContent lockedMajorId={isIncomeTreasurerRole(role) ? userData?.major?.id : undefined} />;
 }

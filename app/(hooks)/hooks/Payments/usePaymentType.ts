@@ -38,6 +38,7 @@ export const useUpdatePaymentType = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["paymentTypes"] });
+      queryClient.invalidateQueries({ queryKey: ["paymentType"] });
     },
   });
 };
@@ -55,6 +56,7 @@ export const useDeletePaymentType = () => {
       return response.data;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["paymentTypes"] });
       queryClient.invalidateQueries({ queryKey: ["paymentType"] });
     },
   });

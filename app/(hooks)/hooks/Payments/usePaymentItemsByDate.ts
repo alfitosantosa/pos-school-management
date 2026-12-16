@@ -188,7 +188,7 @@ export const usePaymentsItemsDashboardByDate = ({ fromdate, todate, majorId, sta
   const todateStr = normalizedToDate ? formatLocalDate(normalizedToDate) : undefined;
 
   return useQuery({
-    queryKey: ["payments-items-by-date", fromdateStr, todateStr, majorId, status, isPaid, skuType],
+    queryKey: ["payments-items-dashboard", fromdateStr, todateStr, majorId, status, isPaid, skuType],
     queryFn: async () => {
       // Build params object, only include if exists
       const params: Record<string, string> = {};

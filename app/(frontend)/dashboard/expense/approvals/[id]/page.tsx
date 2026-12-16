@@ -17,7 +17,7 @@ import {
   TextArea,
 } from "@/components/expense/ui";
 import { formatRupiah } from "@/lib/expense/money";
-import { EXPENSE_APPROVER_ROLES, hasExpenseRole } from "@/lib/expense/constants";
+import { EXPENSE_DIRECTOR_ROLES, EXPENSE_APPROVER_ROLES, hasExpenseRole } from "@/lib/expense/constants";
 import { useSession } from "@/lib/authClients";
 import { cn } from "@/lib/utils";
 import { useParams, useRouter } from "next/navigation";
@@ -45,7 +45,8 @@ export default function ApprovalDecisionPage() {
     setNote("");
   }, [id]);
 
-  const canAct = hasExpenseRole(userData?.role?.name, EXPENSE_APPROVER_ROLES);
+  const canView = hasExpenseRole(userData?.role?.name, EXPENSE_APPROVER_ROLES);
+  const canAct = hasExpenseRole(userData?.role?.name, EXPENSE_DIRECTOR_ROLES);
 
   const handleDecision = async (decision: ExpenseDecision) => {
     if (decision !== "APPROVED" && !note.trim()) {
@@ -132,16 +133,16 @@ export default function ApprovalDecisionPage() {
 
               <div className="my-5 h-px bg-zinc-200" />
 
-              <div className="grid grid-cols-[minmax(0,1fr)_72px_150px] gap-3 px-1 pb-2 text-xs text-zinc-500">
+              <div className="hidden grid-cols-[minmax(0,1fr)_72px_150px] gap-3 px-1 pb-2 text-xs text-zinc-500 sm:grid">
                 <span>Item</span>
                 <span>Jumlah</span>
                 <span className="text-right">Subtotal</span>
               </div>
               <div className="divide-y divide-zinc-100">
                 {detail.items.map((item) => (
-                  <div key={item.id} className="grid grid-cols-[minmax(0,1fr)_72px_150px] items-center gap-3 py-3">
-                    <span className="text-sm text-zinc-900">{item.name}</span>
-                    <span className="text-sm text-zinc-900 tabular-nums">{item.qty}</span>
+                  <div key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-3 sm:grid-cols-[minmax(0,1fr)_72px_150px]">
+                    <span className="col-span-2 truncate text-sm text-zinc-900 sm:col-span-1">{item.name}</span>
+                    <span className="text-xs text-zinc-500 sm:text-sm sm:text-zinc-900 tabular-nums">Qty: {item.qty}</span>
                     <Money value={item.subtotal} className="text-right text-sm text-zinc-900" />
                   </div>
                 ))}
@@ -190,11 +191,11 @@ export default function ApprovalDecisionPage() {
                 </>
               ) : (
                 <div className="rounded-lg bg-zinc-50 p-4 text-sm text-zinc-600">
-                  <SoftBadge tone="warning">{canAct ? "Sudah diputuskan" : "Tidak punya akses"}</SoftBadge>
+                  <SoftBadge tone="warning">{canView ? "Sudah diputuskan" : "Tidak punya akses"}</SoftBadge>
                   <p className="mt-2">
-                    {canAct
+                    {canView
                       ? "Pengajuan ini sudah tidak menunggu keputusan."
-                      : "Hanya Admin, Super Admin, Kepala Sekolah, atau Direktur yang bisa memutuskan pengajuan."}
+                      : "Hanya Direktur yang bisa memutuskan pengajuan."}
                   </p>
                 </div>
               )}

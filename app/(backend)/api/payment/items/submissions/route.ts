@@ -1,18 +1,20 @@
-import { handlePrismaError } from "@/lib/errorHandlerBackend";
 import { prisma } from "@/lib/prisma";
+import { incomeError, requireIncomeActor, scopedMajorId } from "@/lib/income/access";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
   try {
+    const actor = await requireIncomeActor(request);
     const { searchParams } = new URL(request.url);
-    const majorId = searchParams.get("majorId");
+    const requestedMajorId = searchParams.get("majorId");
 
-    if (!majorId) {
+    if (!requestedMajorId) {
       return NextResponse.json(
         { error: "majorId wajib diisi" },
         { status: 400 },
       );
     }
+    const majorId = scopedMajorId(actor, requestedMajorId);
 
     const limit = Math.min(
       parseInt(searchParams.get("limit") ?? "50") || 50,
@@ -27,6 +29,6 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(data);
   } catch (error) {
-    return handlePrismaError(error);
+    return incomeError(error);
   }
 }

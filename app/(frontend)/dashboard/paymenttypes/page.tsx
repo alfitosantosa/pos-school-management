@@ -17,7 +17,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { MobileDataCards } from "@/components/ui/mobile-data-cards";
 import { useSession } from "@/lib/authClients";
+import { isSystemAdminRole } from "@/lib/roleAccess";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ColumnDef, ColumnFiltersState, flexRender, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, SortingState, useReactTable, VisibilityState } from "@tanstack/react-table";
 import { ArrowUpDown, ChevronDown, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
@@ -41,6 +43,7 @@ export type PaymentTypeData = {
   isFixedAmount: boolean;
   isFixedQuantity: boolean;
   owner: string;
+  skuType?: string;
   isMonthly: boolean;
   isActive: boolean;
   createdAt?: Date;
@@ -81,6 +84,7 @@ const paymentTypeSchema = z.object({
   subtotal: z.number().min(0, "Jumlah minimal 0"),
   isMonthly: z.boolean(),
   isActive: z.boolean(),
+  skuType: z.string().min(1, "SKU wajib dipilih"),
   quantity: z.number().min(0, "Jumlah minimal 0"),
   isFixedAmount: z.boolean(),
   isFixedQuantity: z.boolean(),
@@ -97,6 +101,7 @@ const DEFAULT_FORM_VALUES: Partial<PaymentTypeFormValues> = {
   isFixedAmount: false,
   isFixedQuantity: false,
   owner: "",
+  skuType: "",
   name: "",
   description: "",
   majorId: "",
@@ -175,6 +180,7 @@ function PaymentTypeFormDialog({ open, onOpenChange, editData, onSuccess }: { op
       setValue("isFixedAmount", editData.isFixedAmount);
       setValue("isFixedQuantity", editData.isFixedQuantity);
       setValue("owner", editData.owner);
+      setValue("skuType", editData.skuType || "Lainnya");
       setValue("subtotal", parseToFloat(editData.subtotal));
     } else {
       reset(DEFAULT_FORM_VALUES);
@@ -251,6 +257,23 @@ function PaymentTypeFormDialog({ open, onOpenChange, editData, onSuccess }: { op
               </SelectContent>
             </Select>
             {errors.owner && <p className="text-sm text-red-500">{errors.owner.message}</p>}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="skuType">SKU Type *</Label>
+            <Select value={watch("skuType")} onValueChange={(value) => setValue("skuType", value)}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Pilih SKU type" />
+              </SelectTrigger>
+              <SelectContent>
+                {["SPP", "Seragam", "Kegiatan", "Catering", "Buku", "Lainnya"].map((sku) => (
+                  <SelectItem key={sku} value={sku}>
+                    {sku}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {errors.skuType && <p className="text-sm text-red-500">{errors.skuType.message}</p>}
           </div>
 
           {/* Name Input */}
@@ -581,7 +604,7 @@ function PaymentTypeDataTable() {
       <div className="font-bold text-3xl mb-6">Jenis Tagihan</div>
 
       {/* Filter and Actions Bar */}
-      <div className="flex items-center justify-between py-4">
+      <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2 flex-wrap">
           <Input placeholder="Cari nama pembayaran..." value={(table.getColumn("name")?.getFilterValue() as string) ?? ""} onChange={(event) => table.getColumn("name")?.setFilterValue(event.target.value)} className="max-w-sm" />
 
@@ -605,7 +628,7 @@ function PaymentTypeDataTable() {
         </div>
         {/* //filter branch */}
 
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Column Visibility Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -626,7 +649,7 @@ function PaymentTypeDataTable() {
           </DropdownMenu>
 
           {/* Add Button */}
-          <Button disabled={true} onClick={() => setCreateDialogOpen(true)}>
+          <Button onClick={() => setCreateDialogOpen(true)}>
             <Plus className="mr-2 h-4 w-4" />
             Tambah Jenis Tagihan
           </Button>
@@ -635,6 +658,8 @@ function PaymentTypeDataTable() {
 
       {/* Data Table */}
       <div className="rounded-md border">
+        <MobileDataCards table={table} labels={COLUMN_LABELS} className="md:hidden" />
+        <div className="hidden md:block">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -663,10 +688,11 @@ function PaymentTypeDataTable() {
             )}
           </TableBody>
         </Table>
+        </div>
       </div>
 
       {/* Pagination */}
-      <div className="flex items-center justify-end space-x-2 py-4">
+      <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-end sm:space-x-2">
         <div className="flex-1 flex items-center gap-3 text-sm text-muted-foreground">
           <span>{table.getFilteredSelectedRowModel().rows.length} dari {table.getFilteredRowModel().rows.length} baris dipilih.</span>
           <DataTablePageSize table={table} />
@@ -701,13 +727,12 @@ export default function PaymentTypeTable() {
 
   const { data: userData, isLoading: isLoadingUserData } = useGetUserByIdBetterAuth(userId as string);
   const userRole = userData?.role?.name;
-  console.log(userData);
 
   if (isPending || isLoadingUserData) {
     return <Loading />;
   }
 
-  if (userRole !== "Admin") {
+  if (!isSystemAdminRole(userRole)) {
     unauthorized();
     return null;
   }

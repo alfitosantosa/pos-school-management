@@ -3,7 +3,6 @@
 import { useBulkSendWhatsApp } from "@/app/(hooks)/hooks/BotWA/useBotWA";
 import { useCreateSnapMidtransTransaction, useMidtransCheckStatusOderId, useUpdateMidtransSuccessTransaction } from "@/app/(hooks)/hooks/Midtrans/useMidtrans";
 import { useGetPaymentByStudentId } from "@/app/(hooks)/hooks/Payments/usePayment";
-import { useUpdatePaymentTransaction } from "@/app/(hooks)/hooks/Payments/usePaymentTransaction";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import Loading from "@/components/loading";
 import { DataTablePageSize } from "@/components/ui/data-table-page-size";
@@ -182,7 +181,6 @@ function MidtransPaymentDialog({
 }) {
   const [isProcessing, setIsProcessing] = React.useState(false);
   const mutationSnapMidtrans = useCreateSnapMidtransTransaction();
-  const mutationUpdatePaymentTransaction = useUpdatePaymentTransaction();
   const mutationPaymentSuccess = useUpdateMidtransSuccessTransaction();
   const mutationSendWhatsapp = useBulkSendWhatsApp();
   const mutationCheckStatusPayment = useMidtransCheckStatusOderId();
@@ -256,18 +254,7 @@ function MidtransPaymentDialog({
             mutationPaymentSuccess.mutate({
               id: paymentData.id,
               receiptNumber: result.order_id,
-              status: "paid",
-            });
-            mutationUpdatePaymentTransaction.mutate({
-              paymentId: paymentData.id,
-              transactionId: result.transaction_id,
               orderId: result.order_id,
-              grossAmount: result.gross_amount,
-              paymentType: result.payment_type,
-              transactionTime: result.transaction_time,
-              transactionStatus: result.transaction_status,
-              fraudStatus: result.fraud_status,
-              finishRedirectUrl: result.finish_redirect_url,
             });
             mutationSendWhatsapp.mutate({
               message: `Pembayaran berhasil untuk ${paymentData.paymentType?.name} dengan jumlah ${new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(paymentData.amount)}. Terima kasih telah melakukan pembayaran.`,

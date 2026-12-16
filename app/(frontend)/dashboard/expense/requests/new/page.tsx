@@ -181,7 +181,7 @@ export default function NewRequestPage() {
           </div>
 
           <div className="mt-3">
-            <div className="grid grid-cols-[minmax(0,1fr)_72px_150px_120px_28px] items-center gap-3 px-1 py-2 text-xs text-zinc-500">
+            <div className="hidden grid-cols-[minmax(0,1fr)_72px_150px_120px_28px] items-center gap-3 px-1 py-2 text-xs text-zinc-500 sm:grid">
               <span>Item</span>
               <span>Jumlah</span>
               <span>Harga satuan</span>
@@ -195,11 +195,13 @@ export default function NewRequestPage() {
                 {items.map((item) => {
                   const subtotal = Number(item.qty || 0) * parseRupiahInput(item.price);
                   return (
-                    <div key={item.key} className="grid grid-cols-[minmax(0,1fr)_72px_150px_120px_28px] items-center gap-3 py-2">
-                      <TextInput value={item.name} onChange={(e) => updateItem(item.key, { name: e.target.value })} placeholder="Nama item" disabled={fromBudget} />
-                      <TextInput type="number" min={1} value={item.qty} onChange={(e) => updateItem(item.key, { qty: e.target.value })} placeholder="1" />
-                      <RupiahInput value={item.price} onChange={(value) => updateItem(item.key, { price: value })} placeholder="Rp 0" />
-                      <span className="text-sm text-zinc-900 tabular-nums">{formatRupiah(subtotal)}</span>
+                  <div key={item.key} className="grid grid-cols-2 items-center gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_72px_150px_120px_28px] sm:gap-3 sm:py-2">
+                    <div className="col-span-2 sm:col-span-1">
+                      <TextInput value={item.name} onChange={(e) => updateItem(item.key, { name: e.target.value })} placeholder="Nama item" disabled={fromBudget} aria-label="Nama item" />
+                    </div>
+                    <TextInput type="number" min={1} inputMode="numeric" value={item.qty} onChange={(e) => updateItem(item.key, { qty: e.target.value })} placeholder="Jumlah" aria-label="Jumlah" />
+                    <RupiahInput value={item.price} onChange={(value) => updateItem(item.key, { price: value })} placeholder="Harga satuan" />
+                    <span className="text-sm text-zinc-900 tabular-nums">{formatRupiah(subtotal)}</span>
                       {fromBudget ? (
                         <span />
                       ) : (

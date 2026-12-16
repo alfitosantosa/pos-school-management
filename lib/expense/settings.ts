@@ -51,28 +51,47 @@ export async function getExpenseSettings(): Promise<ExpenseSettingsDto> {
 export async function updateExpenseSettings(actor: ExpenseActor, input: Partial<ExpenseSettingsDto>) {
   requireSuper(actor);
 
+  const updates: { key: string; value: string }[] = [];
+  const raw = input as Partial<Record<keyof ExpenseSettingsDto, unknown>>;
+
   if (input.approvalThreshold !== undefined) {
-    if (!Number.isFinite(input.approvalThreshold) || input.approvalThreshold < 0) throw new ExpenseAuthError("Batas persetujuan tidak valid", 400);
-    await prisma.expenseSetting.upsert({ where: { key: "approvalThreshold" }, create: { key: "approvalThreshold", value: String(input.approvalThreshold) }, update: { value: String(input.approvalThreshold) } });
+    if (typeof input.approvalThreshold !== "number" || !Number.isFinite(input.approvalThreshold) || input.approvalThreshold < 0) throw new ExpenseAuthError("Batas persetujuan tidak valid", 400);
+    updates.push({ key: "approvalThreshold", value: String(input.approvalThreshold) });
   }
   if (input.lpjDueDays !== undefined) {
-    if (!Number.isFinite(input.lpjDueDays) || input.lpjDueDays <= 0) throw new ExpenseAuthError("Tenggat LPJ tidak valid", 400);
-    await prisma.expenseSetting.upsert({ where: { key: "lpjDueDays" }, create: { key: "lpjDueDays", value: String(input.lpjDueDays) }, update: { value: String(input.lpjDueDays) } });
+    if (typeof input.lpjDueDays !== "number" || !Number.isFinite(input.lpjDueDays) || input.lpjDueDays <= 0) throw new ExpenseAuthError("Tenggat LPJ tidak valid", 400);
+    updates.push({ key: "lpjDueDays", value: String(input.lpjDueDays) });
   }
   if (input.blockOnOverdueLpj !== undefined) {
-    await prisma.expenseSetting.upsert({ where: { key: "blockOnOverdueLpj" }, create: { key: "blockOnOverdueLpj", value: String(input.blockOnOverdueLpj) }, update: { value: String(input.blockOnOverdueLpj) } });
+    if (typeof input.blockOnOverdueLpj !== "boolean") throw new ExpenseAuthError("Pengaturan blokir tidak valid", 400);
+    updates.push({ key: "blockOnOverdueLpj", value: String(input.blockOnOverdueLpj) });
+  }
+  if (raw.openingDate !== undefined && raw.openingDate !== null && (typeof raw.openingDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw.openingDate))) {
+    throw new ExpenseAuthError("Tanggal opening tidak valid", 400);
+  }
+  if (raw.closingDate !== undefined && raw.closingDate !== null && (typeof raw.closingDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw.closingDate))) {
+    throw new ExpenseAuthError("Tanggal closing tidak valid", 400);
+  }
+  if (typeof raw.openingDate === "string" && typeof raw.closingDate === "string" && raw.openingDate > raw.closingDate) {
+    throw new ExpenseAuthError("Tanggal closing harus sama atau setelah tanggal opening", 400);
   }
   for (const key of ["openingDate", "closingDate"] as const) {
     const value = input[key];
     if (value === undefined) continue;
-    if (value !== null && !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new ExpenseAuthError("Tanggal opening/closing tidak valid", 400);
-    await prisma.expenseSetting.upsert({ where: { key }, create: { key, value: value ?? "" }, update: { value: value ?? "" } });
+    updates.push({ key, value: value ?? "" });
   }
   if (input.categories !== undefined) {
-    const categories = input.categories.map((name) => name.trim()).filter(Boolean);
+    if (!Array.isArray(input.categories) || !input.categories.every((name) => typeof name === "string")) throw new ExpenseAuthError("Kategori tidak valid", 400);
+    const categories = [...new Set(input.categories.map((name) => name.trim()).filter(Boolean))];
     if (!categories.length) throw new ExpenseAuthError("Minimal satu kategori diperlukan", 400);
-    await prisma.expenseSetting.upsert({ where: { key: "categories" }, create: { key: "categories", value: JSON.stringify(categories) }, update: { value: JSON.stringify(categories) } });
+    if (categories.some((name) => name.length > 80)) throw new ExpenseAuthError("Nama kategori terlalu panjang", 400);
+    updates.push({ key: "categories", value: JSON.stringify(categories) });
   }
 
+  await prisma.$transaction(
+    updates.map((row) =>
+      prisma.expenseSetting.upsert({ where: { key: row.key }, create: row, update: { value: row.value } }),
+    ),
+  );
   return getExpenseSettings();
 }

@@ -1,15 +1,17 @@
-import { handlePrismaError } from "@/lib/errorHandlerBackend";
 import { prisma } from "@/lib/prisma";
+import { incomeError, requireIncomeActor, scopedMajorId } from "@/lib/income/access";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(_: NextRequest, { params }: { params: Promise<{ majorId: string }> }) {
-  const { majorId } = await params;
+export async function GET(request: NextRequest, { params }: { params: Promise<{ majorId: string }> }) {
+  const requested = await params;
 
-  if (!majorId) {
-    return NextResponse.json({ error: "Student ID required" }, { status: 400 });
+  if (!requested.majorId) {
+    return NextResponse.json({ error: "majorId required" }, { status: 400 });
   }
 
   try {
+    const actor = await requireIncomeActor(request);
+    const majorId = scopedMajorId(actor, requested.majorId);
     const payments = await prisma.payment.findMany({
       where: {
         majorId: majorId,
@@ -31,6 +33,6 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ majorI
     });
     return NextResponse.json(payments);
   } catch (error) {
-    return handlePrismaError(error);
+    return incomeError(error);
   }
 }

@@ -52,6 +52,8 @@ export const useDeletePaymentItems = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["paymentItems"] });
+      queryClient.invalidateQueries({ queryKey: ["payments-items-by-date"] });
+      queryClient.invalidateQueries({ queryKey: ["unpaid-students"] });
     },
   });
 };
@@ -188,8 +190,11 @@ export const usePaymentItemsByFilterDate = (startDate: string, endDate: string) 
   return useQuery({
     queryKey: ["payment-items-filter-date", startDate, endDate],
     queryFn: async () => {
-      const res = await apiGet<PaymentItemData[]>(`/api/payment/items/filter/date?start_date=${startDate}&end_date=${endDate}`);
+      const res = await apiGet<PaymentItemData[]>("/api/payment/items/filterdate", {
+        params: { fromdate: startDate, todate: endDate },
+      });
       return res.data;
     },
+    enabled: !!startDate && !!endDate,
   });
 };

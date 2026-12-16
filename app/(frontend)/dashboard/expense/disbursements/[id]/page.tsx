@@ -71,7 +71,7 @@ export default function DisbursementsPage() {
     if (!transferDate) return toast.error("Tanggal transfer wajib diisi");
     const nominal = parseRupiahInput(amount);
     if (nominal <= 0) return toast.error("Nominal pencairan harus lebih dari 0");
-    if (nominal > remaining) return toast.error("Nominal pencairan melebihi sisa yang disetujui");
+    if (nominal !== remaining) return toast.error("Nominal pencairan harus sama dengan total yang disetujui");
     if (!attachment) return toast.error("Bukti transfer wajib diunggah");
 
     try {
