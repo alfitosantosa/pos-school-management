@@ -79,6 +79,7 @@ type MenuItem = {
   title: string;
   url: string;
   icon?: keyof typeof iconMap;
+  step?: number;
   items?: MenuItem[];
 };
 
@@ -315,13 +316,24 @@ export function AppSidebar() {
                               : "text-secondary-foreground hover:bg-secondary hover:text-foreground"
                           }`}
                         >
-                          <div className="flex items-center gap-2.5">
+                          <div className="flex min-w-0 flex-1 items-center gap-2.5">
                             {Icon && (
                               <Icon
-                                className={`h-4 w-4 transition-colors ${isActive ? "text-primary" : "text-muted-foreground group-hover/item:text-foreground"}`}
+                                className={`h-4 w-4 shrink-0 transition-colors ${isActive ? "text-primary" : "text-muted-foreground group-hover/item:text-foreground"}`}
                               />
                             )}
-                            <span>{item.title}</span>
+                            <span className="truncate">{item.title}</span>
+                            {item.step !== undefined && (
+                              <span
+                                className={`ml-auto flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                                  isActive
+                                    ? "bg-primary text-primary-foreground"
+                                    : "bg-secondary text-secondary-foreground group-hover/item:bg-primary/10 group-hover/item:text-primary"
+                                }`}
+                              >
+                                {item.step}
+                              </span>
+                            )}
                           </div>
                         </SidebarMenuButton>
                       </SidebarMenuItem>

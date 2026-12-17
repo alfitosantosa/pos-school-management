@@ -39,6 +39,8 @@ type MenuItem = {
   title: string;
   url: string;
   icon?: keyof typeof iconMap;
+  /** Sequential step number shown as a badge in the sidebar. */
+  step?: number;
   items?: MenuItem[];
 };
 
@@ -110,12 +112,12 @@ export const menuGroups: Record<string, MenuGroup[]> = {
       title: "Pengeluaran",
       items: [
         { title: "Beranda", url: "/dashboard/expense/admin", icon: "home" },
-        { title: "Pengajuan", url: "/dashboard/expense/requests", icon: "payment" },
-        { title: "Pencairan", url: "/dashboard/expense/disbursements", icon: "payment" },
-        { title: "Verifikasi LPJ", url: "/dashboard/expense/verifications", icon: "file" },
-        { title: "Anggaran", url: "/dashboard/expense/budget", icon: "file" },
-        { title: "Bon dan Nota", url: "/dashboard/expense/receipts", icon: "file" },
-        { title: "LPJ", url: "/dashboard/expense/lpj", icon: "file" },
+        { title: "Anggaran", url: "/dashboard/expense/budget", icon: "file", step: 1 },
+        { title: "Pengajuan", url: "/dashboard/expense/requests", icon: "payment", step: 2 },
+        { title: "Pencairan", url: "/dashboard/expense/disbursements", icon: "payment", step: 3 },
+        { title: "Bon dan Nota", url: "/dashboard/expense/receipts", icon: "file", step: 4 },
+        { title: "LPJ", url: "/dashboard/expense/lpj", icon: "file", step: 5 },
+        { title: "Verifikasi LPJ", url: "/dashboard/expense/verifications", icon: "file", step: 6 },
         { title: "Ringkasan", url: "/dashboard/expense/chart", icon: "chart" },
         { title: "Laporan", url: "/dashboard/expense/reports", icon: "chart" },
       ],
@@ -534,9 +536,11 @@ export const menuGroups: Record<string, MenuGroup[]> = {
       title: "Pengeluaran",
       items: [
         { title: "Beranda", url: "/dashboard/expense/kepala-sekolah", icon: "home" },
-        { title: "Pengajuan", url: "/dashboard/expense/requests", icon: "payment" },
+        { title: "Anggaran", url: "/dashboard/expense/budget", icon: "file", step: 1 },
+        { title: "Pengajuan", url: "/dashboard/expense/requests", icon: "payment", step: 2 },
+        { title: "Bon dan Nota", url: "/dashboard/expense/receipts", icon: "file", step: 4 },
+        { title: "LPJ", url: "/dashboard/expense/lpj", icon: "file", step: 5 },
         { title: "Persetujuan", url: "/dashboard/expense/approvals", icon: "file" },
-        { title: "Anggaran", url: "/dashboard/expense/budget", icon: "file" },
         { title: "Ringkasan", url: "/dashboard/expense/chart", icon: "chart" },
         { title: "Laporan", url: "/dashboard/expense/reports", icon: "chart" },
       ],
@@ -552,10 +556,13 @@ export const menuGroups: Record<string, MenuGroup[]> = {
       title: "Pengeluaran",
       items: [
         { title: "Beranda", url: "/dashboard/expense/direktur", icon: "home" },
+        { title: "Anggaran", url: "/dashboard/expense/budget", icon: "file", step: 1 },
+        { title: "Pengajuan", url: "/dashboard/expense/requests", icon: "payment", step: 2 },
+        { title: "Pencairan", url: "/dashboard/expense/disbursements", icon: "payment", step: 3 },
+        { title: "Bon dan Nota", url: "/dashboard/expense/receipts", icon: "file", step: 4 },
+        { title: "LPJ", url: "/dashboard/expense/lpj", icon: "file", step: 5 },
         { title: "Persetujuan", url: "/dashboard/expense/approvals", icon: "file" },
-        { title: "Anggaran", url: "/dashboard/expense/budget", icon: "file" },
         { title: "Ringkasan", url: "/dashboard/expense/chart", icon: "chart" },
-        { title: "Pengajuan", url: "/dashboard/expense/requests", icon: "payment" },
         { title: "Laporan", url: "/dashboard/expense/reports", icon: "chart" },
       ],
     },
@@ -570,11 +577,12 @@ export const menuGroups: Record<string, MenuGroup[]> = {
       title: "Pengeluaran",
       items: [
         { title: "Beranda", url: "/dashboard/expense/admin-keuangan", icon: "home" },
-        { title: "Pengajuan", url: "/dashboard/expense/requests", icon: "payment" },
-        { title: "Pencairan", url: "/dashboard/expense/disbursements", icon: "payment" },
-        { title: "Verifikasi LPJ", url: "/dashboard/expense/verifications", icon: "file" },
-        { title: "Bon dan Nota", url: "/dashboard/expense/receipts", icon: "file" },
-        { title: "Anggaran", url: "/dashboard/expense/budget", icon: "file" },
+        { title: "Anggaran", url: "/dashboard/expense/budget", icon: "file", step: 1 },
+        { title: "Pengajuan", url: "/dashboard/expense/requests", icon: "payment", step: 2 },
+        { title: "Pencairan", url: "/dashboard/expense/disbursements", icon: "payment", step: 3 },
+        { title: "Bon dan Nota", url: "/dashboard/expense/receipts", icon: "file", step: 4 },
+        { title: "LPJ", url: "/dashboard/expense/lpj", icon: "file", step: 5 },
+        { title: "Verifikasi LPJ", url: "/dashboard/expense/verifications", icon: "file", step: 6 },
         { title: "Ringkasan", url: "/dashboard/expense/chart", icon: "chart" },
         { title: "Laporan", url: "/dashboard/expense/reports", icon: "chart" },
       ],
@@ -627,10 +635,10 @@ export const menuGroups: Record<string, MenuGroup[]> = {
       title: "Pengeluaran",
       items: [
         { title: "Beranda", url: "/dashboard/expense/bendahara", icon: "home" },
-        { title: "Pengajuan", url: "/dashboard/expense/requests", icon: "payment" },
-        { title: "Anggaran", url: "/dashboard/expense/budget", icon: "file" },
-        { title: "Bon dan Nota", url: "/dashboard/expense/receipts", icon: "file" },
-        { title: "LPJ", url: "/dashboard/expense/lpj", icon: "file" },
+        { title: "Anggaran", url: "/dashboard/expense/budget", icon: "file", step: 1 },
+        { title: "Pengajuan", url: "/dashboard/expense/requests", icon: "payment", step: 2 },
+        { title: "Bon dan Nota", url: "/dashboard/expense/receipts", icon: "file", step: 4 },
+        { title: "LPJ", url: "/dashboard/expense/lpj", icon: "file", step: 5 },
         { title: "Ringkasan", url: "/dashboard/expense/chart", icon: "chart" },
         { title: "Laporan", url: "/dashboard/expense/reports", icon: "chart" },
       ],

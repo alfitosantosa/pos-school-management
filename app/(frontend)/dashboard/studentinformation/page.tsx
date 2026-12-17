@@ -1,8 +1,16 @@
 "use client";
 
+import { exportStudentInformationToExcel } from "@/app/(action)/createExcel/students/exportStudentInformation";
+import { exportStudentInformationToPdf } from "@/app/(action)/createPDF/students/studentInformation";
 import { useGetPaymentByStudentId, usePaymentItemsByStudentId } from "@/app/(hooks)/hooks/Payments/usePaymentItems";
 import { useGetStudents } from "@/app/(hooks)/hooks/Users/useStudents";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
+import type {
+  StudentInfoExportData,
+  StudentInfoPayment,
+  StudentInfoPaymentItem,
+  StudentInfoProfile,
+} from "@/app/(types)/types/student-information";
 import Loading from "@/components/loading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,65 +19,37 @@ import { Separator } from "@/components/ui/separator";
 import { StudentCombobox } from "@/components/ui/student-combobox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSession } from "@/lib/authClients";
+import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 import { format } from "date-fns";
 import { id as localeId } from "date-fns/locale";
-import { AlertCircle, BookOpen, Building2, Calendar, CheckCircle2, Clock, CreditCard, GraduationCap, Hash, MapPin, MessageCircle, Phone, Receipt, TrendingUp, User, XCircle } from "lucide-react";
+import {
+  AlertCircle,
+  BookOpen,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  CreditCard,
+  FileSpreadsheet,
+  FileText,
+  GraduationCap,
+  Hash,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Receipt,
+  User,
+  Wallet,
+  XCircle,
+} from "lucide-react";
 import { unauthorized } from "next/navigation";
 import * as React from "react";
-import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
+import { toast } from "sonner";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-type PaymentItem = {
-  id: string;
-  paymentId: string | null;
-  studentId: string;
-  paymentTypeId: string;
-  quantity: string;
-  amount: string;
-  subtotal: string;
-  isPaid: boolean;
-  month: string;
-  name: string;
-  year: string;
-  skuType: string;
-  createdAt: string;
-  PaymentType?: { name: string; owner: string };
-  payment?: any;
-};
-
-type Payment = {
-  id: string;
-  studentId: string;
-  amount: string;
-  status: string;
-  notes?: string;
-  createdAt: string;
-  paymentDate: string;
-  receiptNumber: string;
-  accountBankId: string;
-  majorId: string;
-  month: string;
-  bendaharaId: string;
-  bankRef: string;
-  student?: { name: string; nisn?: string };
-};
-
-type Student = {
-  id: string;
-  name: string;
-  email?: string;
-  nisn?: string;
-  gender?: string;
-  birthPlace?: string;
-  birthDate?: string;
-  address?: string;
-  parentPhone?: string;
-  status?: string;
-  enrollmentDate?: string;
-  class?: { id: string; name: string; grade: number };
-  major?: { id: string; name: string };
-  academicYear?: { id: string; year: string };
-};
+type Student = StudentInfoProfile;
+type PaymentItem = StudentInfoPaymentItem;
+type Payment = StudentInfoPayment;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function formatRupiah(value: string | number) {
@@ -82,13 +62,34 @@ function formatRupiah(value: string | number) {
   }).format(num);
 }
 
-function formatDate(dateStr?: string) {
+function formatDate(dateStr?: string | null) {
   if (!dateStr) return "-";
   try {
-    return format(new Date(dateStr), "dd MMM yyyy", { locale: localeId });
+    const date = new Date(dateStr);
+    if (Number.isNaN(date.getTime())) return "-";
+    return format(date, "dd MMM yyyy", { locale: localeId });
   } catch {
     return "-";
   }
+}
+
+function formatDateTime(dateStr?: string | null) {
+  if (!dateStr) return "-";
+  try {
+    const date = new Date(dateStr);
+    if (Number.isNaN(date.getTime())) return "-";
+    return format(date, "dd MMM yyyy HH:mm", { locale: localeId });
+  } catch {
+    return "-";
+  }
+}
+
+function statusLabel(status: string) {
+  return status === "paid" ? "Lunas" : status === "overdue" ? "Terlambat" : status === "pending" ? "Menunggu" : status;
+}
+
+function genderLabel(gender?: string | null) {
+  return gender === "L" ? "Laki-laki" : gender === "P" ? "Perempuan" : gender || "-";
 }
 
 // ─── WA Reminder Builder ──────────────────────────────────────────────────────
@@ -119,13 +120,13 @@ _Bagian Keuangan_`;
 // ─── Status Badge ─────────────────────────────────────────────────────────────
 function PaymentStatusBadge({ status }: { status: string }) {
   const cfg: Record<string, { label: string; className: string; icon: React.ReactNode }> = {
-    paid: { label: "Lunas", className: "bg-green-600 text-white", icon: <CheckCircle2 className="h-3 w-3" /> },
-    pending: { label: "Menunggu", className: "bg-yellow-500 text-white", icon: <Clock className="h-3 w-3" /> },
-    overdue: { label: "Terlambat", className: "bg-red-600 text-white", icon: <XCircle className="h-3 w-3" /> },
+    paid: { label: "Lunas", className: "bg-green-600 text-white hover:bg-green-600", icon: <CheckCircle2 className="h-3 w-3" /> },
+    pending: { label: "Menunggu", className: "bg-yellow-500 text-white hover:bg-yellow-500", icon: <Clock className="h-3 w-3" /> },
+    overdue: { label: "Terlambat", className: "bg-red-600 text-white hover:bg-red-600", icon: <XCircle className="h-3 w-3" /> },
   };
-  const c = cfg[status] ?? { label: status, className: "bg-gray-500 text-white", icon: null };
+  const c = cfg[status] ?? { label: status, className: "bg-gray-500 text-white hover:bg-gray-500", icon: null };
   return (
-    <Badge className={`${c.className} flex items-center gap-1 w-fit text-xs`}>
+    <Badge className={`${c.className} flex w-fit items-center gap-1 text-xs`}>
       {c.icon}
       {c.label}
     </Badge>
@@ -133,6 +134,18 @@ function PaymentStatusBadge({ status }: { status: string }) {
 }
 
 // ─── Student Profile Card ─────────────────────────────────────────────────────
+function ProfileItem({ icon: Icon, label, value, mono }: { icon: React.ElementType; label: string; value?: string | null; mono?: boolean }) {
+  return (
+    <div className="min-w-0 space-y-1">
+      <p className="flex items-center gap-1 text-xs text-muted-foreground">
+        <Icon className="h-3 w-3 shrink-0" />
+        {label}
+      </p>
+      <p className={`break-words text-sm font-medium ${mono ? "font-mono" : ""}`}>{value || "-"}</p>
+    </div>
+  );
+}
+
 function StudentProfileCard({ student }: { student: Student }) {
   return (
     <Card>
@@ -142,92 +155,62 @@ function StudentProfileCard({ student }: { student: Student }) {
           Profil Siswa
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3">
-        {/* Avatar & Name */}
-        <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/40">
-          <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+      <CardContent className="space-y-4">
+        <div className="flex items-start gap-3 rounded-lg bg-muted/40 p-3">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10">
             <span className="text-lg font-bold text-primary">{student.name?.charAt(0)?.toUpperCase() ?? "?"}</span>
           </div>
-          <div>
-            <p className="font-semibold text-base">{student.name}</p>
-            <p className="text-xs text-muted-foreground">{student.email ?? "-"}</p>
-            <Badge variant="outline" className={`text-xs mt-1 ${student.status === "active" ? "border-green-500 text-green-600" : "border-gray-400 text-gray-500"}`}>
-              {student.status === "active" ? "Aktif" : (student.status ?? "-")}
-            </Badge>
+          <div className="min-w-0 flex-1">
+            <p className="break-words text-base font-semibold">{student.name}</p>
+            <p className="break-all text-xs text-muted-foreground">{student.email || "-"}</p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              <Badge variant="outline" className={`text-xs ${student.status === "active" ? "border-green-500 text-green-600" : "border-gray-400 text-gray-500"}`}>
+                {student.status === "active" ? "Aktif" : student.status || "-"}
+              </Badge>
+              {student.class?.name ? <Badge variant="secondary" className="text-xs">{student.class.name}</Badge> : null}
+              {student.major?.name ? <Badge variant="secondary" className="text-xs">{student.major.name}</Badge> : null}
+            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 text-sm">
-          <div className="space-y-1">
-            <p className="text-xs text-muted-foreground flex items-center gap-1">
-              <Hash className="h-3 w-3" />
-              NISN
-            </p>
-            <p className="font-medium font-mono">{student.nisn ?? "-"}</p>
-          </div>
-          <div className="space-y-1">
-            <p className="text-xs text-muted-foreground flex items-center gap-1">
-              <User className="h-3 w-3" />
-              Jenis Kelamin
-            </p>
-            <p className="font-medium">{student.gender === "L" ? "Laki-laki" : student.gender === "P" ? "Perempuan" : "-"}</p>
-          </div>
-          <div className="space-y-1">
-            <p className="text-xs text-muted-foreground flex items-center gap-1">
-              <Calendar className="h-3 w-3" />
-              Tgl Lahir
-            </p>
-            <p className="font-medium text-xs">
-              {student.birthPlace ? `${student.birthPlace}, ` : ""}
-              {formatDate(student.birthDate)}
-            </p>
-          </div>
-          <div className="space-y-1">
-            <p className="text-xs text-muted-foreground flex items-center gap-1">
-              <Phone className="h-3 w-3" />
-              No. HP Ortu
-            </p>
-            <p className="font-medium">{student.parentPhone ?? "-"}</p>
-          </div>
-          <div className="space-y-1 col-span-2">
-            <p className="text-xs text-muted-foreground flex items-center gap-1">
-              <MapPin className="h-3 w-3" />
-              Alamat
-            </p>
-            <p className="font-medium text-xs">{student.address ?? "-"}</p>
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Identitas</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <ProfileItem icon={Hash} label="NISN" value={student.nisn} mono />
+            <ProfileItem icon={Hash} label="NIK" value={student.nik} mono />
+            <ProfileItem icon={User} label="Jenis Kelamin" value={genderLabel(student.gender)} />
+            <ProfileItem
+              icon={Calendar}
+              label="Tempat, Tanggal Lahir"
+              value={`${student.birthPlace ? `${student.birthPlace}, ` : ""}${formatDate(student.birthDate)}`}
+            />
           </div>
         </div>
 
         <Separator />
 
-        <div className="grid grid-cols-1 gap-2 text-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-muted-foreground flex items-center gap-1">
-              <GraduationCap className="h-3 w-3" />
-              Kelas
-            </span>
-            <span className="font-medium text-xs">{student.class?.name ?? "-"}</span>
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Kontak &amp; Alamat</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <ProfileItem icon={Mail} label="Email" value={student.email} />
+            <ProfileItem icon={Phone} label="No. HP Orang Tua" value={student.parentPhone} />
+            <div className="sm:col-span-2">
+              <ProfileItem icon={MapPin} label="Alamat" value={student.address} />
+            </div>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-muted-foreground flex items-center gap-1">
-              <Building2 className="h-3 w-3" />
-              Branch
-            </span>
-            <span className="font-medium text-xs">{student.major?.name ?? "-"}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-muted-foreground flex items-center gap-1">
-              <BookOpen className="h-3 w-3" />
-              Tahun Akademik
-            </span>
-            <span className="font-medium text-xs">{student.academicYear?.year ?? "-"}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-muted-foreground flex items-center gap-1">
-              <Calendar className="h-3 w-3" />
-              Tgl Masuk
-            </span>
-            <span className="font-medium text-xs">{formatDate(student.enrollmentDate)}</span>
+        </div>
+
+        <Separator />
+
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Data Akademik</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <ProfileItem icon={GraduationCap} label="Kelas" value={student.class?.name} />
+            <ProfileItem icon={Building2} label="Branch" value={student.major?.name} />
+            <ProfileItem icon={BookOpen} label="Tahun Ajaran" value={student.academicYear?.year} />
+            <ProfileItem icon={BookOpen} label="Kelompok Tahfidz" value={student.tahfidzGroup?.name} />
+            <ProfileItem icon={Calendar} label="Tanggal Masuk" value={formatDate(student.enrollmentDate)} />
+            <ProfileItem icon={Calendar} label="Tanggal Lulus" value={formatDate(student.graduationDate)} />
           </div>
         </div>
       </CardContent>
@@ -239,52 +222,57 @@ function StudentProfileCard({ student }: { student: Student }) {
 function SummaryCards({ billingItems, payments }: { billingItems: PaymentItem[]; payments: Payment[] }) {
   const unpaidItems = billingItems.filter((i) => !i.isPaid);
   const paidItems = billingItems.filter((i) => i.isPaid);
-  const totalUnpaid = unpaidItems.reduce((s, i) => s + parseFloat(i.subtotal || "0"), 0);
-  const totalPaid = payments.filter((p) => p.status === "paid").reduce((s, p) => s + parseFloat(p.amount || "0"), 0);
+  const totalUnpaid = unpaidItems.reduce((s, i) => s + (parseFloat(i.subtotal) || 0), 0);
+  const totalPaidItems = paidItems.reduce((s, i) => s + (parseFloat(i.subtotal) || 0), 0);
+  const totalTagihan = totalUnpaid + totalPaidItems;
+  const paidTransactions = payments.filter((p) => p.status === "paid");
+  const totalPaidTransactions = paidTransactions.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-      <Card className="border-red-100">
-        <CardContent className="pt-4 pb-3">
-          <div className="flex items-center gap-2 mb-2">
-            <AlertCircle className="h-4 w-4 text-red-500 shrink-0" />
-            <p className="text-xs font-medium text-muted-foreground">Belum Lunas</p>
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <Card>
+        <CardContent className="p-4">
+          <div className="mb-2 flex items-center gap-2 text-muted-foreground">
+            <Wallet className="h-4 w-4 shrink-0 text-blue-500" />
+            <p className="text-xs font-medium">Total Tagihan</p>
           </div>
-          <p className="text-xl font-bold text-red-600">{unpaidItems.length}</p>
-          <p className="text-xs text-red-500 tabular-nums mt-0.5">{formatRupiah(totalUnpaid)}</p>
+          <p className="break-words text-xl font-bold tabular-nums">{formatRupiah(totalTagihan)}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{billingItems.length} item tagihan</p>
+        </CardContent>
+      </Card>
+
+      <Card className="border-red-100">
+        <CardContent className="p-4">
+          <div className="mb-2 flex items-center gap-2 text-muted-foreground">
+            <AlertCircle className="h-4 w-4 shrink-0 text-red-500" />
+            <p className="text-xs font-medium">Belum Lunas</p>
+          </div>
+          <p className="text-xl font-bold text-red-600">{unpaidItems.length} <span className="text-sm font-medium">item</span></p>
+          <p className="mt-0.5 break-words text-xs font-medium tabular-nums text-red-500">{formatRupiah(totalUnpaid)}</p>
         </CardContent>
       </Card>
 
       <Card className="border-green-100">
-        <CardContent className="pt-4 pb-3">
-          <div className="flex items-center gap-2 mb-2">
-            <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0" />
-            <p className="text-xs font-medium text-muted-foreground">Sudah Lunas</p>
+        <CardContent className="p-4">
+          <div className="mb-2 flex items-center gap-2 text-muted-foreground">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600" />
+            <p className="text-xs font-medium">Sudah Lunas</p>
           </div>
-          <p className="text-xl font-bold text-green-600">{paidItems.length}</p>
-          <p className="text-xs text-green-600 tabular-nums mt-0.5">{formatRupiah(totalPaid)}</p>
+          <p className="text-xl font-bold text-green-600">{paidItems.length} <span className="text-sm font-medium">item</span></p>
+          <p className="mt-0.5 break-words text-xs font-medium tabular-nums text-green-600">{formatRupiah(totalPaidItems)}</p>
         </CardContent>
       </Card>
 
       <Card>
-        <CardContent className="pt-4 pb-3">
-          <div className="flex items-center gap-2 mb-2">
-            <Receipt className="h-4 w-4 text-blue-500 shrink-0" />
-            <p className="text-xs font-medium text-muted-foreground">Total Transaksi</p>
+        <CardContent className="p-4">
+          <div className="mb-2 flex items-center gap-2 text-muted-foreground">
+            <Receipt className="h-4 w-4 shrink-0 text-purple-500" />
+            <p className="text-xs font-medium">Transaksi</p>
           </div>
-          <p className="text-xl font-bold">{payments.length}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">pembayaran</p>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent className="pt-4 pb-3">
-          <div className="flex items-center gap-2 mb-2">
-            <TrendingUp className="h-4 w-4 text-purple-500 shrink-0" />
-            <p className="text-xs font-medium text-muted-foreground">Total Terbayar</p>
-          </div>
-          <p className="text-xl font-bold text-purple-600 tabular-nums">{formatRupiah(totalPaid)}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">dari transaksi</p>
+          <p className="text-xl font-bold">{payments.length} <span className="text-sm font-medium">pembayaran</span></p>
+          <p className="mt-0.5 break-words text-xs font-medium tabular-nums text-muted-foreground">
+            {formatRupiah(totalPaidTransactions)} ({paidTransactions.length} lunas)
+          </p>
         </CardContent>
       </Card>
     </div>
@@ -295,7 +283,7 @@ function SummaryCards({ billingItems, payments }: { billingItems: PaymentItem[];
 function BillingTab({ billingItems, student }: { billingItems: PaymentItem[]; student: Student }) {
   const unpaidItems = billingItems.filter((i) => !i.isPaid);
   const paidItems = billingItems.filter((i) => i.isPaid);
-  const totalUnpaid = unpaidItems.reduce((s, i) => s + parseFloat(i.subtotal || "0"), 0);
+  const totalUnpaid = unpaidItems.reduce((s, i) => s + (parseFloat(i.subtotal) || 0), 0);
 
   const handleWAReminder = () => {
     if (!student.parentPhone || unpaidItems.length === 0) return;
@@ -310,7 +298,6 @@ function BillingTab({ billingItems, student }: { billingItems: PaymentItem[]; st
     window.open(`https://wa.me/?text=${message}`, "_blank");
   };
 
-  // Group by skuType
   const groupedUnpaid = React.useMemo(() => {
     const map = new Map<string, PaymentItem[]>();
     unpaidItems.forEach((item) => {
@@ -323,30 +310,22 @@ function BillingTab({ billingItems, student }: { billingItems: PaymentItem[]; st
 
   return (
     <div className="space-y-4">
-      {/* Unpaid Section */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <h3 className="font-semibold text-sm">Tagihan Belum Lunas</h3>
-            {unpaidItems.length > 0 && (
-              <Badge variant="destructive" className="text-xs">
-                {unpaidItems.length} item
-              </Badge>
-            )}
+            <h3 className="text-sm font-semibold">Tagihan Belum Lunas</h3>
+            {unpaidItems.length > 0 && <Badge variant="destructive" className="text-xs">{unpaidItems.length} item</Badge>}
           </div>
-
-          {/* WA Reminder Buttons */}
           {unpaidItems.length > 0 && (
-            <div className="flex gap-2">
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
               {student.parentPhone ? (
-                <Button size="sm" variant="default" className="bg-green-600 hover:bg-green-700 text-white gap-1.5 text-xs h-8" onClick={handleWAReminder}>
-                  <MessageCircle className="h-3.5 w-3.5" />
-                  Reminder WA
-                  <span className="opacity-80 text-xs">({student.parentPhone})</span>
+                <Button size="sm" variant="default" className="h-auto min-h-10 w-full gap-1.5 whitespace-normal bg-green-600 text-xs text-white hover:bg-green-700 sm:w-auto" onClick={handleWAReminder}>
+                  <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+                  Reminder WA ({student.parentPhone})
                 </Button>
               ) : (
-                <Button size="sm" variant="outline" className="border-green-500 text-green-600 hover:bg-green-50 gap-1.5 text-xs h-8" onClick={handleWAReminderManual}>
-                  <MessageCircle className="h-3.5 w-3.5" />
+                <Button size="sm" variant="outline" className="h-auto min-h-10 w-full gap-1.5 whitespace-normal border-green-500 text-xs text-green-600 hover:bg-green-50 sm:w-auto" onClick={handleWAReminderManual}>
+                  <MessageCircle className="h-3.5 w-3.5 shrink-0" />
                   Salin Pesan WA
                 </Button>
               )}
@@ -355,40 +334,42 @@ function BillingTab({ billingItems, student }: { billingItems: PaymentItem[]; st
         </div>
 
         {unpaidItems.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-8 border rounded-lg bg-green-50 dark:bg-green-950/20">
-            <CheckCircle2 className="h-10 w-10 text-green-600 mb-2" />
+          <div className="flex flex-col items-center justify-center rounded-lg border bg-green-50 py-8 dark:bg-green-950/20">
+            <CheckCircle2 className="mb-2 h-10 w-10 text-green-600" />
             <p className="text-sm font-medium text-green-800 dark:text-green-200">Semua tagihan sudah lunas!</p>
           </div>
         ) : (
           <div className="space-y-3">
-            {/* Total unpaid summary */}
-            <div className="flex items-center justify-between rounded-lg bg-red-50 dark:bg-red-950/20 border border-red-200 px-4 py-2.5">
-              <span className="text-sm text-red-700 dark:text-red-300 font-medium">Total Tagihan Belum Lunas</span>
-              <span className="font-bold text-red-700 dark:text-red-300 tabular-nums">{formatRupiah(totalUnpaid)}</span>
+            <div className="flex flex-col gap-1 rounded-lg border border-red-200 bg-red-50 px-4 py-3 dark:bg-red-950/20 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-sm font-medium text-red-700 dark:text-red-300">Total Tagihan Belum Lunas</span>
+              <span className="break-words font-bold tabular-nums text-red-700 dark:text-red-300">{formatRupiah(totalUnpaid)}</span>
             </div>
 
-            {/* Grouped by SKU Type */}
             {Array.from(groupedUnpaid.entries()).map(([skuType, items]) => (
-              <div key={skuType} className="space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="text-xs">
-                    {skuType}
-                  </Badge>
+              <div key={skuType} className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="outline" className="text-xs">{skuType}</Badge>
                   <span className="text-xs text-muted-foreground">
-                    {items.length} tagihan · {formatRupiah(items.reduce((s, i) => s + parseFloat(i.subtotal || "0"), 0))}
+                    {items.length} tagihan · {formatRupiah(items.reduce((s, i) => s + (parseFloat(i.subtotal) || 0), 0))}
                   </span>
                 </div>
                 {items.map((item) => (
-                  <div key={item.id} className="flex items-center justify-between rounded-lg border bg-card px-3 py-2.5 hover:bg-muted/30 transition-colors">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{item.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        Bulan {item.month}/{item.year} · Qty: {item.quantity}
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0 ml-3">
-                      <p className="text-sm font-semibold tabular-nums">{formatRupiah(item.subtotal)}</p>
-                      <Badge className="bg-red-100 text-red-700 border-0 text-xs mt-0.5">Belum Lunas</Badge>
+                  <div key={item.id} className="rounded-lg border bg-card px-3 py-3 transition-colors hover:bg-muted/30">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words text-sm font-medium">{item.name}</p>
+                        <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-muted-foreground sm:flex sm:flex-wrap sm:gap-x-4">
+                          <span>Bulan {item.month}/{item.year}</span>
+                          <span>Qty: {item.quantity}</span>
+                          <span>Harga: {formatRupiah(item.amount)}</span>
+                          <span>SKU: {item.skuType || "-"}</span>
+                        </div>
+                        {item.createdAt ? <p className="mt-1 text-xs text-muted-foreground">Dibuat: {formatDate(item.createdAt)}</p> : null}
+                      </div>
+                      <div className="flex shrink-0 flex-row items-center justify-between gap-2 border-t pt-2 sm:flex-col sm:items-end sm:border-0 sm:pt-0">
+                        <p className="text-sm font-semibold tabular-nums">{formatRupiah(item.subtotal)}</p>
+                        <Badge className="border-0 bg-red-100 text-xs text-red-700 hover:bg-red-100">Belum Lunas</Badge>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -398,29 +379,32 @@ function BillingTab({ billingItems, student }: { billingItems: PaymentItem[]; st
         )}
       </div>
 
-      {/* Paid Section */}
       {paidItems.length > 0 && (
         <>
           <Separator />
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <h3 className="font-semibold text-sm">Tagihan Sudah Lunas</h3>
-              <Badge variant="secondary" className="text-xs">
-                {paidItems.length} item
-              </Badge>
+              <h3 className="text-sm font-semibold">Tagihan Sudah Lunas</h3>
+              <Badge variant="secondary" className="text-xs">{paidItems.length} item</Badge>
             </div>
-            <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+            <div className="space-y-2">
               {paidItems.map((item) => (
-                <div key={item.id} className="flex items-center justify-between rounded-lg border bg-muted/20 px-3 py-2 opacity-70">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">{item.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Bulan {item.month}/{item.year} · {item.skuType}
-                    </p>
-                  </div>
-                  <div className="text-right shrink-0 ml-3">
-                    <p className="text-sm tabular-nums">{formatRupiah(item.subtotal)}</p>
-                    <Badge className="bg-green-100 text-green-700 border-0 text-xs mt-0.5">Lunas</Badge>
+                <div key={item.id} className="rounded-lg border bg-muted/20 px-3 py-3">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-sm font-medium">{item.name}</p>
+                      <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-muted-foreground sm:flex sm:flex-wrap sm:gap-x-4">
+                        <span>Bulan {item.month}/{item.year}</span>
+                        <span>Qty: {item.quantity}</span>
+                        <span>SKU: {item.skuType || "-"}</span>
+                        {item.payment?.receiptNumber ? <span>Kwitansi: {item.payment.receiptNumber}</span> : null}
+                        {item.payment?.paymentDate ? <span>Dibayar: {formatDate(item.payment.paymentDate)}</span> : null}
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 flex-row items-center justify-between gap-2 border-t pt-2 sm:flex-col sm:items-end sm:border-0 sm:pt-0">
+                      <p className="text-sm font-semibold tabular-nums">{formatRupiah(item.subtotal)}</p>
+                      <Badge className="border-0 bg-green-100 text-xs text-green-700 hover:bg-green-100">Lunas</Badge>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -433,13 +417,14 @@ function BillingTab({ billingItems, student }: { billingItems: PaymentItem[]; st
 }
 
 // ─── Transactions Tab ─────────────────────────────────────────────────────────
-function TransactionsTab({ payments }: { payments: Payment[] }) {
-  const totalPaid = payments.filter((p) => p.status === "paid").reduce((s, p) => s + parseFloat(p.amount || "0"), 0);
+function TransactionsTab({ payments, billingItems }: { payments: Payment[]; billingItems: PaymentItem[] }) {
+  const paidTransactions = payments.filter((p) => p.status === "paid");
+  const totalPaid = paidTransactions.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
 
   if (payments.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-10 border rounded-lg bg-muted/20">
-        <Receipt className="h-10 w-10 text-muted-foreground mb-2" />
+      <div className="flex flex-col items-center justify-center rounded-lg border bg-muted/20 py-10">
+        <Receipt className="mb-2 h-10 w-10 text-muted-foreground" />
         <p className="text-sm text-muted-foreground">Belum ada riwayat transaksi</p>
       </div>
     );
@@ -447,47 +432,85 @@ function TransactionsTab({ payments }: { payments: Payment[] }) {
 
   return (
     <div className="space-y-3">
-      {/* Total summary */}
-      <div className="flex items-center justify-between rounded-lg bg-blue-50 dark:bg-blue-950/20 border border-blue-200 px-4 py-2.5">
-        <span className="text-sm text-blue-700 font-medium">Total Terbayar ({payments.filter((p) => p.status === "paid").length} transaksi lunas)</span>
-        <span className="font-bold text-blue-700 tabular-nums">{formatRupiah(totalPaid)}</span>
+      <div className="flex flex-col gap-1 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 dark:bg-blue-950/20 sm:flex-row sm:items-center sm:justify-between">
+        <span className="text-sm font-medium text-blue-700">Total Terbayar ({paidTransactions.length} transaksi lunas)</span>
+        <span className="break-words font-bold tabular-nums text-blue-700">{formatRupiah(totalPaid)}</span>
       </div>
 
-      {/* Transaction list */}
-      <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
+      <div className="space-y-3">
         {payments
           .slice()
           .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-          .map((payment) => (
-            <div key={payment.id} className="rounded-lg border bg-card px-4 py-3 hover:bg-muted/30 transition-colors">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-mono text-sm font-semibold">{payment.receiptNumber}</p>
-                    <PaymentStatusBadge status={payment.status} />
-                    <Badge variant="outline" className="text-xs">
-                      {payment.month}
-                    </Badge>
+          .map((payment) => {
+            const relatedItems = billingItems.filter(
+              (item) => item.paymentId === payment.id || (item.payment?.id && item.payment.id === payment.id),
+            );
+            const bank = payment.accountBank;
+            return (
+              <div key={payment.id} className="rounded-lg border bg-card px-4 py-3 transition-colors hover:bg-muted/30">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="break-all font-mono text-sm font-semibold">{payment.receiptNumber}</p>
+                      <PaymentStatusBadge status={payment.status} />
+                      <Badge variant="outline" className="text-xs">{payment.month}</Badge>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">Dibuat {formatDateTime(payment.createdAt)}</p>
                   </div>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5">
-                    <span className="text-xs text-muted-foreground flex items-center gap-1">
-                      <Calendar className="h-3 w-3" />
-                      {formatDate(payment.paymentDate)}
-                    </span>
-                    <span className="text-xs text-muted-foreground flex items-center gap-1">
-                      <CreditCard className="h-3 w-3" />
-                      Ref: {payment.bankRef || "-"}
-                    </span>
+                  <p className="shrink-0 text-base font-bold tabular-nums">{formatRupiah(payment.amount)}</p>
+                </div>
+
+                <div className="mt-3 grid grid-cols-1 gap-2 border-t pt-3 text-xs sm:grid-cols-2">
+                  <div className="flex justify-between gap-2 sm:block">
+                    <span className="text-muted-foreground">Tanggal Bayar</span>
+                    <p className="font-medium">{formatDate(payment.paymentDate)}</p>
                   </div>
-                  {payment.notes && <p className="text-xs text-muted-foreground mt-1 italic">{payment.notes}</p>}
+                  <div className="flex justify-between gap-2 sm:block">
+                    <span className="text-muted-foreground">Tanggal Transfer</span>
+                    <p className="font-medium">{formatDate(payment.transferDate)}</p>
+                  </div>
+                  <div className="flex justify-between gap-2 sm:block">
+                    <span className="inline-flex items-center gap-1 text-muted-foreground"><CreditCard className="h-3 w-3" /> Referensi Bank</span>
+                    <p className="break-all font-medium">{payment.bankRef || "-"}</p>
+                  </div>
+                  <div className="flex justify-between gap-2 sm:block">
+                    <span className="text-muted-foreground">Rekening Tujuan</span>
+                    <p className="break-words font-medium">
+                      {bank ? `${bank.accountBank || "-"} · ${bank.accountNumber || "-"}${bank.accountName ? ` (${bank.accountName})` : ""}` : "-"}
+                    </p>
+                  </div>
+                  <div className="flex justify-between gap-2 sm:block">
+                    <span className="text-muted-foreground">Jatuh Tempo</span>
+                    <p className="font-medium">{formatDate(payment.dueDate)}</p>
+                  </div>
+                  <div className="flex justify-between gap-2 sm:block">
+                    <span className="text-muted-foreground">Petugas</span>
+                    <p className="break-words font-medium">{payment.createdBy?.name || "-"}</p>
+                  </div>
                 </div>
-                <div className="text-right shrink-0">
-                  <p className="font-bold text-base tabular-nums">{formatRupiah(payment.amount)}</p>
-                  <p className="text-xs text-muted-foreground">{formatDate(payment.createdAt)}</p>
-                </div>
+
+                {relatedItems.length > 0 ? (
+                  <div className="mt-3 border-t pt-2">
+                    <p className="mb-1 text-xs text-muted-foreground">Item dibayar:</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {relatedItems.map((item) => (
+                        <Badge key={item.id} variant="secondary" className="h-auto max-w-full whitespace-normal break-words text-left text-xs font-normal">
+                          {item.name} · {formatRupiah(item.subtotal)}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+
+                {payment.notes ? <p className="mt-2 break-words text-xs italic text-muted-foreground">Catatan: {payment.notes}</p> : null}
+                {payment.paymentTransaction?.transactionStatus ? (
+                  <p className="mt-2 break-all text-xs text-muted-foreground">
+                    Midtrans: {payment.paymentTransaction.transactionId || "-"} · {statusLabel(payment.paymentTransaction.transactionStatus)}
+                  </p>
+                ) : null}
               </div>
-            </div>
-          ))}
+            );
+          })}
       </div>
     </div>
   );
@@ -497,11 +520,11 @@ function TransactionsTab({ payments }: { payments: Payment[] }) {
 function EmptyState() {
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center">
-      <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mb-4">
+      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
         <User className="h-8 w-8 text-muted-foreground" />
       </div>
-      <h3 className="font-semibold text-base mb-1">Pilih Siswa</h3>
-      <p className="text-sm text-muted-foreground max-w-xs">Gunakan pencarian di atas untuk memilih siswa dan melihat informasi tagihan serta riwayat pembayaran.</p>
+      <h3 className="mb-1 text-base font-semibold">Pilih Siswa</h3>
+      <p className="max-w-xs text-sm text-muted-foreground">Gunakan pencarian di atas untuk memilih siswa dan melihat informasi tagihan serta riwayat pembayaran.</p>
     </div>
   );
 }
@@ -509,65 +532,125 @@ function EmptyState() {
 // ─── Main Component ───────────────────────────────────────────────────────────
 function StudentInformation() {
   const [selectedStudentId, setSelectedStudentId] = React.useState<string>("");
+  const [exporting, setExporting] = React.useState<"excel" | "pdf" | null>(null);
 
   const { data: allStudents = [], isLoading: isLoadingStudents } = useGetStudents();
   const { data: rawBilling = [], isLoading: isLoadingBilling } = usePaymentItemsByStudentId(selectedStudentId);
   const { data: rawPayments = [], isLoading: isLoadingPayments } = useGetPaymentByStudentId(selectedStudentId);
 
-  const billingItems: PaymentItem[] = Array.isArray(rawBilling)
-    ? rawBilling.map((item) => ({
-        ...item,
-        createdAt: item.createdAt == null ? "" : String(item.createdAt),
-        paymentId: item.paymentId ?? null,
-        quantity: String(item.quantity),
-        amount: String(item.amount),
-        subtotal: String(item.subtotal),
-      }))
-    : [];
-  const payments: Payment[] = Array.isArray(rawPayments)
-    ? rawPayments.map((payment) => ({
-        ...payment,
-        id: String(payment.id),
-        studentId: String(payment.studentId ?? selectedStudentId),
-        amount: String(payment.amount ?? "0"),
-        status: String(payment.status ?? "pending"),
-        notes: payment.notes ?? undefined,
-        student: payment.student ? { ...payment.student, nisn: payment.student.nisn ?? undefined } : undefined,
-        createdAt: String(payment.createdAt ?? payment.paymentDate ?? ""),
-        paymentDate: String(payment.paymentDate ?? payment.createdAt ?? ""),
-        receiptNumber: String(payment.receiptNumber ?? "-"),
-        accountBankId: String(payment.accountBankId ?? ""),
-        majorId: String(payment.majorId ?? ""),
-        month: String(payment.month ?? "-"),
-        bendaharaId: String(payment.bendaharaId ?? ""),
-        bankRef: String(payment.bankRef ?? ""),
-      }))
-    : [];
+  const billingItems: PaymentItem[] = React.useMemo(
+    () =>
+      Array.isArray(rawBilling)
+        ? rawBilling.map((item) => ({
+            ...item,
+            createdAt: item.createdAt == null ? "" : String(item.createdAt),
+            paymentId: item.paymentId ?? null,
+            quantity: String(item.quantity),
+            amount: String(item.amount),
+            subtotal: String(item.subtotal),
+            paymentType: item.paymentType ? { name: item.paymentType.name ?? null, owner: item.paymentType.owner ?? null } : null,
+            PaymentType: item.PaymentType ? { name: item.PaymentType.name ?? null, owner: item.PaymentType.owner ?? null } : null,
+            payment: item.payment
+              ? {
+                  id: String(item.payment.id ?? ""),
+                  receiptNumber: item.payment.receiptNumber ?? null,
+                  paymentDate: item.payment.paymentDate ? String(item.payment.paymentDate) : null,
+                  status: item.payment.status ?? null,
+                }
+              : null,
+          }))
+        : [],
+    [rawBilling],
+  );
 
-  const selectedStudent: Student | undefined = React.useMemo(() => (allStudents as Student[]).find((s) => s.id === selectedStudentId), [allStudents, selectedStudentId]);
+  const payments: Payment[] = React.useMemo(
+    () =>
+      Array.isArray(rawPayments)
+        ? rawPayments.map((payment) => ({
+            id: String(payment.id),
+            receiptNumber: String(payment.receiptNumber ?? "-"),
+            amount: String(payment.amount ?? "0"),
+            status: String(payment.status ?? "pending"),
+            month: String(payment.month ?? "-"),
+            paymentDate: String(payment.paymentDate ?? payment.createdAt ?? ""),
+            transferDate: payment.transferDate ?? null,
+            dueDate: payment.dueDate ?? null,
+            createdAt: String(payment.createdAt ?? payment.paymentDate ?? ""),
+            bankRef: payment.bankRef ?? null,
+            notes: payment.notes ?? null,
+            accountBank: payment.accountBank
+              ? {
+                  accountBank: payment.accountBank.accountBank ?? null,
+                  accountName: payment.accountBank.accountName ?? null,
+                  accountNumber: payment.accountBank.accountNumber ?? null,
+                }
+              : null,
+            createdBy: payment.createdBy ? { name: payment.createdBy.name ?? null } : null,
+            paymentTransaction: payment.paymentTransaction
+              ? {
+                  transactionId: payment.paymentTransaction.transactionId ? String(payment.paymentTransaction.transactionId) : null,
+                  orderId: payment.paymentTransaction.orderId ? String(payment.paymentTransaction.orderId) : null,
+                  transactionStatus: payment.paymentTransaction.transactionStatus ?? null,
+                  paymentType: payment.paymentTransaction.paymentType ?? null,
+                  transactionTime: payment.paymentTransaction.transactionTime ? String(payment.paymentTransaction.transactionTime) : null,
+                }
+              : null,
+          }))
+        : [],
+    [rawPayments],
+  );
+
+  const selectedStudent: Student | undefined = React.useMemo(
+    () => (allStudents as unknown as Student[]).find((s) => s.id === selectedStudentId),
+    [allStudents, selectedStudentId],
+  );
 
   const isLoadingDetail = isLoadingBilling || isLoadingPayments;
 
+  const handleExport = async (type: "excel" | "pdf") => {
+    if (!selectedStudent) return;
+    const data: StudentInfoExportData = {
+      student: selectedStudent,
+      billingItems,
+      payments,
+      generatedAt: new Date().toISOString(),
+    };
+    setExporting(type);
+    try {
+      if (type === "excel") await exportStudentInformationToExcel(data);
+      else await exportStudentInformationToPdf(data);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Gagal mengekspor informasi siswa");
+    } finally {
+      setExporting(null);
+    }
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       {/* ── Page Header ── */}
-      <div>
-        <h1 className="font-bold text-3xl">Informasi Siswa</h1>
-        <p className="text-muted-foreground text-sm mt-1">
+      <div className="min-w-0">
+        <h1 className="break-words text-2xl font-bold sm:text-3xl">Informasi Siswa</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           Branch: <span className="font-medium text-foreground">Seluruh Branch</span>
           {" · "}
-          <span>{(allStudents as any[]).length} siswa terdaftar</span>
+          <span>{(allStudents as unknown[]).length} siswa terdaftar</span>
         </p>
       </div>
 
       {/* ── Search ── */}
       <Card>
-        <CardContent className="pt-4 pb-4">
-          <Label className="text-sm font-medium mb-2 block">Cari & Pilih Siswa</Label>
+        <CardContent className="p-4">
+          <label className="mb-2 block text-sm font-medium">Cari &amp; Pilih Siswa</label>
           {isLoadingStudents ? (
-            <div className="h-10 bg-muted animate-pulse rounded-md" />
+            <div className="h-10 animate-pulse rounded-md bg-muted" />
           ) : (
-            <StudentCombobox students={allStudents as any[]} value={selectedStudentId} onValueChange={(val) => setSelectedStudentId(val)} placeholder="Cari berdasarkan nama, NISN, atau kelas..." />
+            <StudentCombobox
+              students={allStudents as never[]}
+              value={selectedStudentId}
+              onValueChange={(val) => setSelectedStudentId(val)}
+              placeholder="Cari berdasarkan nama, NISN, atau kelas..."
+            />
           )}
         </CardContent>
       </Card>
@@ -577,51 +660,87 @@ function StudentInformation() {
         <EmptyState />
       ) : isLoadingDetail ? (
         <div className="flex items-center justify-center py-16">
-          <div className="text-center space-y-2">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto" />
+          <div className="space-y-2 text-center">
+            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-primary" />
             <p className="text-sm text-muted-foreground">Memuat data siswa...</p>
           </div>
         </div>
+      ) : !selectedStudent ? (
+        <div className="rounded-lg border bg-muted/20 py-10 text-center text-sm text-muted-foreground">Data siswa tidak ditemukan.</div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* ── Left: Profile Card ── */}
-          <div className="lg:col-span-1">{selectedStudent && <StudentProfileCard student={selectedStudent} />}</div>
+        <div className="min-w-0 space-y-4">
+          {/* ── Selected Student Header + Export ── */}
+          <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <h2 className="break-words text-lg font-bold sm:text-xl">{selectedStudent.name}</h2>
+              <p className="mt-1 break-words text-xs text-muted-foreground">
+                NISN {selectedStudent.nisn || "-"} · Kelas {selectedStudent.class?.name || "-"} · {selectedStudent.major?.name || "-"}
+              </p>
+            </div>
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+              <Button
+                variant="outline"
+                onClick={() => void handleExport("excel")}
+                disabled={exporting !== null || isLoadingDetail}
+                className="min-h-11 w-full gap-2 sm:w-auto"
+              >
+                <FileSpreadsheet className="h-4 w-4 shrink-0" />
+                {exporting === "excel" ? "Menyiapkan..." : "Export Excel"}
+              </Button>
+              <Button
+                variant="default"
+                onClick={() => void handleExport("pdf")}
+                disabled={exporting !== null || isLoadingDetail}
+                className="min-h-11 w-full gap-2 sm:w-auto"
+              >
+                <FileText className="h-4 w-4 shrink-0" />
+                {exporting === "pdf" ? "Menyiapkan..." : "Export PDF"}
+              </Button>
+            </div>
+          </div>
 
-          {/* ── Right: Tabs ── */}
-          <div className="lg:col-span-2 space-y-4">
-            {/* Summary Cards */}
-            <SummaryCards billingItems={billingItems} payments={payments} />
+          <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-3">
+            <div className="min-w-0 lg:col-span-1">
+              <StudentProfileCard student={selectedStudent} />
+            </div>
 
-            {/* Tabs */}
-            <Tabs defaultValue="billing">
-              <TabsList className="w-full">
-                <TabsTrigger value="billing" className="flex-1 gap-1.5">
-                  <AlertCircle className="h-3.5 w-3.5" />
-                  Tagihan
-                  {billingItems.filter((i) => !i.isPaid).length > 0 && <Badge className="bg-red-500 text-white text-xs h-4 px-1.5 ml-1">{billingItems.filter((i) => !i.isPaid).length}</Badge>}
-                </TabsTrigger>
-                <TabsTrigger value="transactions" className="flex-1 gap-1.5">
-                  <Receipt className="h-3.5 w-3.5" />
-                  Transaksi
-                  {payments.length > 0 && (
-                    <Badge variant="secondary" className="text-xs h-4 px-1.5 ml-1">
-                      {payments.length}
-                    </Badge>
-                  )}
-                </TabsTrigger>
-              </TabsList>
+            <div className="min-w-0 space-y-4 lg:col-span-2">
+              <SummaryCards billingItems={billingItems} payments={payments} />
 
-              <Card className="mt-3">
-                <CardContent className="pt-5 pb-4">
-                  <TabsContent value="billing" className="mt-0">
-                    {selectedStudent && <BillingTab billingItems={billingItems} student={selectedStudent} />}
-                  </TabsContent>
-                  <TabsContent value="transactions" className="mt-0">
-                    <TransactionsTab payments={payments} />
-                  </TabsContent>
-                </CardContent>
-              </Card>
-            </Tabs>
+              <Tabs defaultValue="billing">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="billing" className="min-w-0 gap-1.5 px-2">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">Tagihan</span>
+                    {billingItems.filter((i) => !i.isPaid).length > 0 && (
+                      <Badge className="ml-1 h-4 bg-red-500 px-1.5 text-xs text-white hover:bg-red-500">
+                        {billingItems.filter((i) => !i.isPaid).length}
+                      </Badge>
+                    )}
+                  </TabsTrigger>
+                  <TabsTrigger value="transactions" className="min-w-0 gap-1.5 px-2">
+                    <Receipt className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">Transaksi</span>
+                    {payments.length > 0 && (
+                      <Badge variant="secondary" className="ml-1 h-4 px-1.5 text-xs">
+                        {payments.length}
+                      </Badge>
+                    )}
+                  </TabsTrigger>
+                </TabsList>
+
+                <Card className="mt-3">
+                  <CardContent className="p-4">
+                    <TabsContent value="billing" className="mt-0">
+                      <BillingTab billingItems={billingItems} student={selectedStudent} />
+                    </TabsContent>
+                    <TabsContent value="transactions" className="mt-0">
+                      <TransactionsTab payments={payments} billingItems={billingItems} />
+                    </TabsContent>
+                  </CardContent>
+                </Card>
+              </Tabs>
+            </div>
           </div>
         </div>
       )}
@@ -644,13 +763,4 @@ export default function StudentInformationPage() {
   }
 
   return <StudentInformation />;
-}
-
-// ─── Missing import helper ────────────────────────────────────────────────────
-function Label({ children, className, ...props }: React.LabelHTMLAttributes<HTMLLabelElement> & { className?: string }) {
-  return (
-    <label className={`text-sm font-medium leading-none ${className ?? ""}`} {...props}>
-      {children}
-    </label>
-  );
 }

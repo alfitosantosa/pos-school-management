@@ -17,6 +17,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       include: {
         student: true,
         paymentTransaction: true,
+        accountBank: true,
+        createdBy: { select: { id: true, name: true, email: true } },
       },
       orderBy: { dueDate: "asc" },
     });
