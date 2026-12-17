@@ -84,16 +84,17 @@ export function RoleWorkspace({ role }: { role: WorkspaceRole }) {
   const composition = unitRows.filter((row) => row.receipts > 0);
   const budgetUsage = totals?.budget ? Math.round(((totals.requested ?? 0) / totals.budget) * 100) : 0;
 
+  const totalOf = (result: { pagination?: { total?: number }; data?: unknown[] } | undefined) => result?.pagination?.total ?? result?.data?.length ?? 0;
   const actions: { label: string; count: number; href: string }[] = {
     bendahara: [
-      { label: "Draf saya menunggu dilengkapi", count: drafts?.data.length ?? 0, href: "/dashboard/expense/requests" },
-      { label: "Pengajuan perlu revisi", count: revisions?.data.length ?? 0, href: "/dashboard/expense/requests" },
-      { label: "Dana berjalan belum ber-LPJ", count: active?.data.length ?? 0, href: "/dashboard/expense/receipts" },
-      { label: "LPJ diajukan", count: lpjQueue?.data.length ?? 0, href: "/dashboard/expense/lpj" },
+      { label: "Draf saya menunggu dilengkapi", count: totalOf(drafts), href: "/dashboard/expense/requests" },
+      { label: "Pengajuan perlu revisi", count: totalOf(revisions), href: "/dashboard/expense/requests" },
+      { label: "Dana berjalan belum ber-LPJ", count: totalOf(active), href: "/dashboard/expense/receipts" },
+      { label: "LPJ diajukan", count: totalOf(lpjQueue), href: "/dashboard/expense/lpj" },
     ],
     "kepala-sekolah": [
-      { label: "Draf unit menunggu diteruskan", count: drafts?.data.length ?? 0, href: "/dashboard/expense/requests" },
-      { label: "Pengajuan menunggu Direktur", count: submitted?.data.length ?? 0, href: "/dashboard/expense/requests" },
+      { label: "Draf unit menunggu diteruskan", count: totalOf(drafts), href: "/dashboard/expense/requests" },
+      { label: "Pengajuan menunggu Direktur", count: totalOf(submitted), href: "/dashboard/expense/requests" },
       { label: "Anggaran menunggu diteruskan", count: awaitingEndorse.length, href: "/dashboard/expense/budget" },
     ],
     direktur: [
@@ -101,14 +102,14 @@ export function RoleWorkspace({ role }: { role: WorkspaceRole }) {
       { label: "Anggaran menunggu pengesahan", count: awaitingEndorse.length, href: "/dashboard/expense/budget" },
     ],
     "admin-keuangan": [
-      { label: "Pengajuan siap dicairkan", count: approved?.data.length ?? 0, href: "/dashboard/expense/disbursements" },
-      { label: "LPJ menunggu verifikasi", count: lpjQueue?.data.length ?? 0, href: "/dashboard/expense/verifications" },
+      { label: "Pengajuan siap dicairkan", count: totalOf(approved), href: "/dashboard/expense/disbursements" },
+      { label: "LPJ menunggu verifikasi", count: totalOf(lpjQueue), href: "/dashboard/expense/verifications" },
       { label: "Pengajuan menunggu keputusan", count: dashboard?.pending.requests ?? 0, href: "/dashboard/expense/approvals" },
     ],
     admin: [
       { label: "Pengajuan menunggu keputusan", count: dashboard?.pending.requests ?? 0, href: "/dashboard/expense/approvals" },
-      { label: "Pengajuan siap dicairkan", count: approved?.data.length ?? 0, href: "/dashboard/expense/disbursements" },
-      { label: "LPJ menunggu verifikasi", count: lpjQueue?.data.length ?? 0, href: "/dashboard/expense/verifications" },
+      { label: "Pengajuan siap dicairkan", count: totalOf(approved), href: "/dashboard/expense/disbursements" },
+      { label: "LPJ menunggu verifikasi", count: totalOf(lpjQueue), href: "/dashboard/expense/verifications" },
       { label: "Anggaran menunggu pengesahan", count: awaitingEndorse.length, href: "/dashboard/expense/budget" },
     ],
   }[role];
@@ -231,6 +232,26 @@ export function RoleWorkspace({ role }: { role: WorkspaceRole }) {
                 <SectionEmpty title="Belum ada pengajuan" description="Aktivitas pengajuan akan muncul di sini." />
               </div>
             ) : (
+              <>
+              <div className="divide-y divide-zinc-100 lg:hidden">
+                {activity.map((row) => (
+                  <Link key={row.id} href={`/dashboard/expense/requests/${row.id}`} className="block px-5 py-4 transition hover:bg-zinc-50">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-medium text-foreground">{row.name}</p>
+                        <p className="text-[12px] text-muted-foreground">{row.number}</p>
+                      </div>
+                      <StatusBadge status={row.status as never} />
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                      <span>{format(new Date(row.createdAt), "d MMM yyyy", { locale: localeId })}</span>
+                      <span>{row.unit}</span>
+                      <span className="font-medium tabular-nums text-foreground">{formatRupiah(row.requested)}</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+              <div className="hidden lg:block">
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
@@ -244,7 +265,7 @@ export function RoleWorkspace({ role }: { role: WorkspaceRole }) {
                 </TableHeader>
                 <TableBody>
                   {activity.map((row) => (
-                    <TableRow key={row.id} className="cursor-pointer" onClick={() => router.push(`/dashboard/expense/requests/${row.id}`)}>
+                    <TableRow key={row.id}>
                       <TableCell className="py-3">
                         <p className="max-w-[220px] truncate text-[13px] font-medium text-foreground">{row.name}</p>
                         <p className="text-[12px] text-muted-foreground">{row.number}</p>
@@ -264,6 +285,8 @@ export function RoleWorkspace({ role }: { role: WorkspaceRole }) {
                   ))}
                 </TableBody>
               </Table>
+              </div>
+              </>
             )}
           </Card>
 

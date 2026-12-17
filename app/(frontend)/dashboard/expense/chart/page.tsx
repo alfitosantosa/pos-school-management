@@ -353,7 +353,7 @@ function ExpenseChart({ userUnit, isAdmin, canReview }: { userUnit?: string; isA
                 <CardDescription className="text-xs">Breakdown lengkap per bulan</CardDescription>
               </CardHeader>
               <CardContent className="p-0">
-                <div className="divide-y md:hidden">
+                <div className="divide-y lg:hidden">
                   {byMonth.map((row, i) => {
                     const pct = summary.requested > 0 ? Math.round((row.requested / summary.requested) * 100) : 0;
                     return (
@@ -373,7 +373,7 @@ function ExpenseChart({ userUnit, isAdmin, canReview }: { userUnit?: string; isA
                     );
                   })}
                 </div>
-                <div className="hidden overflow-x-auto md:block">
+                <div className="hidden overflow-x-auto lg:block">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b bg-muted/40">
@@ -495,7 +495,7 @@ function ExpenseChart({ userUnit, isAdmin, canReview }: { userUnit?: string; isA
                 <CardTitle className="text-base">Rincian per Unit</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <div className="divide-y md:hidden">
+                <div className="divide-y lg:hidden">
                   {byUnit.map((row, i) => {
                     const pct = summary.requested > 0 ? Math.round((row.requested / summary.requested) * 100) : 0;
                     return (
@@ -518,7 +518,7 @@ function ExpenseChart({ userUnit, isAdmin, canReview }: { userUnit?: string; isA
                     );
                   })}
                 </div>
-                <div className="hidden overflow-x-auto md:block">
+                <div className="hidden overflow-x-auto lg:block">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b bg-muted/40">
@@ -628,7 +628,7 @@ function ExpenseChart({ userUnit, isAdmin, canReview }: { userUnit?: string; isA
               <CardDescription className="text-xs">Pengajuan terbaru dalam periode terpilih. Klik baris untuk membuka detail.</CardDescription>
             </CardHeader>
             <CardContent className="p-0">
-              <div className="divide-y md:hidden">
+              <div className="divide-y lg:hidden">
                 {requests.map((row) => (
                   <button key={row.id} type="button" onClick={() => router.push(`/dashboard/expense/requests/${row.id}`)} className="block w-full space-y-2 px-4 py-4 text-left text-sm">
                     <div className="flex items-start justify-between gap-3">
@@ -649,7 +649,7 @@ function ExpenseChart({ userUnit, isAdmin, canReview }: { userUnit?: string; isA
                 ))}
                 {requests.length === 0 ? <p className="py-10 text-center text-sm text-muted-foreground">Belum ada pengajuan pada periode ini.</p> : null}
               </div>
-              <div className="hidden overflow-x-auto md:block">
+              <div className="hidden overflow-x-auto lg:block">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b bg-muted/40">

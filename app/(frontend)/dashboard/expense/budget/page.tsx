@@ -16,6 +16,7 @@ import { useGetUsers } from "@/app/(hooks)/hooks/Users/useUsers";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import Loading from "@/components/loading";
 import { Button, Card, CardTitle, Field, Money, PageHeader, SelectInput, SoftBadge, TextArea, TextInput } from "@/components/expense/ui";
+import { PromptDialog } from "@/components/expense/PromptDialog";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -109,6 +110,8 @@ export default function BudgetPage() {
   const [showForm, setShowForm] = React.useState(false);
   const [editing, setEditing] = React.useState<(BudgetForm & { id: string }) | null>(null);
   const [confirming, setConfirming] = React.useState<{ id: string; name: string; unit: string; academicYear: string; amount: string } | null>(null);
+  const [returning, setReturning] = React.useState<{ id: string; name: string } | null>(null);
+  const [deleting, setDeleting] = React.useState<{ id: string; name: string } | null>(null);
 
   const unitOptions = React.useMemo(() => {
     const fromMajors = (majors ?? []).filter((major) => major.isActive).map((major) => major.name);
@@ -411,7 +414,7 @@ export default function BudgetPage() {
       <Card className="p-5">
         <CardTitle>{budgets.data?.length ?? 0} akun anggaran</CardTitle>
         <div className="mt-4">
-          <div className="space-y-3 md:hidden">
+          <div className="space-y-3 lg:hidden">
             {rows.map((account) => (
               <div key={account.id} className="rounded-lg border border-zinc-200 p-4">
                 <div className="flex items-start justify-between gap-3">
@@ -447,10 +450,7 @@ export default function BudgetPage() {
                         </Button>
                         <Button
                           variant="ghost"
-                          onClick={() => {
-                            const note = window.prompt("Catatan pengembalian");
-                            if (note) run(() => endorse.mutateAsync({ id: account.id, decision: "RETURN", note }), "Anggaran dikembalikan");
-                          }}
+                          onClick={() => setReturning({ id: account.id, name: account.name })}
                         >
                           Kembalikan
                         </Button>
@@ -479,13 +479,7 @@ export default function BudgetPage() {
                         >
                           Edit
                         </Button>
-                        <Button
-                          variant="ghost"
-                          onClick={() => {
-                            if (!window.confirm(`Hapus akun "${account.name}"?`)) return;
-                            void run(() => remove.mutateAsync(account.id), "Anggaran dihapus");
-                          }}
-                        >
+                        <Button variant="ghost" onClick={() => setDeleting({ id: account.id, name: account.name })}>
                           Hapus
                         </Button>
                       </>
@@ -495,7 +489,7 @@ export default function BudgetPage() {
               </div>
             ))}
           </div>
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
           <Table>
             <TableHeader>
               <TableRow className="text-[11px] uppercase tracking-wide text-zinc-500 hover:bg-transparent">
@@ -550,10 +544,7 @@ export default function BudgetPage() {
                             </Button>
                             <Button
                               variant="ghost"
-                              onClick={() => {
-                                const note = window.prompt("Catatan pengembalian");
-                                if (note) run(() => endorse.mutateAsync({ id: account.id, decision: "RETURN", note }), "Anggaran dikembalikan");
-                              }}
+                              onClick={() => setReturning({ id: account.id, name: account.name })}
                             >
                               Kembalikan
                             </Button>
@@ -595,10 +586,7 @@ export default function BudgetPage() {
                               <DropdownMenuItem
                                 variant="destructive"
                                 disabled={Boolean(account.submittedAt)}
-                                onClick={() => {
-                                  if (!window.confirm(`Hapus akun "${account.name}"?`)) return;
-                                  void run(() => remove.mutateAsync(account.id), "Anggaran dihapus");
-                                }}
+                                onClick={() => setDeleting({ id: account.id, name: account.name })}
                               >
                                 Hapus
                               </DropdownMenuItem>
@@ -781,6 +769,40 @@ export default function BudgetPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <PromptDialog
+        open={Boolean(returning)}
+        onOpenChange={(open) => !open && setReturning(null)}
+        title="Kembalikan anggaran"
+        description={returning ? `Berikan catatan pengembalian untuk "${returning.name}".` : undefined}
+        label="Catatan pengembalian"
+        placeholder="Contoh: rincian item belum lengkap"
+        required
+        confirmLabel="Kembalikan"
+        destructive
+        loading={endorse.isPending}
+        onConfirm={async (note) => {
+          if (!returning) return;
+          await run(() => endorse.mutateAsync({ id: returning.id, decision: "RETURN", note }), "Anggaran dikembalikan");
+          setReturning(null);
+        }}
+      />
+
+      <PromptDialog
+        open={Boolean(deleting)}
+        onOpenChange={(open) => !open && setDeleting(null)}
+        title="Hapus akun anggaran"
+        description={deleting ? `Hapus akun "${deleting.name}"? Data pengajuan yang terkait dapat ikut terpengaruh.` : undefined}
+        input={false}
+        confirmLabel="Hapus"
+        destructive
+        loading={remove.isPending}
+        onConfirm={async () => {
+          if (!deleting) return;
+          await run(() => remove.mutateAsync(deleting.id), "Anggaran dihapus");
+          setDeleting(null);
+        }}
+      />
     </div>
   );
 }

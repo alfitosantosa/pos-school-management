@@ -20,6 +20,7 @@ import { ACTIVE_REQUEST_STATUSES } from "./budgets";
 import { ALLOWED_ATTACHMENT_TYPES, MAX_ATTACHMENT_SIZE } from "./constants";
 import { money } from "./money";
 import { getExpenseSettings } from "./settings";
+import { isAllowedFileUrl } from "./storage";
 
 const decimal = (value: number) => new Prisma.Decimal(money(value));
 const num = (value: Prisma.Decimal | null | undefined) => Number(value ?? 0);
@@ -278,7 +279,7 @@ type AttachmentInput = { kind?: AttachmentKind; key: string; fileName: string; m
 
 function validateAttachment(file: AttachmentInput, label = "Lampiran") {
   if (!file || typeof file !== "object") throw new ExpenseAuthError(`${label} tidak valid`, 400);
-  if (typeof file.key !== "string" || !/^https?:\/\//i.test(file.key)) throw new ExpenseAuthError(`${label} harus berupa URL berkas yang valid`, 400);
+  if (typeof file.key !== "string" || !isAllowedFileUrl(file.key)) throw new ExpenseAuthError(`${label} harus berupa URL berkas dari file server yang valid`, 400);
   if (typeof file.fileName !== "string" || !file.fileName.trim() || file.fileName.length > 255) throw new ExpenseAuthError(`Nama ${label.toLowerCase()} tidak valid`, 400);
   if (typeof file.mimeType !== "string" || !ALLOWED_ATTACHMENT_TYPES.includes(file.mimeType)) throw new ExpenseAuthError("Format lampiran harus JPG, PNG, atau PDF", 400);
   if (typeof file.size !== "number" || !Number.isFinite(file.size) || file.size <= 0 || file.size > MAX_ATTACHMENT_SIZE) {
@@ -423,43 +424,29 @@ export async function listRequests(actor: ExpenseActor, searchParams: URLSearchP
 
 export async function getSummary(actor: ExpenseActor): Promise<ExpenseSummary> {
   const where: Prisma.ExpenseRequestWhereInput = { ...visibilityFilter(actor) };
-  const requests = await prisma.expenseRequest.findMany({
-    where,
-    select: {
-      status: true,
-      totalRequested: true,
-      totalApproved: true,
-      lpjDueDate: true,
-      disbursements: { select: { amount: true } },
-      receipts: { select: { amount: true } },
-      settlements: { select: { amount: true, type: true } },
-    },
-  });
+  const now = new Date();
+  const [grouped, requestedAgg, disbursedAgg, receiptsAgg, changeAgg, overdueLpj] = await Promise.all([
+    prisma.expenseRequest.groupBy({ by: ["status"], where, _count: { _all: true } }),
+    prisma.expenseRequest.aggregate({ where, _sum: { totalRequested: true } }),
+    prisma.expenseDisbursement.aggregate({ where: { request: where }, _sum: { amount: true } }),
+    prisma.expenseReceipt.aggregate({ where: { request: where }, _sum: { amount: true } }),
+    prisma.expenseSettlement.aggregate({ where: { request: where, type: "RETURN_CHANGE" }, _sum: { amount: true } }),
+    prisma.expenseRequest.count({ where: { ...where, lpjDueDate: { lt: now }, status: { notIn: ["COMPLETED", "CANCELLED"] } } }),
+  ]);
 
-  let totalRequested = 0;
-  let totalDisbursed = 0;
-  let totalReceipts = 0;
-  let totalUnaccounted = 0;
-  let overdueLpj = 0;
   const counts: Record<string, number> = {};
-
-  for (const r of requests) {
-    counts[r.status] = (counts[r.status] ?? 0) + 1;
-    totalRequested += num(r.totalRequested);
-    const disbursed = r.disbursements.reduce((sum, d) => sum + num(d.amount), 0);
-    const receipts = r.receipts.reduce((sum, x) => sum + num(x.amount), 0);
-    const change = r.settlements.filter((s) => s.type === "RETURN_CHANGE").reduce((sum, s) => sum + num(s.amount), 0);
-    totalDisbursed += disbursed;
-    totalReceipts += receipts;
-    totalUnaccounted += money(disbursed - receipts - change);
-    if (r.lpjDueDate && r.lpjDueDate < new Date() && !["COMPLETED", "CANCELLED"].includes(r.status)) overdueLpj += 1;
-  }
+  for (const row of grouped) counts[row.status] = row._count._all;
+  const totalRequested = num(requestedAgg._sum.totalRequested);
+  const totalDisbursed = num(disbursedAgg._sum.amount);
+  const totalReceipts = num(receiptsAgg._sum.amount);
+  const totalChange = num(changeAgg._sum.amount);
+  const totalUnaccounted = money(totalDisbursed - totalReceipts - totalChange);
 
   return {
     totalRequested: String(money(totalRequested)),
     totalDisbursed: String(money(totalDisbursed)),
     totalReceipts: String(money(totalReceipts)),
-    totalUnaccounted: String(money(totalUnaccounted)),
+    totalUnaccounted: String(totalUnaccounted),
     overdueLpj,
     pendingApprovals: counts.SUBMITTED ?? 0,
     needsVerification: counts.LPJ_SUBMITTED ?? 0,

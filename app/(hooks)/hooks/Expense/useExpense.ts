@@ -31,24 +31,21 @@ const readError = (payload: unknown) => {
 };
 
 /**
- * Unggah satu berkas (JPG/PNG/PDF, maks 1 MB) langsung ke file server,
- * sama seperti unggah avatar userData. Respons file server: `{ fileUrl }`.
+ * Unggah satu berkas (JPG/PNG/PDF, maks 1 MB) melalui route server terautentikasi.
  */
 export async function uploadExpenseFile(file: File): Promise<ExpenseUploadResult> {
   if (file.size > MAX_ATTACHMENT_SIZE) throw new Error(`Ukuran file maksimal ${Math.round(MAX_ATTACHMENT_SIZE / 1024 / 1024)} MB`);
 
   const form = new FormData();
   form.append("file", file, file.name || "bukti");
-  const response = await fetch(`${process.env.NEXT_PUBLIC_FILESERVER_URL}`, { method: "POST", body: form });
+  const response = await fetch("/api/expense/upload", { method: "POST", body: form });
+  const data = (await response.json().catch(() => null)) as (ExpenseUploadResult & { message?: string; error?: string }) | null;
   if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error((errorData as { message?: string }).message || "Gagal mengunggah berkas");
+    throw new Error(data?.message || data?.error || "Gagal mengunggah berkas");
   }
+  if (!data?.url) throw new Error("URL berkas tidak ditemukan pada respons server");
 
-  const data = (await response.json()) as { fileUrl?: string };
-  if (!data.fileUrl) throw new Error("URL berkas tidak ditemukan pada respons file server");
-
-  return { key: data.fileUrl, fileName: file.name || "bukti", mimeType: file.type, size: file.size, url: data.fileUrl };
+  return { key: data.key ?? data.url, fileName: data.fileName ?? file.name ?? "bukti", mimeType: data.mimeType ?? file.type, size: data.size ?? file.size, url: data.url };
 }
 
 export interface ExpenseListFilters {
@@ -240,7 +237,7 @@ export const useExpenseDashboard = ({ from, to, unit }: { from?: Date; to?: Date
   });
 };
 
-export const useExpenseReport = (filters: ExpenseReportFilters) =>
+export const useExpenseReport = (filters: ExpenseReportFilters, options: { enabled?: boolean } = { enabled: true }) =>
   useQuery({
     queryKey: ["expense-report", filters],
     queryFn: async () => {
@@ -255,6 +252,7 @@ export const useExpenseReport = (filters: ExpenseReportFilters) =>
       if (response.status >= 400) throw readError(response.data);
       return response.data;
     },
+    enabled: options.enabled ?? true,
   });
 
 // ---------------------------------------------------------------------------

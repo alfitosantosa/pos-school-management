@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
     const search = searchParams.get("search")?.trim();
 
     const where: Prisma.PaymentItemsWhereInput = {
-      updatedAt: { gte: startDate, lte: endDate },
+      createdAt: { gte: startDate, lte: endDate },
       ...(Object.keys(studentWhere).length ? { student: studentWhere } : {}),
       ...(status ? { payment: { status } } : {}),
       ...(skuType ? { PaymentType: { skuType } } : {}),

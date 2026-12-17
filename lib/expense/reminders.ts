@@ -13,23 +13,28 @@ export async function sendLpjReminders(now = new Date()) {
     },
     select: { id: true, number: true, treasurerId: true, lpjDueDate: true },
   });
+  if (!overdue.length) return { overdue: 0, notified: 0 };
 
-  let notified = 0;
-  for (const request of overdue) {
+  const treasurerIds = [...new Set(overdue.map((request) => request.treasurerId))];
+  const links = overdue.map((request) => `/dashboard/expense/lpj/${request.id}`);
+  const [treasurers, existing] = await Promise.all([
+    prisma.userData.findMany({ where: { id: { in: treasurerIds } }, select: { id: true, userId: true } }),
+    prisma.expenseNotification.findMany({
+      where: { link: { in: links }, createdAt: { gte: startOfDay } },
+      select: { link: true },
+    }),
+  ]);
+  const userIdByTreasurer = new Map(treasurers.map((row) => [row.id, row.userId]));
+  const alreadyLinked = new Set(existing.map((row) => row.link));
+  const notifications = overdue.flatMap((request) => {
     const link = `/dashboard/expense/lpj/${request.id}`;
-    const already = await prisma.expenseNotification.findFirst({ where: { link, createdAt: { gte: startOfDay } } });
-    if (already) continue;
+    const userId = userIdByTreasurer.get(request.treasurerId);
+    if (!userId || alreadyLinked.has(link)) return [];
+    return [{ userId, link, message: `LPJ ${request.number} sudah terlambat. Segera kirim laporan pertanggungjawaban.` }];
+  });
+  if (notifications.length) await prisma.expenseNotification.createMany({ data: notifications });
 
-    const treasurer = await prisma.userData.findUnique({ where: { id: request.treasurerId }, select: { userId: true } });
-    if (treasurer?.userId) {
-      await prisma.expenseNotification.create({
-        data: { userId: treasurer.userId, link, message: `LPJ ${request.number} sudah terlambat. Segera kirim laporan pertanggungjawaban.` },
-      });
-      notified += 1;
-    }
-  }
-
-  return { overdue: overdue.length, notified };
+  return { overdue: overdue.length, notified: notifications.length };
 }
 
 /** Business rule 5: block new requests while the treasurer has an overdue LPJ, when enabled. */

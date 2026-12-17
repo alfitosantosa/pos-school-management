@@ -588,9 +588,9 @@ function RoutineDataTable({
         <MobileDataCards
           table={table}
           labels={{ class: "Kelas", student: "Siswa", name: "Nama Item", paymentType: "Jenis Tagihan", quantity: "Qty", amount: "Nominal", subtotal: "Subtotal", createdAt: "Dibuat", actions: "Aksi" }}
-          className="md:hidden"
+          className="lg:hidden"
         />
-        <div className="hidden md:block">
+        <div className="hidden lg:block">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((hg) => (

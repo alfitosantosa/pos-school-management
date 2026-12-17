@@ -20,6 +20,16 @@ export class ExpenseFileError extends Error {}
 
 const isExternalUrl = (value: string) => /^https?:\/\//i.test(value);
 
+/** Only URLs returned by the configured file server may be stored as attachments. */
+export function isAllowedFileUrl(value: string): boolean {
+  if (!isExternalUrl(value)) return false;
+  try {
+    return new URL(value).origin === new URL(FILESERVER_URL).origin;
+  } catch {
+    return false;
+  }
+}
+
 export async function storeUpload(file: File): Promise<StoredFile> {
   if (!ALLOWED_ATTACHMENT_TYPES.includes(file.type)) {
     throw new ExpenseFileError("Format file harus JPG, PNG, atau PDF");

@@ -821,6 +821,9 @@ model ExpenseRequest {
   @@index([treasurerId])
   @@index([createdAt])
   @@index([budgetAccountId])
+  @@index([unit])
+  @@index([lpjDueDate])
+  @@index([unit, status])
   @@map("expense_requests")
 }
 
@@ -859,6 +862,7 @@ model ExpenseBudgetAccount {
 
   @@index([unit, academicYear])
   @@index([status])
+  @@index([unit, status])
   @@map("expense_budget_accounts")
 }
 
@@ -1017,6 +1021,9 @@ model ExpenseAttachment {
 
   @@index([requestId])
   @@index([receiptId])
+  @@index([disbursementId])
+  @@index([settlementId])
+  @@index([expenseSettlementId])
   @@map("expense_attachments")
 }
 
@@ -1045,6 +1052,7 @@ model ExpenseNotification {
   createdAt DateTime  @default(now())
 
   @@index([userId])
+  @@index([link, createdAt])
   @@map("expense_notifications")
 }
 

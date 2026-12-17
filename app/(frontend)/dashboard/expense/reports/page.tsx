@@ -147,7 +147,7 @@ export default function ExpenseReportsPage() {
               </div>
             ) : (
               <>
-                <div className="divide-y divide-zinc-100 md:hidden">
+                <div className="divide-y divide-zinc-100 lg:hidden">
                   {pageRows.map((row) => (
                     <div key={row.id} className="space-y-2 px-4 py-4 text-sm">
                       <div className="flex items-start justify-between gap-3">
@@ -167,7 +167,7 @@ export default function ExpenseReportsPage() {
                     </div>
                   ))}
                 </div>
-                <div className="hidden overflow-x-auto md:block">
+                <div className="hidden overflow-x-auto lg:block">
                 <table className="w-full min-w-[760px] text-left text-[13px]">
                   <thead>
                     <tr className="border-b border-zinc-200 text-xs text-zinc-500">

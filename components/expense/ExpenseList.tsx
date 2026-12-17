@@ -53,23 +53,35 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
     status: effectiveStatus,
     unit: unit || undefined,
   });
-  const { data: report, isFetching: isExporting } = useExpenseReport({
-    search: term || undefined,
-    status: effectiveStatus,
-    unit: unit || undefined,
-  });
+  const reportQuery = useExpenseReport(
+    {
+      search: term || undefined,
+      status: effectiveStatus,
+      unit: unit || undefined,
+    },
+    { enabled: false },
+  );
+  const [exporting, setExporting] = React.useState<"excel" | "pdf" | null>(null);
 
   const canFilterUnit = hasExpenseRole(role, EXPENSE_APPROVER_ROLES);
   const canFilterStatus = !statuses;
 
-  const handleExcel = () => {
-    if (!report?.rows.length) return toast.error("Belum ada data untuk diekspor");
-    exportExpenseReportToExcel(report);
-  };
-
-  const handlePdf = () => {
-    if (!report?.rows.length) return toast.error("Belum ada data untuk diekspor");
-    exportExpenseReportToPdf(report);
+  const handleExport = async (type: "excel" | "pdf") => {
+    setExporting(type);
+    try {
+      const result = await reportQuery.refetch();
+      const report = result.data;
+      if (!report?.rows.length) {
+        toast.error("Belum ada data untuk diekspor");
+        return;
+      }
+      if (type === "excel") exportExpenseReportToExcel(report);
+      else exportExpenseReportToPdf(report);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Gagal menyiapkan laporan");
+    } finally {
+      setExporting(null);
+    }
   };
   // SSR tidak punya role; hitung setelah mount agar HTML server dan klien identik.
   const forbidden = mounted && !isLoadingRole && !!roles && !hasExpenseRole(role, [...roles]);
@@ -108,11 +120,11 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
         actions={
           mounted ? (
           <>
-            <Button variant="outline" onClick={handleExcel} disabled={isExporting || !report?.rows.length}>
-              <FileSpreadsheet className="h-4 w-4" /> Excel
+            <Button variant="outline" onClick={() => void handleExport("excel")} disabled={!!exporting}>
+              <FileSpreadsheet className="h-4 w-4" /> {exporting === "excel" ? "Menyiapkan…" : "Excel"}
             </Button>
-            <Button variant="outline" onClick={handlePdf} disabled={isExporting || !report?.rows.length}>
-              <FileText className="h-4 w-4" /> PDF
+            <Button variant="outline" onClick={() => void handleExport("pdf")} disabled={!!exporting}>
+              <FileText className="h-4 w-4" /> {exporting === "pdf" ? "Menyiapkan…" : "PDF"}
             </Button>
             {canCreate ? <Button onClick={() => router.push("/dashboard/expense/requests/new")}>Pengajuan baru</Button> : null}
           </>
@@ -191,7 +203,7 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
           </div>
         ) : (
           <>
-            <div className="divide-y divide-zinc-100 md:hidden">
+            <div className="divide-y divide-zinc-100 lg:hidden">
               {rows.map((row) => (
                 <button
                   key={row.id}
@@ -218,7 +230,7 @@ export function ExpenseList({ title, description, statuses, basePath, emptyText,
                 </button>
               ))}
             </div>
-            <div className="hidden overflow-x-auto md:block">
+            <div className="hidden overflow-x-auto lg:block">
               <table className="w-full min-w-[900px] text-left text-[13px]">
               <thead>
                 <tr className="border-b border-zinc-200 text-[12px] text-zinc-500">

@@ -94,7 +94,10 @@ export default function LpjPage() {
           id,
           type: "RETURN_CHANGE",
           amount: Math.min(change, outstandingChange),
-          date: new Date().toISOString().slice(0, 10),
+          date: (() => {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+          })(),
           method: method.trim() || undefined,
           attachment: proof ?? undefined,
         });

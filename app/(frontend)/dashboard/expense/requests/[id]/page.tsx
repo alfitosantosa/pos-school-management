@@ -3,6 +3,7 @@
 import { useCancelExpenseRequest, useExpenseRequest, useSubmitExpenseRequest } from "@/app/(hooks)/hooks/Expense/useExpense";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import { AttachmentList, Button, Card, CardTitle, DataRow, Money, PageHeader, SectionEmpty, StatusBadge } from "@/components/expense/ui";
+import { PromptDialog } from "@/components/expense/PromptDialog";
 import { EXPENSE_APPROVER_ROLES, EXPENSE_DIRECTOR_ROLES, EXPENSE_FINANCE_ADMIN_ROLES, EXPENSE_KEPSEK_ROLES, EXPENSE_PAGE_ROLES, EXPENSE_TREASURER_ROLES, categoryLabel, hasExpenseRole } from "@/lib/expense/constants";
 import { useSession } from "@/lib/authClients";
 import { useParams, useRouter } from "next/navigation";
@@ -21,6 +22,7 @@ export default function RequestDetailPage() {
   const { data: detail, isLoading, isError } = useExpenseRequest(id);
   const submit = useSubmitExpenseRequest();
   const cancel = useCancelExpenseRequest();
+  const [cancelOpen, setCancelOpen] = React.useState(false);
 
   const role = userData?.role?.name;
   const isTreasurer = hasExpenseRole(role, EXPENSE_TREASURER_ROLES);
@@ -54,18 +56,11 @@ export default function RequestDetailPage() {
     if (canCancel) {
       list.push({
         label: "Batalkan pengajuan",
-        action: () => {
-          const reason = window.prompt("Alasan pembatalan");
-          if (!reason) return;
-          cancel.mutateAsync({ id: detail.id, reason }).then(
-            () => toast.success("Pengajuan dibatalkan"),
-            (error: Error) => toast.error(error.message),
-          );
-        },
+        action: () => setCancelOpen(true),
       });
     }
     return list;
-  }, [detail, isApprover, isTreasurer, role, submit, cancel]);
+  }, [detail, isApprover, isTreasurer, role, submit]);
 
   if (isLoading) {
     return (
@@ -211,6 +206,29 @@ export default function RequestDetailPage() {
           ) : null}
         </Card>
       </div>
+
+      <PromptDialog
+        open={cancelOpen}
+        onOpenChange={setCancelOpen}
+        title="Batalkan pengajuan"
+        description="Pengajuan yang dibatalkan tidak bisa dilanjutkan."
+        label="Alasan pembatalan"
+        placeholder="Tuliskan alasan pembatalan"
+        required
+        confirmLabel="Batalkan pengajuan"
+        destructive
+        loading={cancel.isPending}
+        onConfirm={async (reason) => {
+          if (!detail) return;
+          try {
+            await cancel.mutateAsync({ id: detail.id, reason });
+            toast.success("Pengajuan dibatalkan");
+            setCancelOpen(false);
+          } catch (error) {
+            toast.error(error instanceof Error ? error.message : "Gagal membatalkan pengajuan");
+          }
+        }}
+      />
     </div>
   );
 }

@@ -20,6 +20,7 @@ import {
   UploadField,
 } from "@/components/expense/ui";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { PromptDialog } from "@/components/expense/PromptDialog";
 import { EXPENSE_CATEGORIES, EXPENSE_PAGE_ROLES, EXPENSE_TREASURER_ROLES, hasExpenseRole, categoryLabel } from "@/lib/expense/constants";
 import { formatRupiah, parseRupiahInput } from "@/lib/expense/money";
 import { useSession } from "@/lib/authClients";
@@ -29,7 +30,10 @@ import { toast } from "sonner";
 
 
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+};
 
 function RupiahInput({ value, onChange, placeholder }: { value: string; onChange: (value: string) => void; placeholder?: string }) {
   return (
@@ -64,6 +68,7 @@ export default function ReceiptsPage() {
   const [nota, setNota] = React.useState<ExpenseAttachmentInput | null>(null);
   const [refund, setRefund] = React.useState({ amount: "", date: today(), method: "" });
   const [refundProof, setRefundProof] = React.useState<ExpenseAttachmentInput | null>(null);
+  const [fixingReceipt, setFixingReceipt] = React.useState<string | null>(null);
 
   const canTreasurer = hasExpenseRole(userData?.role?.name, EXPENSE_TREASURER_ROLES);
   const canApprove = hasExpenseRole(userData?.role?.name, [...EXPENSE_PAGE_ROLES.verifikasi]);
@@ -103,16 +108,15 @@ export default function ReceiptsPage() {
     }
   };
 
-  const handleVerify = async (receiptId: string, status: "VALID" | "NEED_FIX") => {
-    let note: string | undefined;
-    if (status === "NEED_FIX") {
-      const input = window.prompt("Catatan perbaikan untuk bendahara:");
-      if (!input?.trim()) return;
-      note = input.trim();
+  const handleVerify = async (receiptId: string, status: "VALID" | "NEED_FIX", note?: string) => {
+    if (status === "NEED_FIX" && !note?.trim()) {
+      setFixingReceipt(receiptId);
+      return;
     }
     try {
       await verifyReceipt.mutateAsync({ id, receiptId, status, note });
       toast.success(status === "VALID" ? "Bon divalidasi" : "Bon dikembalikan untuk diperbaiki");
+      setFixingReceipt(null);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Gagal memverifikasi bon");
     }
@@ -189,7 +193,7 @@ export default function ReceiptsPage() {
         </div>
 
         <div className="mt-5">
-          <div className="hidden grid-cols-[64px_minmax(0,1fr)_180px_130px_80px_170px] items-center gap-3 border-b border-zinc-200 pb-2 md:grid">
+          <div className="hidden grid-cols-[64px_minmax(0,1fr)_180px_130px_80px_170px] items-center gap-3 border-b border-zinc-200 pb-2 lg:grid">
             <span className={th}>Tanggal</span>
             <span className={th}>Keterangan</span>
             <span className={th}>Toko</span>
@@ -206,10 +210,10 @@ export default function ReceiptsPage() {
           ) : (
             <div className="divide-y divide-zinc-100">
               {receipts.map((receipt) => (
-                <div key={receipt.id} className="grid grid-cols-1 gap-2 py-4 md:grid-cols-[64px_minmax(0,1fr)_180px_130px_80px_170px] md:items-center md:gap-3 md:py-3">
-                  <span className={td}><span className="md:hidden">Tanggal: </span>{new Date(receipt.date).toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit" })}</span>
-                  <span className={td}><span className="md:hidden">Keterangan: </span>{receipt.description}</span>
-                  <span className="truncate text-sm text-zinc-600"><span className="md:hidden">Toko: </span>{receipt.vendor || "—"}</span>
+                <div key={receipt.id} className="grid grid-cols-1 gap-2 py-4 lg:grid-cols-[64px_minmax(0,1fr)_180px_130px_80px_170px] lg:items-center lg:gap-3 lg:py-3">
+                  <span className={td}><span className="lg:hidden">Tanggal: </span>{new Date(receipt.date).toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit" })}</span>
+                  <span className={td}><span className="lg:hidden">Keterangan: </span>{receipt.description}</span>
+                  <span className="truncate text-sm text-zinc-600"><span className="lg:hidden">Toko: </span>{receipt.vendor || "—"}</span>
                   <Money value={receipt.amount} className={td} />
                   {receipt.attachments.length ? <SoftBadge tone="success">Ada</SoftBadge> : <SoftBadge tone="warning">Belum ada</SoftBadge>}
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -296,6 +300,23 @@ export default function ReceiptsPage() {
           )}
         </Card>
       </div>
+
+      <PromptDialog
+        open={Boolean(fixingReceipt)}
+        onOpenChange={(open) => !open && setFixingReceipt(null)}
+        title="Kembalikan bon untuk diperbaiki"
+        description="Tuliskan catatan perbaikan untuk bendahara."
+        label="Catatan perbaikan"
+        placeholder="Contoh: nota buram, unggah ulang"
+        required
+        confirmLabel="Kembalikan"
+        destructive
+        loading={verifyReceipt.isPending}
+        onConfirm={async (note) => {
+          if (!fixingReceipt) return;
+          await handleVerify(fixingReceipt, "NEED_FIX", note);
+        }}
+      />
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

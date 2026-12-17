@@ -4,8 +4,10 @@ import { useEndorseExpenseBudget, useExpenseBudgets } from "@/app/(hooks)/hooks/
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import { ExpenseList } from "@/components/expense/ExpenseList";
 import { Button, Card, CardTitle, Money } from "@/components/expense/ui";
+import { PromptDialog } from "@/components/expense/PromptDialog";
 import { EXPENSE_DIRECTOR_ROLES, EXPENSE_PAGE_ROLES, hasExpenseRole } from "@/lib/expense/constants";
 import { useSession } from "@/lib/authClients";
+import * as React from "react";
 import { toast } from "sonner";
 
 export default function ApprovalsPage() {
@@ -17,6 +19,7 @@ export default function ApprovalsPage() {
   const budgets = useExpenseBudgets({ status: "DISUSUN" });
   const endorse = useEndorseExpenseBudget();
   const pendingBudgets = budgets.data?.filter((account) => account.submittedAt) ?? [];
+  const [returning, setReturning] = React.useState<{ id: string; name: string } | null>(null);
 
   const run = async (action: () => Promise<unknown>, message: string) => {
     try {
@@ -55,13 +58,7 @@ export default function ApprovalsPage() {
                   <Button loading={endorse.isPending} onClick={() => run(() => endorse.mutateAsync({ id: account.id, decision: "ENDORSE" }), "Anggaran disahkan")}>
                     Sahkan
                   </Button>
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      const note = window.prompt("Catatan pengembalian");
-                      if (note) run(() => endorse.mutateAsync({ id: account.id, decision: "RETURN", note }), "Anggaran dikembalikan");
-                    }}
-                  >
+                  <Button variant="ghost" onClick={() => setReturning({ id: account.id, name: account.name })}>
                     Kembalikan
                   </Button>
                 </div>
@@ -70,6 +67,29 @@ export default function ApprovalsPage() {
           </div>
         </Card>
       ) : null}
+
+      <PromptDialog
+        open={Boolean(returning)}
+        onOpenChange={(open) => !open && setReturning(null)}
+        title="Kembalikan anggaran"
+        description={returning ? `Berikan catatan pengembalian untuk "${returning.name}".` : undefined}
+        label="Catatan pengembalian"
+        placeholder="Contoh: rincian item belum lengkap"
+        required
+        confirmLabel="Kembalikan"
+        destructive
+        loading={endorse.isPending}
+        onConfirm={async (note) => {
+          if (!returning) return;
+          try {
+            await endorse.mutateAsync({ id: returning.id, decision: "RETURN", note });
+            toast.success("Anggaran dikembalikan");
+            setReturning(null);
+          } catch (error) {
+            toast.error((error as Error).message);
+          }
+        }}
+      />
     </div>
   );
 }

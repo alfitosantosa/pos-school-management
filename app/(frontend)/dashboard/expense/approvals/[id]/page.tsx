@@ -35,7 +35,8 @@ export default function ApprovalDecisionPage() {
   const { data: session, isPending } = useSession();
   const { data: userData, isLoading: isLoadingUser } = useGetUserByIdBetterAuth(session?.user?.id as string);
   const { data: detail, isLoading } = useExpenseRequest(id);
-  const queue = useExpenseRequests({ status: "SUBMITTED", limit: 20 });
+  const [queuePage, setQueuePage] = React.useState(1);
+  const queue = useExpenseRequests({ status: "SUBMITTED", limit: 20, page: queuePage });
   const decide = useDecideExpenseRequest();
 
   const [note, setNote] = React.useState("");
@@ -112,6 +113,29 @@ export default function ApprovalDecisionPage() {
                 })}
               </div>
             )}
+            {(queue.data?.pagination.pages ?? 1) > 1 ? (
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-zinc-200 pt-3 text-xs text-zinc-500">
+                <button
+                  type="button"
+                  className="rounded-md border border-zinc-200 px-3 py-2 disabled:opacity-40"
+                  disabled={queuePage <= 1}
+                  onClick={() => setQueuePage((page) => Math.max(1, page - 1))}
+                >
+                  Sebelumnya
+                </button>
+                <span>
+                  {queuePage} / {queue.data?.pagination.pages}
+                </span>
+                <button
+                  type="button"
+                  className="rounded-md border border-zinc-200 px-3 py-2 disabled:opacity-40"
+                  disabled={queuePage >= (queue.data?.pagination.pages ?? 1)}
+                  onClick={() => setQueuePage((page) => page + 1)}
+                >
+                  Berikutnya
+                </button>
+              </div>
+            ) : null}
           </div>
         </Card>
 

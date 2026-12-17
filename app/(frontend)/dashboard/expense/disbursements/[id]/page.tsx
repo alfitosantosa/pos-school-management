@@ -49,7 +49,10 @@ export default function DisbursementsPage() {
   const [bank, setBank] = React.useState("");
   const [accountName, setAccountName] = React.useState("");
   const [accountNumber, setAccountNumber] = React.useState("");
-  const [transferDate, setTransferDate] = React.useState(() => new Date().toISOString().slice(0, 10));
+  const [transferDate, setTransferDate] = React.useState(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  });
   const [amount, setAmount] = React.useState("");
   const [attachment, setAttachment] = React.useState<ExpenseAttachmentInput | null>(null);
 

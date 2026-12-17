@@ -1147,8 +1147,8 @@ function BillingDataTable({ majorData }: { majorData: { id: string; name: string
 
       {/* Table */}
       <div className={`rounded-md border w-full overflow-hidden transition-opacity ${isFetching ? "opacity-60" : ""}`}>
-        <MobileDataCards table={table} labels={columnLabels} className="md:hidden" />
-        <div className="hidden md:block">
+        <MobileDataCards table={table} labels={columnLabels} className="lg:hidden" />
+        <div className="hidden lg:block">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((hg) => (

@@ -662,8 +662,8 @@ function PaymentTypeDataTable() {
 
       {/* Data Table */}
       <div className="rounded-md border">
-        <MobileDataCards table={table} labels={COLUMN_LABELS} className="md:hidden" />
-        <div className="hidden md:block">
+        <MobileDataCards table={table} labels={COLUMN_LABELS} className="lg:hidden" />
+        <div className="hidden lg:block">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
