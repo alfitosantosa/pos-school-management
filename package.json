@@ -9,8 +9,13 @@
     "build:turbopack": "next build --turbopack",
     "start": "NODE_ENV=production next start",
     "lint": "eslint",
-    "test": "bun test"
+    "test": "bun test",
+    "lint": "bun lint --ignore-pattern 'public/**'",
+    "check": "bun check",
+    "fmt": "bun fmt",
+    "format": "bun fmt"
   },
+  "packageManager": "bun@1.4.5",
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
     "@better-auth/core": "^1.7.2",

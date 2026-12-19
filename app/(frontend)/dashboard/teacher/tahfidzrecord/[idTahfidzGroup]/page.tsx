@@ -25,7 +25,7 @@ import { id as localeId } from "date-fns/locale";
 import { ArrowUpDown, BookOpen, CalendarDays, ChevronDown, FileText, MoreHorizontal, Pencil, Plus, Search, Star, Trash2, User, X } from "lucide-react";
 import { unauthorized, useParams } from "next/navigation";
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 import * as z from "zod";
 
@@ -122,8 +122,7 @@ function TahfidzFormDialog({
     formState: { errors },
     reset,
   } = useForm<TahfidzFormValues>({
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    resolver: zodResolver(tahfidzSchema as any),
+    resolver: zodResolver(tahfidzSchema) as Resolver<TahfidzFormValues>,
     defaultValues: {
       date: new Date().toISOString().split("T")[0],
       startVerse: 1,

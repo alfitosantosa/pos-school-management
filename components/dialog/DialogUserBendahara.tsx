@@ -17,7 +17,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, Upload, User, X } from "lucide-react";
 import Image from "next/image";
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 import * as z from "zod";
 
@@ -224,8 +224,7 @@ export function StudentFormDialog({ open, onOpenChange, onSuccess, majorId, majo
     formState: { errors },
     reset,
   } = useForm<StudentFormValues>({
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    resolver: zodResolver(studentSchema as any),
+    resolver: zodResolver(studentSchema) as Resolver<StudentFormValues>,
     defaultValues: { status: "active" },
   });
 

@@ -29,7 +29,7 @@ import { ArrowUpDown, BadgeCheck, Building, Calendar, CalendarDays, ChevronDown,
 import { unauthorized } from "next/navigation";
 import * as React from "react";
 import { DateRange } from "react-day-picker";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 import * as z from "zod";
 import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
@@ -199,8 +199,7 @@ function SingleItemDialog({
     formState: { errors, isValid },
     reset,
   } = useForm<SingleItemFormValues>({
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    resolver: zodResolver(singleItemSchema as unknown as any),
+    resolver: zodResolver(singleItemSchema) as Resolver<SingleItemFormValues>,
     mode: "onChange", // ✅ Enable validation on change
     defaultValues: {
       paymentId: "",

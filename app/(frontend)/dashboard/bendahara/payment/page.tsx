@@ -112,7 +112,12 @@ import {
 import { unauthorized } from "next/navigation";
 import * as React from "react";
 import { DateRange } from "react-day-picker";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import {
+  Controller,
+  useFieldArray,
+  useForm,
+  type Resolver,
+} from "react-hook-form";
 import { toast } from "sonner";
 import * as z from "zod";
 import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
@@ -455,8 +460,7 @@ function PaymentFormDialog({
     formState: { errors },
     reset,
   } = useForm<PaymentFormValues>({
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    resolver: zodResolver(paymentSchema as any),
+    resolver: zodResolver(paymentSchema) as Resolver<PaymentFormValues>,
     defaultValues: {
       status: "pending",
       paymentDate: new Date().toISOString().split("T")[0],

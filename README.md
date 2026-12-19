@@ -170,7 +170,7 @@ cd pos-`${process.env.NEXT_PUBLIC_CLIENT_NAME?.toUpperCase()}`-new-2
 ### 2. Install Dependencies
 
 ```bash
-npm install
+bun install
 ```
 
 ### 3. Setup Environment Variables
@@ -188,19 +188,19 @@ Edit file `.env` dan `.env.local` dengan konfigurasi Anda (lihat bagian [Environ
 
 ```bash
 # Generate Prisma Client
-npx prisma generate
+bunx prisma generate
 
 # Run database migrations
-npx prisma migrate dev
+bunx prisma migrate dev
 
 # (Optional) Seed database dengan data awal
-npx prisma db seed
+bunx prisma db seed
 ```
 
 ### 5. Run Development Server
 
 ```bash
-npm run dev
+bun run dev
 ```
 
 Aplikasi akan berjalan di [http://localhost:3000](http://localhost:3000)
@@ -268,52 +268,52 @@ FAST_REFRESH=true
 
 ```bash
 # Start development server dengan Turbopack (Recommended)
-npm run dev
+bun run dev
 
 # Start dengan Hot Module Replacement optimized
-npm run dev:hmr
+bun run dev:hmr
 
 # Start dengan Fast Refresh enabled
-npm run dev:fast
+bun run dev:fast
 
 # Clean cache dan start fresh
-npm run dev:clean
+bun run dev:clean
 ```
 
 ### Production
 
 ```bash
 # Build untuk production (dengan suppressed warnings)
-npm run build
+bun run build
 
 # Start production server
-npm start
+bun run start
 ```
 
 ### Code Quality
 
 ```bash
 # Run ESLint
-npm run lint
+bun run lint
 
 # Format code dengan Prettier
-npm run format
+bun run format
 ```
 
 ### Database
 
 ```bash
 # Generate Prisma Client
-npx prisma generate
+bunx prisma generate
 
 # Run migrations
-npx prisma migrate dev
+bunx prisma migrate dev
 
 # Open Prisma Studio (Database GUI)
-npx prisma studio
+bunx prisma studio
 
 # Reset database (WARNING: menghapus semua data)
-npx prisma migrate reset
+bunx prisma migrate reset
 ```
 
 ---
@@ -516,16 +516,16 @@ datasource db {
 
 ```bash
 # Generate Prisma Client setelah perubahan schema
-npx prisma generate
+bunx prisma generate
 
 # Buat migration baru
-npx prisma migrate dev --name <migration-name>
+bunx prisma migrate dev --name <migration-name>
 
 # Apply migrations di production
-npx prisma migrate deploy
+bunx prisma migrate deploy
 
 # Lihat database di GUI
-npx prisma studio
+bunx prisma studio
 ```
 
 ---
@@ -573,10 +573,10 @@ Routes di bawah `/dashboard` memerlukan autentikasi. Middleware akan redirect ke
 #### Scripts Development:
 
 ```bash
-npm run dev          # Start dengan Turbopack (default, recommended)
-npm run dev:hmr      # Alternative dengan HMR
-npm run dev:fast     # Dengan Fast Refresh optimized
-npm run dev:clean    # Clean cache dan start fresh
+bun run dev          # Start dengan Turbopack (default, recommended)
+bun run dev:hmr      # Alternative dengan HMR
+bun run dev:fast     # Dengan Fast Refresh optimized
+bun run dev:clean    # Clean cache dan start fresh
 ```
 
 ### **Production Environment** (`NODE_ENV=production`)
@@ -602,8 +602,8 @@ HTML Pages:                           1 hour dengan s-maxage
 #### Scripts Production:
 
 ```bash
-npm run build   # Build untuk production (NODE_NO_WARNINGS=1)
-npm start       # Start production server
+bun run build   # Build untuk production (NODE_NO_WARNINGS=1)
+bun run start   # Start production server
 ```
 
 ### Performance Comparison
@@ -623,21 +623,21 @@ npm start       # Start production server
 **Problem**: Changes tidak terlihat di dev
 
 ```bash
-npm run dev:clean  # Clean cache dan restart
+bun run dev:clean  # Clean cache dan restart
 ```
 
 **Problem**: Slow hot reload
 
 ```bash
 # Pastikan .env.local punya WATCHPACK_POLLING=false
-npm run dev:fast
+bun run dev:fast
 ```
 
 **Problem**: Production lambat
 
 ```bash
-npm run build
-npm start
+bun run build
+bun run start
 # Check cache headers di DevTools Network tab
 ```
 
@@ -681,8 +681,8 @@ MIDTRANS_IS_PRODUCTION=true
 ### Deployment Checklist
 
 - [ ] Update `.env` dengan production values
-- [ ] Run `npm run build` - verify build successful
-- [ ] Run `npm start` - test production locally
+- [ ] Run `bun run build` - verify build successful
+- [ ] Run `bun run start` - test production locally
 - [ ] Check cache headers di DevTools
 - [ ] Test authentication flow
 - [ ] Test payment gateway (Midtrans)
@@ -704,7 +704,7 @@ Kami menerima kontribusi dari developer mana pun! Silakan follow guide di bawah:
 ```bash
 git clone https://github.com/yourusername/pos-rahmany-new-2.git
 cd pos-rahmany-new-2
-npm install
+bun install
 ```
 
 2. **Create Feature Branch**
@@ -723,8 +723,8 @@ git checkout -b feature/your-feature-name
 4. **Run Quality Checks**
 
 ```bash
-npm run lint           # ESLint check
-npm run format         # Format dengan Prettier
+bun run lint           # ESLint check
+bun run format         # Format dengan Prettier
 ```
 
 5. **Commit & Push**
