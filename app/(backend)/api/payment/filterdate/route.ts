@@ -19,15 +19,18 @@ export async function GET(request: NextRequest) {
   try {
     const actor = await requireIncomeActor(request);
     const majorId = scopedMajorId(actor, requestedMajorId);
-    const startDate = new Date(fromdate);
-    const endDate = new Date(todate);
-    if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+    const parseWibBoundary = (value: string, endOfDay: boolean) => {
+      const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+      const parsed = dateOnly
+        ? new Date(`${value}T${endOfDay ? "23:59:59.999" : "00:00:00.000"}+07:00`)
+        : new Date(value);
+      return Number.isNaN(parsed.getTime()) ? null : parsed;
+    };
+    const startDate = parseWibBoundary(fromdate, false);
+    const endDate = parseWibBoundary(todate, true);
+    if (!startDate || !endDate) {
       return NextResponse.json({ error: "Format tanggal tidak valid" }, { status: 400 });
     }
-
-    // set start date only from 00:00:00 and end date only until 23:59:59
-    startDate.setHours(0, 0, 0, 0);
-    endDate.setHours(23, 59, 59, 999);
 
     const search = searchParams.get("search")?.trim();
     const status = searchParams.get("status")?.trim();

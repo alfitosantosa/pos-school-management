@@ -48,8 +48,21 @@ export async function GET(request: NextRequest) {
     if (startDate) createdAtFilter.gte = startDate;
     if (endDate) createdAtFilter.lte = endDate;
 
+    // Paid items belong to the payment date so totals match Data Pembayaran;
+    // unpaid items belong to the date the bill was created.
+    const dateClause: Prisma.PaymentItemsWhereInput =
+      startDate || endDate
+        ? {
+            OR: [
+              { isPaid: false, createdAt: createdAtFilter },
+              { isPaid: true, paymentId: null, createdAt: createdAtFilter },
+              { isPaid: true, payment: { createdAt: createdAtFilter } },
+            ],
+          }
+        : {};
+
     const where: Prisma.PaymentItemsWhereInput = {
-      ...(startDate || endDate ? { createdAt: createdAtFilter } : {}),
+      ...dateClause,
       ...(Object.keys(studentWhere).length ? { student: studentWhere } : {}),
       ...(status ? { payment: { status } } : {}),
       ...(skuType ? { PaymentType: { skuType } } : {}),
