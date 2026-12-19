@@ -1,4 +1,4 @@
-import { canApprove, canCrossUnit, ExpenseActor, visibilityFilter } from "./access";
+import { canCrossUnit, ExpenseActor, visibilityFilter } from "./access";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/prisma/generated/client";
 import { money } from "./money";
@@ -35,31 +35,65 @@ export interface ReportResult {
     change: number;
     remaining: number;
   };
-  filters: { from: string | null; to: string | null; unit: string | null; category: string | null };
+  filters: {
+    from: string | null;
+    to: string | null;
+    unit: string | null;
+    category: string | null;
+  };
 }
 
 /** Report query for FR-33: per unit/category/period, no pagination (export needs every row). */
-export async function reportExpenseRequests(actor: ExpenseActor, searchParams: URLSearchParams): Promise<ReportResult> {
+export async function reportExpenseRequests(
+  actor: ExpenseActor,
+  searchParams: URLSearchParams,
+): Promise<ReportResult> {
   const where: Prisma.ExpenseRequestWhereInput = { ...visibilityFilter(actor) };
 
   const from = searchParams.get("from");
   const to = searchParams.get("to");
   if (from || to) {
     where.createdAt = {};
-    if (from) (where.createdAt as Prisma.DateTimeFilter).gte = new Date(`${from}T00:00:00.000Z`);
-    if (to) (where.createdAt as Prisma.DateTimeFilter).lte = new Date(`${to}T23:59:59.999Z`);
+    if (from)
+      (where.createdAt as Prisma.DateTimeFilter).gte = new Date(
+        `${from}T00:00:00.000Z`,
+      );
+    if (to)
+      (where.createdAt as Prisma.DateTimeFilter).lte = new Date(
+        `${to}T23:59:59.999Z`,
+      );
   }
   const category = searchParams.get("category");
   if (category) where.category = category;
   const unit = searchParams.get("unit");
   if (unit) {
     if (canCrossUnit(actor)) where.unit = unit;
-    else if (actor.unit && unit !== actor.unit) return { rows: [], summary: { count: 0, budget: 0, requested: 0, approved: 0, disbursed: 0, receipts: 0, change: 0, remaining: 0 }, filters: { from, to, unit: null, category } };
+    else if (actor.unit && unit !== actor.unit)
+      return {
+        rows: [],
+        summary: {
+          count: 0,
+          budget: 0,
+          requested: 0,
+          approved: 0,
+          disbursed: 0,
+          receipts: 0,
+          change: 0,
+          remaining: 0,
+        },
+        filters: { from, to, unit: null, category },
+      };
   }
   const status = searchParams.get("status");
-  if (status) where.status = status.includes(",") ? { in: status.split(",") } : status;
+  if (status)
+    where.status = status.includes(",") ? { in: status.split(",") } : status;
   const search = searchParams.get("search")?.trim();
-  if (search) where.OR = [{ name: { contains: search, mode: "insensitive" } }, { number: { contains: search, mode: "insensitive" } }, { treasurerName: { contains: search, mode: "insensitive" } }];
+  if (search)
+    where.OR = [
+      { name: { contains: search, mode: "insensitive" } },
+      { number: { contains: search, mode: "insensitive" } },
+      { treasurerName: { contains: search, mode: "insensitive" } },
+    ];
 
   const rows = await prisma.expenseRequest.findMany({
     where,
@@ -73,9 +107,14 @@ export async function reportExpenseRequests(actor: ExpenseActor, searchParams: U
   });
 
   const data: ReportRow[] = rows.map((row) => {
-    const disbursed = row.disbursements.reduce((sum, d) => sum + num(d.amount), 0);
+    const disbursed = row.disbursements.reduce(
+      (sum, d) => sum + num(d.amount),
+      0,
+    );
     const receipts = row.receipts.reduce((sum, r) => sum + num(r.amount), 0);
-    const change = row.settlements.filter((s) => s.type === "RETURN_CHANGE").reduce((sum, s) => sum + num(s.amount), 0);
+    const change = row.settlements
+      .filter((s) => s.type === "RETURN_CHANGE")
+      .reduce((sum, s) => sum + num(s.amount), 0);
     return {
       id: row.id,
       number: row.number,
@@ -106,7 +145,16 @@ export async function reportExpenseRequests(actor: ExpenseActor, searchParams: U
       change: acc.change + row.change,
       remaining: acc.remaining + row.remaining,
     }),
-    { count: 0, budget: 0, requested: 0, approved: 0, disbursed: 0, receipts: 0, change: 0, remaining: 0 },
+    {
+      count: 0,
+      budget: 0,
+      requested: 0,
+      approved: 0,
+      disbursed: 0,
+      receipts: 0,
+      change: 0,
+      remaining: 0,
+    },
   );
 
   return { rows: data, summary, filters: { from, to, unit, category } };

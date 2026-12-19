@@ -21,7 +21,12 @@
 // }
 
 import { prisma } from "@/lib/prisma";
-import { IncomeAuthError, assertMajorAccess, incomeError, requireIncomeActor, scopedMajorId } from "@/lib/income/access";
+import {
+  assertMajorAccess,
+  incomeError,
+  requireIncomeActor,
+  scopedMajorId,
+} from "@/lib/income/access";
 import { NextRequest, NextResponse } from "next/server";
 
 interface PaymentItemsInput {
@@ -45,11 +50,24 @@ export async function POST(request: NextRequest) {
 
     // Validate input is array and not empty
     if (!Array.isArray(body) || body.length === 0) {
-      return NextResponse.json({ error: "Body harus berupa array dan tidak boleh kosong" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Body harus berupa array dan tidak boleh kosong" },
+        { status: 400 },
+      );
     }
 
     // Validate required fields per item
-    const requiredFields = ["studentId", "paymentTypeId", "quantity", "amount", "subtotal", "month", "year", "name", "skuType"] as const;
+    const requiredFields = [
+      "studentId",
+      "paymentTypeId",
+      "quantity",
+      "amount",
+      "subtotal",
+      "month",
+      "year",
+      "name",
+      "skuType",
+    ] as const;
 
     const validationErrors: Array<{ index: number; message: string }> = [];
 
@@ -102,7 +120,10 @@ export async function POST(request: NextRequest) {
     });
 
     if (validationErrors.length > 0) {
-      return NextResponse.json({ error: "Validation errors", details: validationErrors }, { status: 400 });
+      return NextResponse.json(
+        { error: "Validation errors", details: validationErrors },
+        { status: 400 },
+      );
     }
 
     // Get all unique studentIds and paymentTypeIds for batch validation
@@ -114,12 +135,18 @@ export async function POST(request: NextRequest) {
       where: { id: { in: studentIds } },
       select: { id: true, name: true, majorId: true },
     });
-    for (const student of existingStudents) assertMajorAccess(actor, student.majorId);
+    for (const student of existingStudents)
+      assertMajorAccess(actor, student.majorId);
     const existingStudentIds = new Set(existingStudents.map((s) => s.id));
 
-    const missingStudents = studentIds.filter((id) => !existingStudentIds.has(id));
+    const missingStudents = studentIds.filter(
+      (id) => !existingStudentIds.has(id),
+    );
     if (missingStudents.length > 0) {
-      return NextResponse.json({ error: `Student tidak ditemukan: ${missingStudents.join(", ")}` }, { status: 400 });
+      return NextResponse.json(
+        { error: `Student tidak ditemukan: ${missingStudents.join(", ")}` },
+        { status: 400 },
+      );
     }
 
     // Validate all payment types exist
@@ -128,9 +155,13 @@ export async function POST(request: NextRequest) {
       select: { id: true, majorId: true },
     });
     for (const pt of existingPaymentTypes) assertMajorAccess(actor, pt.majorId);
-    const existingPaymentTypeIds = new Set(existingPaymentTypes.map((pt) => pt.id));
+    const existingPaymentTypeIds = new Set(
+      existingPaymentTypes.map((pt) => pt.id),
+    );
 
-    const missingPaymentTypes = paymentTypeIds.filter((id) => !existingPaymentTypeIds.has(id));
+    const missingPaymentTypes = paymentTypeIds.filter(
+      (id) => !existingPaymentTypeIds.has(id),
+    );
     if (missingPaymentTypes.length > 0) {
       return NextResponse.json(
         {
@@ -179,8 +210,7 @@ export async function POST(request: NextRequest) {
             ),
             items: body.map((item) => ({
               name: item.name,
-              studentName:
-                studentNameById[item.studentId] ?? item.studentId,
+              studentName: studentNameById[item.studentId] ?? item.studentId,
               quantity: Number(item.quantity),
               amount: Number(item.amount),
               subtotal: Number(item.subtotal),
@@ -217,7 +247,9 @@ export async function GET(request: NextRequest) {
     const majorId = scopedMajorId(actor, searchParams.get("majorId"));
     const rawLimit = Number.parseInt(searchParams.get("limit") ?? "100", 10);
     const rawOffset = Number.parseInt(searchParams.get("offset") ?? "0", 10);
-    const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(rawLimit, 1), 200) : 100;
+    const limit = Number.isFinite(rawLimit)
+      ? Math.min(Math.max(rawLimit, 1), 200)
+      : 100;
     const offset = Number.isFinite(rawOffset) && rawOffset > 0 ? rawOffset : 0;
 
     const where = {
