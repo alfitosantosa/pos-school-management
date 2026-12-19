@@ -1,6 +1,13 @@
 "use client";
 
-import { Document, Page, pdf, StyleSheet, Text, View } from "@react-pdf/renderer";
+import {
+  Document,
+  Page,
+  pdf,
+  StyleSheet,
+  Text,
+  View,
+} from "@react-pdf/renderer";
 import React from "react";
 
 export type ClassRecapPDFRow = {
@@ -28,7 +35,8 @@ const INSTITUTION = {
   phone: "Telp. (021) 879050421",
 };
 
-const fmt = (value: number) => new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(value);
+const fmt = (value: number) =>
+  new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(value);
 
 const S = StyleSheet.create({
   page: {
@@ -180,11 +188,18 @@ function ClassRecapDocument({ data }: { data: ClassRecapPDFData }) {
           </View>
 
           {rows.map((row, index) => (
-            <View key={row.no} style={[S.row, index % 2 === 0 ? S.rowEven : {}]} wrap={false}>
+            <View
+              key={row.no}
+              style={[S.row, index % 2 === 0 ? S.rowEven : {}]}
+              wrap={false}
+            >
               <Text style={[S.cell, S.colNo]}>{row.no}</Text>
               <Text style={[S.cell, S.colName]}>{row.name}</Text>
               {row.months.map((value, monthIndex) => (
-                <Text key={`${row.no}-${monthIndex}`} style={[S.cell, S.colMonth]}>
+                <Text
+                  key={`${row.no}-${monthIndex}`}
+                  style={[S.cell, S.colMonth]}
+                >
                   {fmt(value)}
                 </Text>
               ))}
@@ -196,7 +211,10 @@ function ClassRecapDocument({ data }: { data: ClassRecapPDFData }) {
             <Text style={[S.cell, S.colNo]} />
             <Text style={[S.cell, S.colName]}>Total</Text>
             {monthTotals.map((value, index) => (
-              <Text key={`total-${index}`} style={[S.cell, S.colMonth, { fontWeight: "bold" }]}>
+              <Text
+                key={`total-${index}`}
+                style={[S.cell, S.colMonth, { fontWeight: "bold" }]}
+              >
                 {fmt(value)}
               </Text>
             ))}
@@ -206,7 +224,11 @@ function ClassRecapDocument({ data }: { data: ClassRecapPDFData }) {
 
         <View style={S.footer} fixed>
           <Text>Rekap Pembayaran {data.className}</Text>
-          <Text render={({ pageNumber, totalPages }) => `Halaman ${pageNumber} dari ${totalPages}`} />
+          <Text
+            render={({ pageNumber, totalPages }) =>
+              `Halaman ${pageNumber} dari ${totalPages}`
+            }
+          />
         </View>
       </Page>
     </Document>

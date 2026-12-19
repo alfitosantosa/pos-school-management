@@ -4,23 +4,68 @@ import { useGetClasses } from "@/app/(hooks)/hooks/Classes/useClass";
 import { useGetMajors } from "@/app/(hooks)/hooks/Majors/useMajors";
 import { useGetRoles } from "@/app/(hooks)/hooks/Roles/useRoles";
 import { useGetTahfidzGroup } from "@/app/(hooks)/hooks/TahfidzGroup/useTahfidzGroup";
-import { useGetUsers, useGetUsersPaginated } from "@/app/(hooks)/hooks/Users/useUsers";
+import {
+  useGetUsers,
+  useGetUsersPaginated,
+} from "@/app/(hooks)/hooks/Users/useUsers";
 import { exportUsersToExcel } from "@/app/(action)/createExcel/users/exportUsers";
 import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import unauthorized from "@/app/unauthorized";
-import { DeleteUserBulkDialog, DeleteUserDialog, UserData, UserFormDialog } from "@/components/dialog/DialogUser";
+import {
+  DeleteUserBulkDialog,
+  DeleteUserDialog,
+  UserData,
+  UserFormDialog,
+} from "@/components/dialog/DialogUser";
 import Loading from "@/components/loading";
 import { DataTablePageSize } from "@/components/ui/data-table-page-size";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useSession } from "@/lib/authClients";
-import { ColumnDef, flexRender, getCoreRowModel, PaginationState, SortingState, useReactTable, VisibilityState } from "@tanstack/react-table";
-import { ArrowUpDown, BookOpen, ChevronDown, Download, GraduationCap, Image as ImageIcon, Mail, MoreHorizontal, Pencil, Plus, Shield, Trash2, User } from "lucide-react";
+import {
+  ColumnDef,
+  flexRender,
+  getCoreRowModel,
+  PaginationState,
+  SortingState,
+  useReactTable,
+  VisibilityState,
+} from "@tanstack/react-table";
+import {
+  ArrowUpDown,
+  BookOpen,
+  ChevronDown,
+  Download,
+  GraduationCap,
+  Image as ImageIcon,
+  Mail,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Shield,
+  Trash2,
+  User,
+} from "lucide-react";
 import Image from "next/image";
 import * as React from "react";
 
@@ -29,17 +74,27 @@ import * as React from "react";
 // Dashboard Component - Only rendered after role verification
 function UserDashboard({ canManage }: { canManage: boolean }) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [pagination, setPagination] = React.useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
-  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
+  const [pagination, setPagination] = React.useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: 10,
+  });
+  const [columnVisibility, setColumnVisibility] =
+    React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
 
   // Filter selections
   const [searchInput, setSearchInput] = React.useState("");
   const [search, setSearch] = React.useState("");
   const [roleSelection, setRoleSelection] = React.useState<string | null>(null);
-  const [classSelection, setClassSelection] = React.useState<string | null>(null);
-  const [tahfidzGroupSelection, setTahfidzGroupSelection] = React.useState<string | null>(null);
-  const [majorSelection, setMajorSelection] = React.useState<string | null>(null);
+  const [classSelection, setClassSelection] = React.useState<string | null>(
+    null,
+  );
+  const [tahfidzGroupSelection, setTahfidzGroupSelection] = React.useState<
+    string | null
+  >(null);
+  const [majorSelection, setMajorSelection] = React.useState<string | null>(
+    null,
+  );
 
   // Dialog states
   const [createDialogOpen, setCreateDialogOpen] = React.useState(false);
@@ -56,8 +111,17 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
 
   // Any filter/sort change invalidates the current page index.
   React.useEffect(() => {
-    setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }));
-  }, [search, roleSelection, classSelection, tahfidzGroupSelection, majorSelection, sorting]);
+    setPagination((prev) =>
+      prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
+    );
+  }, [
+    search,
+    roleSelection,
+    classSelection,
+    tahfidzGroupSelection,
+    majorSelection,
+    sorting,
+  ]);
 
   // Fetch only the current page from the API.
   const {
@@ -90,7 +154,8 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
   }, [pageCount, pagination.pageIndex]);
 
   const { data: classesData, isLoading: isLoadingClasses } = useGetClasses();
-  const { data: tahfidzGroupsData, isLoading: isLoadingTahfidzGroups } = useGetTahfidzGroup();
+  const { data: tahfidzGroupsData, isLoading: isLoadingTahfidzGroups } =
+    useGetTahfidzGroup();
   const { data: rolesData, isLoading: isLoadingRoles } = useGetRoles();
   const { data: majorsData, isLoading: isLoadingMajors } = useGetMajors();
 
@@ -99,8 +164,25 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
     () => [
       {
         id: "select",
-        header: ({ table }) => <Checkbox checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")} onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)} aria-label="Select all" />,
-        cell: ({ row }) => <Checkbox checked={row.getIsSelected()} onCheckedChange={(value) => row.toggleSelected(!!value)} aria-label="Select row" />,
+        header: ({ table }) => (
+          <Checkbox
+            checked={
+              table.getIsAllPageRowsSelected() ||
+              (table.getIsSomePageRowsSelected() && "indeterminate")
+            }
+            onCheckedChange={(value) =>
+              table.toggleAllPageRowsSelected(!!value)
+            }
+            aria-label="Select all"
+          />
+        ),
+        cell: ({ row }) => (
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(value) => row.toggleSelected(!!value)}
+            aria-label="Select row"
+          />
+        ),
         enableSorting: false,
         enableHiding: false,
       },
@@ -108,7 +190,12 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
         accessorKey: "avatarUrl",
         header: ({ column }) => {
           return (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+            >
               <ImageIcon className="mr-2 h-4 w-4" />
               Avatar
               <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -116,15 +203,30 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
           );
         },
         cell: ({ row }) => {
-          const avatarUrl = row.original.avatarUrl || "https://icons.veryicon.com/png/o/miscellaneous/rookie-official-icon-gallery/225-default-avatar.png";
-          return <Image src={avatarUrl} alt="Avatar" className="w-10 h-10 rounded-full object-cover" width={40} height={40} />;
+          const avatarUrl =
+            row.original.avatarUrl ||
+            "https://icons.veryicon.com/png/o/miscellaneous/rookie-official-icon-gallery/225-default-avatar.png";
+          return (
+            <Image
+              src={avatarUrl}
+              alt="Avatar"
+              className="w-10 h-10 rounded-full object-cover"
+              width={40}
+              height={40}
+            />
+          );
         },
       },
       {
         accessorKey: "name",
         header: ({ column }) => {
           return (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+            >
               <User className="mr-2 h-4 w-4" />
               Name
               <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -137,7 +239,12 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
         accessorKey: "role",
         header: ({ column }) => {
           return (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+            >
               <Shield className="mr-2 h-4 w-4" />
               Role
               <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -156,7 +263,12 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
         accessorKey: "email",
         header: ({ column }) => {
           return (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+            >
               <Mail className="mr-2 h-4 w-4" />
               Email
               <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -172,7 +284,12 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
         accessorKey: "class",
         header: ({ column }) => {
           return (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+            >
               <BookOpen className="mr-2 h-4 w-4" />
               Kelas
               <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -188,7 +305,12 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
         accessorKey: "tahfidzGroup",
         header: ({ column }) => {
           return (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+            >
               <BookOpen className="mr-2 h-4 w-4" />
               Tahfidz Group
               <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -204,7 +326,12 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
         accessorKey: "major",
         header: ({ column }) => {
           return (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+            >
               <GraduationCap className="mr-2 h-4 w-4" />
               Branch
               <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -220,7 +347,12 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
         accessorKey: "status",
         header: ({ column }) => {
           return (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+            >
               Status
               <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
@@ -254,14 +386,23 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
             }
           };
 
-          return <Badge variant={getStatusVariant(status)}>{getStatusLabel(status)}</Badge>;
+          return (
+            <Badge variant={getStatusVariant(status)}>
+              {getStatusLabel(status)}
+            </Badge>
+          );
         },
       },
       {
         accessorKey: "userId",
         header: ({ column }) => {
           return (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+            >
               BetterAuth
               <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
@@ -297,8 +438,18 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Aksi</DropdownMenuLabel>
-                <DropdownMenuItem onClick={() => navigator.clipboard.writeText(userData.id)}>Copy ID User</DropdownMenuItem>
-                {userData.id && <DropdownMenuItem onClick={() => navigator.clipboard.writeText(userData.id!)}>Copy User ID</DropdownMenuItem>}
+                <DropdownMenuItem
+                  onClick={() => navigator.clipboard.writeText(userData.id)}
+                >
+                  Copy ID User
+                </DropdownMenuItem>
+                {userData.id && (
+                  <DropdownMenuItem
+                    onClick={() => navigator.clipboard.writeText(userData.id!)}
+                  >
+                    Copy User ID
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={() => {
@@ -330,8 +481,12 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
 
   // Server-side pagination: the table only holds the current page.
   const columns = React.useMemo(
-    () => baseColumns.filter((column) => canManage || (column.id !== "select" && column.id !== "actions")),
-    [baseColumns, canManage]
+    () =>
+      baseColumns.filter(
+        (column) =>
+          canManage || (column.id !== "select" && column.id !== "actions"),
+      ),
+    [baseColumns, canManage],
   );
 
   const { data: allUsers, isFetching: isFetchingAllUsers } = useGetUsers();
@@ -396,7 +551,13 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
   }, [table]);
 
   // Loading state
-  if (isLoading || isLoadingClasses || isLoadingTahfidzGroups || isLoadingRoles || isLoadingMajors) {
+  if (
+    isLoading ||
+    isLoadingClasses ||
+    isLoadingTahfidzGroups ||
+    isLoadingRoles ||
+    isLoadingMajors
+  ) {
     return <Loading />;
   }
 
@@ -420,7 +581,12 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
 
       <div className="flex items-start justify-between py-4 gap-4 flex-wrap">
         <div className="flex items-center gap-2 flex-wrap">
-          <Input placeholder="Cari nama user..." value={searchInput} onChange={(event) => setSearchInput(event.target.value)} className="max-w-sm" />
+          <Input
+            placeholder="Cari nama user..."
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            className="max-w-sm"
+          />
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -430,10 +596,15 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => setRoleSelection(null)}>Semua Role</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setRoleSelection(null)}>
+                Semua Role
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               {rolesData?.map((role) => (
-                <DropdownMenuItem key={role.id} onClick={() => setRoleSelection(role.name)}>
+                <DropdownMenuItem
+                  key={role.id}
+                  onClick={() => setRoleSelection(role.name)}
+                >
                   {role.name}
                 </DropdownMenuItem>
               ))}
@@ -448,10 +619,15 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => setClassSelection(null)}>Semua Kelas</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setClassSelection(null)}>
+                Semua Kelas
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               {classesData?.map((classData) => (
-                <DropdownMenuItem key={classData.id} onClick={() => setClassSelection(classData.name)}>
+                <DropdownMenuItem
+                  key={classData.id}
+                  onClick={() => setClassSelection(classData.name)}
+                >
                   {classData.name}
                 </DropdownMenuItem>
               ))}
@@ -466,10 +642,15 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => setTahfidzGroupSelection(null)}>Semua Tahfidz Group</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setTahfidzGroupSelection(null)}>
+                Semua Tahfidz Group
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               {tahfidzGroupsData?.map((tahfidzGroup) => (
-                <DropdownMenuItem key={tahfidzGroup.id} onClick={() => setTahfidzGroupSelection(tahfidzGroup.name)}>
+                <DropdownMenuItem
+                  key={tahfidzGroup.id}
+                  onClick={() => setTahfidzGroupSelection(tahfidzGroup.name)}
+                >
                   {tahfidzGroup.name}
                 </DropdownMenuItem>
               ))}
@@ -484,10 +665,15 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => setMajorSelection(null)}>Semua Branch</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setMajorSelection(null)}>
+                Semua Branch
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               {majorsData?.map((major) => (
-                <DropdownMenuItem key={major.id} onClick={() => setMajorSelection(major.name)}>
+                <DropdownMenuItem
+                  key={major.id}
+                  onClick={() => setMajorSelection(major.name)}
+                >
                   {major.name}
                 </DropdownMenuItem>
               ))}
@@ -524,7 +710,14 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
                   };
 
                   return (
-                    <DropdownMenuCheckboxItem key={column.id} className="capitalize" checked={column.getIsVisible()} onCheckedChange={(value) => column.toggleVisibility(!!value)}>
+                    <DropdownMenuCheckboxItem
+                      key={column.id}
+                      className="capitalize"
+                      checked={column.getIsVisible()}
+                      onCheckedChange={(value) =>
+                        column.toggleVisibility(!!value)
+                      }
+                    >
                       {getColumnLabel(column.id)}
                     </DropdownMenuCheckboxItem>
                   );
@@ -532,13 +725,21 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button variant="outline" onClick={handleExport} disabled={isFetchingAllUsers || !allUsers?.length}>
+          <Button
+            variant="outline"
+            onClick={handleExport}
+            disabled={isFetchingAllUsers || !allUsers?.length}
+          >
             <Download className="mr-2 h-4 w-4" />
             Export Excel
           </Button>
 
           {canManage && table.getSelectedRowModel().rows.length > 0 && (
-            <Button variant="destructive" onClick={handleBulkDeleteClick} className="flex items-center gap-2">
+            <Button
+              variant="destructive"
+              onClick={handleBulkDeleteClick}
+              className="flex items-center gap-2"
+            >
               <Trash2 className="h-4 w-4" />
               Hapus {table.getSelectedRowModel().rows.length} User
             </Button>
@@ -553,58 +754,117 @@ function UserDashboard({ canManage }: { canManage: boolean }) {
         </div>
       </div>
 
-      <div className={`rounded-md border transition-opacity ${isFetching ? "opacity-60" : ""}`}>
+      <div
+        className={`rounded-md border transition-opacity ${isFetching ? "opacity-60" : ""}`}
+      >
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
-                  return <TableHead key={header.id}>{header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}</TableHead>;
+                  return (
+                    <TableHead key={header.id}>
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
+                    </TableHead>
+                  );
                 })}
               </TableRow>
             ))}
           </TableHeader>
           <TableBody>
-            {table.getRowModel().rows?.length ?
+            {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() && "selected"}
+                >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                    <TableCell key={cell.id}>
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
+                      )}
+                    </TableCell>
                   ))}
                 </TableRow>
               ))
-            : <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
+            ) : (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center"
+                >
                   Tidak ada data user.
                 </TableCell>
               </TableRow>
-            }
+            )}
           </TableBody>
         </Table>
       </div>
 
       <div className="flex items-center justify-end space-x-2 py-4">
         <div className="flex flex-1 items-center gap-3 text-sm text-muted-foreground">
-          <span>{table.getSelectedRowModel().rows.length} dari {totalUsers} baris dipilih.</span>
+          <span>
+            {table.getSelectedRowModel().rows.length} dari {totalUsers} baris
+            dipilih.
+          </span>
           <DataTablePageSize table={table} />
         </div>
         <div className="flex items-center space-x-2">
           <span className="text-sm text-muted-foreground">
             Halaman {pagination.pageIndex + 1} dari {Math.max(pageCount, 1)}
           </span>
-          <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => table.previousPage()}
+            disabled={!table.getCanPreviousPage()}
+          >
             Sebelumnya
           </Button>
-          <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => table.nextPage()}
+            disabled={!table.getCanNextPage()}
+          >
             Selanjutnya
           </Button>
         </div>
       </div>
 
-      <UserFormDialog open={createDialogOpen} onOpenChange={handleCloseCreateDialog} onSuccess={handleSuccess} />
-      <UserFormDialog open={editDialogOpen} onOpenChange={handleCloseEditDialog} editData={selectedUser} onSuccess={handleSuccess} />
-      <DeleteUserDialog open={deleteDialogOpen} onOpenChange={handleCloseDeleteDialog} userData={selectedUser} onSuccess={handleSuccess} />
-      <DeleteUserBulkDialog open={deleteBulkDialogOpen} onOpenChange={handleCloseBulkDeleteDialog} userDatas={table.getSelectedRowModel().rows.map((row) => row.original) as UserData[]} onSuccess={handleSuccess} />
+      <UserFormDialog
+        open={createDialogOpen}
+        onOpenChange={handleCloseCreateDialog}
+        onSuccess={handleSuccess}
+      />
+      <UserFormDialog
+        open={editDialogOpen}
+        onOpenChange={handleCloseEditDialog}
+        editData={selectedUser}
+        onSuccess={handleSuccess}
+      />
+      <DeleteUserDialog
+        open={deleteDialogOpen}
+        onOpenChange={handleCloseDeleteDialog}
+        userData={selectedUser}
+        onSuccess={handleSuccess}
+      />
+      <DeleteUserBulkDialog
+        open={deleteBulkDialogOpen}
+        onOpenChange={handleCloseBulkDeleteDialog}
+        userDatas={
+          table
+            .getSelectedRowModel()
+            .rows.map((row) => row.original) as UserData[]
+        }
+        onSuccess={handleSuccess}
+      />
     </div>
   );
 }
@@ -614,7 +874,8 @@ export default function UserDataTable() {
   const { data: session, isPending } = useSession();
   const userId = session?.user?.id;
 
-  const { data: userData, isLoading: isLoadingUserData } = useGetUserByIdBetterAuth(userId as string);
+  const { data: userData, isLoading: isLoadingUserData } =
+    useGetUserByIdBetterAuth(userId as string);
   const userRole = userData?.role?.name;
 
   // Show loading while checking authorization

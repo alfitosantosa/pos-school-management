@@ -11,7 +11,12 @@ import {
   endorseBudgetAccount,
   submitBudgetAccount,
 } from "../lib/expense/budgets";
-import { cancelRequest, createRequest, decideRequest, submitRequest } from "../lib/expense/service";
+import {
+  cancelRequest,
+  createRequest,
+  decideRequest,
+  submitRequest,
+} from "../lib/expense/service";
 
 const UNIT = "UAT Unit";
 const YEAR = "2099/2100";
@@ -55,27 +60,52 @@ async function main() {
   check("A1 akun baru berstatus Disusun", account.status === "DISUSUN");
 
   const submitted = await submitBudgetAccount(kepsek, account.id);
-  check("A2 Kepala Sekolah meneruskan anggaran", Boolean(submitted.submittedAt));
+  check(
+    "A2 Kepala Sekolah meneruskan anggaran",
+    Boolean(submitted.submittedAt),
+  );
 
   const endorsed = await endorseBudgetAccount(direktur, account.id);
-  check("A3 Direktur mengesahkan menjadi Dianggarkan", endorsed.status === "DIANGGARKAN");
+  check(
+    "A3 Direktur mengesahkan menjadi Dianggarkan",
+    endorsed.status === "DIANGGARKAN",
+  );
 
   const draft = await createRequest(bendahara, {
     budgetAccountId: account.id,
     neededDate: `${YEAR.slice(0, 4)}-09-01`,
     items: [{ name: "UAT item", qty: 1, unitPrice: 200_000 }],
-    attachments: [{ kind: "QUOTATION", key: `uat-quotation-${crypto.randomUUID()}.pdf`, fileName: "quotation.pdf", mimeType: "application/pdf", size: 1024 }],
+    attachments: [
+      {
+        kind: "QUOTATION",
+        key: `uat-quotation-${crypto.randomUUID()}.pdf`,
+        fileName: "quotation.pdf",
+        mimeType: "application/pdf",
+        size: 1024,
+      },
+    ],
   });
   check("P1 pengajuan tersimpan sebagai Draf", Boolean(draft.id));
 
-  await rejects("P2 Bendahara tidak bisa submit (hanya Kepala Sekolah)", () => submitRequest(bendahara, draft.id));
+  await rejects("P2 Bendahara tidak bisa submit (hanya Kepala Sekolah)", () =>
+    submitRequest(bendahara, draft.id),
+  );
   await submitRequest(kepsek, draft.id);
-  const submittedRequest = await prisma.expenseRequest.findUniqueOrThrow({ where: { id: draft.id } });
-  check("P3 Kepala Sekolah meneruskan ke Direktur", submittedRequest.status === "SUBMITTED");
+  const submittedRequest = await prisma.expenseRequest.findUniqueOrThrow({
+    where: { id: draft.id },
+  });
+  check(
+    "P3 Kepala Sekolah meneruskan ke Direktur",
+    submittedRequest.status === "SUBMITTED",
+  );
 
-  await rejects("P4 Kepala Sekolah tidak bisa memutuskan", () => decideRequest(kepsek, draft.id, { decision: "APPROVED" }));
+  await rejects("P4 Kepala Sekolah tidak bisa memutuskan", () =>
+    decideRequest(kepsek, draft.id, { decision: "APPROVED" }),
+  );
   await decideRequest(direktur, draft.id, { decision: "APPROVED" });
-  const approved = await prisma.expenseRequest.findUniqueOrThrow({ where: { id: draft.id } });
+  const approved = await prisma.expenseRequest.findUniqueOrThrow({
+    where: { id: draft.id },
+  });
   check("P5 Direktur menyetujui", approved.status === "APPROVED");
 
   await rejects("R08 pengajuan melebihi sisa anggaran ditolak", async () => {
@@ -100,17 +130,32 @@ async function main() {
     items: [{ name: "UAT batal", qty: 1, unitPrice: 5_000 }],
   });
   await cancelRequest(kepsek, cancellable.id, "UAT pembatalan");
-  const cancelled = await prisma.expenseRequest.findUniqueOrThrow({ where: { id: cancellable.id } });
-  check("R06 pembatalan berstatus dengan alasan", cancelled.status === "CANCELLED");
+  const cancelled = await prisma.expenseRequest.findUniqueOrThrow({
+    where: { id: cancellable.id },
+  });
+  check(
+    "R06 pembatalan berstatus dengan alasan",
+    cancelled.status === "CANCELLED",
+  );
 
   // Bersihkan semua sisa data uji (termasuk dari jalankan sebelumnya).
-  await prisma.expenseItem.deleteMany({ where: { request: { budgetAccount: { unit: UNIT } } } });
-  await prisma.expenseRequest.deleteMany({ where: { budgetAccount: { unit: UNIT } } });
+  await prisma.expenseItem.deleteMany({
+    where: { request: { budgetAccount: { unit: UNIT } } },
+  });
+  await prisma.expenseRequest.deleteMany({
+    where: { budgetAccount: { unit: UNIT } },
+  });
   await prisma.expenseBudgetAccount.deleteMany({ where: { unit: UNIT } });
-  const leftovers = await prisma.expenseBudgetAccount.count({ where: { unit: UNIT } });
+  const leftovers = await prisma.expenseBudgetAccount.count({
+    where: { unit: UNIT },
+  });
   check("UAT membersihkan data uji", leftovers === 0);
 
-  console.log(failures ? `\n${failures} pemeriksaan gagal` : "\nSemua pemeriksaan UAT lulus");
+  console.log(
+    failures
+      ? `\n${failures} pemeriksaan gagal`
+      : "\nSemua pemeriksaan UAT lulus",
+  );
   process.exitCode = failures ? 1 : 0;
 }
 

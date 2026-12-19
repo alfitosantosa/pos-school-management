@@ -26,7 +26,8 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const { name, description, points, category, academicYearId } = await request.json();
+    const { name, description, points, category, academicYearId } =
+      await request.json();
 
     const violationType = await prisma.violationType.create({
       data: {
@@ -45,7 +46,8 @@ export async function POST(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
-    const { id, name, description, points, category, academicYearId } = await request.json();
+    const { id, name, description, points, category, academicYearId } =
+      await request.json();
 
     const violationType = await prisma.violationType.update({
       where: { id },

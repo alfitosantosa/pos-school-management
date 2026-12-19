@@ -5,7 +5,9 @@ import { ALLOWED_ATTACHMENT_TYPES, MAX_ATTACHMENT_SIZE } from "./constants";
  * (NEXT_PUBLIC_FILESERVER_URL, respons `{ fileUrl }`), bukan disk lokal.
  */
 const FILESERVER_URL =
-  process.env.EXPENSE_FILESERVER_URL ?? process.env.NEXT_PUBLIC_FILESERVER_URL ?? "https://file.santosatech.id/api/upload";
+  process.env.EXPENSE_FILESERVER_URL ??
+  process.env.NEXT_PUBLIC_FILESERVER_URL ??
+  "https://file.santosatech.id/api/upload";
 
 export interface StoredFile {
   /** URL absolut berkas di file server. */
@@ -47,11 +49,24 @@ export async function storeUpload(file: File): Promise<StoredFile> {
   } catch {
     throw new ExpenseFileError("File server tidak dapat dihubungi");
   }
-  if (!response.ok) throw new ExpenseFileError("Gagal mengunggah berkas ke file server");
+  if (!response.ok)
+    throw new ExpenseFileError("Gagal mengunggah berkas ke file server");
 
-  const payload = (await response.json().catch(() => null)) as { fileUrl?: string; url?: string } | null;
+  const payload = (await response.json().catch(() => null)) as {
+    fileUrl?: string;
+    url?: string;
+  } | null;
   const fileUrl = payload?.fileUrl ?? payload?.url;
-  if (!fileUrl || !isExternalUrl(fileUrl)) throw new ExpenseFileError("File server tidak mengembalikan URL berkas yang valid");
+  if (!fileUrl || !isExternalUrl(fileUrl))
+    throw new ExpenseFileError(
+      "File server tidak mengembalikan URL berkas yang valid",
+    );
 
-  return { key: fileUrl, fileName: file.name || "bukti", mimeType: file.type, size: file.size, url: fileUrl };
+  return {
+    key: fileUrl,
+    fileName: file.name || "bukti",
+    mimeType: file.type,
+    size: file.size,
+    url: fileUrl,
+  };
 }

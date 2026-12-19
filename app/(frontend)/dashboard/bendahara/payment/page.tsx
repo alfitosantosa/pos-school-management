@@ -671,8 +671,12 @@ function PaymentFormDialog({
         amount: grandTotal,
         status: data.status,
         paymentDate: new Date(data.paymentDate).toISOString(),
-        transferDate: data.transferDate ? new Date(data.transferDate).toISOString() : undefined,
-        dueDate: data.dueDate ? new Date(data.dueDate).toISOString() : undefined,
+        transferDate: data.transferDate
+          ? new Date(data.transferDate).toISOString()
+          : undefined,
+        dueDate: data.dueDate
+          ? new Date(data.dueDate).toISOString()
+          : undefined,
         receiptNumber: data.receiptNumber,
         bankRef: data.bankRef,
         notes: data.notes || null,
@@ -697,11 +701,13 @@ function PaymentFormDialog({
     }
   };
 
-  const isPending =
-    createPayment.isPending || updatePayment.isPending;
+  const isPending = createPayment.isPending || updatePayment.isPending;
 
   const isSubmitDisabled =
-    isPending || selectedItemsCount === 0 || !isTransferValid || isTransferMismatch;
+    isPending ||
+    selectedItemsCount === 0 ||
+    !isTransferValid ||
+    isTransferMismatch;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -1737,10 +1743,7 @@ function PaymentDataTable({
 
   // ✅ Include dateRange in active filter detection
   const hasActiveFilter =
-    searchInput ||
-    statusFilter !== "all" ||
-    monthFilter !== "all" ||
-    dateRange;
+    searchInput || statusFilter !== "all" || monthFilter !== "all" || dateRange;
 
   return (
     <div>
@@ -1901,85 +1904,91 @@ function PaymentDataTable({
       )}
 
       {/* Table */}
-      <div className={`rounded-md border w-full overflow-hidden transition-opacity ${isFetching ? "opacity-60" : ""}`}>
-        <MobileDataCards table={table} labels={columnLabels} className="lg:hidden" />
+      <div
+        className={`rounded-md border w-full overflow-hidden transition-opacity ${isFetching ? "opacity-60" : ""}`}
+      >
+        <MobileDataCards
+          table={table}
+          labels={columnLabels}
+          className="lg:hidden"
+        />
         <div className="hidden lg:block">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((hg) => (
-              <TableRow key={hg.id}>
-                {hg.headers.map((header) => (
-                  <TableHead key={header.id}>
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <React.Fragment key={row.id}>
-                  <TableRow data-state={row.getIsSelected() && "selected"}>
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext(),
-                        )}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                  {/* Expanded items row */}
-                  {expandedRows.has(row.original.id) && (
-                    <TableRow className="hover:bg-transparent">
-                      <TableCell colSpan={columns.length} className="p-0">
-                        <ExpandedItemsRow
-                          items={row.original.paymentItems ?? []}
-                        />
-                      </TableCell>
+          <Table>
+            <TableHeader>
+              {table.getHeaderGroups().map((hg) => (
+                <TableRow key={hg.id}>
+                  {hg.headers.map((header) => (
+                    <TableHead key={header.id}>
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows?.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <React.Fragment key={row.id}>
+                    <TableRow data-state={row.getIsSelected() && "selected"}>
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell key={cell.id}>
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </TableCell>
+                      ))}
                     </TableRow>
-                  )}
-                </React.Fragment>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center"
-                >
-                  <div className="flex flex-col items-center justify-center space-y-2">
-                    <FileText className="h-8 w-8 text-muted-foreground" />
-                    <p className="text-muted-foreground">
-                      {hasActiveFilter
-                        ? "Tidak ada data yang sesuai dengan filter."
-                        : "Tidak ada data pembayaran yang ditemukan."}
-                    </p>
-                    {hasActiveFilter && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setSearchInput("");
-                          setStatusFilter("all");
-                          setMonthFilter("all");
-                          handleResetDateRange();
-                        }}
-                      >
-                        Reset Filter
-                      </Button>
+                    {/* Expanded items row */}
+                    {expandedRows.has(row.original.id) && (
+                      <TableRow className="hover:bg-transparent">
+                        <TableCell colSpan={columns.length} className="p-0">
+                          <ExpandedItemsRow
+                            items={row.original.paymentItems ?? []}
+                          />
+                        </TableCell>
+                      </TableRow>
                     )}
-                  </div>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+                  </React.Fragment>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length}
+                    className="h-24 text-center"
+                  >
+                    <div className="flex flex-col items-center justify-center space-y-2">
+                      <FileText className="h-8 w-8 text-muted-foreground" />
+                      <p className="text-muted-foreground">
+                        {hasActiveFilter
+                          ? "Tidak ada data yang sesuai dengan filter."
+                          : "Tidak ada data pembayaran yang ditemukan."}
+                      </p>
+                      {hasActiveFilter && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setSearchInput("");
+                            setStatusFilter("all");
+                            setMonthFilter("all");
+                            handleResetDateRange();
+                          }}
+                        >
+                          Reset Filter
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
         </div>
       </div>
 
@@ -1987,8 +1996,8 @@ function PaymentDataTable({
       <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:space-x-2">
         <div className="flex flex-1 items-center gap-3 text-sm text-muted-foreground">
           <span>
-            {table.getSelectedRowModel().rows.length} dari {totalPayments}{" "}
-            baris dipilih.
+            {table.getSelectedRowModel().rows.length} dari {totalPayments} baris
+            dipilih.
           </span>
           <DataTablePageSize table={table} />
         </div>

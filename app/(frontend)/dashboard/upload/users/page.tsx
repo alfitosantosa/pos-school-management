@@ -12,7 +12,15 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { CopyButton } from "@/components/ui/shadcn-io/copy-button";
-import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useSession } from "@/lib/authClients";
 import { AlertCircle, Download, FileText, Upload, X } from "lucide-react";
 import { unauthorized } from "next/navigation";
@@ -42,7 +50,9 @@ function UploadUsers() {
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       const newFiles = Array.from(e.target.files);
-      const excelFiles = newFiles.filter((file) => file.name.endsWith(".xlsx") || file.name.endsWith(".xls"));
+      const excelFiles = newFiles.filter(
+        (file) => file.name.endsWith(".xlsx") || file.name.endsWith(".xls"),
+      );
 
       if (excelFiles.length !== newFiles.length) {
         toast.error("Hanya file Excel (.xlsx atau .xls) yang diperbolehkan");
@@ -55,7 +65,9 @@ function UploadUsers() {
         try {
           // Dynamically import read-excel-file only on client side
           if (typeof window === "undefined") {
-            throw new Error("This function can only be called on the client side");
+            throw new Error(
+              "This function can only be called on the client side",
+            );
           }
           const readXlsxFile = (await import("read-excel-file")).default;
           const rows = await readXlsxFile(excelFiles[0]);
@@ -203,7 +215,8 @@ function UploadUsers() {
 
             // Status
             status: row[20]?.toString() || "active",
-            isActive: row[21] === "true" || row[21] === true || row[21] === 1 || true,
+            isActive:
+              row[21] === "true" || row[21] === true || row[21] === 1 || true,
 
             // Relations (optional)
             relation: row[22]?.toString() || null,
@@ -231,7 +244,9 @@ function UploadUsers() {
       setPreviewData([]);
 
       // Reset file input
-      const fileInput = document.getElementById("file-upload") as HTMLInputElement;
+      const fileInput = document.getElementById(
+        "file-upload",
+      ) as HTMLInputElement;
       if (fileInput) fileInput.value = "";
     } catch (error: any) {
       console.error("Upload error:", error);
@@ -394,7 +409,10 @@ function UploadUsers() {
                     <li>Download template terlebih dahulu</li>
                     <li>Isi data sesuai kolom yang tersedia</li>
                     <li>Field yang wajib diisi: Name</li>
-                    <li>Format tanggal: DD/MM/YYYY (contoh: 15/01/2005 atau 01/07/2023)</li>
+                    <li>
+                      Format tanggal: DD/MM/YYYY (contoh: 15/01/2005 atau
+                      01/07/2023)
+                    </li>
                     <li>Gender: L (Laki-laki) atau P (Perempuan)</li>
                     <li>Status: active atau inactive</li>
                     <li>Is Active: true atau false</li>
@@ -404,21 +422,43 @@ function UploadUsers() {
             </div>
 
             <div>
-              <Input className="bg-background" id="file-upload" multiple onChange={handleFileChange} type="file" accept=".xlsx,.xls" />
-              <p className="text-sm text-muted-foreground mt-2">Format: .xlsx atau .xls | Maksimal file yang dapat di-upload sekaligus</p>
+              <Input
+                className="bg-background"
+                id="file-upload"
+                multiple
+                onChange={handleFileChange}
+                type="file"
+                accept=".xlsx,.xls"
+              />
+              <p className="text-sm text-muted-foreground mt-2">
+                Format: .xlsx atau .xls | Maksimal file yang dapat di-upload
+                sekaligus
+              </p>
             </div>
 
             {files.length > 0 && (
               <div className="space-y-2">
                 <p className="text-sm font-semibold">File yang dipilih:</p>
                 {files.map((file, index) => (
-                  <div className="flex items-center justify-between rounded-md border p-2" key={index}>
+                  <div
+                    className="flex items-center justify-between rounded-md border p-2"
+                    key={index}
+                  >
                     <div className="flex items-center gap-2">
                       <FileText className="h-4 w-4 text-muted-foreground" />
                       <span className="text-sm">{file.name}</span>
-                      <span className="text-muted-foreground text-xs">({(file.size / 1024).toFixed(1)} KB)</span>
+                      <span className="text-muted-foreground text-xs">
+                        ({(file.size / 1024).toFixed(1)} KB)
+                      </span>
                     </div>
-                    <Button className="h-6 w-6" onClick={() => removeFile(index)} size="icon" type="button" variant="ghost" disabled={isUploading}>
+                    <Button
+                      className="h-6 w-6"
+                      onClick={() => removeFile(index)}
+                      size="icon"
+                      type="button"
+                      variant="ghost"
+                      disabled={isUploading}
+                    >
                       <X className="h-3 w-3" />
                     </Button>
                   </div>
@@ -428,7 +468,9 @@ function UploadUsers() {
 
             {previewData.length > 0 && (
               <div className="border rounded-lg p-4">
-                <p className="text-sm font-semibold mb-2">Preview Data (5 baris pertama):</p>
+                <p className="text-sm font-semibold mb-2">
+                  Preview Data (5 baris pertama):
+                </p>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
@@ -447,7 +489,9 @@ function UploadUsers() {
                           <td className="p-2">{row.email}</td>
                           <td className="p-2">{row.nik}</td>
                           <td className="p-2">{row.nisn}</td>
-                          <td className="p-2 font-mono text-xs">{row.roleId}</td>
+                          <td className="p-2 font-mono text-xs">
+                            {row.roleId}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -462,9 +506,14 @@ function UploadUsers() {
                 Download Template
               </Button>
 
-              <Button onClick={handleUpload} disabled={files.length === 0 || isUploading}>
+              <Button
+                onClick={handleUpload}
+                disabled={files.length === 0 || isUploading}
+              >
                 <Upload className="h-4 w-4 mr-2" />
-                {isUploading ? "Uploading..." : `Upload ${files.length > 0 ? `(${files.length} file)` : ""}`}
+                {isUploading
+                  ? "Uploading..."
+                  : `Upload ${files.length > 0 ? `(${files.length} file)` : ""}`}
               </Button>
             </div>
           </div>
@@ -475,7 +524,9 @@ function UploadUsers() {
         <Card className="p-4">
           <div className="text-xl font-bold mb-2">Data Roles</div>
           <Table>
-            <TableCaption>Semua Data Roles - Copy ID untuk digunakan di Excel</TableCaption>
+            <TableCaption>
+              Semua Data Roles - Copy ID untuk digunakan di Excel
+            </TableCaption>
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
@@ -489,7 +540,11 @@ function UploadUsers() {
                   <TableCell>{data.name}</TableCell>
                   <TableCell className="font-mono text-xs">{data.id}</TableCell>
                   <TableCell>
-                    <CopyButton onClick={() => toast.success("ID berhasil dicopy")} variant="secondary" content={data.id} />
+                    <CopyButton
+                      onClick={() => toast.success("ID berhasil dicopy")}
+                      variant="secondary"
+                      content={data.id}
+                    />
                   </TableCell>
                 </TableRow>
               ))}
@@ -500,7 +555,9 @@ function UploadUsers() {
         <Card className="p-4">
           <div className="text-xl font-bold mb-2">Data Tahun Akademik</div>
           <Table>
-            <TableCaption>Semua Data Tahun Akademik - Copy ID untuk digunakan di Excel</TableCaption>
+            <TableCaption>
+              Semua Data Tahun Akademik - Copy ID untuk digunakan di Excel
+            </TableCaption>
             <TableHeader>
               <TableRow>
                 <TableHead>Year</TableHead>
@@ -514,7 +571,11 @@ function UploadUsers() {
                   <TableCell>{data.year}</TableCell>
                   <TableCell className="font-mono text-xs">{data.id}</TableCell>
                   <TableCell>
-                    <CopyButton variant="secondary" onClick={() => toast.success("ID berhasil dicopy")} content={data.id} />
+                    <CopyButton
+                      variant="secondary"
+                      onClick={() => toast.success("ID berhasil dicopy")}
+                      content={data.id}
+                    />
                   </TableCell>
                 </TableRow>
               ))}
@@ -525,7 +586,9 @@ function UploadUsers() {
         <Card className="p-4">
           <div className="text-xl font-bold mb-2">Data Jurusan</div>
           <Table>
-            <TableCaption>Semua Data Jurusan - Copy ID untuk digunakan di Excel</TableCaption>
+            <TableCaption>
+              Semua Data Jurusan - Copy ID untuk digunakan di Excel
+            </TableCaption>
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
@@ -539,7 +602,11 @@ function UploadUsers() {
                   <TableCell>{data.name}</TableCell>
                   <TableCell className="font-mono text-xs">{data.id}</TableCell>
                   <TableCell>
-                    <CopyButton variant="secondary" onClick={() => toast.success("ID berhasil dicopy")} content={data.id} />
+                    <CopyButton
+                      variant="secondary"
+                      onClick={() => toast.success("ID berhasil dicopy")}
+                      content={data.id}
+                    />
                   </TableCell>
                 </TableRow>
               ))}
@@ -550,7 +617,9 @@ function UploadUsers() {
         <Card className="p-4">
           <div className="text-xl font-bold mb-2">Data Kelas</div>
           <Table>
-            <TableCaption>Semua Data Kelas - Copy ID untuk digunakan di Excel</TableCaption>
+            <TableCaption>
+              Semua Data Kelas - Copy ID untuk digunakan di Excel
+            </TableCaption>
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
@@ -564,7 +633,11 @@ function UploadUsers() {
                   <TableCell>{data.name}</TableCell>
                   <TableCell className="font-mono text-xs">{data.id}</TableCell>
                   <TableCell>
-                    <CopyButton variant="secondary" onClick={() => toast.success("ID berhasil dicopy")} content={data.id} />
+                    <CopyButton
+                      variant="secondary"
+                      onClick={() => toast.success("ID berhasil dicopy")}
+                      content={data.id}
+                    />
                   </TableCell>
                 </TableRow>
               ))}
@@ -574,7 +647,9 @@ function UploadUsers() {
         <Card className="p-4">
           <div className="text-xl font-bold mb-2">Data Tahfidz Group</div>
           <Table>
-            <TableCaption>Semua Data Tahfidz Group - Copy ID untuk digunakan di Excel</TableCaption>
+            <TableCaption>
+              Semua Data Tahfidz Group - Copy ID untuk digunakan di Excel
+            </TableCaption>
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
@@ -588,7 +663,11 @@ function UploadUsers() {
                   <TableCell>{data.name}</TableCell>
                   <TableCell className="font-mono text-xs">{data.id}</TableCell>
                   <TableCell>
-                    <CopyButton variant="secondary" onClick={() => toast.success("ID berhasil dicopy")} content={data.id} />
+                    <CopyButton
+                      variant="secondary"
+                      onClick={() => toast.success("ID berhasil dicopy")}
+                      content={data.id}
+                    />
                   </TableCell>
                 </TableRow>
               ))}
@@ -604,7 +683,8 @@ export default function UserDataTable() {
   const { data: session, isPending } = useSession();
   const userId = session?.user?.id;
 
-  const { data: userData, isLoading: isLoadingUserData } = useGetUserByIdBetterAuth(userId as string);
+  const { data: userData, isLoading: isLoadingUserData } =
+    useGetUserByIdBetterAuth(userId as string);
   const userRole = userData?.role?.name;
 
   // Show loading while checking authorization

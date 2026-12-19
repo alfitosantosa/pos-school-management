@@ -1,6 +1,9 @@
 import { getExpenseActor } from "@/lib/expense/access";
 import { expenseError } from "@/lib/expense/http";
-import { getExpenseSettings, updateExpenseSettings } from "@/lib/expense/settings";
+import {
+  getExpenseSettings,
+  updateExpenseSettings,
+} from "@/lib/expense/settings";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {

@@ -3,7 +3,10 @@ import { expenseError } from "@/lib/expense/http";
 import { submitRequest } from "@/lib/expense/service";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   try {
     const actor = await getExpenseActor(request);
     const data = await submitRequest(actor, (await params).id);

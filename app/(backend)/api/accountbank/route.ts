@@ -29,7 +29,8 @@ export async function GET() {
 
 export async function POST(Request: NextRequest) {
   try {
-    const { accountName, accountBank, accountNumber, majorId } = await Request.json();
+    const { accountName, accountBank, accountNumber, majorId } =
+      await Request.json();
 
     const createAccountBank = await prisma.accountBank.create({
       data: {
@@ -47,7 +48,8 @@ export async function POST(Request: NextRequest) {
 
 export async function PUT(Request: NextRequest) {
   try {
-    const { id, accountName, accountBank, accountNumber, majorId } = await Request.json();
+    const { id, accountName, accountBank, accountNumber, majorId } =
+      await Request.json();
 
     const createAccountBank = await prisma.accountBank.update({
       where: { id },

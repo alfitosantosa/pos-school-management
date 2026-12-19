@@ -11,7 +11,9 @@ export const useGetViolationsByIdStudent = (id: string) => {
     queryKey: ["violations", id],
     queryFn: async () => {
       try {
-        const res = await apiGet<ViolationTypes[]>(`/api/violations/student/${id}`);
+        const res = await apiGet<ViolationTypes[]>(
+          `/api/violations/student/${id}`,
+        );
         return res.data;
       } catch (error) {
         console.error(error);

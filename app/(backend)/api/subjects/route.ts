@@ -47,7 +47,8 @@ export async function POST(request: NextRequest) {
 }
 export async function PUT(request: NextRequest) {
   try {
-    const { id, code, name, description, majorId, credits } = await request.json();
+    const { id, code, name, description, majorId, credits } =
+      await request.json();
     const subject = await prisma.subject.update({
       where: { id },
       data: {

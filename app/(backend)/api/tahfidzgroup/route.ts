@@ -41,7 +41,10 @@ export async function POST(request: NextRequest) {
   try {
     const { name, grade, capacity } = await request.json();
     if (!name || !grade) {
-      return NextResponse.json({ error: "Name, grade, and capacity are required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Name, grade, and capacity are required" },
+        { status: 400 },
+      );
     }
 
     const newTahfidzGroup = await prisma.tahfidzGroup.create({
@@ -62,7 +65,10 @@ export async function PUT(request: NextRequest) {
   try {
     const { id, name, grade, capacity } = await request.json();
     if (!id || !name || !grade) {
-      return NextResponse.json({ error: "ID, name, grade, and capacity are required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "ID, name, grade, and capacity are required" },
+        { status: 400 },
+      );
     }
 
     const updatedTahfidzGroup = await prisma.tahfidzGroup.update({

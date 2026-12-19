@@ -19,7 +19,10 @@ import { handlePrismaError } from "@/lib/errorHandlerBackend";
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(
+  _: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   const { id } = await params;
   try {
     const classes = await prisma.class.findFirst({
@@ -31,7 +34,9 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
         schedules: true,
         violations: true,
 
-        _count: { select: { students: true, schedules: true, violations: true } },
+        _count: {
+          select: { students: true, schedules: true, violations: true },
+        },
       },
     });
     if (!classes) {

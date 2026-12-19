@@ -1,7 +1,11 @@
 "use client";
 
 import { exportLpjToPdf } from "@/app/(action)/createPDF/expense/expenseDocuments";
-import { useAddSettlement, useExpenseRequest, useSaveExpenseLpj } from "@/app/(hooks)/hooks/Expense/useExpense";
+import {
+  useAddSettlement,
+  useExpenseRequest,
+  useSaveExpenseLpj,
+} from "@/app/(hooks)/hooks/Expense/useExpense";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import type { ExpenseAttachmentInput } from "@/app/(types)/types/expense-types";
 import Loading from "@/components/loading";
@@ -20,7 +24,11 @@ import {
   TextInput,
   UploadField,
 } from "@/components/expense/ui";
-import { EXPENSE_CHECKLIST, EXPENSE_TREASURER_ROLES, hasExpenseRole } from "@/lib/expense/constants";
+import {
+  EXPENSE_CHECKLIST,
+  EXPENSE_TREASURER_ROLES,
+  hasExpenseRole,
+} from "@/lib/expense/constants";
 import { formatRupiah, parseRupiahInput } from "@/lib/expense/money";
 import { useSession } from "@/lib/authClients";
 import { FileText } from "lucide-react";
@@ -28,7 +36,17 @@ import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
 
-function RupiahInput({ value, onChange, placeholder, disabled }: { value: string; onChange: (value: string) => void; placeholder?: string; disabled?: boolean }) {
+function RupiahInput({
+  value,
+  onChange,
+  placeholder,
+  disabled,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  disabled?: boolean;
+}) {
   return (
     <TextInput
       inputMode="numeric"
@@ -37,7 +55,9 @@ function RupiahInput({ value, onChange, placeholder, disabled }: { value: string
       placeholder={placeholder}
       onFocus={() => onChange(value ? String(parseRupiahInput(value)) : "")}
       onChange={(e) => onChange(e.target.value)}
-      onBlur={() => onChange(value ? formatRupiah(parseRupiahInput(value)) : "")}
+      onBlur={() =>
+        onChange(value ? formatRupiah(parseRupiahInput(value)) : "")
+      }
     />
   );
 }
@@ -46,7 +66,9 @@ export default function LpjPage() {
   const router = useRouter();
   const { id } = useParams<{ id: string }>();
   const { data: session, isPending } = useSession();
-  const { data: userData, isLoading: isLoadingUser } = useGetUserByIdBetterAuth(session?.user?.id as string);
+  const { data: userData, isLoading: isLoadingUser } = useGetUserByIdBetterAuth(
+    session?.user?.id as string,
+  );
   const { data: detail } = useExpenseRequest(id);
   const saveLpj = useSaveExpenseLpj();
   const addSettlement = useAddSettlement();
@@ -67,17 +89,33 @@ export default function LpjPage() {
     .filter((settlement) => settlement.type === "RETURN_CHANGE")
     .reduce((sum, settlement) => sum + Number(settlement.amount), 0);
   const outstandingChange = Math.max(0, computedChange - recordedChange);
-  const receiptFiles = (detail?.attachments ?? []).filter((file) => file.kind === "RECEIPT");
-  const returnFiles = (detail?.attachments ?? []).filter((file) => file.kind === "RETURN");
+  const receiptFiles = (detail?.attachments ?? []).filter(
+    (file) => file.kind === "RECEIPT",
+  );
+  const returnFiles = (detail?.attachments ?? []).filter(
+    (file) => file.kind === "RETURN",
+  );
   const receipts = detail?.receipts ?? [];
-  const receiptsComplete = receipts.length > 0 && receipts.every((receipt) => receipt.attachments.length > 0);
+  const receiptsComplete =
+    receipts.length > 0 &&
+    receipts.every((receipt) => receipt.attachments.length > 0);
 
   const canAct = hasExpenseRole(userData?.role?.name, EXPENSE_TREASURER_ROLES);
-  const locked = !detail || ["LPJ_SUBMITTED", "COMPLETED", "CANCELLED"].includes(detail.status);
+  const locked =
+    !detail ||
+    ["LPJ_SUBMITTED", "COMPLETED", "CANCELLED"].includes(detail.status);
 
   React.useEffect(() => {
     settlementRecorded.current = false;
-    if (detail) setChangeInput(formatRupiah(Math.max(0, Number(detail.totals.disbursed) - Number(detail.totals.receipts))));
+    if (detail)
+      setChangeInput(
+        formatRupiah(
+          Math.max(
+            0,
+            Number(detail.totals.disbursed) - Number(detail.totals.receipts),
+          ),
+        ),
+      );
   }, [detail]);
 
   const handleSave = async (submit: boolean) => {
@@ -111,9 +149,15 @@ export default function LpjPage() {
         submit,
       });
       toast.success(submit ? "LPJ berhasil diajukan" : "Draf LPJ disimpan");
-      router.push(submit ? `/dashboard/expense/verifications/${id}` : `/dashboard/expense/lpj/${id}`);
+      router.push(
+        submit
+          ? `/dashboard/expense/verifications/${id}`
+          : `/dashboard/expense/lpj/${id}`,
+      );
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Gagal menyimpan LPJ");
+      toast.error(
+        error instanceof Error ? error.message : "Gagal menyimpan LPJ",
+      );
     }
   };
 
@@ -122,10 +166,15 @@ export default function LpjPage() {
   if (!canAct) {
     return (
       <div className="space-y-6">
-        <PageHeader title="LPJ & kembalian" description="Ringkasan dana, bon, dan kembalian disusun otomatis. Kirim sekali untuk verifikasi." />
+        <PageHeader
+          title="LPJ & kembalian"
+          description="Ringkasan dana, bon, dan kembalian disusun otomatis. Kirim sekali untuk verifikasi."
+        />
         <Card className="p-8 text-center">
           <SoftBadge tone="warning">Tidak punya akses</SoftBadge>
-          <p className="mt-3 text-sm text-zinc-600">Hanya Bendahara Pengeluaran yang bisa menyusun dan mengajukan LPJ.</p>
+          <p className="mt-3 text-sm text-zinc-600">
+            Hanya Bendahara Pengeluaran yang bisa menyusun dan mengajukan LPJ.
+          </p>
         </Card>
       </div>
     );
@@ -157,18 +206,42 @@ export default function LpjPage() {
           <Card className="p-6">
             <CardTitle>Ringkasan pemakaian</CardTitle>
             <div className="mt-4">
-              <DataRow label="Dana dicairkan" value={<Money value={disbursed} />} />
-              <DataRow label="Total bon" value={<Money value={receiptsTotal} />} />
+              <DataRow
+                label="Dana dicairkan"
+                value={<Money value={disbursed} />}
+              />
+              <DataRow
+                label="Total bon"
+                value={<Money value={receiptsTotal} />}
+              />
               <div className="my-1 h-px bg-zinc-200" />
-              <DataRow label="Kembalian" value={<Money value={computedChange} className="text-[15px] font-semibold" />} />
+              <DataRow
+                label="Kembalian"
+                value={
+                  <Money
+                    value={computedChange}
+                    className="text-[15px] font-semibold"
+                  />
+                }
+              />
             </div>
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <Field label="Kembalian disetor">
-                <RupiahInput value={changeInput} onChange={setChangeInput} placeholder="Rp 0" disabled={locked} />
+                <RupiahInput
+                  value={changeInput}
+                  onChange={setChangeInput}
+                  placeholder="Rp 0"
+                  disabled={locked}
+                />
               </Field>
               <Field label="Cara">
-                <TextInput value={method} onChange={(e) => setMethod(e.target.value)} placeholder="Transfer ke kas yayasan" disabled={locked} />
+                <TextInput
+                  value={method}
+                  onChange={(e) => setMethod(e.target.value)}
+                  placeholder="Transfer ke kas yayasan"
+                  disabled={locked}
+                />
               </Field>
             </div>
             <div className="mt-4">
@@ -196,19 +269,27 @@ export default function LpjPage() {
                     {receipts.length} bon, total {formatRupiah(receiptsTotal)}
                   </p>
                 </div>
-                <SoftBadge tone={receiptsComplete ? "success" : "warning"}>{receiptsComplete ? "Lengkap" : "Kurang"}</SoftBadge>
+                <SoftBadge tone={receiptsComplete ? "success" : "warning"}>
+                  {receiptsComplete ? "Lengkap" : "Kurang"}
+                </SoftBadge>
               </div>
               <div className="flex items-center gap-3 py-3">
                 <span className="flex h-8 w-8 items-center justify-center rounded-md bg-zinc-100 text-zinc-500">
                   <FileText className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm text-zinc-900">Bukti transfer kembalian</p>
+                  <p className="text-sm text-zinc-900">
+                    Bukti transfer kembalian
+                  </p>
                   <p className="text-xs text-zinc-500">
-                    {returnFiles.length ? returnFiles[0].fileName : "Belum ada bukti yang diunggah"}
+                    {returnFiles.length
+                      ? returnFiles[0].fileName
+                      : "Belum ada bukti yang diunggah"}
                   </p>
                 </div>
-                <SoftBadge tone={returnFiles.length ? "success" : "warning"}>{returnFiles.length ? "Lengkap" : "Kurang"}</SoftBadge>
+                <SoftBadge tone={returnFiles.length ? "success" : "warning"}>
+                  {returnFiles.length ? "Lengkap" : "Kurang"}
+                </SoftBadge>
               </div>
               <div className="flex items-center gap-3 py-3">
                 <span className="flex h-8 w-8 items-center justify-center rounded-md bg-zinc-100 text-zinc-500">
@@ -216,9 +297,13 @@ export default function LpjPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-zinc-900">Lampiran bon</p>
-                  <p className="text-xs text-zinc-500">{receiptFiles.length} file bon</p>
+                  <p className="text-xs text-zinc-500">
+                    {receiptFiles.length} file bon
+                  </p>
                 </div>
-                <SoftBadge tone={receiptFiles.length ? "success" : "warning"}>{receiptFiles.length ? "Lengkap" : "Kurang"}</SoftBadge>
+                <SoftBadge tone={receiptFiles.length ? "success" : "warning"}>
+                  {receiptFiles.length ? "Lengkap" : "Kurang"}
+                </SoftBadge>
               </div>
             </div>
           </Card>
@@ -266,7 +351,9 @@ export default function LpjPage() {
                 type="button"
                 variant="outline"
                 className="w-full"
-                disabled={locked || saveLpj.isPending || addSettlement.isPending}
+                disabled={
+                  locked || saveLpj.isPending || addSettlement.isPending
+                }
                 onClick={() => handleSave(false)}
               >
                 Simpan draf
@@ -277,7 +364,13 @@ export default function LpjPage() {
             <p className="mb-2 text-xs font-medium text-zinc-900">Ceklis LPJ</p>
             <div className="space-y-0.5">
               {EXPENSE_CHECKLIST.map((item) => (
-                <CheckRow key={item} checked={!!checks[item]} onChange={(checked) => setChecks((prev) => ({ ...prev, [item]: checked }))}>
+                <CheckRow
+                  key={item}
+                  checked={!!checks[item]}
+                  onChange={(checked) =>
+                    setChecks((prev) => ({ ...prev, [item]: checked }))
+                  }
+                >
                   {item}
                 </CheckRow>
               ))}

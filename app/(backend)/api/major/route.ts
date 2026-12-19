@@ -47,9 +47,21 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const { code, name, description, isActive, phone, address, adminName, signatureUrl } = await request.json();
+    const {
+      code,
+      name,
+      description,
+      isActive,
+      phone,
+      address,
+      adminName,
+      signatureUrl,
+    } = await request.json();
     if (!code || !name) {
-      return NextResponse.json({ error: "Code and name are required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Code and name are required" },
+        { status: 400 },
+      );
     }
 
     const newMajor = await prisma.major.create({
@@ -69,15 +81,31 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(newMajor, { status: 201 });
   } catch (error) {
     console.error("Error creating major:", error);
-    return NextResponse.json({ error: "Failed to create major" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to create major" },
+      { status: 500 },
+    );
   }
 }
 
 export async function PUT(request: NextRequest) {
   try {
-    const { id, code, name, description, isActive, phone, address, adminName, signatureUrl } = await request.json();
+    const {
+      id,
+      code,
+      name,
+      description,
+      isActive,
+      phone,
+      address,
+      adminName,
+      signatureUrl,
+    } = await request.json();
     if (!id || !code || !name) {
-      return NextResponse.json({ error: "ID, code, and name are required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "ID, code, and name are required" },
+        { status: 400 },
+      );
     }
 
     const updatedMajor = await prisma.major.update({
@@ -98,7 +126,10 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json(updatedMajor, { status: 200 });
   } catch (error) {
     console.error("Error updating major:", error);
-    return NextResponse.json({ error: "Failed to update major" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to update major" },
+      { status: 500 },
+    );
   }
 }
 
@@ -116,6 +147,9 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json(deletedMajor, { status: 200 });
   } catch (error) {
     console.error("Error deleting major:", error);
-    return NextResponse.json({ error: "Failed to delete major" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to delete major" },
+      { status: 500 },
+    );
   }
 }

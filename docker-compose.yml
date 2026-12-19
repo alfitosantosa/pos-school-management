@@ -52,7 +52,13 @@ services:
           memory: 4G # Turunkan dari 2G
 
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:${PORT:?PORT belum di-set}/api/health"]
+      test:
+        [
+          "CMD",
+          "curl",
+          "-f",
+          "http://localhost:${PORT:?PORT belum di-set}/api/health",
+        ]
       interval: 30s
       timeout: 10s
       retries: 3

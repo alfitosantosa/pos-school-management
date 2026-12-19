@@ -11,24 +11,36 @@ export async function POST(request: NextRequest) {
     });
 
     if (!session?.user) {
-      return NextResponse.json({ error: "Unauthorized - No session found" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Unauthorized - No session found" },
+        { status: 401 },
+      );
     }
 
     if (session.user.role !== "admin") {
-      return NextResponse.json({ error: "Unauthorized - Admin access required" }, { status: 403 });
+      return NextResponse.json(
+        { error: "Unauthorized - Admin access required" },
+        { status: 403 },
+      );
     }
 
     // Parse request body
     const { userId, role } = await request.json();
 
     if (!userId || !role) {
-      return NextResponse.json({ error: "Missing required fields: userId and role" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Missing required fields: userId and role" },
+        { status: 400 },
+      );
     }
 
     // Validate role
     const validRoles = ["user", "admin", "teacher", "student", "parent"];
     if (!validRoles.includes(role)) {
-      return NextResponse.json({ error: `Invalid role. Must be one of: ${validRoles.join(", ")}` }, { status: 400 });
+      return NextResponse.json(
+        { error: `Invalid role. Must be one of: ${validRoles.join(", ")}` },
+        { status: 400 },
+      );
     }
 
     // Update user role in database

@@ -63,7 +63,13 @@ const nextConfig: NextConfig = {
 
     // Fitur eksperimental khusus production
     ...(isProduction && {
-      optimizePackageImports: ["lucide-react", "date-fns", "recharts", "@tanstack/react-query", "@tanstack/react-table"],
+      optimizePackageImports: [
+        "lucide-react",
+        "date-fns",
+        "recharts",
+        "@tanstack/react-query",
+        "@tanstack/react-table",
+      ],
       serverActions: {
         bodySizeLimit: "2mb",
       },
@@ -85,8 +91,8 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
       { protocol: "https", hostname: "icons.veryicon.com" },
       { protocol: "https", hostname: "file.pasarjaya.cloud" },
-     
-       { protocol: "https", hostname: "file.santosatech.id" },
+
+      { protocol: "https", hostname: "file.santosatech.id" },
     ],
     formats: ["image/avif", "image/webp"],
     dangerouslyAllowSVG: true,

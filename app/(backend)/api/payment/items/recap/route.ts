@@ -1,8 +1,25 @@
 import { prisma } from "@/lib/prisma";
-import { incomeError, requireIncomeActor, scopedMajorId } from "@/lib/income/access";
+import {
+  incomeError,
+  requireIncomeActor,
+  scopedMajorId,
+} from "@/lib/income/access";
 import { NextRequest, NextResponse } from "next/server";
 
-const MONTH_NAMES = ["januari", "februari", "maret", "april", "mei", "juni", "juli", "agustus", "september", "oktober", "november", "desember"];
+const MONTH_NAMES = [
+  "januari",
+  "februari",
+  "maret",
+  "april",
+  "mei",
+  "juni",
+  "juli",
+  "agustus",
+  "september",
+  "oktober",
+  "november",
+  "desember",
+];
 
 function normalizeMonth(value: string): number | null {
   const trimmed = value.trim();
@@ -20,7 +37,9 @@ function getAcademicYear(month: string, year: string): string | null {
 
   if (!monthNumber || !Number.isFinite(yearNumber)) return null;
 
-  return monthNumber >= 7 ? `${yearNumber}/${yearNumber + 1}` : `${yearNumber - 1}/${yearNumber}`;
+  return monthNumber >= 7
+    ? `${yearNumber}/${yearNumber + 1}`
+    : `${yearNumber - 1}/${yearNumber}`;
 }
 
 // Read-only recap per class: item count, paid/unpaid total, and paid amount per month.
@@ -46,7 +65,9 @@ export async function GET(request: NextRequest) {
         name: true,
         nisn: true,
         class: { select: { id: true, name: true } },
-        paymentItems: { select: { subtotal: true, isPaid: true, month: true, year: true } },
+        paymentItems: {
+          select: { subtotal: true, isPaid: true, month: true, year: true },
+        },
       },
       orderBy: { name: "asc" },
     });

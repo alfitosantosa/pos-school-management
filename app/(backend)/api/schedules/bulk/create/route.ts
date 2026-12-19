@@ -28,12 +28,25 @@ export async function POST(request: NextRequest) {
 
     // Validate input
     if (!schedules || !Array.isArray(schedules)) {
-      return NextResponse.json({ error: "Invalid data format. Expected array of schedules." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid data format. Expected array of schedules." },
+        { status: 400 },
+      );
     }
 
     // Validate each schedule
     const validatedSchedules = schedules.map(
-      (schedule: { classId: string; subjectId: string; teacherId: string; academicYearId: string; dayOfWeek: number | string; startTime: string; endTime: string; room?: string | null; isActive?: boolean }) => {
+      (schedule: {
+        classId: string;
+        subjectId: string;
+        teacherId: string;
+        academicYearId: string;
+        dayOfWeek: number | string;
+        startTime: string;
+        endTime: string;
+        room?: string | null;
+        isActive?: boolean;
+      }) => {
         return {
           classId: schedule.classId,
           subjectId: schedule.subjectId,

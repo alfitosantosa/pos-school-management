@@ -39,7 +39,16 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const { studentId, teacherId, surahQuranId, startVerse, endVerse, grade, date, notes } = await request.json();
+    const {
+      studentId,
+      teacherId,
+      surahQuranId,
+      startVerse,
+      endVerse,
+      grade,
+      date,
+      notes,
+    } = await request.json();
     const newRecord = await prisma.tahfidzRecord.create({
       data: {
         studentId,

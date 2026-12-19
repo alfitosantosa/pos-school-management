@@ -1,16 +1,29 @@
 import midtransClient from "midtrans-client";
 import { prisma } from "@/lib/prisma";
-import { IncomeAuthError, assertMajorAccess, getIncomeActor, incomeError } from "@/lib/income/access";
+import {
+  IncomeAuthError,
+  assertMajorAccess,
+  getIncomeActor,
+  incomeError,
+} from "@/lib/income/access";
 import { canAccessIncomePage } from "@/lib/roleAccess";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
   try {
     const actor = await getIncomeActor(request);
-    const requestBody = (await request.json().catch(() => null)) as Record<string, unknown> | null;
-    if (!requestBody || typeof requestBody !== "object") throw new IncomeAuthError("Body permintaan tidak valid", 400);
-    const transactionDetails = requestBody.transaction_details as { order_id?: unknown } | undefined;
-    const orderId = typeof transactionDetails?.order_id === "string" ? transactionDetails.order_id.trim() : "";
+    const requestBody = (await request.json().catch(() => null)) as Record<
+      string,
+      unknown
+    > | null;
+    if (!requestBody || typeof requestBody !== "object")
+      throw new IncomeAuthError("Body permintaan tidak valid", 400);
+    const transactionDetails = requestBody.transaction_details as
+      { order_id?: unknown } | undefined;
+    const orderId =
+      typeof transactionDetails?.order_id === "string"
+        ? transactionDetails.order_id.trim()
+        : "";
     if (!orderId) throw new IncomeAuthError("order_id wajib diisi", 400);
 
     const payment = await prisma.payment.findUnique({
@@ -23,10 +36,19 @@ export async function POST(request: NextRequest) {
       assertMajorAccess(actor, payment.majorId);
     } else {
       const own = await prisma.userData.findFirst({
-        where: { OR: [{ id: payment.studentId, userId: actor.userId }, { studentIds: { has: payment.studentId } }] },
+        where: {
+          OR: [
+            { id: payment.studentId, userId: actor.userId },
+            { studentIds: { has: payment.studentId } },
+          ],
+        },
         select: { id: true },
       });
-      if (!own) throw new IncomeAuthError("Anda tidak punya akses ke pembayaran ini", 403);
+      if (!own)
+        throw new IncomeAuthError(
+          "Anda tidak punya akses ke pembayaran ini",
+          403,
+        );
     }
 
     const grossAmount = Number(payment.amount);
@@ -46,7 +68,11 @@ export async function POST(request: NextRequest) {
 
     const transaction = await snap.createTransaction({
       ...requestBody,
-      transaction_details: { ...transactionDetails, order_id: orderId, gross_amount: grossAmount },
+      transaction_details: {
+        ...transactionDetails,
+        order_id: orderId,
+        gross_amount: grossAmount,
+      },
       ...(itemDetails ? { item_details: itemDetails } : {}),
     });
 

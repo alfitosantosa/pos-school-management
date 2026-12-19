@@ -10,8 +10,21 @@ import { usePathname, useRouter } from "next/navigation";
 import { Avatar, AvatarFallback } from "./ui/avatar";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
 
 const permissionLabels: Record<string, string> = {
   "/": "Home",
@@ -91,10 +104,12 @@ export default function Navbar() {
     router.push("/auth/sign-in");
   };
 
-  const navigationItems = (userData?.role?.permissions || []).map((permission: string) => ({
-    href: permission,
-    label: permissionLabels[permission] || permission,
-  }));
+  const navigationItems = (userData?.role?.permissions || []).map(
+    (permission: string) => ({
+      href: permission,
+      label: permissionLabels[permission] || permission,
+    }),
+  );
 
   // Get user initials for avatar
   const getUserInitials = (name?: string) => {
@@ -114,7 +129,9 @@ export default function Navbar() {
         <div className="flex items-center justify-center h-32">
           <div className="text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-2 text-sm text-muted-foreground">Memuat data anda...</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Memuat data anda...
+            </p>
           </div>
         </div>
       </div>
@@ -128,13 +145,24 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
             <div className="flex items-center space-x-2">
-              <Image src={Logo} alt={`Logo ${process.env.NEXT_PUBLIC_CLIENT_NAME}`} className="h-10 w-10" />
+              <Image
+                src={Logo}
+                alt={`Logo ${process.env.NEXT_PUBLIC_CLIENT_NAME}`}
+                className="h-10 w-10"
+              />
               <div className="hidden md:block">
-                <h1 className="text-xl font-bold text-gray-900">{process.env.NEXT_PUBLIC_CLIENT_NAME}</h1>
-                <p className="text-sm text-gray-500">Sistem Informasi Sekolah</p>
+                <h1 className="text-xl font-bold text-gray-900">
+                  {process.env.NEXT_PUBLIC_CLIENT_NAME}
+                </h1>
+                <p className="text-sm text-gray-500">
+                  Sistem Informasi Sekolah
+                </p>
               </div>
             </div>
-            <Button variant="outline" onClick={() => router.push("/auth/sign-in")}>
+            <Button
+              variant="outline"
+              onClick={() => router.push("/auth/sign-in")}
+            >
               Login
             </Button>
           </div>
@@ -150,10 +178,18 @@ export default function Navbar() {
         <div className="flex justify-between items-center py-4">
           <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-2">
-              <Image src={Logo} alt={`Logo ${process.env.NEXT_PUBLIC_CLIENT_NAME}`} className="h-10 w-10" />
+              <Image
+                src={Logo}
+                alt={`Logo ${process.env.NEXT_PUBLIC_CLIENT_NAME}`}
+                className="h-10 w-10"
+              />
               <div className="hidden md:block">
-                <h1 className="text-xl font-bold text-gray-900">{process.env.NEXT_PUBLIC_CLIENT_NAME}</h1>
-                <p className="text-sm text-gray-500">Sistem Informasi Sekolah</p>
+                <h1 className="text-xl font-bold text-gray-900">
+                  {process.env.NEXT_PUBLIC_CLIENT_NAME}
+                </h1>
+                <p className="text-sm text-gray-500">
+                  Sistem Informasi Sekolah
+                </p>
               </div>
             </div>
           </div>
@@ -166,11 +202,13 @@ export default function Navbar() {
                   <SelectValue placeholder="Pilih Menu" />
                 </SelectTrigger>
                 <SelectContent>
-                  {navigationItems.map((item: { href: string; label: string }) => (
-                    <SelectItem key={item.href} value={item.href}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
+                  {navigationItems.map(
+                    (item: { href: string; label: string }) => (
+                      <SelectItem key={item.href} value={item.href}>
+                        {item.label}
+                      </SelectItem>
+                    ),
+                  )}
                 </SelectContent>
               </Select>
             )}
@@ -185,27 +223,49 @@ export default function Navbar() {
             {/* User Avatar Dropdown */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                <Button
+                  variant="ghost"
+                  className="relative h-10 w-10 rounded-full"
+                >
                   <Avatar className="h-10 w-10">
-                    <Image width={40} height={40} src={userData.avatarUrl || "https://icons.veryicon.com/png/o/miscellaneous/rookie-official-icon-gallery/225-default-avatar.png"} alt={userData.name || "User"} />
-                    <AvatarFallback>{getUserInitials(userData.name)}</AvatarFallback>
+                    <Image
+                      width={40}
+                      height={40}
+                      src={
+                        userData.avatarUrl ||
+                        "https://icons.veryicon.com/png/o/miscellaneous/rookie-official-icon-gallery/225-default-avatar.png"
+                      }
+                      alt={userData.name || "User"}
+                    />
+                    <AvatarFallback>
+                      {getUserInitials(userData.name)}
+                    </AvatarFallback>
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-56" align="end">
                 <DropdownMenuLabel>
                   <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">{userData.name || "User"}</p>
-                    <p className="text-xs leading-none text-muted-foreground">{userData.email}</p>
+                    <p className="text-sm font-medium leading-none">
+                      {userData.name || "User"}
+                    </p>
+                    <p className="text-xs leading-none text-muted-foreground">
+                      {userData.email}
+                    </p>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
+                <DropdownMenuItem
+                  onClick={() => router.push("/dashboard/profile")}
+                >
                   <User className="mr-2 h-4 w-4" />
                   <span>Profile</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleSignOut} className="text-red-600">
+                <DropdownMenuItem
+                  onClick={handleSignOut}
+                  className="text-red-600"
+                >
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>Log out</span>
                 </DropdownMenuItem>

@@ -1,5 +1,9 @@
 import { prisma } from "@/lib/prisma";
-import { incomeError, requireIncomeActor, scopedMajorId } from "@/lib/income/access";
+import {
+  incomeError,
+  requireIncomeActor,
+  scopedMajorId,
+} from "@/lib/income/access";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {

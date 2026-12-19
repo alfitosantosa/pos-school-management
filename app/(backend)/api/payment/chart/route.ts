@@ -1,5 +1,9 @@
 "use server";
-import { incomeError, requireIncomeActor, scopedMajorId } from "@/lib/income/access";
+import {
+  incomeError,
+  requireIncomeActor,
+  scopedMajorId,
+} from "@/lib/income/access";
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -10,7 +14,10 @@ export async function GET(request: NextRequest) {
   const skuType = request.nextUrl.searchParams.get("skuType")?.trim();
 
   if (!fromdate || !todate) {
-    return NextResponse.json({ error: "Missing fromdate or todate query parameters" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Missing fromdate or todate query parameters" },
+      { status: 400 },
+    );
   }
 
   try {
@@ -19,14 +26,19 @@ export async function GET(request: NextRequest) {
     const parseWibBoundary = (value: string, endOfDay: boolean) => {
       const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
       const parsed = dateOnly
-        ? new Date(`${value}T${endOfDay ? "23:59:59.999" : "00:00:00.000"}+07:00`)
+        ? new Date(
+            `${value}T${endOfDay ? "23:59:59.999" : "00:00:00.000"}+07:00`,
+          )
         : new Date(value);
       return Number.isNaN(parsed.getTime()) ? null : parsed;
     };
     const startDate = parseWibBoundary(fromdate, false);
     const endDate = parseWibBoundary(todate, true);
     if (!startDate || !endDate) {
-      return NextResponse.json({ error: "Format tanggal tidak valid" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Format tanggal tidak valid" },
+        { status: 400 },
+      );
     }
 
     const payments = await prisma.payment.findMany({
@@ -70,7 +82,10 @@ export async function GET(request: NextRequest) {
     };
 
     // Group by Year-Month
-    const yearMonthlyMap = new Map<string, { year: string; month: string; total: number; sumTransaction: number }>();
+    const yearMonthlyMap = new Map<
+      string,
+      { year: string; month: string; total: number; sumTransaction: number }
+    >();
 
     payments.forEach((payment) => {
       const year = payment.createdAt.getFullYear().toString();
@@ -96,7 +111,10 @@ export async function GET(request: NextRequest) {
     const yearMonthly = Array.from(yearMonthlyMap.values());
 
     // Group by Major
-    const byMajorMap = new Map<string, { major: string; total: number; sumTransaction: number }>();
+    const byMajorMap = new Map<
+      string,
+      { major: string; total: number; sumTransaction: number }
+    >();
 
     payments.forEach((payment) => {
       const majorName = payment.major?.name || "Unknown";
@@ -165,7 +183,12 @@ export async function GET(request: NextRequest) {
         if (skuType && item.skuType !== skuType) return;
         const key = `${item.skuType}-${majorName}`;
         if (!bySkuMajorMap.has(key)) {
-          bySkuMajorMap.set(key, { sku: item.skuType, major: majorName, total: 0, sumTransaction: 0 });
+          bySkuMajorMap.set(key, {
+            sku: item.skuType,
+            major: majorName,
+            total: 0,
+            sumTransaction: 0,
+          });
         }
         const entry = bySkuMajorMap.get(key)!;
         entry.total += Number(item.subtotal ?? 0);

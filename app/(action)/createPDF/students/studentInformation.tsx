@@ -1,7 +1,17 @@
 "use client";
 
-import type { StudentInfoExportData, StudentInfoPaymentItem } from "@/app/(types)/types/student-information";
-import { Document, Page, pdf, StyleSheet, Text, View } from "@react-pdf/renderer";
+import type {
+  StudentInfoExportData,
+  StudentInfoPaymentItem,
+} from "@/app/(types)/types/student-information";
+import {
+  Document,
+  Page,
+  pdf,
+  StyleSheet,
+  Text,
+  View,
+} from "@react-pdf/renderer";
 import React from "react";
 import { toast } from "sonner";
 
@@ -11,15 +21,28 @@ const INSTITUTION = {
   address: "Jl. Koster Ciledug RT.01/01 No.25 Pabuaran Cibinong Bogor",
 };
 
-const rupiah = (value: number) => `Rp ${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Number.isFinite(value) ? value : 0)}`;
+const rupiah = (value: number) =>
+  `Rp ${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Number.isFinite(value) ? value : 0)}`;
 const dateLabel = (value?: string | null) => {
   if (!value) return "-";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "-";
-  return date.toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+  return date.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
 };
-const genderLabel = (value?: string | null) => (value === "L" ? "Laki-laki" : value === "P" ? "Perempuan" : value || "-");
-const statusLabel = (status: string) => (status === "paid" ? "Lunas" : status === "overdue" ? "Terlambat" : status === "pending" ? "Menunggu" : status);
+const genderLabel = (value?: string | null) =>
+  value === "L" ? "Laki-laki" : value === "P" ? "Perempuan" : value || "-";
+const statusLabel = (status: string) =>
+  status === "paid"
+    ? "Lunas"
+    : status === "overdue"
+      ? "Terlambat"
+      : status === "pending"
+        ? "Menunggu"
+        : status;
 
 const S = StyleSheet.create({
   page: { padding: 28, fontSize: 8, fontFamily: "Helvetica", color: "#18181b" },
@@ -27,19 +50,55 @@ const S = StyleSheet.create({
   yayasan: { fontSize: 9.5, fontWeight: "bold", letterSpacing: 0.4 },
   school: { fontSize: 11, fontWeight: "bold", marginTop: 1 },
   address: { fontSize: 7, color: "#52525b", marginTop: 2 },
-  title: { fontSize: 12, fontWeight: "bold", textAlign: "center", marginTop: 8, marginBottom: 8 },
+  title: {
+    fontSize: 12,
+    fontWeight: "bold",
+    textAlign: "center",
+    marginTop: 8,
+    marginBottom: 8,
+  },
   section: { marginTop: 10 },
-  sectionTitle: { fontSize: 9, fontWeight: "bold", marginBottom: 5, color: "#18181b" },
-  profileBox: { borderWidth: 0.5, borderColor: "#d4d4d8", borderRadius: 4, padding: 8, flexDirection: "row", flexWrap: "wrap" },
+  sectionTitle: {
+    fontSize: 9,
+    fontWeight: "bold",
+    marginBottom: 5,
+    color: "#18181b",
+  },
+  profileBox: {
+    borderWidth: 0.5,
+    borderColor: "#d4d4d8",
+    borderRadius: 4,
+    padding: 8,
+    flexDirection: "row",
+    flexWrap: "wrap",
+  },
   profileCell: { width: "50%", marginBottom: 5, paddingRight: 8 },
   label: { fontSize: 6.5, color: "#71717a", marginBottom: 1 },
   value: { fontSize: 8, fontWeight: "bold" },
   summaryRow: { flexDirection: "row", marginBottom: 6 },
-  summaryCard: { width: "25%", borderWidth: 0.5, borderColor: "#d4d4d8", borderRadius: 3, padding: 6, marginRight: 5 },
+  summaryCard: {
+    width: "25%",
+    borderWidth: 0.5,
+    borderColor: "#d4d4d8",
+    borderRadius: 3,
+    padding: 6,
+    marginRight: 5,
+  },
   summaryLabel: { fontSize: 6.5, color: "#71717a" },
   summaryValue: { fontSize: 9, fontWeight: "bold", marginTop: 2 },
-  tableHead: { flexDirection: "row", borderBottomWidth: 1, borderColor: "#71717a", paddingBottom: 3, marginBottom: 2 },
-  tableRow: { flexDirection: "row", paddingVertical: 2.5, borderBottomWidth: 0.4, borderColor: "#e4e4e7" },
+  tableHead: {
+    flexDirection: "row",
+    borderBottomWidth: 1,
+    borderColor: "#71717a",
+    paddingBottom: 3,
+    marginBottom: 2,
+  },
+  tableRow: {
+    flexDirection: "row",
+    paddingVertical: 2.5,
+    borderBottomWidth: 0.4,
+    borderColor: "#e4e4e7",
+  },
   cellHead: { fontSize: 6.5, color: "#52525b" },
   cell: { fontSize: 7 },
   colNo: { width: "5%" },
@@ -58,15 +117,30 @@ const S = StyleSheet.create({
   txColStatus: { width: "11%" },
   txColBank: { width: "26%" },
   muted: { color: "#71717a" },
-  empty: { fontSize: 8, color: "#71717a", paddingVertical: 8, textAlign: "center" },
-  footer: { position: "absolute", bottom: 16, left: 28, right: 28, flexDirection: "row", justifyContent: "space-between", fontSize: 7, color: "#71717a" },
+  empty: {
+    fontSize: 8,
+    color: "#71717a",
+    paddingVertical: 8,
+    textAlign: "center",
+  },
+  footer: {
+    position: "absolute",
+    bottom: 16,
+    left: 28,
+    right: 28,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    fontSize: 7,
+    color: "#71717a",
+  },
 });
 
 function StudentDocument({ data }: { data: StudentInfoExportData }) {
   const { student, billingItems, payments, generatedAt } = data;
   const unpaid = billingItems.filter((item) => !item.isPaid);
   const paid = billingItems.filter((item) => item.isPaid);
-  const sum = (list: StudentInfoPaymentItem[]) => list.reduce((total, item) => total + (Number(item.subtotal) || 0), 0);
+  const sum = (list: StudentInfoPaymentItem[]) =>
+    list.reduce((total, item) => total + (Number(item.subtotal) || 0), 0);
   const totalUnpaid = sum(unpaid);
   const totalPaid = sum(paid);
   const totalTagihan = totalUnpaid + totalPaid;
@@ -76,7 +150,10 @@ function StudentDocument({ data }: { data: StudentInfoExportData }) {
     ["NISN", student.nisn ?? "-"],
     ["NIK", student.nik ?? "-"],
     ["Jenis Kelamin", genderLabel(student.gender)],
-    ["Tempat, Tanggal Lahir", `${student.birthPlace ?? "-"}, ${dateLabel(student.birthDate)}`],
+    [
+      "Tempat, Tanggal Lahir",
+      `${student.birthPlace ?? "-"}, ${dateLabel(student.birthDate)}`,
+    ],
     ["Kelas", student.class?.name ?? "-"],
     ["Branch", student.major?.name ?? "-"],
     ["Tahun Ajaran", student.academicYear?.year ?? "-"],
@@ -131,7 +208,9 @@ function StudentDocument({ data }: { data: StudentInfoExportData }) {
         </View>
 
         <View style={S.section}>
-          <Text style={S.sectionTitle}>Rincian Tagihan ({billingItems.length} item)</Text>
+          <Text style={S.sectionTitle}>
+            Rincian Tagihan ({billingItems.length} item)
+          </Text>
           {billingItems.length === 0 ? (
             <Text style={S.empty}>Belum ada tagihan</Text>
           ) : (
@@ -150,12 +229,22 @@ function StudentDocument({ data }: { data: StudentInfoExportData }) {
                 <View key={item.id} style={S.tableRow} wrap={false}>
                   <Text style={[S.cell, S.colNo]}>{index + 1}</Text>
                   <Text style={[S.cell, S.colName]}>{item.name}</Text>
-                  <Text style={[S.cell, S.colSku]}>{item.skuType || item.PaymentType?.name || "-"}</Text>
-                  <Text style={[S.cell, S.colPeriod]}>{item.month}/{item.year}</Text>
+                  <Text style={[S.cell, S.colSku]}>
+                    {item.skuType || item.PaymentType?.name || "-"}
+                  </Text>
+                  <Text style={[S.cell, S.colPeriod]}>
+                    {item.month}/{item.year}
+                  </Text>
                   <Text style={[S.cell, S.colQty]}>{item.quantity}</Text>
-                  <Text style={[S.cell, S.colAmount]}>{rupiah(Number(item.amount) || 0)}</Text>
-                  <Text style={[S.cell, S.colSubtotal]}>{rupiah(Number(item.subtotal) || 0)}</Text>
-                  <Text style={[S.cell, S.colStatus]}>{item.isPaid ? "Lunas" : "Belum"}</Text>
+                  <Text style={[S.cell, S.colAmount]}>
+                    {rupiah(Number(item.amount) || 0)}
+                  </Text>
+                  <Text style={[S.cell, S.colSubtotal]}>
+                    {rupiah(Number(item.subtotal) || 0)}
+                  </Text>
+                  <Text style={[S.cell, S.colStatus]}>
+                    {item.isPaid ? "Lunas" : "Belum"}
+                  </Text>
                 </View>
               ))}
             </>
@@ -163,7 +252,9 @@ function StudentDocument({ data }: { data: StudentInfoExportData }) {
         </View>
 
         <View style={S.section}>
-          <Text style={S.sectionTitle}>Riwayat Transaksi ({payments.length} transaksi)</Text>
+          <Text style={S.sectionTitle}>
+            Riwayat Transaksi ({payments.length} transaksi)
+          </Text>
           {payments.length === 0 ? (
             <Text style={S.empty}>Belum ada transaksi pembayaran</Text>
           ) : (
@@ -180,12 +271,24 @@ function StudentDocument({ data }: { data: StudentInfoExportData }) {
               {payments.map((payment, index) => (
                 <View key={payment.id} style={S.tableRow} wrap={false}>
                   <Text style={[S.cell, S.txColNo]}>{index + 1}</Text>
-                  <Text style={[S.cell, S.txColReceipt]}>{payment.receiptNumber}</Text>
-                  <Text style={[S.cell, S.txColDate]}>{dateLabel(payment.paymentDate)}</Text>
+                  <Text style={[S.cell, S.txColReceipt]}>
+                    {payment.receiptNumber}
+                  </Text>
+                  <Text style={[S.cell, S.txColDate]}>
+                    {dateLabel(payment.paymentDate)}
+                  </Text>
                   <Text style={[S.cell, S.txColMonth]}>{payment.month}</Text>
-                  <Text style={[S.cell, S.txColAmount]}>{rupiah(Number(payment.amount) || 0)}</Text>
-                  <Text style={[S.cell, S.txColStatus]}>{statusLabel(payment.status)}</Text>
-                  <Text style={[S.cell, S.txColBank]}>{[payment.accountBank?.accountBank, payment.bankRef].filter(Boolean).join(" / ") || "-"}</Text>
+                  <Text style={[S.cell, S.txColAmount]}>
+                    {rupiah(Number(payment.amount) || 0)}
+                  </Text>
+                  <Text style={[S.cell, S.txColStatus]}>
+                    {statusLabel(payment.status)}
+                  </Text>
+                  <Text style={[S.cell, S.txColBank]}>
+                    {[payment.accountBank?.accountBank, payment.bankRef]
+                      .filter(Boolean)
+                      .join(" / ") || "-"}
+                  </Text>
                 </View>
               ))}
             </>
@@ -194,14 +297,20 @@ function StudentDocument({ data }: { data: StudentInfoExportData }) {
 
         <View style={S.footer} fixed>
           <Text>Dicetak {dateLabel(generatedAt)}</Text>
-          <Text render={({ pageNumber, totalPages }) => `Halaman ${pageNumber} dari ${totalPages}`} />
+          <Text
+            render={({ pageNumber, totalPages }) =>
+              `Halaman ${pageNumber} dari ${totalPages}`
+            }
+          />
         </View>
       </Page>
     </Document>
   );
 }
 
-export async function exportStudentInformationToPdf(data: StudentInfoExportData) {
+export async function exportStudentInformationToPdf(
+  data: StudentInfoExportData,
+) {
   try {
     const blob = await pdf(<StudentDocument data={data} />).toBlob();
     const url = URL.createObjectURL(blob);
@@ -213,6 +322,8 @@ export async function exportStudentInformationToPdf(data: StudentInfoExportData)
     URL.revokeObjectURL(url);
     toast.success("Informasi siswa berhasil diekspor ke PDF");
   } catch (error: unknown) {
-    toast.error(`Gagal membuat PDF: ${error instanceof Error ? error.message : "Unknown error"}`);
+    toast.error(
+      `Gagal membuat PDF: ${error instanceof Error ? error.message : "Unknown error"}`,
+    );
   }
 }

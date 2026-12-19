@@ -55,7 +55,9 @@ export async function GET(req: NextRequest) {
       const sickDays = attendance.filter((a) => a.status === "sakit").length;
       const leaveDays = attendance.filter((a) => a.status === "izin").length;
       const absentDays = attendance.filter((a) => a.status === "alfa").length;
-      const lateDays = attendance.filter((a) => a.status === "terlambat").length;
+      const lateDays = attendance.filter(
+        (a) => a.status === "terlambat",
+      ).length;
 
       return {
         id: teacher.id,
@@ -72,7 +74,8 @@ export async function GET(req: NextRequest) {
           leaveDays,
           absentDays,
           lateDays,
-          presentPercentage: totalDays > 0 ? ((presentDays / totalDays) * 100).toFixed(2) : "0",
+          presentPercentage:
+            totalDays > 0 ? ((presentDays / totalDays) * 100).toFixed(2) : "0",
         },
       };
     });

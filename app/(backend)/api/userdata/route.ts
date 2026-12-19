@@ -57,7 +57,10 @@
 //   @@map("users")
 // }
 
-import { createPaginationResponse, extractPaginationParams } from "@/lib/pagination";
+import {
+  createPaginationResponse,
+  extractPaginationParams,
+} from "@/lib/pagination";
 import { handlePrismaError } from "@/lib/errorHandlerBackend";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/prisma/generated/client";
@@ -72,7 +75,10 @@ function replaceUndefinedWithNull<T>(value: T): T {
     for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
       if (val === undefined) {
         result[key] = null;
-      } else if (Array.isArray(val) || (val !== null && typeof val === "object")) {
+      } else if (
+        Array.isArray(val) ||
+        (val !== null && typeof val === "object")
+      ) {
         result[key] = replaceUndefinedWithNull(val);
       } else {
         result[key] = val;
@@ -129,7 +135,8 @@ export async function GET(request: NextRequest) {
       ...(tahfidzGroup ? { tahfidzGroup: { name: tahfidzGroup } } : {}),
     };
 
-    const sortDir: Prisma.SortOrder = searchParams.get("sortDir") === "desc" ? "desc" : "asc";
+    const sortDir: Prisma.SortOrder =
+      searchParams.get("sortDir") === "desc" ? "desc" : "asc";
     const orderBy = ((): Prisma.UserDataOrderByWithRelationInput => {
       switch (searchParams.get("sortBy")) {
         case "role":
@@ -171,7 +178,9 @@ export async function GET(request: NextRequest) {
       prisma.userData.count({ where }),
     ]);
 
-    return NextResponse.json(createPaginationResponse(users, total, page, limit));
+    return NextResponse.json(
+      createPaginationResponse(users, total, page, limit),
+    );
   } catch (error) {
     return handlePrismaError(error);
   }
@@ -181,7 +190,10 @@ export async function POST(request: NextRequest) {
   try {
     const { name, email, roleId, ...rest } = await request.json();
     if (!name || !roleId) {
-      return NextResponse.json({ error: "Name and role are required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Name and role are required" },
+        { status: 400 },
+      );
     }
 
     const data = replaceUndefinedWithNull({ name, email, roleId, ...rest });
@@ -200,7 +212,10 @@ export async function PUT(request: NextRequest) {
   try {
     const { id, name, email, roleId, ...restData } = await request.json();
     if (!id || !name || !roleId) {
-      return NextResponse.json({ error: "ID, name, and role are required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "ID, name, and role are required" },
+        { status: 400 },
+      );
     }
 
     const data = replaceUndefinedWithNull({ name, email, roleId, ...restData });

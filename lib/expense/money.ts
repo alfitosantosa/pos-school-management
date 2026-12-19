@@ -1,5 +1,7 @@
 /** Format a numeric or Decimal-like value as Rupiah (id-ID). */
-export function formatRupiah(value: string | number | null | undefined): string {
+export function formatRupiah(
+  value: string | number | null | undefined,
+): string {
   const n = Number(value ?? 0);
   if (!Number.isFinite(n)) return "Rp 0";
   return new Intl.NumberFormat("id-ID", {
@@ -11,7 +13,9 @@ export function formatRupiah(value: string | number | null | undefined): string 
 }
 
 /** Parse "1.250.000", "Rp 1.250.000", or 1250000 into a number. Returns 0 for empty. */
-export function parseRupiahInput(value: string | number | null | undefined): number {
+export function parseRupiahInput(
+  value: string | number | null | undefined,
+): number {
   if (typeof value === "number") return Number.isFinite(value) ? value : 0;
   if (!value) return 0;
   const digits = value.replace(/[^\d-]/g, "");

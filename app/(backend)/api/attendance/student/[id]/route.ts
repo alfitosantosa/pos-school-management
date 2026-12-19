@@ -4,7 +4,10 @@ import { NextRequest, NextResponse } from "next/server";
 
 //use params for get id
 
-export async function GET(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(
+  _: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   const { id } = await params;
   try {
     const attendance = await prisma.attendance.findMany({

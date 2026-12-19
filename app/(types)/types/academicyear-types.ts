@@ -80,6 +80,12 @@ export const academicYearSchema = z
 
 export type AcademicYearForm = z.infer<typeof academicYearSchema>;
 
-export type AcademicYearInputData = Omit<AcademicYearTypes, "id" | "createdAt" | "updatedAt" | "_count">;
+export type AcademicYearInputData = Omit<
+  AcademicYearTypes,
+  "id" | "createdAt" | "updatedAt" | "_count"
+>;
 
-export type AcademicYearUpdateData = Omit<AcademicYearTypes, "createdAt" | "updatedAt" | "_count">;
+export type AcademicYearUpdateData = Omit<
+  AcademicYearTypes,
+  "createdAt" | "updatedAt" | "_count"
+>;

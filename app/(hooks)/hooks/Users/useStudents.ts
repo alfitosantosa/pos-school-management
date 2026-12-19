@@ -22,7 +22,9 @@ export const useGetStudentByIdTahfidzGroup = (id: string) => {
     queryKey: ["students-by-tahfidz-group", id],
     queryFn: async () => {
       try {
-        const res = await apiGet<UserDataTypes[]>(`/api/students/tahfidzgroup/${id}`);
+        const res = await apiGet<UserDataTypes[]>(
+          `/api/students/tahfidzgroup/${id}`,
+        );
         return res.data;
       } catch (error) {
         console.error(error);

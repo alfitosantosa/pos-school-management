@@ -1,25 +1,87 @@
 "use client";
 
-import { useCreateAccountBank, useDeleteAccountBank, useGetAccountBank, useUpdateAccountBank } from "@/app/(hooks)/hooks/AccountBank/useAccountBank";
+import {
+  useCreateAccountBank,
+  useDeleteAccountBank,
+  useGetAccountBank,
+  useUpdateAccountBank,
+} from "@/app/(hooks)/hooks/AccountBank/useAccountBank";
 import { useGetMajors } from "@/app/(hooks)/hooks/Majors/useMajors";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import { AccountBankTypes } from "@/app/(types)/types/accountbank-types";
 import Loading from "@/components/loading";
 import { DataTablePageSize } from "@/components/ui/data-table-page-size";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useSession } from "@/lib/authClients";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ColumnDef, ColumnFiltersState, flexRender, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, SortingState, useReactTable, VisibilityState } from "@tanstack/react-table";
-import { ArrowUpDown, Building2, ChevronDown, CreditCard, Landmark, MoreHorizontal, Pencil, Plus, Trash2, Users } from "lucide-react";
+import {
+  ColumnDef,
+  ColumnFiltersState,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  SortingState,
+  useReactTable,
+  VisibilityState,
+} from "@tanstack/react-table";
+import {
+  ArrowUpDown,
+  Building2,
+  ChevronDown,
+  CreditCard,
+  Landmark,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Trash2,
+  Users,
+} from "lucide-react";
 import { unauthorized } from "next/navigation";
 import * as React from "react";
 import { useForm } from "react-hook-form";
@@ -38,7 +100,25 @@ const accountBankSchema = z.object({
 type AccountBankFormValues = z.infer<typeof accountBankSchema>;
 
 // Common Indonesian banks list
-const indonesianBanks = ["BCA", "BRI", "BNI", "Mandiri", "BTN", "CIMB Niaga", "Danamon", "Permata", "Maybank", "Muamalat", "OCBC NISP", "Panin Bank", "Bank Syariah Indonesia (BSI)", "Bank Mega", "Bank Bukopin", "Bank Sinarmas", "Lainnya"];
+const indonesianBanks = [
+  "BCA",
+  "BRI",
+  "BNI",
+  "Mandiri",
+  "BTN",
+  "CIMB Niaga",
+  "Danamon",
+  "Permata",
+  "Maybank",
+  "Muamalat",
+  "OCBC NISP",
+  "Panin Bank",
+  "Bank Syariah Indonesia (BSI)",
+  "Bank Mega",
+  "Bank Bukopin",
+  "Bank Sinarmas",
+  "Lainnya",
+];
 
 // Statistics Card Component
 function StatisticsCards({ accounts }: { accounts: AccountBankTypes[] }) {
@@ -59,7 +139,9 @@ function StatisticsCards({ accounts }: { accounts: AccountBankTypes[] }) {
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">{totalAccounts}</div>
-          <p className="text-xs text-muted-foreground">Total rekening terdaftar</p>
+          <p className="text-xs text-muted-foreground">
+            Total rekening terdaftar
+          </p>
         </CardContent>
       </Card>
 
@@ -70,18 +152,26 @@ function StatisticsCards({ accounts }: { accounts: AccountBankTypes[] }) {
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold text-blue-600">{uniqueBanks}</div>
-          <p className="text-xs text-muted-foreground">Bank berbeda terdaftar</p>
+          <p className="text-xs text-muted-foreground">
+            Bank berbeda terdaftar
+          </p>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Branch Terdaftar</CardTitle>
+          <CardTitle className="text-sm font-medium">
+            Branch Terdaftar
+          </CardTitle>
           <Users className="h-4 w-4 text-purple-600" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold text-purple-600">{uniqueMajors}</div>
-          <p className="text-xs text-muted-foreground">Branch memiliki rekening</p>
+          <div className="text-2xl font-bold text-purple-600">
+            {uniqueMajors}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Branch memiliki rekening
+          </p>
         </CardContent>
       </Card>
     </div>
@@ -89,7 +179,17 @@ function StatisticsCards({ accounts }: { accounts: AccountBankTypes[] }) {
 }
 
 // Create/Edit Dialog Component
-function AccountBankFormDialog({ open, onOpenChange, editData, onSuccess }: { open: boolean; onOpenChange: (open: boolean) => void; editData?: AccountBankTypes | null; onSuccess: () => void }) {
+function AccountBankFormDialog({
+  open,
+  onOpenChange,
+  editData,
+  onSuccess,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  editData?: AccountBankTypes | null;
+  onSuccess: () => void;
+}) {
   const createAccountBank = useCreateAccountBank();
   const updateAccountBank = useUpdateAccountBank();
 
@@ -145,7 +245,8 @@ function AccountBankFormDialog({ open, onOpenChange, editData, onSuccess }: { op
       onOpenChange(false);
       onSuccess();
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Gagal menyimpan rekening";
+      const errorMessage =
+        error instanceof Error ? error.message : "Gagal menyimpan rekening";
       toast.error(errorMessage);
     }
   };
@@ -154,19 +255,32 @@ function AccountBankFormDialog({ open, onOpenChange, editData, onSuccess }: { op
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>{editData ? "Edit Rekening Bank" : "Tambah Rekening Bank Baru"}</DialogTitle>
+          <DialogTitle>
+            {editData ? "Edit Rekening Bank" : "Tambah Rekening Bank Baru"}
+          </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="accountName">Nama Pemilik Rekening</Label>
-            <Input id="accountName" placeholder="Masukkan nama pemilik rekening" {...register("accountName")} />
-            {errors.accountName && <p className="text-sm text-red-500">{errors.accountName.message}</p>}
+            <Input
+              id="accountName"
+              placeholder="Masukkan nama pemilik rekening"
+              {...register("accountName")}
+            />
+            {errors.accountName && (
+              <p className="text-sm text-red-500">
+                {errors.accountName.message}
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">
             <Label>Nama Bank</Label>
-            <Select value={selectedBank} onValueChange={(value) => setValue("accountBank", value)}>
+            <Select
+              value={selectedBank}
+              onValueChange={(value) => setValue("accountBank", value)}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Pilih Bank" />
               </SelectTrigger>
@@ -178,18 +292,33 @@ function AccountBankFormDialog({ open, onOpenChange, editData, onSuccess }: { op
                 ))}
               </SelectContent>
             </Select>
-            {errors.accountBank && <p className="text-sm text-red-500">{errors.accountBank.message}</p>}
+            {errors.accountBank && (
+              <p className="text-sm text-red-500">
+                {errors.accountBank.message}
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="accountNumber">Nomor Rekening</Label>
-            <Input id="accountNumber" placeholder="Masukkan nomor rekening" {...register("accountNumber")} />
-            {errors.accountNumber && <p className="text-sm text-red-500">{errors.accountNumber.message}</p>}
+            <Input
+              id="accountNumber"
+              placeholder="Masukkan nomor rekening"
+              {...register("accountNumber")}
+            />
+            {errors.accountNumber && (
+              <p className="text-sm text-red-500">
+                {errors.accountNumber.message}
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">
             <Label>Jurusan</Label>
-            <Select value={selectedMajorId} onValueChange={(value) => setValue("majorId", value)}>
+            <Select
+              value={selectedMajorId}
+              onValueChange={(value) => setValue("majorId", value)}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Pilih Branch" />
               </SelectTrigger>
@@ -201,19 +330,30 @@ function AccountBankFormDialog({ open, onOpenChange, editData, onSuccess }: { op
                 ))}
               </SelectContent>
             </Select>
-            {errors.majorId && <p className="text-sm text-red-500">{errors.majorId.message}</p>}
+            {errors.majorId && (
+              <p className="text-sm text-red-500">{errors.majorId.message}</p>
+            )}
           </div>
 
           <div className="flex justify-end gap-2 pt-4">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               Batal
             </Button>
-            <Button type="submit" disabled={createAccountBank.isPending || updateAccountBank.isPending}>
-              {createAccountBank.isPending || updateAccountBank.isPending ?
-                "Menyimpan..."
-              : editData ?
-                "Perbarui"
-              : "Simpan"}
+            <Button
+              type="submit"
+              disabled={
+                createAccountBank.isPending || updateAccountBank.isPending
+              }
+            >
+              {createAccountBank.isPending || updateAccountBank.isPending
+                ? "Menyimpan..."
+                : editData
+                  ? "Perbarui"
+                  : "Simpan"}
             </Button>
           </div>
         </form>
@@ -223,7 +363,17 @@ function AccountBankFormDialog({ open, onOpenChange, editData, onSuccess }: { op
 }
 
 // Delete Confirmation Dialog
-function DeleteAccountBankDialog({ open, onOpenChange, accountData, onSuccess }: { open: boolean; onOpenChange: (open: boolean) => void; accountData: AccountBankTypes | null; onSuccess: () => void }) {
+function DeleteAccountBankDialog({
+  open,
+  onOpenChange,
+  accountData,
+  onSuccess,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  accountData: AccountBankTypes | null;
+  onSuccess: () => void;
+}) {
   const deleteAccountBank = useDeleteAccountBank();
 
   const handleDelete = async () => {
@@ -235,7 +385,8 @@ function DeleteAccountBankDialog({ open, onOpenChange, accountData, onSuccess }:
       onOpenChange(false);
       onSuccess();
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Gagal menghapus rekening";
+      const errorMessage =
+        error instanceof Error ? error.message : "Gagal menghapus rekening";
       toast.error(errorMessage);
     }
   };
@@ -246,12 +397,19 @@ function DeleteAccountBankDialog({ open, onOpenChange, accountData, onSuccess }:
         <AlertDialogHeader>
           <AlertDialogTitle>Hapus Rekening Bank</AlertDialogTitle>
           <AlertDialogDescription>
-            Apakah Anda yakin ingin menghapus rekening atas nama <strong>{accountData?.accountName}</strong> di <strong>{accountData?.accountBank}</strong>? Tindakan ini tidak dapat dibatalkan.
+            Apakah Anda yakin ingin menghapus rekening atas nama{" "}
+            <strong>{accountData?.accountName}</strong> di{" "}
+            <strong>{accountData?.accountBank}</strong>? Tindakan ini tidak
+            dapat dibatalkan.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Batal</AlertDialogCancel>
-          <AlertDialogAction onClick={handleDelete} disabled={deleteAccountBank.isPending} className="bg-red-600 hover:bg-red-700">
+          <AlertDialogAction
+            onClick={handleDelete}
+            disabled={deleteAccountBank.isPending}
+            className="bg-red-600 hover:bg-red-700"
+          >
             {deleteAccountBank.isPending ? "Menghapus..." : "Hapus"}
           </AlertDialogAction>
         </AlertDialogFooter>
@@ -263,15 +421,19 @@ function DeleteAccountBankDialog({ open, onOpenChange, accountData, onSuccess }:
 // Main Dashboard Component
 function AccountBankDashboard() {
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
-  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
+    [],
+  );
+  const [columnVisibility, setColumnVisibility] =
+    React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
 
   // Dialog states
   const [createDialogOpen, setCreateDialogOpen] = React.useState(false);
   const [editDialogOpen, setEditDialogOpen] = React.useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
-  const [selectedAccount, setSelectedAccount] = React.useState<AccountBankTypes | null>(null);
+  const [selectedAccount, setSelectedAccount] =
+    React.useState<AccountBankTypes | null>(null);
 
   const { data: accounts = [], isLoading, refetch } = useGetAccountBank();
 
@@ -282,25 +444,48 @@ function AccountBankDashboard() {
   const columns: ColumnDef<AccountBankTypes>[] = [
     {
       id: "select",
-      header: ({ table }) => <Checkbox checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")} onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)} aria-label="Select all" />,
-      cell: ({ row }) => <Checkbox checked={row.getIsSelected()} onCheckedChange={(value) => row.toggleSelected(!!value)} aria-label="Select row" />,
+      header: ({ table }) => (
+        <Checkbox
+          checked={
+            table.getIsAllPageRowsSelected() ||
+            (table.getIsSomePageRowsSelected() && "indeterminate")
+          }
+          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+          aria-label="Select all"
+        />
+      ),
+      cell: ({ row }) => (
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
+          aria-label="Select row"
+        />
+      ),
       enableSorting: false,
       enableHiding: false,
     },
     {
       accessorKey: "accountName",
       header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
           Nama Pemilik
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       ),
-      cell: ({ row }) => <div className="font-medium">{row.getValue("accountName")}</div>,
+      cell: ({ row }) => (
+        <div className="font-medium">{row.getValue("accountName")}</div>
+      ),
     },
     {
       accessorKey: "accountBank",
       header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
           Bank
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
@@ -315,7 +500,9 @@ function AccountBankDashboard() {
     {
       accessorKey: "accountNumber",
       header: "Nomor Rekening",
-      cell: ({ row }) => <div className="font-mono">{row.getValue("accountNumber")}</div>,
+      cell: ({ row }) => (
+        <div className="font-mono">{row.getValue("accountNumber")}</div>
+      ),
     },
     {
       id: "majorName",
@@ -328,7 +515,10 @@ function AccountBankDashboard() {
     {
       accessorKey: "createdAt",
       header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
           Dibuat
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
@@ -362,7 +552,13 @@ function AccountBankDashboard() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Aksi</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => navigator.clipboard.writeText(accountData.accountNumber)}>Copy Nomor Rekening</DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() =>
+                  navigator.clipboard.writeText(accountData.accountNumber)
+                }
+              >
+                Copy Nomor Rekening
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => {
@@ -418,7 +614,9 @@ function AccountBankDashboard() {
       <div className="">
         <div className="mb-6">
           <h1 className="font-bold text-3xl mb-2">Dashboard Rekening Bank</h1>
-          <p className="text-muted-foreground">Kelola rekening bank untuk setiap jurusan</p>
+          <p className="text-muted-foreground">
+            Kelola rekening bank untuk setiap jurusan
+          </p>
         </div>
 
         {/* Statistics Cards */}
@@ -429,11 +627,32 @@ function AccountBankDashboard() {
             <div className="flex flex-wrap items-center gap-2">
               <Input
                 placeholder="Cari nama pemilik rekening..."
-                value={(table.getColumn("accountName")?.getFilterValue() as string) ?? ""}
-                onChange={(event) => table.getColumn("accountName")?.setFilterValue(event.target.value)}
+                value={
+                  (table
+                    .getColumn("accountName")
+                    ?.getFilterValue() as string) ?? ""
+                }
+                onChange={(event) =>
+                  table
+                    .getColumn("accountName")
+                    ?.setFilterValue(event.target.value)
+                }
                 className="max-w-sm"
               />
-              <Input placeholder="Cari nama bank..." value={(table.getColumn("accountBank")?.getFilterValue() as string) ?? ""} onChange={(event) => table.getColumn("accountBank")?.setFilterValue(event.target.value)} className="max-w-sm" />
+              <Input
+                placeholder="Cari nama bank..."
+                value={
+                  (table
+                    .getColumn("accountBank")
+                    ?.getFilterValue() as string) ?? ""
+                }
+                onChange={(event) =>
+                  table
+                    .getColumn("accountBank")
+                    ?.setFilterValue(event.target.value)
+                }
+                className="max-w-sm"
+              />
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2">
@@ -448,7 +667,14 @@ function AccountBankDashboard() {
                     .getAllColumns()
                     .filter((column) => column.getCanHide())
                     .map((column) => (
-                      <DropdownMenuCheckboxItem key={column.id} className="capitalize" checked={column.getIsVisible()} onCheckedChange={(value) => column.toggleVisibility(!!value)}>
+                      <DropdownMenuCheckboxItem
+                        key={column.id}
+                        className="capitalize"
+                        checked={column.getIsVisible()}
+                        onCheckedChange={(value) =>
+                          column.toggleVisibility(!!value)
+                        }
+                      >
                         {column.id}
                       </DropdownMenuCheckboxItem>
                     ))}
@@ -468,40 +694,72 @@ function AccountBankDashboard() {
                 {table.getHeaderGroups().map((headerGroup) => (
                   <TableRow key={headerGroup.id}>
                     {headerGroup.headers.map((header) => (
-                      <TableHead key={header.id}>{header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}</TableHead>
+                      <TableHead key={header.id}>
+                        {header.isPlaceholder
+                          ? null
+                          : flexRender(
+                              header.column.columnDef.header,
+                              header.getContext(),
+                            )}
+                      </TableHead>
                     ))}
                   </TableRow>
                 ))}
               </TableHeader>
               <TableBody>
-                {table.getRowModel().rows?.length ?
+                {table.getRowModel().rows?.length ? (
                   table.getRowModel().rows.map((row) => (
-                    <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
+                    <TableRow
+                      key={row.id}
+                      data-state={row.getIsSelected() && "selected"}
+                    >
                       {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                        <TableCell key={cell.id}>
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </TableCell>
                       ))}
                     </TableRow>
                   ))
-                : <TableRow>
-                    <TableCell colSpan={columns.length} className="h-24 text-center">
+                ) : (
+                  <TableRow>
+                    <TableCell
+                      colSpan={columns.length}
+                      className="h-24 text-center"
+                    >
                       Tidak ada data rekening bank.
                     </TableCell>
                   </TableRow>
-                }
+                )}
               </TableBody>
             </Table>
           </div>
 
           <div className="flex items-center justify-end space-x-2 py-4">
             <div className="flex flex-1 items-center gap-3 text-sm text-muted-foreground">
-              <span>{table.getFilteredSelectedRowModel().rows.length} dari {table.getFilteredRowModel().rows.length} baris dipilih.</span>
+              <span>
+                {table.getFilteredSelectedRowModel().rows.length} dari{" "}
+                {table.getFilteredRowModel().rows.length} baris dipilih.
+              </span>
               <DataTablePageSize table={table} />
             </div>
             <div className="space-x-2">
-              <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.previousPage()}
+                disabled={!table.getCanPreviousPage()}
+              >
                 Sebelumnya
               </Button>
-              <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.nextPage()}
+                disabled={!table.getCanNextPage()}
+              >
                 Selanjutnya
               </Button>
             </div>
@@ -509,11 +767,25 @@ function AccountBankDashboard() {
         </div>
 
         {/* Dialogs */}
-        <AccountBankFormDialog open={createDialogOpen} onOpenChange={setCreateDialogOpen} onSuccess={handleSuccess} />
+        <AccountBankFormDialog
+          open={createDialogOpen}
+          onOpenChange={setCreateDialogOpen}
+          onSuccess={handleSuccess}
+        />
 
-        <AccountBankFormDialog open={editDialogOpen} onOpenChange={setEditDialogOpen} editData={selectedAccount} onSuccess={handleSuccess} />
+        <AccountBankFormDialog
+          open={editDialogOpen}
+          onOpenChange={setEditDialogOpen}
+          editData={selectedAccount}
+          onSuccess={handleSuccess}
+        />
 
-        <DeleteAccountBankDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen} accountData={selectedAccount} onSuccess={handleSuccess} />
+        <DeleteAccountBankDialog
+          open={deleteDialogOpen}
+          onOpenChange={setDeleteDialogOpen}
+          accountData={selectedAccount}
+          onSuccess={handleSuccess}
+        />
       </div>
     </>
   );
@@ -523,7 +795,8 @@ export default function AccountBankDashboardPage() {
   const { data: session, isPending } = useSession();
   const userId = session?.user?.id;
 
-  const { data: userData, isLoading: isLoadingUserData } = useGetUserByIdBetterAuth(userId as string);
+  const { data: userData, isLoading: isLoadingUserData } =
+    useGetUserByIdBetterAuth(userId as string);
   const userRole = userData?.role?.name;
 
   // Show loading while checking authorization

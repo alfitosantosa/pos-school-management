@@ -10,7 +10,10 @@ export async function GET(request: NextRequest) {
     const endDate = searchParams.get("endDate");
 
     if (!classId || !startDate || !endDate) {
-      return NextResponse.json({ error: "Missing required parameters: classId, startDate, endDate" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Missing required parameters: classId, startDate, endDate" },
+        { status: 400 },
+      );
     }
 
     // Get students in class

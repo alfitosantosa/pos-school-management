@@ -16,7 +16,10 @@ interface ApiResponse<T = unknown> {
   statusText: string;
 }
 
-function buildUrl(url: string, params?: Record<string, string | number | boolean>): string {
+function buildUrl(
+  url: string,
+  params?: Record<string, string | number | boolean>,
+): string {
   if (!params) return url;
 
   const searchParams = new URLSearchParams();
@@ -42,14 +45,19 @@ async function parseBody(response: Response): Promise<unknown> {
 function errorMessage(data: unknown, status: number): string {
   if (data && typeof data === "object") {
     const record = data as { message?: unknown; error?: unknown };
-    if (typeof record.message === "string" && record.message.trim()) return record.message;
-    if (typeof record.error === "string" && record.error.trim()) return record.error;
+    if (typeof record.message === "string" && record.message.trim())
+      return record.message;
+    if (typeof record.error === "string" && record.error.trim())
+      return record.error;
   }
   if (typeof data === "string" && data.trim()) return data;
   return `Permintaan gagal (${status})`;
 }
 
-async function request<T>(url: string, options: FetchOptions = {}): Promise<ApiResponse<T>> {
+async function request<T>(
+  url: string,
+  options: FetchOptions = {},
+): Promise<ApiResponse<T>> {
   const { params, ...init } = options;
   const fullUrl = buildUrl(url, params);
   const response = await fetch(fullUrl, init);
@@ -69,7 +77,10 @@ async function request<T>(url: string, options: FetchOptions = {}): Promise<ApiR
 }
 
 /** Make a GET request */
-export async function apiGet<T = unknown>(url: string, options?: FetchOptions): Promise<ApiResponse<T>> {
+export async function apiGet<T = unknown>(
+  url: string,
+  options?: FetchOptions,
+): Promise<ApiResponse<T>> {
   return request<T>(url, {
     method: "GET",
     headers: {
@@ -81,7 +92,11 @@ export async function apiGet<T = unknown>(url: string, options?: FetchOptions): 
 }
 
 /** Make a POST request */
-export async function apiPost<T = unknown>(url: string, body?: unknown, options?: FetchOptions): Promise<ApiResponse<T>> {
+export async function apiPost<T = unknown>(
+  url: string,
+  body?: unknown,
+  options?: FetchOptions,
+): Promise<ApiResponse<T>> {
   return request<T>(url, {
     method: "POST",
     headers: {
@@ -94,7 +109,11 @@ export async function apiPost<T = unknown>(url: string, body?: unknown, options?
 }
 
 /** Make a PUT request */
-export async function apiPut<T = unknown>(url: string, body?: unknown, options?: FetchOptions): Promise<ApiResponse<T>> {
+export async function apiPut<T = unknown>(
+  url: string,
+  body?: unknown,
+  options?: FetchOptions,
+): Promise<ApiResponse<T>> {
   return request<T>(url, {
     method: "PUT",
     headers: {
@@ -107,7 +126,10 @@ export async function apiPut<T = unknown>(url: string, body?: unknown, options?:
 }
 
 /** Make a DELETE request */
-export async function apiDelete<T = unknown>(url: string, options?: FetchOptions): Promise<ApiResponse<T>> {
+export async function apiDelete<T = unknown>(
+  url: string,
+  options?: FetchOptions,
+): Promise<ApiResponse<T>> {
   return request<T>(url, {
     method: "DELETE",
     headers: {
@@ -119,7 +141,11 @@ export async function apiDelete<T = unknown>(url: string, options?: FetchOptions
 }
 
 /** Make a PATCH request */
-export async function apiPatch<T = unknown>(url: string, body?: unknown, options?: FetchOptions): Promise<ApiResponse<T>> {
+export async function apiPatch<T = unknown>(
+  url: string,
+  body?: unknown,
+  options?: FetchOptions,
+): Promise<ApiResponse<T>> {
   return request<T>(url, {
     method: "PATCH",
     headers: {

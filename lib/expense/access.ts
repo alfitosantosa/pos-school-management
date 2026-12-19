@@ -35,7 +35,10 @@ export function isDirector(actor: ExpenseActor) {
 
 /** Admin Keuangan dan Admin: pencairan, verifikasi bon/LPJ. */
 export function isFinanceAdmin(actor: ExpenseActor) {
-  return EXPENSE_FINANCE_ADMIN_ROLES.includes(norm(actor.role)) || EXPENSE_ADMIN_ROLES.includes(norm(actor.role));
+  return (
+    EXPENSE_FINANCE_ADMIN_ROLES.includes(norm(actor.role)) ||
+    EXPENSE_ADMIN_ROLES.includes(norm(actor.role))
+  );
 }
 
 export function isSuper(actor: ExpenseActor) {
@@ -61,7 +64,9 @@ export class ExpenseAuthError extends Error {
 }
 
 /** Resolve the signed-in user into an actor. Throws 401 when there is no session. */
-export async function getExpenseActor(request: NextRequest): Promise<ExpenseActor> {
+export async function getExpenseActor(
+  request: NextRequest,
+): Promise<ExpenseActor> {
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session?.user) throw new ExpenseAuthError("Sesi tidak ditemukan", 401);
 
@@ -82,13 +87,18 @@ export async function getExpenseActor(request: NextRequest): Promise<ExpenseActo
 }
 
 export function requireTreasurer(actor: ExpenseActor) {
-  if (!isTreasurer(actor)) throw new ExpenseAuthError("Hanya Bendahara Pengeluaran yang bisa melakukan tindakan ini");
+  if (!isTreasurer(actor))
+    throw new ExpenseAuthError(
+      "Hanya Bendahara Pengeluaran yang bisa melakukan tindakan ini",
+    );
 }
 
 /** PRD §3/R01: Bendahara Pengeluaran membuat/mengubah; Direktur, Admin Keuangan, dan Admin boleh atas nama (audit on behalf). */
 export function requireTreasurerOrSupport(actor: ExpenseActor) {
   if (!isTreasurer(actor) && !isDirector(actor) && !isFinanceAdmin(actor)) {
-    throw new ExpenseAuthError("Hanya Bendahara Pengeluaran (atau Direktur/Admin Keuangan atas nama) yang bisa melakukan tindakan ini");
+    throw new ExpenseAuthError(
+      "Hanya Bendahara Pengeluaran (atau Direktur/Admin Keuangan atas nama) yang bisa melakukan tindakan ini",
+    );
   }
 }
 
@@ -96,37 +106,52 @@ export function requireTreasurerOrSupport(actor: ExpenseActor) {
 export function requireSubmitter(actor: ExpenseActor) {
   // PRD §3: Kepala Sekolah meneruskan; Admin Keuangan dan Admin boleh atas nama. Direktur memutuskan langsung.
   if (!isKepalaSekolah(actor) && !isFinanceAdmin(actor)) {
-    throw new ExpenseAuthError("Hanya Kepala Sekolah yang bisa meneruskan ke Direktur");
+    throw new ExpenseAuthError(
+      "Hanya Kepala Sekolah yang bisa meneruskan ke Direktur",
+    );
   }
 }
 
 export function requireDirector(actor: ExpenseActor) {
-  if (!isDirector(actor)) throw new ExpenseAuthError("Hanya Direktur yang bisa memutuskan");
+  if (!isDirector(actor))
+    throw new ExpenseAuthError("Hanya Direktur yang bisa memutuskan");
 }
 
 export function requireApprover(actor: ExpenseActor) {
-  if (!canApprove(actor)) throw new ExpenseAuthError("Hanya Kepala Sekolah, Direktur, atau Admin Keuangan yang bisa melakukan tindakan ini");
+  if (!canApprove(actor))
+    throw new ExpenseAuthError(
+      "Hanya Kepala Sekolah, Direktur, atau Admin Keuangan yang bisa melakukan tindakan ini",
+    );
 }
 
 export function requireFinanceAdmin(actor: ExpenseActor) {
-  if (!isFinanceAdmin(actor)) throw new ExpenseAuthError("Hanya Admin Keuangan yang bisa mencatat pencairan dan verifikasi");
+  if (!isFinanceAdmin(actor))
+    throw new ExpenseAuthError(
+      "Hanya Admin Keuangan yang bisa mencatat pencairan dan verifikasi",
+    );
 }
 
 export function requireAdmin(actor: ExpenseActor) {
-  if (!isSuper(actor)) throw new ExpenseAuthError("Hanya Admin yang bisa melakukan tindakan ini");
+  if (!isSuper(actor))
+    throw new ExpenseAuthError("Hanya Admin yang bisa melakukan tindakan ini");
 }
 
 export const requireSuper = requireAdmin;
 
 /** Direktur, Admin Keuangan, dan Admin melihat semua unit; Bendahara dan Kepala Sekolah terikat unitnya. */
-export function visibilityFilter(actor: ExpenseActor): { unit?: string; treasurerId?: string } {
+export function visibilityFilter(actor: ExpenseActor): {
+  unit?: string;
+  treasurerId?: string;
+} {
   if (canCrossUnit(actor)) return {};
   return actor.unit ? { unit: actor.unit } : { treasurerId: actor.id };
 }
 
 /** Days allowed between disbursement and LPJ submission. */
 export async function lpjDueDays(): Promise<number> {
-  const setting = await prisma.expenseSetting.findUnique({ where: { key: "lpjDueDays" } });
+  const setting = await prisma.expenseSetting.findUnique({
+    where: { key: "lpjDueDays" },
+  });
   const parsed = Number(setting?.value);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 7;
 }

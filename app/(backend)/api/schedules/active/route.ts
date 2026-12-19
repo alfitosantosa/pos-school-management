@@ -32,7 +32,13 @@ export async function GET() {
           isActive: true,
         },
       },
-      include: { class: true, subject: true, teacher: true, academicYear: true, tahfidzGroup: true },
+      include: {
+        class: true,
+        subject: true,
+        teacher: true,
+        academicYear: true,
+        tahfidzGroup: true,
+      },
     });
     return NextResponse.json(schedules);
   } catch (error) {

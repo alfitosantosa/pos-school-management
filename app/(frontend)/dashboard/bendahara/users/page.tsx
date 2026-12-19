@@ -8,19 +8,64 @@ import { exportUsersToExcel } from "@/app/(action)/createExcel/users/exportUsers
 import { useGetStudentByIdMajor } from "@/app/(hooks)/hooks/Users/useGetStudentById";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import { majorTypes } from "@/app/(types)";
-import { BetterAuthUser, DeleteUserBulkDialog, DeleteUserDialog, UserData } from "@/components/dialog/DialogUser";
+import {
+  BetterAuthUser,
+  DeleteUserBulkDialog,
+  DeleteUserDialog,
+  UserData,
+} from "@/components/dialog/DialogUser";
 import { StudentFormDialog } from "@/components/dialog/DialogUserBendahara";
 import Loading from "@/components/loading";
 import { DataTablePageSize } from "@/components/ui/data-table-page-size";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useSession } from "@/lib/authClients";
-import { ColumnDef, ColumnFiltersState, flexRender, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, SortingState, useReactTable, VisibilityState } from "@tanstack/react-table";
-import { ArrowUpDown, BookOpen, ChevronDown, Download, GraduationCap, Image as ImageIcon, Mail, MoreHorizontal, Pencil, Plus, Shield, Trash2, User } from "lucide-react";
+import {
+  ColumnDef,
+  ColumnFiltersState,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  SortingState,
+  useReactTable,
+  VisibilityState,
+} from "@tanstack/react-table";
+import {
+  ArrowUpDown,
+  BookOpen,
+  ChevronDown,
+  Download,
+  GraduationCap,
+  Image as ImageIcon,
+  Mail,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Shield,
+  Trash2,
+  User,
+} from "lucide-react";
 import Image from "next/image";
 import { unauthorized } from "next/navigation";
 import * as React from "react";
@@ -31,15 +76,24 @@ import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 // Dashboard Component - Only rendered after role verification
 function UserDashboard({ majorData }: { majorData: majorTypes }) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
-  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
+    [],
+  );
+  const [columnVisibility, setColumnVisibility] =
+    React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
 
   // Filter selections
   const [roleSelection, setRoleSelection] = React.useState<string | null>(null);
-  const [classSelection, setClassSelection] = React.useState<string | null>(null);
-  const [tahfidzGroupSelection, setTahfidzGroupSelection] = React.useState<string | null>(null);
-  const [majorSelection, setMajorSelection] = React.useState<string | null>(null);
+  const [classSelection, setClassSelection] = React.useState<string | null>(
+    null,
+  );
+  const [tahfidzGroupSelection, setTahfidzGroupSelection] = React.useState<
+    string | null
+  >(null);
+  const [majorSelection, setMajorSelection] = React.useState<string | null>(
+    null,
+  );
 
   // Dialog states
   const [createDialogOpen, setCreateDialogOpen] = React.useState(false);
@@ -49,7 +103,12 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
   const [selectedUser, setSelectedUser] = React.useState<UserData | null>(null);
 
   // Fetch data with proper error handling
-  const { data: usersData = [], isLoading, refetch, error } = useGetStudentByIdMajor(majorData.id);
+  const {
+    data: usersData = [],
+    isLoading,
+    refetch,
+    error,
+  } = useGetStudentByIdMajor(majorData.id);
   const { data: betterAuthUsers = [] } = useGetBetterAuth();
   const { data: allUsers, isFetching: isFetchingAllUsers } = useGetUsers();
 
@@ -63,15 +122,21 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
 
   // Get unique values for filters
   const uniqueRoles = React.useMemo(() => {
-    return Array.from(new Set(usersData.map((user) => user.role?.name).filter(Boolean)));
+    return Array.from(
+      new Set(usersData.map((user) => user.role?.name).filter(Boolean)),
+    );
   }, [usersData]);
 
-  const { data: classesData, isLoading: isLoadingClasses } = useGetClassByIdMajor(majorData.id);
+  const { data: classesData, isLoading: isLoadingClasses } =
+    useGetClassByIdMajor(majorData.id);
 
-  const { data: tahfidzGroupsData, isLoading: isLoadingTahfidzGroups } = useGetTahfidzGroup();
+  const { data: tahfidzGroupsData, isLoading: isLoadingTahfidzGroups } =
+    useGetTahfidzGroup();
 
   const uniqueMajors = React.useMemo(() => {
-    return Array.from(new Set(usersData.map((user) => user.major?.name).filter(Boolean)));
+    return Array.from(
+      new Set(usersData.map((user) => user.major?.name).filter(Boolean)),
+    );
   }, [usersData]);
 
   // Define columns with useMemo to prevent recreation
@@ -79,8 +144,25 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
     () => [
       {
         id: "select",
-        header: ({ table }) => <Checkbox checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")} onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)} aria-label="Select all" />,
-        cell: ({ row }) => <Checkbox checked={row.getIsSelected()} onCheckedChange={(value) => row.toggleSelected(!!value)} aria-label="Select row" />,
+        header: ({ table }) => (
+          <Checkbox
+            checked={
+              table.getIsAllPageRowsSelected() ||
+              (table.getIsSomePageRowsSelected() && "indeterminate")
+            }
+            onCheckedChange={(value) =>
+              table.toggleAllPageRowsSelected(!!value)
+            }
+            aria-label="Select all"
+          />
+        ),
+        cell: ({ row }) => (
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(value) => row.toggleSelected(!!value)}
+            aria-label="Select row"
+          />
+        ),
         enableSorting: false,
         enableHiding: false,
       },
@@ -88,7 +170,12 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
         accessorKey: "avatarUrl",
         header: ({ column }) => {
           return (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+            >
               <ImageIcon className="mr-2 h-4 w-4" />
               Avatar
               <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -96,15 +183,30 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
           );
         },
         cell: ({ row }) => {
-          const avatarUrl = row.original.avatarUrl || "https://icons.veryicon.com/png/o/miscellaneous/rookie-official-icon-gallery/225-default-avatar.png";
-          return <Image src={avatarUrl} alt="Avatar" className="w-10 h-10 rounded-full object-cover" width={40} height={40} />;
+          const avatarUrl =
+            row.original.avatarUrl ||
+            "https://icons.veryicon.com/png/o/miscellaneous/rookie-official-icon-gallery/225-default-avatar.png";
+          return (
+            <Image
+              src={avatarUrl}
+              alt="Avatar"
+              className="w-10 h-10 rounded-full object-cover"
+              width={40}
+              height={40}
+            />
+          );
         },
       },
       {
         accessorKey: "name",
         header: ({ column }) => {
           return (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+            >
               <User className="mr-2 h-4 w-4" />
               Name
               <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -117,7 +219,12 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
         accessorKey: "role",
         header: ({ column }) => {
           return (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+            >
               <Shield className="mr-2 h-4 w-4" />
               Role
               <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -149,7 +256,12 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
         accessorKey: "email",
         header: ({ column }) => {
           return (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+            >
               <Mail className="mr-2 h-4 w-4" />
               Email
               <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -165,7 +277,12 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
         accessorKey: "class",
         header: ({ column }) => {
           return (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+            >
               <BookOpen className="mr-2 h-4 w-4" />
               Kelas
               <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -194,7 +311,12 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
         accessorKey: "tahfidzGroup",
         header: ({ column }) => {
           return (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+            >
               <BookOpen className="mr-2 h-4 w-4" />
               Tahfidz Group
               <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -203,11 +325,19 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
         },
         cell: ({ row }) => {
           const tahfidzGroupData = row.original.tahfidzGroup;
-          return <div>{(tahfidzGroupData as { name?: string } | null)?.name || "-"}</div>;
+          return (
+            <div>
+              {(tahfidzGroupData as { name?: string } | null)?.name || "-"}
+            </div>
+          );
         },
         sortingFn: (rowA, rowB) => {
-          const tahfidzA = (rowA.original.tahfidzGroup as { name?: string } | null)?.name || "";
-          const tahfidzB = (rowB.original.tahfidzGroup as { name?: string } | null)?.name || "";
+          const tahfidzA =
+            (rowA.original.tahfidzGroup as { name?: string } | null)?.name ||
+            "";
+          const tahfidzB =
+            (rowB.original.tahfidzGroup as { name?: string } | null)?.name ||
+            "";
           return tahfidzA.localeCompare(tahfidzB);
         },
         filterFn: (row, columnId, filterValue) => {
@@ -223,7 +353,12 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
         accessorKey: "major",
         header: ({ column }) => {
           return (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+            >
               <GraduationCap className="mr-2 h-4 w-4" />
               Branch
               <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -252,7 +387,12 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
         accessorKey: "status",
         header: ({ column }) => {
           return (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+            >
               Status
               <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
@@ -286,14 +426,23 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
             }
           };
 
-          return <Badge variant={getStatusVariant(status)}>{getStatusLabel(status)}</Badge>;
+          return (
+            <Badge variant={getStatusVariant(status)}>
+              {getStatusLabel(status)}
+            </Badge>
+          );
         },
       },
       {
         accessorKey: "userId",
         header: ({ column }) => {
           return (
-            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                column.toggleSorting(column.getIsSorted() === "asc")
+              }
+            >
               BetterAuth
               <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
@@ -337,8 +486,18 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Aksi</DropdownMenuLabel>
-                <DropdownMenuItem onClick={() => navigator.clipboard.writeText(userData.id)}>Copy ID User</DropdownMenuItem>
-                {userData.id && <DropdownMenuItem onClick={() => navigator.clipboard.writeText(userData.id!)}>Copy User ID</DropdownMenuItem>}
+                <DropdownMenuItem
+                  onClick={() => navigator.clipboard.writeText(userData.id)}
+                >
+                  Copy ID User
+                </DropdownMenuItem>
+                {userData.id && (
+                  <DropdownMenuItem
+                    onClick={() => navigator.clipboard.writeText(userData.id!)}
+                  >
+                    Copy User ID
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={() => {
@@ -366,7 +525,12 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
         },
       },
     ],
-    [getBetterAuthUserInfo, setSelectedUser, setEditDialogOpen, setDeleteDialogOpen],
+    [
+      getBetterAuthUserInfo,
+      setSelectedUser,
+      setEditDialogOpen,
+      setDeleteDialogOpen,
+    ],
   );
 
   // Initialize table
@@ -501,7 +665,14 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
       <Badge>{majorData.name}</Badge>
       <div className="flex items-start justify-between py-4 gap-4 flex-wrap">
         <div className="flex items-center gap-2 flex-wrap">
-          <Input placeholder="Cari nama user..." value={(table.getColumn("name")?.getFilterValue() as string) ?? ""} onChange={(event) => table.getColumn("name")?.setFilterValue(event.target.value)} className="max-w-sm" />
+          <Input
+            placeholder="Cari nama user..."
+            value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
+            onChange={(event) =>
+              table.getColumn("name")?.setFilterValue(event.target.value)
+            }
+            className="max-w-sm"
+          />
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -511,10 +682,15 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => handleRoleFilter(null)}>Semua Role</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleRoleFilter(null)}>
+                Semua Role
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               {uniqueRoles.map((roleName) => (
-                <DropdownMenuItem key={String(roleName)} onClick={() => handleRoleFilter(roleName as string)}>
+                <DropdownMenuItem
+                  key={String(roleName)}
+                  onClick={() => handleRoleFilter(roleName as string)}
+                >
                   {roleName as string}
                 </DropdownMenuItem>
               ))}
@@ -529,10 +705,15 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => handleClassFilter(null)}>Semua Kelas</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleClassFilter(null)}>
+                Semua Kelas
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               {classesData?.map((className) => (
-                <DropdownMenuItem key={String(className?.name)} onClick={() => handleClassFilter(className?.name as string)}>
+                <DropdownMenuItem
+                  key={String(className?.name)}
+                  onClick={() => handleClassFilter(className?.name as string)}
+                >
                   {className?.name as string}
                 </DropdownMenuItem>
               ))}
@@ -547,10 +728,17 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => handleTahfidzGroupFilter(null)}>Semua Tahfidz Group</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleTahfidzGroupFilter(null)}>
+                Semua Tahfidz Group
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               {tahfidzGroupsData?.map((tahfidzGroupName) => (
-                <DropdownMenuItem key={String(tahfidzGroupName?.name)} onClick={() => handleTahfidzGroupFilter(tahfidzGroupName?.name as string)}>
+                <DropdownMenuItem
+                  key={String(tahfidzGroupName?.name)}
+                  onClick={() =>
+                    handleTahfidzGroupFilter(tahfidzGroupName?.name as string)
+                  }
+                >
                   {tahfidzGroupName?.name as string}
                 </DropdownMenuItem>
               ))}
@@ -565,10 +753,15 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => handleMajorFilter(null)}>Semua Branch</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleMajorFilter(null)}>
+                Semua Branch
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               {uniqueMajors.map((majorName) => (
-                <DropdownMenuItem key={String(majorName)} onClick={() => handleMajorFilter(majorName as string)}>
+                <DropdownMenuItem
+                  key={String(majorName)}
+                  onClick={() => handleMajorFilter(majorName as string)}
+                >
                   {majorName as string}
                 </DropdownMenuItem>
               ))}
@@ -605,7 +798,14 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
                   };
 
                   return (
-                    <DropdownMenuCheckboxItem key={column.id} className="capitalize" checked={column.getIsVisible()} onCheckedChange={(value) => column.toggleVisibility(!!value)}>
+                    <DropdownMenuCheckboxItem
+                      key={column.id}
+                      className="capitalize"
+                      checked={column.getIsVisible()}
+                      onCheckedChange={(value) =>
+                        column.toggleVisibility(!!value)
+                      }
+                    >
                       {getColumnLabel(column.id)}
                     </DropdownMenuCheckboxItem>
                   );
@@ -614,13 +814,21 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
           </DropdownMenu>
 
           {table.getFilteredSelectedRowModel().rows.length > 0 && (
-            <Button variant="destructive" onClick={handleBulkDeleteClick} className="flex items-center gap-2">
+            <Button
+              variant="destructive"
+              onClick={handleBulkDeleteClick}
+              className="flex items-center gap-2"
+            >
               <Trash2 className="h-4 w-4" />
               Hapus {table.getFilteredSelectedRowModel().rows.length} User
             </Button>
           )}
 
-          <Button variant="outline" onClick={() => void exportUsersToExcel(allUsers ?? [])} disabled={isFetchingAllUsers || !allUsers?.length}>
+          <Button
+            variant="outline"
+            onClick={() => void exportUsersToExcel(allUsers ?? [])}
+            disabled={isFetchingAllUsers || !allUsers?.length}
+          >
             <Download className="mr-2 h-4 w-4" />
             Export Excel (Semua Unit)
           </Button>
@@ -638,7 +846,16 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
-                  return <TableHead key={header.id}>{header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}</TableHead>;
+                  return (
+                    <TableHead key={header.id}>
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
+                    </TableHead>
+                  );
                 })}
               </TableRow>
             ))}
@@ -646,15 +863,26 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() && "selected"}
+                >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                    <TableCell key={cell.id}>
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
+                      )}
+                    </TableCell>
                   ))}
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center"
+                >
                   Tidak ada data user.
                 </TableCell>
               </TableRow>
@@ -665,23 +893,59 @@ function UserDashboard({ majorData }: { majorData: majorTypes }) {
 
       <div className="flex items-center justify-end space-x-2 py-4">
         <div className="flex flex-1 items-center gap-3 text-sm text-muted-foreground">
-          <span>{table.getFilteredSelectedRowModel().rows.length} dari {table.getFilteredRowModel().rows.length} baris dipilih.</span>
+          <span>
+            {table.getFilteredSelectedRowModel().rows.length} dari{" "}
+            {table.getFilteredRowModel().rows.length} baris dipilih.
+          </span>
           <DataTablePageSize table={table} />
         </div>
         <div className="space-x-2">
-          <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => table.previousPage()}
+            disabled={!table.getCanPreviousPage()}
+          >
             Sebelumnya
           </Button>
-          <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => table.nextPage()}
+            disabled={!table.getCanNextPage()}
+          >
             Selanjutnya
           </Button>
         </div>
       </div>
 
-      <StudentFormDialog majorId={majorData.id} open={createDialogOpen} onOpenChange={handleCloseCreateDialog} onSuccess={handleSuccess} />
-      <StudentFormDialog open={editDialogOpen} onOpenChange={handleCloseEditDialog} editData={selectedUser} onSuccess={handleSuccess} majorId={majorData.id} />
-      <DeleteUserDialog open={deleteDialogOpen} onOpenChange={handleCloseDeleteDialog} userData={selectedUser} onSuccess={handleSuccess} />
-      <DeleteUserBulkDialog open={deleteBulkDialogOpen} onOpenChange={handleCloseBulkDeleteDialog} userDatas={table.getSelectedRowModel().rows.map((row) => row.original as UserData)} onSuccess={handleSuccess} />
+      <StudentFormDialog
+        majorId={majorData.id}
+        open={createDialogOpen}
+        onOpenChange={handleCloseCreateDialog}
+        onSuccess={handleSuccess}
+      />
+      <StudentFormDialog
+        open={editDialogOpen}
+        onOpenChange={handleCloseEditDialog}
+        editData={selectedUser}
+        onSuccess={handleSuccess}
+        majorId={majorData.id}
+      />
+      <DeleteUserDialog
+        open={deleteDialogOpen}
+        onOpenChange={handleCloseDeleteDialog}
+        userData={selectedUser}
+        onSuccess={handleSuccess}
+      />
+      <DeleteUserBulkDialog
+        open={deleteBulkDialogOpen}
+        onOpenChange={handleCloseBulkDeleteDialog}
+        userDatas={table
+          .getSelectedRowModel()
+          .rows.map((row) => row.original as UserData)}
+        onSuccess={handleSuccess}
+      />
     </div>
   );
 }
@@ -691,7 +955,8 @@ export default function UserDataTable() {
   const { data: session, isPending } = useSession();
   const userId = session?.user?.id;
 
-  const { data: userData, isLoading: isLoadingUserData } = useGetUserByIdBetterAuth(userId as string);
+  const { data: userData, isLoading: isLoadingUserData } =
+    useGetUserByIdBetterAuth(userId as string);
   const userRole = userData?.role?.name;
   const majorData = userData?.major;
 

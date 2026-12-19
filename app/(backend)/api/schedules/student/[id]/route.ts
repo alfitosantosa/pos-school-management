@@ -22,13 +22,21 @@ import { handlePrismaError } from "@/lib/errorHandlerBackend";
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(
+  _: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   const { id } = await params;
   try {
     const schedules = await prisma.schedule.findMany({
       // get schedules where the related class has the student
       where: { class: { students: { some: { id } } } },
-      include: { class: true, subject: true, teacher: true, academicYear: true },
+      include: {
+        class: true,
+        subject: true,
+        teacher: true,
+        academicYear: true,
+      },
     });
     return NextResponse.json(schedules);
   } catch (error) {
@@ -38,7 +46,16 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
 
 export async function POST(request: NextRequest) {
   try {
-    const { classId, subjectId, teacherId, academicYearId, dayOfWeek, startTime, endTime, room } = await request.json();
+    const {
+      classId,
+      subjectId,
+      teacherId,
+      academicYearId,
+      dayOfWeek,
+      startTime,
+      endTime,
+      room,
+    } = await request.json();
     const schedule = await prisma.schedule.create({
       data: {
         classId,
@@ -59,7 +76,17 @@ export async function POST(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
-    const { id, classId, subjectId, teacherId, academicYearId, dayOfWeek, startTime, endTime, room } = await request.json();
+    const {
+      id,
+      classId,
+      subjectId,
+      teacherId,
+      academicYearId,
+      dayOfWeek,
+      startTime,
+      endTime,
+      room,
+    } = await request.json();
     const schedule = await prisma.schedule.update({
       where: { id },
       data: {

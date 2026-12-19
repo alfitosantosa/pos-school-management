@@ -1,8 +1,15 @@
-import { prisma } from '@/lib/prisma';
-import { assertStudentReadable, getIncomeActor, incomeError } from '@/lib/income/access';
-import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from "@/lib/prisma";
+import {
+  assertStudentReadable,
+  getIncomeActor,
+  incomeError,
+} from "@/lib/income/access";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ studentId: string }> }) {
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ studentId: string }> },
+) {
   const { studentId } = await params;
 
   if (!studentId) {

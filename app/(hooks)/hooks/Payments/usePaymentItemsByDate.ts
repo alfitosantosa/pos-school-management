@@ -18,7 +18,8 @@ function toDateRange(fromdate?: Date, todate?: Date) {
   const to = new Date(todate);
   from.setHours(0, 0, 0, 0);
   to.setHours(23, 59, 59, 999);
-  const format = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const format = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   return { from: format(from), to: format(to) };
 }
 
@@ -73,13 +74,44 @@ export const usePaymentsItemsByDatePaginated = ({
   const range = toDateRange(fromdate, todate);
 
   return useQuery({
-    queryKey: ["payments-items-by-date", "paginated", range?.from, range?.to, majorId, page, limit, search, classId, isPaid, skuType, month, year, sortBy, sortDir],
+    queryKey: [
+      "payments-items-by-date",
+      "paginated",
+      range?.from,
+      range?.to,
+      majorId,
+      page,
+      limit,
+      search,
+      classId,
+      isPaid,
+      skuType,
+      month,
+      year,
+      sortBy,
+      sortDir,
+    ],
     queryFn: async () => {
-      const params = buildFilterParams({ fromdate, todate, majorId, search, classId, isPaid, skuType, month, year, sortBy, sortDir });
+      const params = buildFilterParams({
+        fromdate,
+        todate,
+        majorId,
+        search,
+        classId,
+        isPaid,
+        skuType,
+        month,
+        year,
+        sortBy,
+        sortDir,
+      });
       params.page = page;
       params.limit = limit;
 
-      const response = await apiGet<PaymentItemsPageResponse>("/api/payment/items/filterdate", { params });
+      const response = await apiGet<PaymentItemsPageResponse>(
+        "/api/payment/items/filterdate",
+        { params },
+      );
       return response.data;
     },
     placeholderData: keepPreviousData,
@@ -90,17 +122,39 @@ export const usePaymentsItemsByDatePaginated = ({
  * Export must follow the table filters, not just the visible page.
  * Without `page`, the API returns every matching row.
  */
-export async function fetchAllPaymentItemsForExport(filters: PaymentItemsFilters): Promise<PaymentItemsTypes[]> {
+export async function fetchAllPaymentItemsForExport(
+  filters: PaymentItemsFilters,
+): Promise<PaymentItemsTypes[]> {
   const params = buildFilterParams(filters);
 
-  const response = await apiGet<PaymentItemsTypes[]>("/api/payment/items/filterdate", { params });
+  const response = await apiGet<PaymentItemsTypes[]>(
+    "/api/payment/items/filterdate",
+    { params },
+  );
   if (!Array.isArray(response.data)) {
-    throw new Error((response.data as { error?: string } | null)?.error ?? "Gagal memuat data export");
+    throw new Error(
+      (response.data as { error?: string } | null)?.error ??
+        "Gagal memuat data export",
+    );
   }
   return response.data;
 }
 
-export const usePaymentsItemsByDate = ({ fromdate, todate, majorId, status, isPaid, skuType }: { fromdate?: Date; todate?: Date; majorId?: string; status?: string; isPaid?: boolean; skuType?: string }) => {
+export const usePaymentsItemsByDate = ({
+  fromdate,
+  todate,
+  majorId,
+  status,
+  isPaid,
+  skuType,
+}: {
+  fromdate?: Date;
+  todate?: Date;
+  majorId?: string;
+  status?: string;
+  isPaid?: boolean;
+  skuType?: string;
+}) => {
   // Format tanggal ke YYYY-MM-DD menggunakan timezone lokal
   const formatLocalDate = (date: Date) => {
     const year = date.getFullYear();
@@ -120,11 +174,23 @@ export const usePaymentsItemsByDate = ({ fromdate, todate, majorId, status, isPa
     normalizedToDate.setHours(23, 59, 59, 999);
   }
 
-  const fromdateStr = normalizedFromDate ? formatLocalDate(normalizedFromDate) : undefined;
-  const todateStr = normalizedToDate ? formatLocalDate(normalizedToDate) : undefined;
+  const fromdateStr = normalizedFromDate
+    ? formatLocalDate(normalizedFromDate)
+    : undefined;
+  const todateStr = normalizedToDate
+    ? formatLocalDate(normalizedToDate)
+    : undefined;
 
   return useQuery({
-    queryKey: ["payments-items-by-date", fromdateStr, todateStr, majorId, status, isPaid, skuType],
+    queryKey: [
+      "payments-items-by-date",
+      fromdateStr,
+      todateStr,
+      majorId,
+      status,
+      isPaid,
+      skuType,
+    ],
     queryFn: async () => {
       // Build params object, only include if exists
       const params: Record<string, string> = {};
@@ -148,7 +214,10 @@ export const usePaymentsItemsByDate = ({ fromdate, todate, majorId, status, isPa
         params.isPaid = String(isPaid);
       }
 
-      const response = await apiGet<PaymentItemsTypes[]>("/api/payment/items/filterdate", { params });
+      const response = await apiGet<PaymentItemsTypes[]>(
+        "/api/payment/items/filterdate",
+        { params },
+      );
       return response.data;
     },
     // API menolak (400) kalau salah satu tanggal kosong — mis. saat user baru
@@ -161,7 +230,21 @@ export const usePaymentsItemsByDate = ({ fromdate, todate, majorId, status, isPa
   });
 };
 
-export const usePaymentsItemsDashboardByDate = ({ fromdate, todate, majorId, status, isPaid, skuType }: { fromdate?: Date; todate?: Date; majorId?: string; status?: string; isPaid?: boolean; skuType?: string }) => {
+export const usePaymentsItemsDashboardByDate = ({
+  fromdate,
+  todate,
+  majorId,
+  status,
+  isPaid,
+  skuType,
+}: {
+  fromdate?: Date;
+  todate?: Date;
+  majorId?: string;
+  status?: string;
+  isPaid?: boolean;
+  skuType?: string;
+}) => {
   // Format tanggal ke YYYY-MM-DD menggunakan timezone lokal
   const formatLocalDate = (date: Date) => {
     const year = date.getFullYear();
@@ -181,11 +264,23 @@ export const usePaymentsItemsDashboardByDate = ({ fromdate, todate, majorId, sta
     normalizedToDate.setHours(23, 59, 59, 999);
   }
 
-  const fromdateStr = normalizedFromDate ? formatLocalDate(normalizedFromDate) : undefined;
-  const todateStr = normalizedToDate ? formatLocalDate(normalizedToDate) : undefined;
+  const fromdateStr = normalizedFromDate
+    ? formatLocalDate(normalizedFromDate)
+    : undefined;
+  const todateStr = normalizedToDate
+    ? formatLocalDate(normalizedToDate)
+    : undefined;
 
   return useQuery({
-    queryKey: ["payments-items-dashboard", fromdateStr, todateStr, majorId, status, isPaid, skuType],
+    queryKey: [
+      "payments-items-dashboard",
+      fromdateStr,
+      todateStr,
+      majorId,
+      status,
+      isPaid,
+      skuType,
+    ],
     queryFn: async () => {
       // Build params object, only include if exists
       const params: Record<string, string> = {};

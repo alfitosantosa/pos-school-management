@@ -1,23 +1,80 @@
 "use client";
 
-import { useCreateTahfidzGroup, useDeleteTahfidzGroup, useGetTahfidzGroup, useUpdateTahfidzGroup } from "@/app/(hooks)/hooks/TahfidzGroup/useTahfidzGroup";
+import {
+  useCreateTahfidzGroup,
+  useDeleteTahfidzGroup,
+  useGetTahfidzGroup,
+  useUpdateTahfidzGroup,
+} from "@/app/(hooks)/hooks/TahfidzGroup/useTahfidzGroup";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
-import { getErrorMessage, TahfidzGrade, TahfidzGradesArray } from "@/app/(types)";
+import {
+  getErrorMessage,
+  TahfidzGrade,
+  TahfidzGradesArray,
+} from "@/app/(types)";
 import Loading from "@/components/loading";
 import { DataTablePageSize } from "@/components/ui/data-table-page-size";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useSession } from "@/lib/authClients";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ColumnDef, ColumnFiltersState, flexRender, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, SortingState, useReactTable, VisibilityState } from "@tanstack/react-table";
-import { ArrowUpDown, ChevronDown, MoreHorizontal, Pencil, Plus, Trash2, X } from "lucide-react";
+import {
+  ColumnDef,
+  ColumnFiltersState,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  SortingState,
+  useReactTable,
+  VisibilityState,
+} from "@tanstack/react-table";
+import {
+  ArrowUpDown,
+  ChevronDown,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
 import { unauthorized } from "next/navigation";
 import * as React from "react";
 import { useForm } from "react-hook-form";
@@ -41,13 +98,26 @@ export type TahfidzGroupData = {
 const tahfidzGroupSchema = z.object({
   name: z.string().min(1, "Nama kelompok tahfidz wajib diisi"),
   grade: z.number().min(1, "Tingkat minimal 1").max(12, "Tingkat maksimal 12"),
-  capacity: z.number().min(1, "Kapasitas minimal 1").max(50, "Kapasitas maksimal 50"),
+  capacity: z
+    .number()
+    .min(1, "Kapasitas minimal 1")
+    .max(50, "Kapasitas maksimal 50"),
 });
 
 type TahfidzGroupFormValues = z.infer<typeof tahfidzGroupSchema>;
 
 // Create/Edit Dialog Component
-function TahfidzGroupFormDialog({ open, onOpenChange, editData, onSuccess }: { open: boolean; onOpenChange: (open: boolean) => void; editData?: TahfidzGroupData | null; onSuccess: () => void }) {
+function TahfidzGroupFormDialog({
+  open,
+  onOpenChange,
+  editData,
+  onSuccess,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  editData?: TahfidzGroupData | null;
+  onSuccess: () => void;
+}) {
   const createTahfidzGroup = useCreateTahfidzGroup();
   const updateTahfidzGroup = useUpdateTahfidzGroup();
 
@@ -98,38 +168,71 @@ function TahfidzGroupFormDialog({ open, onOpenChange, editData, onSuccess }: { o
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{editData ? "Edit Kelompok Tahfidz" : "Tambah Kelompok Tahfidz Baru"}</DialogTitle>
+          <DialogTitle>
+            {editData
+              ? "Edit Kelompok Tahfidz"
+              : "Tambah Kelompok Tahfidz Baru"}
+          </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="name">Nama Kelompok</Label>
-            <Input id="name" placeholder="Contoh: Tahfidz A" {...register("name")} />
-            {errors.name && <p className="text-sm text-red-500">{errors.name.message}</p>}
+            <Input
+              id="name"
+              placeholder="Contoh: Tahfidz A"
+              {...register("name")}
+            />
+            {errors.name && (
+              <p className="text-sm text-red-500">{errors.name.message}</p>
+            )}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="grade">Tingkat</Label>
-            <Input id="grade" type="number" placeholder="10, 11, 12" {...register("grade", { valueAsNumber: true })} />
-            {errors.grade && <p className="text-sm text-red-500">{errors.grade.message}</p>}
+            <Input
+              id="grade"
+              type="number"
+              placeholder="10, 11, 12"
+              {...register("grade", { valueAsNumber: true })}
+            />
+            {errors.grade && (
+              <p className="text-sm text-red-500">{errors.grade.message}</p>
+            )}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="capacity">Kapasitas</Label>
-            <Input id="capacity" type="number" placeholder="40" {...register("capacity", { valueAsNumber: true })} />
-            {errors.capacity && <p className="text-sm text-red-500">{errors.capacity.message}</p>}
+            <Input
+              id="capacity"
+              type="number"
+              placeholder="40"
+              {...register("capacity", { valueAsNumber: true })}
+            />
+            {errors.capacity && (
+              <p className="text-sm text-red-500">{errors.capacity.message}</p>
+            )}
           </div>
 
           <div className="flex justify-end gap-2 pt-4">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               Batal
             </Button>
-            <Button type="submit" disabled={createTahfidzGroup.isPending || updateTahfidzGroup.isPending}>
-              {createTahfidzGroup.isPending || updateTahfidzGroup.isPending ?
-                "Menyimpan..."
-              : editData ?
-                "Perbarui"
-              : "Simpan"}
+            <Button
+              type="submit"
+              disabled={
+                createTahfidzGroup.isPending || updateTahfidzGroup.isPending
+              }
+            >
+              {createTahfidzGroup.isPending || updateTahfidzGroup.isPending
+                ? "Menyimpan..."
+                : editData
+                  ? "Perbarui"
+                  : "Simpan"}
             </Button>
           </div>
         </form>
@@ -139,7 +242,17 @@ function TahfidzGroupFormDialog({ open, onOpenChange, editData, onSuccess }: { o
 }
 
 // Delete Confirmation Dialog
-function DeleteTahfidzGroupDialog({ open, onOpenChange, tahfidzGroupData, onSuccess }: { open: boolean; onOpenChange: (open: boolean) => void; tahfidzGroupData: TahfidzGroupData | null; onSuccess: () => void }) {
+function DeleteTahfidzGroupDialog({
+  open,
+  onOpenChange,
+  tahfidzGroupData,
+  onSuccess,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  tahfidzGroupData: TahfidzGroupData | null;
+  onSuccess: () => void;
+}) {
   const deleteTahfidzGroup = useDeleteTahfidzGroup();
 
   const handleDelete = async () => {
@@ -161,12 +274,18 @@ function DeleteTahfidzGroupDialog({ open, onOpenChange, tahfidzGroupData, onSucc
         <AlertDialogHeader>
           <AlertDialogTitle>Hapus Kelompok Tahfidz</AlertDialogTitle>
           <AlertDialogDescription>
-            Apakah Anda yakin ingin menghapus kelompok tahfidz <strong>{tahfidzGroupData?.name}</strong>? Tindakan ini tidak dapat dibatalkan.
+            Apakah Anda yakin ingin menghapus kelompok tahfidz{" "}
+            <strong>{tahfidzGroupData?.name}</strong>? Tindakan ini tidak dapat
+            dibatalkan.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Batal</AlertDialogCancel>
-          <AlertDialogAction onClick={handleDelete} disabled={deleteTahfidzGroup.isPending} className="bg-red-600 hover:bg-red-700">
+          <AlertDialogAction
+            onClick={handleDelete}
+            disabled={deleteTahfidzGroup.isPending}
+            className="bg-red-600 hover:bg-red-700"
+          >
             {deleteTahfidzGroup.isPending ? "Menghapus..." : "Hapus"}
           </AlertDialogAction>
         </AlertDialogFooter>
@@ -178,15 +297,19 @@ function DeleteTahfidzGroupDialog({ open, onOpenChange, tahfidzGroupData, onSucc
 // Main DataTable Component
 function TahfidzGroupDataTable() {
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
-  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
+    [],
+  );
+  const [columnVisibility, setColumnVisibility] =
+    React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
 
   // Dialog states
   const [createDialogOpen, setCreateDialogOpen] = React.useState(false);
   const [editDialogOpen, setEditDialogOpen] = React.useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
-  const [selectedTahfidzGroup, setSelectedTahfidzGroup] = React.useState<TahfidzGroupData | null>(null);
+  const [selectedTahfidzGroup, setSelectedTahfidzGroup] =
+    React.useState<TahfidzGroupData | null>(null);
 
   // Filter states
   const [gradeFilter, setGradeFilter] = React.useState<string>("all");
@@ -200,8 +323,23 @@ function TahfidzGroupDataTable() {
   const columns: ColumnDef<TahfidzGroupData>[] = [
     {
       id: "select",
-      header: ({ table }) => <Checkbox checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")} onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)} aria-label="Select all" />,
-      cell: ({ row }) => <Checkbox checked={row.getIsSelected()} onCheckedChange={(value) => row.toggleSelected(!!value)} aria-label="Select row" />,
+      header: ({ table }) => (
+        <Checkbox
+          checked={
+            table.getIsAllPageRowsSelected() ||
+            (table.getIsSomePageRowsSelected() && "indeterminate")
+          }
+          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+          aria-label="Select all"
+        />
+      ),
+      cell: ({ row }) => (
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
+          aria-label="Select row"
+        />
+      ),
       enableSorting: false,
       enableHiding: false,
     },
@@ -209,19 +347,27 @@ function TahfidzGroupDataTable() {
       accessorKey: "name",
       header: ({ column }) => {
         return (
-          <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+          <Button
+            variant="ghost"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          >
             Nama Kelompok
             <ArrowUpDown className="ml-2 h-4 w-4" />
           </Button>
         );
       },
-      cell: ({ row }) => <div className="font-medium">{row.getValue("name")}</div>,
+      cell: ({ row }) => (
+        <div className="font-medium">{row.getValue("name")}</div>
+      ),
     },
     {
       accessorKey: "grade",
       header: ({ column }) => {
         return (
-          <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+          <Button
+            variant="ghost"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          >
             Tingkat
             <ArrowUpDown className="ml-2 h-4 w-4" />
           </Button>
@@ -241,7 +387,10 @@ function TahfidzGroupDataTable() {
       accessorKey: "capacity",
       header: ({ column }) => {
         return (
-          <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+          <Button
+            variant="ghost"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          >
             Kapasitas
             <ArrowUpDown className="ml-2 h-4 w-4" />
           </Button>
@@ -263,7 +412,11 @@ function TahfidzGroupDataTable() {
       header: "Status",
       cell: ({ row }) => {
         const isActive = row.getValue("isActive") as boolean;
-        return <Badge variant={isActive ? "default" : "secondary"}>{isActive ? "Aktif" : "Tidak Aktif"}</Badge>;
+        return (
+          <Badge variant={isActive ? "default" : "secondary"}>
+            {isActive ? "Aktif" : "Tidak Aktif"}
+          </Badge>
+        );
       },
     },
     {
@@ -282,7 +435,13 @@ function TahfidzGroupDataTable() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Aksi</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => navigator.clipboard.writeText(tahfidzGroupData.id)}>Copy ID Kelompok</DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() =>
+                  navigator.clipboard.writeText(tahfidzGroupData.id)
+                }
+              >
+                Copy ID Kelompok
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => {
@@ -343,7 +502,9 @@ function TahfidzGroupDataTable() {
   }
 
   // Get unique grades for filter
-  const uniqueGrades: TahfidzGradesArray = Array.from(new Set(tahfidzGroups.map((group: TahfidzGroupData) => group.grade))).sort() as TahfidzGradesArray;
+  const uniqueGrades: TahfidzGradesArray = Array.from(
+    new Set(tahfidzGroups.map((group: TahfidzGroupData) => group.grade)),
+  ).sort() as TahfidzGradesArray;
 
   return (
     <>
@@ -352,7 +513,16 @@ function TahfidzGroupDataTable() {
         <div className="mx-auto">
           <div className="flex items-center justify-between py-4">
             <div className="flex items-center space-x-2 flex-wrap gap-y-2">
-              <Input placeholder="Cari nama kelompok..." value={(table.getColumn("name")?.getFilterValue() as string) ?? ""} onChange={(event) => table.getColumn("name")?.setFilterValue(event.target.value)} className="max-w-sm" />
+              <Input
+                placeholder="Cari nama kelompok..."
+                value={
+                  (table.getColumn("name")?.getFilterValue() as string) ?? ""
+                }
+                onChange={(event) =>
+                  table.getColumn("name")?.setFilterValue(event.target.value)
+                }
+                className="max-w-sm"
+              />
 
               {/* Grade Filter */}
               <select
@@ -397,7 +567,14 @@ function TahfidzGroupDataTable() {
                     .filter((column) => column.getCanHide())
                     .map((column) => {
                       return (
-                        <DropdownMenuCheckboxItem key={column.id} className="capitalize" checked={column.getIsVisible()} onCheckedChange={(value) => column.toggleVisibility(!!value)}>
+                        <DropdownMenuCheckboxItem
+                          key={column.id}
+                          className="capitalize"
+                          checked={column.getIsVisible()}
+                          onCheckedChange={(value) =>
+                            column.toggleVisibility(!!value)
+                          }
+                        >
                           {column.id}
                         </DropdownMenuCheckboxItem>
                       );
@@ -418,40 +595,74 @@ function TahfidzGroupDataTable() {
                 {table.getHeaderGroups().map((headerGroup) => (
                   <TableRow key={headerGroup.id}>
                     {headerGroup.headers.map((header) => {
-                      return <TableHead key={header.id}>{header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}</TableHead>;
+                      return (
+                        <TableHead key={header.id}>
+                          {header.isPlaceholder
+                            ? null
+                            : flexRender(
+                                header.column.columnDef.header,
+                                header.getContext(),
+                              )}
+                        </TableHead>
+                      );
                     })}
                   </TableRow>
                 ))}
               </TableHeader>
               <TableBody>
-                {table.getRowModel().rows?.length ?
+                {table.getRowModel().rows?.length ? (
                   table.getRowModel().rows.map((row) => (
-                    <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
+                    <TableRow
+                      key={row.id}
+                      data-state={row.getIsSelected() && "selected"}
+                    >
                       {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                        <TableCell key={cell.id}>
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </TableCell>
                       ))}
                     </TableRow>
                   ))
-                : <TableRow>
-                    <TableCell colSpan={columns.length} className="h-24 text-center">
+                ) : (
+                  <TableRow>
+                    <TableCell
+                      colSpan={columns.length}
+                      className="h-24 text-center"
+                    >
                       Tidak ada data kelompok tahfidz.
                     </TableCell>
                   </TableRow>
-                }
+                )}
               </TableBody>
             </Table>
           </div>
 
           <div className="flex items-center justify-end space-x-2 py-4">
             <div className="flex flex-1 items-center gap-3 text-sm text-muted-foreground">
-              <span>{table.getFilteredSelectedRowModel().rows.length} dari {table.getFilteredRowModel().rows.length} baris dipilih.</span>
+              <span>
+                {table.getFilteredSelectedRowModel().rows.length} dari{" "}
+                {table.getFilteredRowModel().rows.length} baris dipilih.
+              </span>
               <DataTablePageSize table={table} />
             </div>
             <div className="space-x-2">
-              <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.previousPage()}
+                disabled={!table.getCanPreviousPage()}
+              >
                 Sebelumnya
               </Button>
-              <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.nextPage()}
+                disabled={!table.getCanNextPage()}
+              >
                 Selanjutnya
               </Button>
             </div>
@@ -459,11 +670,25 @@ function TahfidzGroupDataTable() {
         </div>
 
         {/* Dialogs */}
-        <TahfidzGroupFormDialog open={createDialogOpen} onOpenChange={setCreateDialogOpen} onSuccess={handleSuccess} />
+        <TahfidzGroupFormDialog
+          open={createDialogOpen}
+          onOpenChange={setCreateDialogOpen}
+          onSuccess={handleSuccess}
+        />
 
-        <TahfidzGroupFormDialog open={editDialogOpen} onOpenChange={setEditDialogOpen} editData={selectedTahfidzGroup} onSuccess={handleSuccess} />
+        <TahfidzGroupFormDialog
+          open={editDialogOpen}
+          onOpenChange={setEditDialogOpen}
+          editData={selectedTahfidzGroup}
+          onSuccess={handleSuccess}
+        />
 
-        <DeleteTahfidzGroupDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen} tahfidzGroupData={selectedTahfidzGroup} onSuccess={handleSuccess} />
+        <DeleteTahfidzGroupDialog
+          open={deleteDialogOpen}
+          onOpenChange={setDeleteDialogOpen}
+          tahfidzGroupData={selectedTahfidzGroup}
+          onSuccess={handleSuccess}
+        />
       </div>
     </>
   );
@@ -473,7 +698,8 @@ export default function TahfidzGroupPage() {
   const { data: session, isPending } = useSession();
   const userId = session?.user?.id;
 
-  const { data: userData, isLoading: isLoadingUserData } = useGetUserByIdBetterAuth(userId as string);
+  const { data: userData, isLoading: isLoadingUserData } =
+    useGetUserByIdBetterAuth(userId as string);
   const userRole = userData?.role?.name;
 
   // Show loading while checking authorization

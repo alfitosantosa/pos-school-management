@@ -26,5 +26,3 @@ rules
 
 .zed
 
-# Runtime uploads (expense module)
-/uploads/

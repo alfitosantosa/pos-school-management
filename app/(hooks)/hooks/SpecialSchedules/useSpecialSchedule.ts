@@ -7,7 +7,9 @@ export const useGetSpecialSchedules = () => {
   return useQuery({
     queryKey: ["specialSchedules"],
     queryFn: async () => {
-      const response = await apiGet<SpecialScheduleData[]>("/api/specialschedule");
+      const response = await apiGet<SpecialScheduleData[]>(
+        "/api/specialschedule",
+      );
       return response.data;
     },
   });

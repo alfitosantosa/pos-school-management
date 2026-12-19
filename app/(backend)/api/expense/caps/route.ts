@@ -6,7 +6,8 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(request: NextRequest) {
   try {
     await getExpenseActor(request);
-    const academicYear = new URL(request.url).searchParams.get("academicYear") ?? undefined;
+    const academicYear =
+      new URL(request.url).searchParams.get("academicYear") ?? undefined;
     return NextResponse.json({ data: await listUnitCaps(academicYear) });
   } catch (error) {
     return expenseError(error);
@@ -16,7 +17,10 @@ export async function GET(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   try {
     const actor = await getExpenseActor(request);
-    return NextResponse.json({ success: true, data: await setUnitCap(actor, await request.json()) });
+    return NextResponse.json({
+      success: true,
+      data: await setUnitCap(actor, await request.json()),
+    });
   } catch (error) {
     return expenseError(error);
   }

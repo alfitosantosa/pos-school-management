@@ -6,12 +6,35 @@ import Loading from "@/components/loading";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSession } from "@/lib/authClients";
-import { BookOpen, CalendarDays, Clock, Eye, GraduationCap, LucidePanelTopClose, MapPin, Plus, Users } from "lucide-react";
+import {
+  BookOpen,
+  CalendarDays,
+  Clock,
+  Eye,
+  GraduationCap,
+  LucidePanelTopClose,
+  MapPin,
+  Plus,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { unauthorized } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -23,12 +46,28 @@ const ScheduleCard = ({ schedule }: { schedule: any }) => {
   };
 
   const getDayName = (dayOfWeek: number) => {
-    const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const days = [
+      "Minggu",
+      "Senin",
+      "Selasa",
+      "Rabu",
+      "Kamis",
+      "Jumat",
+      "Sabtu",
+    ];
     return days[dayOfWeek];
   };
 
   const getDayColor = (dayOfWeek: number) => {
-    const colors = ["bg-red-100 text-red-800", "bg-blue-100 text-blue-800", "bg-green-100 text-green-800", "bg-yellow-100 text-yellow-800", "bg-purple-100 text-purple-800", "bg-indigo-100 text-indigo-800", "bg-pink-100 text-pink-800"];
+    const colors = [
+      "bg-red-100 text-red-800",
+      "bg-blue-100 text-blue-800",
+      "bg-green-100 text-green-800",
+      "bg-yellow-100 text-yellow-800",
+      "bg-purple-100 text-purple-800",
+      "bg-indigo-100 text-indigo-800",
+      "bg-pink-100 text-pink-800",
+    ];
     return colors[dayOfWeek];
   };
 
@@ -46,23 +85,32 @@ const ScheduleCard = ({ schedule }: { schedule: any }) => {
   }
 
   // Check if button should be disabled
-  const isDisabled = isSubmitted === true || !isTodaySchedule(schedule.dayOfWeek);
+  const isDisabled =
+    isSubmitted === true || !isTodaySchedule(schedule.dayOfWeek);
 
   // Get button text
-  const buttonText =
-    isSubmitted ? "Sudah Diabsen"
-    : !isTodaySchedule(schedule.dayOfWeek) ? "Bukan Hari Ini"
-    : "Buat Absensi";
+  const buttonText = isSubmitted
+    ? "Sudah Diabsen"
+    : !isTodaySchedule(schedule.dayOfWeek)
+      ? "Bukan Hari Ini"
+      : "Buat Absensi";
 
   return (
     <Card className="hover:shadow-lg transition-shadow duration-200">
       <CardHeader>
         <div className="flex items-start justify-between">
           <div className="space-y-2">
-            <CardTitle className="text-xl text-slate-900">{schedule.subject.name}</CardTitle>
-            <CardDescription className="text-base">Kode: {schedule.subject.code}</CardDescription>
+            <CardTitle className="text-xl text-slate-900">
+              {schedule.subject.name}
+            </CardTitle>
+            <CardDescription className="text-base">
+              Kode: {schedule.subject.code}
+            </CardDescription>
           </div>
-          <Badge className={`${getDayColor(schedule.dayOfWeek)} border-0`} variant="secondary">
+          <Badge
+            className={`${getDayColor(schedule.dayOfWeek)} border-0`}
+            variant="secondary"
+          >
             {getDayName(schedule.dayOfWeek)}
           </Badge>
         </div>
@@ -74,7 +122,10 @@ const ScheduleCard = ({ schedule }: { schedule: any }) => {
             <div className="flex items-center gap-3">
               <Users className="h-4 w-4 text-slate-500" />
               <span className="text-slate-700">
-                <span className="font-medium">Kelas:</span> {schedule.tahfidzGroup?.name ? schedule.tahfidzGroup.name : schedule.class.name}
+                <span className="font-medium">Kelas:</span>{" "}
+                {schedule.tahfidzGroup?.name
+                  ? schedule.tahfidzGroup.name
+                  : schedule.class.name}
               </span>
               <div>{schedule.id}</div>
             </div>
@@ -91,13 +142,15 @@ const ScheduleCard = ({ schedule }: { schedule: any }) => {
             <div className="flex items-center gap-3">
               <Clock className="h-4 w-4 text-slate-500" />
               <span className="text-slate-700">
-                <span className="font-medium">Waktu:</span> {schedule.startTime} - {schedule.endTime}
+                <span className="font-medium">Waktu:</span> {schedule.startTime}{" "}
+                - {schedule.endTime}
               </span>
             </div>
             <div className="flex items-center gap-3">
               <LucidePanelTopClose className="h-4 w-4 text-slate-500" />
               <span className="text-slate-700">
-                <span className="font-medium">Guru:</span> {schedule?.teacher?.name || "Tidak ada guru"}
+                <span className="font-medium">Guru:</span>{" "}
+                {schedule?.teacher?.name || "Tidak ada guru"}
               </span>
             </div>
           </div>
@@ -105,7 +158,8 @@ const ScheduleCard = ({ schedule }: { schedule: any }) => {
             <div className="flex items-center gap-3">
               <BookOpen className="h-4 w-4 text-slate-500" />
               <span className="text-slate-700">
-                <span className="font-medium">SKS:</span> {schedule.subject.credits}
+                <span className="font-medium">SKS:</span>{" "}
+                {schedule.subject.credits}
               </span>
             </div>
           </div>
@@ -114,7 +168,8 @@ const ScheduleCard = ({ schedule }: { schedule: any }) => {
         <Separator className="my-4" />
 
         <div className="text-sm text-slate-600">
-          <span className="font-medium">Tahun Akademik:</span> {schedule.academicYear.year}
+          <span className="font-medium">Tahun Akademik:</span>{" "}
+          {schedule.academicYear.year}
         </div>
       </CardContent>
 
@@ -154,7 +209,11 @@ function TeacherAttendancePage() {
   const [selectedDay, setSelectedDay] = useState<string>(today.toString());
   const [selectedTeacher, setSelectedTeacher] = useState<string>("all");
 
-  const { data: scheduleData = [], isLoading: isLoadingSchedule, error: scheduleError } = useGetScheduleAcademicYearActive();
+  const {
+    data: scheduleData = [],
+    isLoading: isLoadingSchedule,
+    error: scheduleError,
+  } = useGetScheduleAcademicYearActive();
 
   // Extract unique teachers from schedule data
   const uniqueTeachers = useMemo(() => {
@@ -183,16 +242,22 @@ function TeacherAttendancePage() {
 
     // Filter by day
     if (selectedDay !== "all") {
-      filtered = filtered.filter((schedule: any) => schedule.dayOfWeek.toString() === selectedDay);
+      filtered = filtered.filter(
+        (schedule: any) => schedule.dayOfWeek.toString() === selectedDay,
+      );
     }
 
     // Filter by teacher
     if (selectedTeacher !== "all") {
-      filtered = filtered.filter((schedule: any) => schedule.teacher?.id === selectedTeacher);
+      filtered = filtered.filter(
+        (schedule: any) => schedule.teacher?.id === selectedTeacher,
+      );
     }
 
     // filter sort by start time
-    filtered = filtered.sort((a: any, b: any) => a.startTime.localeCompare(b.startTime));
+    filtered = filtered.sort((a: any, b: any) =>
+      a.startTime.localeCompare(b.startTime),
+    );
 
     return filtered;
   }, [scheduleData, selectedDay, selectedTeacher]);
@@ -225,9 +290,13 @@ function TeacherAttendancePage() {
           <div className="mb-8">
             <div className="flex items-center gap-2 mb-2">
               <GraduationCap className="h-8 w-8 text-primary" />
-              <h1 className="text-4xl font-bold text-slate-900">Jadwal Mengajar</h1>
+              <h1 className="text-4xl font-bold text-slate-900">
+                Jadwal Mengajar
+              </h1>
             </div>
-            <p className="text-slate-600 text-lg">Kelola jadwal dan absensi kelas Anda dengan mudah</p>
+            <p className="text-slate-600 text-lg">
+              Kelola jadwal dan absensi kelas Anda dengan mudah
+            </p>
           </div>
 
           {/* Filter Section */}
@@ -237,12 +306,16 @@ function TeacherAttendancePage() {
                 <CalendarDays className="h-5 w-5" />
                 Filter Jadwal
               </CardTitle>
-              <CardDescription>Pilih hari dan guru untuk melihat jadwal spesifik</CardDescription>
+              <CardDescription>
+                Pilih hari dan guru untuk melihat jadwal spesifik
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap items-center gap-6">
                 <div className="flex items-center gap-4">
-                  <label className="text-sm font-medium text-slate-700 min-w-fit">Pilih Hari:</label>
+                  <label className="text-sm font-medium text-slate-700 min-w-fit">
+                    Pilih Hari:
+                  </label>
                   <Select value={selectedDay} onValueChange={setSelectedDay}>
                     <SelectTrigger className="w-64">
                       <SelectValue placeholder="Pilih hari" />
@@ -258,8 +331,13 @@ function TeacherAttendancePage() {
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <label className="text-sm font-medium text-slate-700 min-w-fit">Pilih Guru:</label>
-                  <Select value={selectedTeacher} onValueChange={setSelectedTeacher}>
+                  <label className="text-sm font-medium text-slate-700 min-w-fit">
+                    Pilih Guru:
+                  </label>
+                  <Select
+                    value={selectedTeacher}
+                    onValueChange={setSelectedTeacher}
+                  >
                     <SelectTrigger className="w-64">
                       <SelectValue placeholder="Pilih guru" />
                     </SelectTrigger>
@@ -278,26 +356,35 @@ function TeacherAttendancePage() {
           </Card>
 
           {/* Content Section */}
-          {isLoadingSchedule ?
+          {isLoadingSchedule ? (
             <div className="space-y-6">
               {[1, 2, 3].map((i) => (
                 <ScheduleCardSkeleton key={i} />
               ))}
             </div>
-          : scheduleError ?
+          ) : scheduleError ? (
             <Alert variant="destructive">
-              <AlertDescription>Terjadi kesalahan saat memuat jadwal: {(scheduleError as Error).message}</AlertDescription>
+              <AlertDescription>
+                Terjadi kesalahan saat memuat jadwal:{" "}
+                {(scheduleError as Error).message}
+              </AlertDescription>
             </Alert>
-          : <div className="space-y-6">
-              {filteredScheduleData.length === 0 ?
+          ) : (
+            <div className="space-y-6">
+              {filteredScheduleData.length === 0 ? (
                 <Card className="text-center py-12">
                   <CardContent>
                     <CalendarDays className="mx-auto h-12 w-12 text-slate-400 mb-4" />
-                    <h3 className="text-lg font-medium text-slate-900 mb-2">Tidak ada jadwal</h3>
-                    <p className="text-slate-600">Tidak ada jadwal untuk hari yang dipilih.</p>
+                    <h3 className="text-lg font-medium text-slate-900 mb-2">
+                      Tidak ada jadwal
+                    </h3>
+                    <p className="text-slate-600">
+                      Tidak ada jadwal untuk hari yang dipilih.
+                    </p>
                   </CardContent>
                 </Card>
-              : <>
+              ) : (
+                <>
                   {/* Summary Badge */}
                   <div className="flex items-center gap-2 mb-4">
                     <Badge variant="secondary" className="px-3 py-1">
@@ -310,9 +397,9 @@ function TeacherAttendancePage() {
                     <ScheduleCard key={schedule.id} schedule={schedule} />
                   ))}
                 </>
-              }
+              )}
             </div>
-          }
+          )}
         </div>
       </div>
     </>
@@ -323,7 +410,8 @@ export default function UserDataTable() {
   const { data: session, isPending } = useSession();
   const userId = session?.user?.id;
 
-  const { data: userData, isLoading: isLoadingUserData } = useGetUserByIdBetterAuth(userId as string);
+  const { data: userData, isLoading: isLoadingUserData } =
+    useGetUserByIdBetterAuth(userId as string);
   const userRole = userData?.role?.name;
 
   // Show loading while checking authorization

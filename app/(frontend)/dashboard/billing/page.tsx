@@ -147,7 +147,12 @@ export type PaymentItemData = {
   paymentId: string;
   studentId: string;
   PaymentType?: PaymentTypeData;
-  student?: { id: string; name: string; class?: { name: string }; major?: { name: string } };
+  student?: {
+    id: string;
+    name: string;
+    class?: { name: string };
+    major?: { name: string };
+  };
   payment?: { id: string; receiptNumber: string; status: string };
   createdAt?: string;
   updatedAt?: string;
@@ -966,11 +971,15 @@ function BillingDataTable({
     }
   }, [pageCount, pagination.pageIndex]);
 
-  const { data: allStudents = [] } = useGetStudentByIdMajor(effectiveMajorId ?? "");
+  const { data: allStudents = [] } = useGetStudentByIdMajor(
+    effectiveMajorId ?? "",
+  );
   const { data: allPaymentTypes = [] } = useGetPaymentTypeByIdMajor(
     effectiveMajorId ?? "",
   );
-  const { data: allClassById = [] } = useGetClassByIdMajor(effectiveMajorId ?? "");
+  const { data: allClassById = [] } = useGetClassByIdMajor(
+    effectiveMajorId ?? "",
+  );
   const handleSuccess = () => refetch();
 
   const columns: ColumnDef<PaymentItemData>[] = [
@@ -1010,7 +1019,9 @@ function BillingDataTable({
         </Button>
       ),
       cell: ({ row }) => (
-        <Badge variant="secondary">{row.original.student?.major?.name ?? "-"}</Badge>
+        <Badge variant="secondary">
+          {row.original.student?.major?.name ?? "-"}
+        </Badge>
       ),
     },
     {

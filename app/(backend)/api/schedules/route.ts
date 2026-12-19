@@ -54,13 +54,26 @@ export async function GET() {
     return NextResponse.json(schedules);
   } catch (error) {
     console.error("Error fetching schedules:", error);
-    return NextResponse.json({ error: "Failed to fetch schedules" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to fetch schedules" },
+      { status: 500 },
+    );
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const { classId, subjectId, teacherId, academicYearId, dayOfWeek, startTime, endTime, room, tahfidzGroupId } = await request.json();
+    const {
+      classId,
+      subjectId,
+      teacherId,
+      academicYearId,
+      dayOfWeek,
+      startTime,
+      endTime,
+      room,
+      tahfidzGroupId,
+    } = await request.json();
     const schedule = await prisma.schedule.create({
       data: {
         classId,
@@ -76,13 +89,30 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json(schedule);
   } catch {
-    return NextResponse.json({ error: "Jadwal dengan kombinasi kelas, mata pelajaran, guru, hari, dan jam yang sam a sudah ada." }, { status: 409 });
+    return NextResponse.json(
+      {
+        error:
+          "Jadwal dengan kombinasi kelas, mata pelajaran, guru, hari, dan jam yang sam a sudah ada.",
+      },
+      { status: 409 },
+    );
   }
 }
 
 export async function PUT(request: NextRequest) {
   try {
-    const { id, classId, subjectId, teacherId, academicYearId, dayOfWeek, startTime, endTime, room, tahfidzGroupId } = await request.json();
+    const {
+      id,
+      classId,
+      subjectId,
+      teacherId,
+      academicYearId,
+      dayOfWeek,
+      startTime,
+      endTime,
+      room,
+      tahfidzGroupId,
+    } = await request.json();
     const schedule = await prisma.schedule.update({
       where: { id },
       data: {

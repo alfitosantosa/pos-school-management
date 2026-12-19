@@ -45,9 +45,23 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const { title, description, eventDate, eventType, academicYearId, isPublished } = await request.json();
+    const {
+      title,
+      description,
+      eventDate,
+      eventType,
+      academicYearId,
+      isPublished,
+    } = await request.json();
     const specialSchedule = await prisma.calendarEvent.create({
-      data: { title, description, eventDate, eventType, academicYearId, isPublished },
+      data: {
+        title,
+        description,
+        eventDate,
+        eventType,
+        academicYearId,
+        isPublished,
+      },
     });
     return NextResponse.json(specialSchedule);
   } catch (error) {
@@ -57,10 +71,25 @@ export async function POST(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
-    const { id, title, description, eventDate, eventType, academicYearId, isPublished } = await request.json();
+    const {
+      id,
+      title,
+      description,
+      eventDate,
+      eventType,
+      academicYearId,
+      isPublished,
+    } = await request.json();
     const specialSchedule = await prisma.calendarEvent.update({
       where: { id },
-      data: { title, description, eventDate, eventType, academicYearId, isPublished },
+      data: {
+        title,
+        description,
+        eventDate,
+        eventType,
+        academicYearId,
+        isPublished,
+      },
     });
     return NextResponse.json(specialSchedule);
   } catch (error) {
@@ -71,7 +100,9 @@ export async function PUT(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   try {
     const { id } = await request.json();
-    const specialSchedule = await prisma.calendarEvent.delete({ where: { id } });
+    const specialSchedule = await prisma.calendarEvent.delete({
+      where: { id },
+    });
     return NextResponse.json(specialSchedule);
   } catch (error) {
     console.error("Error deleting special schedule:", error);

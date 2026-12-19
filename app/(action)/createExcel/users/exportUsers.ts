@@ -6,7 +6,11 @@ const fmtDate = (value: string | Date | null | undefined) => {
   if (!value) return "-";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "-";
-  return date.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" });
+  return date.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
 };
 
 const statusLabel = (value?: string | null) => {
@@ -37,7 +41,8 @@ const genderLabel = (value?: string | null) => {
   }
 };
 
-const normalizePhone = (value?: string | null) => (value ?? "").replace(/[\s\-()+]/g, "").trim();
+const normalizePhone = (value?: string | null) =>
+  (value ?? "").replace(/[\s\-()+]/g, "").trim();
 
 const autoWidth = (rows: unknown[][]) => {
   const widths: number[] = [];
@@ -129,7 +134,14 @@ export async function exportUsersToExcel(users: UserDataTypes[]) {
     // Sheet siswa: satu baris per siswa, diurutkan per telepon orang tua lalu unit.
     const students = users
       .filter((user) => (user.role?.name ?? "").toLowerCase() === "student")
-      .sort((a, b) => normalizePhone(a.parentPhone).localeCompare(normalizePhone(b.parentPhone)) || (a.major?.name ?? "").localeCompare(b.major?.name ?? "") || (a.name ?? "").localeCompare(b.name ?? ""));
+      .sort(
+        (a, b) =>
+          normalizePhone(a.parentPhone).localeCompare(
+            normalizePhone(b.parentPhone),
+          ) ||
+          (a.major?.name ?? "").localeCompare(b.major?.name ?? "") ||
+          (a.name ?? "").localeCompare(b.name ?? ""),
+      );
     const studentRows = students.map((student, index) => [
       index + 1,
       student.parentPhone ?? "-",
@@ -147,46 +159,88 @@ export async function exportUsersToExcel(users: UserDataTypes[]) {
     const studentHeader = [
       ["Data Siswa untuk Akun Parent"],
       [`Tanggal ekspor: ${fmtDate(new Date())}`],
-      [`Total siswa: ${students.length} · satu baris per siswa, diurutkan per nomor HP orang tua lalu unit`],
+      [
+        `Total siswa: ${students.length} · satu baris per siswa, diurutkan per nomor HP orang tua lalu unit`,
+      ],
       [],
-      ["No", "Telepon Orang Tua (kunci grouping)", "Nama Siswa", "ID UserData (untuk studentIds)", "NISN", "Unit / Sekolah", "Unit (Major) ID", "Kelas", "Kelas ID", "Tahfidz Group", "Tahun Ajaran", "Status"],
+      [
+        "No",
+        "Telepon Orang Tua (kunci grouping)",
+        "Nama Siswa",
+        "ID UserData (untuk studentIds)",
+        "NISN",
+        "Unit / Sekolah",
+        "Unit (Major) ID",
+        "Kelas",
+        "Kelas ID",
+        "Tahfidz Group",
+        "Tahun Ajaran",
+        "Status",
+      ],
     ];
-    const studentSheet = XLSX.utils.aoa_to_sheet([...studentHeader, ...studentRows]);
+    const studentSheet = XLSX.utils.aoa_to_sheet([
+      ...studentHeader,
+      ...studentRows,
+    ]);
     studentSheet["!cols"] = autoWidth([...studentHeader, ...studentRows]);
 
     // Sheet akun parent: satu baris per nomor HP orang tua; anak beda unit digabung dalam satu baris.
     const groups = new Map<string, UserDataTypes[]>();
     for (const student of students) {
-      const key = normalizePhone(student.parentPhone) || `tanpa-hp:${student.id}`;
+      const key =
+        normalizePhone(student.parentPhone) || `tanpa-hp:${student.id}`;
       const group = groups.get(key);
       if (group) group.push(student);
       else groups.set(key, [student]);
     }
-    const parentRows = [...groups.entries()].map(([phoneKey, children], index) => {
-      const phone = children[0].parentPhone ?? "";
-      const units = [...new Set(children.map((child) => child.major?.name ?? "-"))].join("; ");
-      return [
-        index + 1,
-        "", // Nama Orang Tua — diisi manual
-        "", // Email — diisi manual
-        phone || "-",
-        "Parent",
-        children.length,
-        children.map((child) => child.name ?? "-").join("; "),
-        units,
-        children.map((child) => child.id).join(", "),
-        children.length > 1 ? "Ya — 1 akun parent untuk semua anak" : "1 anak",
-        phoneKey.startsWith("tanpa-hp:") ? "Tanpa nomor HP — cek manual" : "",
-      ];
-    });
+    const parentRows = [...groups.entries()].map(
+      ([phoneKey, children], index) => {
+        const phone = children[0].parentPhone ?? "";
+        const units = [
+          ...new Set(children.map((child) => child.major?.name ?? "-")),
+        ].join("; ");
+        return [
+          index + 1,
+          "", // Nama Orang Tua — diisi manual
+          "", // Email — diisi manual
+          phone || "-",
+          "Parent",
+          children.length,
+          children.map((child) => child.name ?? "-").join("; "),
+          units,
+          children.map((child) => child.id).join(", "),
+          children.length > 1
+            ? "Ya — 1 akun parent untuk semua anak"
+            : "1 anak",
+          phoneKey.startsWith("tanpa-hp:") ? "Tanpa nomor HP — cek manual" : "",
+        ];
+      },
+    );
     const parentHeader = [
       ["Template Akun Parent (dikelompokkan per nomor HP orang tua)"],
       [`Tanggal ekspor: ${fmtDate(new Date())}`],
-      [`Total calon akun parent: ${parentRows.length} · satu baris = satu akun Parent berisi semua anak (boleh beda unit)`],
+      [
+        `Total calon akun parent: ${parentRows.length} · satu baris = satu akun Parent berisi semua anak (boleh beda unit)`,
+      ],
       [],
-      ["No", "Nama Orang Tua", "Email", "Telepon", "Role", "Jumlah Anak", "Nama Anak", "Unit Anak", "studentIds (isi array studentIds)", "Multi-unit", "Catatan"],
+      [
+        "No",
+        "Nama Orang Tua",
+        "Email",
+        "Telepon",
+        "Role",
+        "Jumlah Anak",
+        "Nama Anak",
+        "Unit Anak",
+        "studentIds (isi array studentIds)",
+        "Multi-unit",
+        "Catatan",
+      ],
     ];
-    const parentSheet = XLSX.utils.aoa_to_sheet([...parentHeader, ...parentRows]);
+    const parentSheet = XLSX.utils.aoa_to_sheet([
+      ...parentHeader,
+      ...parentRows,
+    ]);
     parentSheet["!cols"] = [
       { wch: 4 },
       { wch: 28 },
@@ -205,9 +259,16 @@ export async function exportUsersToExcel(users: UserDataTypes[]) {
     XLSX.utils.book_append_sheet(workbook, userSheet, "Data Users");
     XLSX.utils.book_append_sheet(workbook, studentSheet, "Data Siswa");
     XLSX.utils.book_append_sheet(workbook, parentSheet, "Akun Parent");
-    XLSX.writeFile(workbook, `Data-Users-${new Date().toISOString().slice(0, 10)}.xlsx`);
-    toast.success(`Data ${users.length} user diekspor (${parentRows.length} calon akun parent)`);
+    XLSX.writeFile(
+      workbook,
+      `Data-Users-${new Date().toISOString().slice(0, 10)}.xlsx`,
+    );
+    toast.success(
+      `Data ${users.length} user diekspor (${parentRows.length} calon akun parent)`,
+    );
   } catch (error) {
-    toast.error(`Gagal mengekspor Excel: ${error instanceof Error ? error.message : "tidak diketahui"}`);
+    toast.error(
+      `Gagal mengekspor Excel: ${error instanceof Error ? error.message : "tidak diketahui"}`,
+    );
   }
 }

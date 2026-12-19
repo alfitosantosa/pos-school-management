@@ -21,7 +21,10 @@ import { handlePrismaError } from "@/lib/errorHandlerBackend";
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(_: NextRequest, { params }: { params: Promise<{ studentId: string }> }) {
+export async function GET(
+  _: NextRequest,
+  { params }: { params: Promise<{ studentId: string }> },
+) {
   const { studentId } = await params;
 
   if (!studentId) {

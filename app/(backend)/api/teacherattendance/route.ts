@@ -64,7 +64,10 @@ export async function POST(req: NextRequest) {
 
     // Validate required fields
     if (!teacherId || !date || !createdBy) {
-      return NextResponse.json({ error: "Missing required fields: teacherId, date, createdBy" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Missing required fields: teacherId, date, createdBy" },
+        { status: 400 },
+      );
     }
 
     // Check if attendance already exists for this teacher on this date (once per day constraint)
@@ -81,7 +84,10 @@ export async function POST(req: NextRequest) {
     });
 
     if (existingAttendance) {
-      return NextResponse.json({ error: "Attendance already recorded for this teacher today" }, { status: 409 });
+      return NextResponse.json(
+        { error: "Attendance already recorded for this teacher today" },
+        { status: 409 },
+      );
     }
 
     const attendance = await prisma.teacherAttendance.create({
@@ -126,7 +132,10 @@ export async function PUT(req: NextRequest) {
     const { id, status, notes, checkoutTime } = body;
 
     if (!id) {
-      return NextResponse.json({ error: "Missing attendance ID" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Missing attendance ID" },
+        { status: 400 },
+      );
     }
 
     const attendance = await prisma.teacherAttendance.update({

@@ -1,6 +1,13 @@
 "use client";
 
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import * as React from "react";
 import { Button } from "./ui";
@@ -59,11 +66,20 @@ export function PromptDialog({
       <DialogContent className="max-h-[92vh] w-[calc(100vw-2rem)] max-w-md overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          {description ? <DialogDescription>{description}</DialogDescription> : null}
+          {description ? (
+            <DialogDescription>{description}</DialogDescription>
+          ) : null}
         </DialogHeader>
         {input ? (
           <div className="space-y-2">
-            {label ? <label className="text-sm font-medium text-zinc-900" htmlFor="prompt-dialog-input">{label}</label> : null}
+            {label ? (
+              <label
+                className="text-sm font-medium text-zinc-900"
+                htmlFor="prompt-dialog-input"
+              >
+                {label}
+              </label>
+            ) : null}
             <Textarea
               id="prompt-dialog-input"
               value={value}
@@ -78,10 +94,18 @@ export function PromptDialog({
           </div>
         ) : null}
         <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={loading}
+          >
             Batal
           </Button>
-          <Button variant={destructive ? "danger" : "primary"} loading={loading} onClick={() => void submit()}>
+          <Button
+            variant={destructive ? "danger" : "primary"}
+            loading={loading}
+            onClick={() => void submit()}
+          >
             {confirmLabel}
           </Button>
         </DialogFooter>

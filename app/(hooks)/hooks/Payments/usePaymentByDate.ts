@@ -18,7 +18,8 @@ function toDateRange(fromdate?: Date, todate?: Date) {
   const to = new Date(todate);
   from.setHours(0, 0, 0, 0);
   to.setHours(23, 59, 59, 999);
-  const format = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const format = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   return { from: format(from), to: format(to) };
 }
 
@@ -65,13 +66,38 @@ export const usePaymentsByDatePaginated = ({
   const range = toDateRange(fromdate, todate);
 
   return useQuery({
-    queryKey: ["payments-by-date", "paginated", range?.from, range?.to, majorId, page, limit, search, status, month, sortBy, sortDir],
+    queryKey: [
+      "payments-by-date",
+      "paginated",
+      range?.from,
+      range?.to,
+      majorId,
+      page,
+      limit,
+      search,
+      status,
+      month,
+      sortBy,
+      sortDir,
+    ],
     queryFn: async () => {
-      const params = buildFilterParams({ fromdate, todate, majorId, search, status, month, sortBy, sortDir })!;
+      const params = buildFilterParams({
+        fromdate,
+        todate,
+        majorId,
+        search,
+        status,
+        month,
+        sortBy,
+        sortDir,
+      })!;
       params.page = page;
       params.limit = limit;
 
-      const response = await apiGet<PaymentsPageResponse>("/api/payment/filterdate", { params });
+      const response = await apiGet<PaymentsPageResponse>(
+        "/api/payment/filterdate",
+        { params },
+      );
       return response.data;
     },
     enabled: !!range,
@@ -83,18 +109,33 @@ export const usePaymentsByDatePaginated = ({
  * Export must follow the table filters, not just the visible page.
  * Without `page`, the API returns every matching row.
  */
-export async function fetchAllPaymentsForExport(filters: PaymentsFilters): Promise<PaymentData[]> {
+export async function fetchAllPaymentsForExport(
+  filters: PaymentsFilters,
+): Promise<PaymentData[]> {
   const params = buildFilterParams(filters);
   if (!params) throw new Error("Rentang tanggal wajib diisi");
 
-  const response = await apiGet<PaymentData[]>("/api/payment/filterdate", { params });
+  const response = await apiGet<PaymentData[]>("/api/payment/filterdate", {
+    params,
+  });
   if (!Array.isArray(response.data)) {
-    throw new Error((response.data as { error?: string } | null)?.error ?? "Gagal memuat data export");
+    throw new Error(
+      (response.data as { error?: string } | null)?.error ??
+        "Gagal memuat data export",
+    );
   }
   return response.data;
 }
 
-export const usePaymentsByDate = ({ fromdate, todate, majorId }: { fromdate?: Date; todate?: Date; majorId?: string }) => {
+export const usePaymentsByDate = ({
+  fromdate,
+  todate,
+  majorId,
+}: {
+  fromdate?: Date;
+  todate?: Date;
+  majorId?: string;
+}) => {
   // Format tanggal ke YYYY-MM-DD menggunakan timezone lokal
   const formatLocalDate = (date: Date) => {
     const year = date.getFullYear();
@@ -114,14 +155,23 @@ export const usePaymentsByDate = ({ fromdate, todate, majorId }: { fromdate?: Da
     normalizedToDate.setHours(23, 59, 59, 999);
   }
 
-  const fromdateStr = normalizedFromDate ? formatLocalDate(normalizedFromDate) : undefined;
-  const todateStr = normalizedToDate ? formatLocalDate(normalizedToDate) : undefined;
+  const fromdateStr = normalizedFromDate
+    ? formatLocalDate(normalizedFromDate)
+    : undefined;
+  const todateStr = normalizedToDate
+    ? formatLocalDate(normalizedToDate)
+    : undefined;
 
   return useQuery({
     queryKey: ["payments-by-date", fromdateStr, todateStr, majorId],
     queryFn: async () => {
       // Jika tidak ada date range, return empty array
-      if (!normalizedFromDate || !normalizedToDate || !fromdateStr || !todateStr) {
+      if (
+        !normalizedFromDate ||
+        !normalizedToDate ||
+        !fromdateStr ||
+        !todateStr
+      ) {
         return [];
       }
 
@@ -135,7 +185,9 @@ export const usePaymentsByDate = ({ fromdate, todate, majorId }: { fromdate?: Da
         params.majorId = majorId;
       }
 
-      const response = await apiGet<PaymentData[]>("/api/payment/filterdate", { params });
+      const response = await apiGet<PaymentData[]>("/api/payment/filterdate", {
+        params,
+      });
       return response.data;
     },
     // ✅ FIX: Enable query when dates are available
@@ -148,7 +200,17 @@ export const usePaymentsByDate = ({ fromdate, todate, majorId }: { fromdate?: Da
   });
 };
 
-export const usePaymentsDashboardByDate = ({ fromdate, todate, majorId, skuType }: { fromdate?: Date; todate?: Date; majorId?: string; skuType?: string }) => {
+export const usePaymentsDashboardByDate = ({
+  fromdate,
+  todate,
+  majorId,
+  skuType,
+}: {
+  fromdate?: Date;
+  todate?: Date;
+  majorId?: string;
+  skuType?: string;
+}) => {
   // Format tanggal ke YYYY-MM-DD menggunakan timezone lokal
   const formatLocalDate = (date: Date) => {
     const year = date.getFullYear();
@@ -168,14 +230,29 @@ export const usePaymentsDashboardByDate = ({ fromdate, todate, majorId, skuType 
     normalizedToDate.setHours(23, 59, 59, 999);
   }
 
-  const fromdateStr = normalizedFromDate ? formatLocalDate(normalizedFromDate) : undefined;
-  const todateStr = normalizedToDate ? formatLocalDate(normalizedToDate) : undefined;
+  const fromdateStr = normalizedFromDate
+    ? formatLocalDate(normalizedFromDate)
+    : undefined;
+  const todateStr = normalizedToDate
+    ? formatLocalDate(normalizedToDate)
+    : undefined;
 
   return useQuery({
-    queryKey: ["payments-dashboard-chart", fromdateStr, todateStr, majorId, skuType],
+    queryKey: [
+      "payments-dashboard-chart",
+      fromdateStr,
+      todateStr,
+      majorId,
+      skuType,
+    ],
     queryFn: async () => {
       // Jika tidak ada date range, return empty dashboard data
-      if (!normalizedFromDate || !normalizedToDate || !fromdateStr || !todateStr) {
+      if (
+        !normalizedFromDate ||
+        !normalizedToDate ||
+        !fromdateStr ||
+        !todateStr
+      ) {
         return {
           summary: { total: 0, sumTransaction: 0 },
           yearMonthly: [],

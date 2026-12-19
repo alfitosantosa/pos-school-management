@@ -1,8 +1,15 @@
 import { prisma } from "@/lib/prisma";
-import { incomeError, requireIncomeActor, scopedMajorId } from "@/lib/income/access";
+import {
+  incomeError,
+  requireIncomeActor,
+  scopedMajorId,
+} from "@/lib/income/access";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   const requested = await params;
   try {
     const actor = await requireIncomeActor(request);

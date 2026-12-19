@@ -4,10 +4,12 @@
  */
 const norm = (role?: string | null) => (role ?? "").trim().toLowerCase();
 
-export const isBendaharaRole = (role?: string | null) => norm(role).startsWith("bendahara");
+export const isBendaharaRole = (role?: string | null) =>
+  norm(role).startsWith("bendahara");
 
 /** Role admin sistem. "Admin Keuangan" sengaja TIDAK termasuk: wewenangnya modul pengeluaran. */
-export const isSystemAdminRole = (role?: string | null) => ["admin", "super admin"].includes(norm(role));
+export const isSystemAdminRole = (role?: string | null) =>
+  ["admin", "super admin"].includes(norm(role));
 
 /** Bendahara pemasukan (atau bendahara generik lama). Bendahara Pengeluaran tidak termasuk. */
 export const isIncomeTreasurerRole = (role?: string | null) => {
@@ -16,4 +18,5 @@ export const isIncomeTreasurerRole = (role?: string | null) => {
 };
 
 /** Halaman pemasukan: admin sistem atau bendahara pemasukan. */
-export const canAccessIncomePage = (role?: string | null) => isSystemAdminRole(role) || isIncomeTreasurerRole(role);
+export const canAccessIncomePage = (role?: string | null) =>
+  isSystemAdminRole(role) || isIncomeTreasurerRole(role);

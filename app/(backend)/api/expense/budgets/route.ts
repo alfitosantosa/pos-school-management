@@ -6,7 +6,9 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(request: NextRequest) {
   try {
     const actor = await getExpenseActor(request);
-    return NextResponse.json(await listBudgetAccounts(actor, new URL(request.url).searchParams));
+    return NextResponse.json(
+      await listBudgetAccounts(actor, new URL(request.url).searchParams),
+    );
   } catch (error) {
     return expenseError(error);
   }

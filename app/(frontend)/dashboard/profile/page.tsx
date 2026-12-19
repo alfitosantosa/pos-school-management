@@ -4,11 +4,40 @@
 import Image from "next/image";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-import { Table, TableBody, TableCell, TableHead, TableRow } from "@/components/ui/table";
-import { UserX, Shield, User, Mail, Phone, MapPin, Calendar, GraduationCap, Building2, Award, Clock, CheckCircle, Key, Users, BookOpen, School } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  UserX,
+  Shield,
+  User,
+  Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  GraduationCap,
+  Building2,
+  Award,
+  Clock,
+  CheckCircle,
+  Key,
+  Users,
+  BookOpen,
+  School,
+} from "lucide-react";
 import { useSession } from "@/lib/authClients";
 
 const NoUserDataComponent = ({ authUser }: { authUser: any }) => {
@@ -18,7 +47,9 @@ const NoUserDataComponent = ({ authUser }: { authUser: any }) => {
         <Card>
           <CardHeader>
             <CardTitle>Akun Belum Terhubung</CardTitle>
-            <CardDescription>Akun Better Auth Anda belum terhubung dengan sistem sekolah</CardDescription>
+            <CardDescription>
+              Akun Better Auth Anda belum terhubung dengan sistem sekolah
+            </CardDescription>
           </CardHeader>
           <CardContent>
             {authUser && (
@@ -33,7 +64,10 @@ const NoUserDataComponent = ({ authUser }: { authUser: any }) => {
                     <strong>Email:</strong> {authUser.email}
                   </p>
                   <p>
-                    <strong>ID:</strong> <code className="bg-muted px-2 py-1 rounded text-xs">{authUser.id}</code>
+                    <strong>ID:</strong>{" "}
+                    <code className="bg-muted px-2 py-1 rounded text-xs">
+                      {authUser.id}
+                    </code>
                   </p>
                 </AlertDescription>
               </Alert>
@@ -78,14 +112,26 @@ const ErrorComponent = ({ error }: { error: any }) => (
       <Card>
         <CardHeader>
           <CardTitle>Error Loading Profile</CardTitle>
-          <CardDescription>{error?.message || "Failed to load user data"}</CardDescription>
+          <CardDescription>
+            {error?.message || "Failed to load user data"}
+          </CardDescription>
         </CardHeader>
       </Card>
     </div>
   </div>
 );
 
-const StatCard = ({ icon: Icon, label, value, variant = "default" }: { icon: any; label: string; value: string | React.ReactNode; variant?: "default" | "success" | "warning" | "destructive" }) => {
+const StatCard = ({
+  icon: Icon,
+  label,
+  value,
+  variant = "default",
+}: {
+  icon: any;
+  label: string;
+  value: string | React.ReactNode;
+  variant?: "default" | "success" | "warning" | "destructive";
+}) => {
   if (!value || value === "N/A") return null;
 
   const variantStyles = {
@@ -112,14 +158,30 @@ const StatCard = ({ icon: Icon, label, value, variant = "default" }: { icon: any
   );
 };
 
-const InfoItem = ({ icon: Icon, label, value }: { icon: any; label: string; value: React.ReactNode }) => {
-  if (value === null || value === undefined || value === "N/A" || (typeof value === "string" && value.trim() === "")) return null;
+const InfoItem = ({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: any;
+  label: string;
+  value: React.ReactNode;
+}) => {
+  if (
+    value === null ||
+    value === undefined ||
+    value === "N/A" ||
+    (typeof value === "string" && value.trim() === "")
+  )
+    return null;
 
   return (
     <div className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/50 transition-colors">
       <Icon className="h-5 w-5 text-muted-foreground mt-0.5 shrink-0" />
       <div className="flex-1 min-w-0">
-        <p className="text-xs font-medium text-muted-foreground mb-1">{label}</p>
+        <p className="text-xs font-medium text-muted-foreground mb-1">
+          {label}
+        </p>
         <div className="text-sm font-medium">{value}</div>
       </div>
     </div>
@@ -130,8 +192,16 @@ const DataRow = ({ label, value }: { label: string; value: any }) => {
   if (value === null || value === undefined) return null;
 
   const formatValue = (val: any): React.ReactNode => {
-    if (typeof val === "boolean") return <Badge variant={val ? "default" : "secondary"}>{val ? "Yes" : "No"}</Badge>;
-    if (val instanceof Date || (typeof val === "string" && !isNaN(Date.parse(val)) && val.includes("T"))) {
+    if (typeof val === "boolean")
+      return (
+        <Badge variant={val ? "default" : "secondary"}>
+          {val ? "Yes" : "No"}
+        </Badge>
+      );
+    if (
+      val instanceof Date ||
+      (typeof val === "string" && !isNaN(Date.parse(val)) && val.includes("T"))
+    ) {
       const date = val instanceof Date ? val : new Date(val);
       return date.toLocaleString("id-ID", {
         year: "numeric",
@@ -142,7 +212,10 @@ const DataRow = ({ label, value }: { label: string; value: any }) => {
       });
     }
     if (Array.isArray(val)) {
-      if (val.length === 0) return <span className="text-muted-foreground text-sm">Empty array</span>;
+      if (val.length === 0)
+        return (
+          <span className="text-muted-foreground text-sm">Empty array</span>
+        );
       return (
         <div className="flex flex-wrap gap-1">
           {val.map((item, idx) => (
@@ -154,7 +227,11 @@ const DataRow = ({ label, value }: { label: string; value: any }) => {
       );
     }
     if (typeof val === "object") {
-      return <pre className="text-xs bg-muted p-2 rounded overflow-x-auto max-w-md">{JSON.stringify(val, null, 2)}</pre>;
+      return (
+        <pre className="text-xs bg-muted p-2 rounded overflow-x-auto max-w-md">
+          {JSON.stringify(val, null, 2)}
+        </pre>
+      );
     }
     return <span className="font-mono text-sm">{String(val)}</span>;
   };
@@ -167,10 +244,22 @@ const DataRow = ({ label, value }: { label: string; value: any }) => {
   );
 };
 
-const ObjectSection = ({ title, data, description, icon: Icon }: { title: string; data: any; description?: string; icon?: any }) => {
+const ObjectSection = ({
+  title,
+  data,
+  description,
+  icon: Icon,
+}: {
+  title: string;
+  data: any;
+  description?: string;
+  icon?: any;
+}) => {
   if (!data) return null;
 
-  const entries = Object.entries(data).filter(([_, value]) => value !== null && value !== undefined);
+  const entries = Object.entries(data).filter(
+    ([_, value]) => value !== null && value !== undefined,
+  );
 
   if (entries.length === 0) return null;
 
@@ -198,13 +287,23 @@ const ObjectSection = ({ title, data, description, icon: Icon }: { title: string
 
 export default function Home() {
   const { data: session } = useSession();
-  const { data: user, isPending: userLoading } = useGetUserByIdBetterAuth(session?.user?.id ?? "");
+  const { data: user, isPending: userLoading } = useGetUserByIdBetterAuth(
+    session?.user?.id ?? "",
+  );
 
   if (userLoading) return <UserProfileSkeleton />;
-  if (!user || !user.id) return <NoUserDataComponent authUser={session?.user} />;
+  if (!user || !user.id)
+    return <NoUserDataComponent authUser={session?.user} />;
 
   // Extract nested objects
-  const { class: classData, major, academicYear, role, user: userData, ...mainData } = user;
+  const {
+    class: classData,
+    major,
+    academicYear,
+    role,
+    user: userData,
+    ...mainData
+  } = user;
 
   return (
     <div className="space-y-6">
@@ -216,7 +315,14 @@ export default function Home() {
               {user?.avatarUrl && (
                 <div className="relative">
                   <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-background shadow-xl ring-4 ring-primary/20">
-                    <Image src={user.avatarUrl} alt={user?.name || "User Avatar"} width={128} height={128} className="w-full h-full object-cover" priority />
+                    <Image
+                      src={user.avatarUrl}
+                      alt={user?.name || "User Avatar"}
+                      width={128}
+                      height={128}
+                      className="w-full h-full object-cover"
+                      priority
+                    />
                   </div>
                   {user?.isActive && (
                     <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-green-500 rounded-full border-4 border-background flex items-center justify-center">
@@ -226,8 +332,12 @@ export default function Home() {
                 </div>
               )}
               <div className="flex-1 text-center md:text-left">
-                <CardTitle className="text-3xl md:text-4xl mb-2">{user?.name || "User"}</CardTitle>
-                <CardDescription className="text-lg mb-4">{user?.email}</CardDescription>
+                <CardTitle className="text-3xl md:text-4xl mb-2">
+                  {user?.name || "User"}
+                </CardTitle>
+                <CardDescription className="text-lg mb-4">
+                  {user?.email}
+                </CardDescription>
                 <div className="flex flex-wrap gap-2 justify-center md:justify-start">
                   {user?.role?.name && (
                     <Badge variant="default" className="text-sm px-3 py-1">
@@ -241,7 +351,10 @@ export default function Home() {
                     </Badge>
                   )} */}
                   {user?.isActive !== undefined && (
-                    <Badge variant={user.isActive ? "default" : "destructive"} className="text-sm px-3 py-1">
+                    <Badge
+                      variant={user.isActive ? "default" : "destructive"}
+                      className="text-sm px-3 py-1"
+                    >
                       {user.isActive ? "Active" : "Inactive"}
                     </Badge>
                   )}
@@ -255,7 +368,11 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard icon={School} label="Class" value={classData?.name} />
           <StatCard icon={BookOpen} label="Major" value={major?.name} />
-          <StatCard icon={Calendar} label="Academic Year" value={academicYear?.year} />
+          <StatCard
+            icon={Calendar}
+            label="Academic Year"
+            value={academicYear?.year}
+          />
           <StatCard icon={Users} label="Role" value={role?.name} />
         </div>
 
@@ -266,15 +383,37 @@ export default function Home() {
               <User className="h-5 w-5" />
               Personal Information
             </CardTitle>
-            <CardDescription>Basic personal details and contact information</CardDescription>
+            <CardDescription>
+              Basic personal details and contact information
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <InfoItem icon={Mail} label="Email" value={mainData.email} />
-              <InfoItem icon={Phone} label="Parent Phone" value={mainData.parentPhone} />
-              <InfoItem icon={MapPin} label="Address" value={mainData.address} />
-              <InfoItem icon={Calendar} label="Birth Date" value={mainData.birthDate ? new Date(mainData.birthDate).toLocaleDateString("id-ID") : null} />
-              <InfoItem icon={MapPin} label="Birth Place" value={mainData.birthPlace} />
+              <InfoItem
+                icon={Phone}
+                label="Parent Phone"
+                value={mainData.parentPhone}
+              />
+              <InfoItem
+                icon={MapPin}
+                label="Address"
+                value={mainData.address}
+              />
+              <InfoItem
+                icon={Calendar}
+                label="Birth Date"
+                value={
+                  mainData.birthDate
+                    ? new Date(mainData.birthDate).toLocaleDateString("id-ID")
+                    : null
+                }
+              />
+              <InfoItem
+                icon={MapPin}
+                label="Birth Place"
+                value={mainData.birthPlace}
+              />
               <InfoItem icon={User} label="Gender" value={mainData.gender} />
             </div>
           </CardContent>
@@ -287,16 +426,54 @@ export default function Home() {
               <GraduationCap className="h-5 w-5" />
               Academic Information
             </CardTitle>
-            <CardDescription>Academic details and enrollment information</CardDescription>
+            <CardDescription>
+              Academic details and enrollment information
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <InfoItem icon={Key} label="NIK" value={mainData.nik} />
               <InfoItem icon={Key} label="NISN" value={mainData.nisn} />
-              <InfoItem icon={Calendar} label="Enrollment Date" value={mainData.enrollmentDate ? new Date(mainData.enrollmentDate).toLocaleDateString("id-ID") : null} />
-              <InfoItem icon={Calendar} label="Start Date" value={mainData.startDate ? new Date(mainData.startDate).toLocaleDateString("id-ID") : null} />
-              <InfoItem icon={Calendar} label="End Date" value={mainData.endDate ? new Date(mainData.endDate).toLocaleDateString("id-ID") : null} />
-              <InfoItem icon={Calendar} label="Graduation Date" value={mainData.graduationDate ? new Date(mainData.graduationDate).toLocaleDateString("id-ID") : null} />
+              <InfoItem
+                icon={Calendar}
+                label="Enrollment Date"
+                value={
+                  mainData.enrollmentDate
+                    ? new Date(mainData.enrollmentDate).toLocaleDateString(
+                        "id-ID",
+                      )
+                    : null
+                }
+              />
+              <InfoItem
+                icon={Calendar}
+                label="Start Date"
+                value={
+                  mainData.startDate
+                    ? new Date(mainData.startDate).toLocaleDateString("id-ID")
+                    : null
+                }
+              />
+              <InfoItem
+                icon={Calendar}
+                label="End Date"
+                value={
+                  mainData.endDate
+                    ? new Date(mainData.endDate).toLocaleDateString("id-ID")
+                    : null
+                }
+              />
+              <InfoItem
+                icon={Calendar}
+                label="Graduation Date"
+                value={
+                  mainData.graduationDate
+                    ? new Date(mainData.graduationDate).toLocaleDateString(
+                        "id-ID",
+                      )
+                    : null
+                }
+              />
             </div>
           </CardContent>
         </Card>
@@ -313,9 +490,21 @@ export default function Home() {
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <InfoItem icon={Key} label="Employee ID" value={mainData.employeeId} />
-                <InfoItem icon={Award} label="Position" value={mainData.position} />
-                <InfoItem icon={Users} label="Relation" value={mainData.relation} />
+                <InfoItem
+                  icon={Key}
+                  label="Employee ID"
+                  value={mainData.employeeId}
+                />
+                <InfoItem
+                  icon={Award}
+                  label="Position"
+                  value={mainData.position}
+                />
+                <InfoItem
+                  icon={Users}
+                  label="Relation"
+                  value={mainData.relation}
+                />
               </div>
             </CardContent>
           </Card>

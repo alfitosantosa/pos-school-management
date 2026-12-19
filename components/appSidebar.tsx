@@ -123,12 +123,20 @@ export function AppSidebar() {
 
     // Otherwise use default role menus
     // PRD §3: role keuangan punya ruang kerja sendiri.
-    if (r.includes("admin keuangan") || r.includes("admin bendahara")) return "adminkeuangan";
+    if (r.includes("admin keuangan") || r.includes("admin bendahara"))
+      return "adminkeuangan";
     // Bendahara dipisah: pemasukan (tagihan) vs pengeluaran (anggaran/LPJ).
-    if (r.includes("bendahara pemasukan") || r.includes("bendahara income")) return "bendaharapemasukan";
-    if (r.includes("bendahara pengeluaran") || r.includes("bendahara expense")) return "bendaharapengeluaran";
+    if (r.includes("bendahara pemasukan") || r.includes("bendahara income"))
+      return "bendaharapemasukan";
+    if (r.includes("bendahara pengeluaran") || r.includes("bendahara expense"))
+      return "bendaharapengeluaran";
     if (r.includes("direktur") || r.includes("director")) return "direktur";
-    if (r.includes("kepala sekolah") || r.includes("kepsek") || r.includes("head of school")) return "kepalasekolah";
+    if (
+      r.includes("kepala sekolah") ||
+      r.includes("kepsek") ||
+      r.includes("head of school")
+    )
+      return "kepalasekolah";
     if (r.includes("admin") || r.includes("yayasan")) return "admin";
     if (r.includes("bendahara") || r.includes("treasurer")) return "bendahara";
     if (r.includes("teacher") || r.includes("guru")) return "teacher";

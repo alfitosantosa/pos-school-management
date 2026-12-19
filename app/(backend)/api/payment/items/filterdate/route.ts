@@ -1,6 +1,13 @@
 "use server";
-import { createPaginationResponse, extractPaginationParams } from "@/lib/pagination";
-import { incomeError, requireIncomeActor, scopedMajorId } from "@/lib/income/access";
+import {
+  createPaginationResponse,
+  extractPaginationParams,
+} from "@/lib/pagination";
+import {
+  incomeError,
+  requireIncomeActor,
+  scopedMajorId,
+} from "@/lib/income/access";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/prisma/generated/client";
 import { NextRequest, NextResponse } from "next/server";
@@ -25,7 +32,9 @@ export async function GET(request: NextRequest) {
     const parseWibBoundary = (value: string, endOfDay: boolean) => {
       const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
       const parsed = dateOnly
-        ? new Date(`${value}T${endOfDay ? "23:59:59.999" : "00:00:00.000"}+07:00`)
+        ? new Date(
+            `${value}T${endOfDay ? "23:59:59.999" : "00:00:00.000"}+07:00`,
+          )
         : new Date(value);
       if (Number.isNaN(parsed.getTime())) return null;
       return parsed;
@@ -34,7 +43,10 @@ export async function GET(request: NextRequest) {
     const startDate = fromdate ? parseWibBoundary(fromdate, false) : null;
     const endDate = todate ? parseWibBoundary(todate, true) : null;
     if ((fromdate && !startDate) || (todate && !endDate)) {
-      return NextResponse.json({ error: "Format tanggal tidak valid" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Format tanggal tidak valid" },
+        { status: 400 },
+      );
     }
 
     const studentWhere: Prisma.UserDataWhereInput = {
@@ -77,8 +89,16 @@ export async function GET(request: NextRequest) {
               { month: { contains: search, mode: "insensitive" } },
               { year: { contains: search, mode: "insensitive" } },
               { student: { name: { contains: search, mode: "insensitive" } } },
-              { PaymentType: { name: { contains: search, mode: "insensitive" } } },
-              { payment: { receiptNumber: { contains: search, mode: "insensitive" } } },
+              {
+                PaymentType: {
+                  name: { contains: search, mode: "insensitive" },
+                },
+              },
+              {
+                payment: {
+                  receiptNumber: { contains: search, mode: "insensitive" },
+                },
+              },
             ],
           }
         : {}),
@@ -106,7 +126,8 @@ export async function GET(request: NextRequest) {
     }
 
     const { page, limit, skip } = extractPaginationParams(searchParams);
-    const sortDir: Prisma.SortOrder = searchParams.get("sortDir") === "desc" ? "desc" : "asc";
+    const sortDir: Prisma.SortOrder =
+      searchParams.get("sortDir") === "desc" ? "desc" : "asc";
     const orderBy = ((): Prisma.PaymentItemsOrderByWithRelationInput => {
       switch (searchParams.get("sortBy")) {
         case "class":
@@ -136,18 +157,32 @@ export async function GET(request: NextRequest) {
       }
     })();
 
-    const [paymentItems, totalItems, paidCount, subtotalAggregate] = await prisma.$transaction([
-      prisma.paymentItems.findMany({ where, include, orderBy, skip, take: limit }),
-      prisma.paymentItems.count({ where }),
-      prisma.paymentItems.count({ where: { AND: [where, { isPaid: true }] } }),
-      prisma.paymentItems.aggregate({ where, _sum: { subtotal: true } }),
-    ]);
+    const [paymentItems, totalItems, paidCount, subtotalAggregate] =
+      await prisma.$transaction([
+        prisma.paymentItems.findMany({
+          where,
+          include,
+          orderBy,
+          skip,
+          take: limit,
+        }),
+        prisma.paymentItems.count({ where }),
+        prisma.paymentItems.count({
+          where: { AND: [where, { isPaid: true }] },
+        }),
+        prisma.paymentItems.aggregate({ where, _sum: { subtotal: true } }),
+      ]);
 
     const totalSubtotal = Number(subtotalAggregate._sum.subtotal ?? 0);
 
     return NextResponse.json({
       ...createPaginationResponse(paymentItems, totalItems, page, limit),
-      summary: { totalItems, paidCount, unpaidCount: totalItems - paidCount, totalSubtotal },
+      summary: {
+        totalItems,
+        paidCount,
+        unpaidCount: totalItems - paidCount,
+        totalSubtotal,
+      },
     });
   } catch (error) {
     return incomeError(error);

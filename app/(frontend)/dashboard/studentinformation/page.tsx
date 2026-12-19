@@ -13,10 +13,18 @@ import * as React from "react";
 export default function StudentInformationPage() {
   const { data: session, isPending } = useSession();
   const userId = session?.user?.id;
-  const { data: userData, isLoading: isLoadingUserData } = useGetUserByIdBetterAuth(userId as string);
+  const { data: userData, isLoading: isLoadingUserData } =
+    useGetUserByIdBetterAuth(userId as string);
   const userRole = userData?.role?.name;
-  const { data: students = [], isLoading: isLoadingStudents } = useGetStudents();
-  const list = React.useMemo(() => (Array.isArray(students) ? (students as unknown as StudentInfoProfile[]) : []), [students]);
+  const { data: students = [], isLoading: isLoadingStudents } =
+    useGetStudents();
+  const list = React.useMemo(
+    () =>
+      Array.isArray(students)
+        ? (students as unknown as StudentInfoProfile[])
+        : [],
+    [students],
+  );
 
   if (isPending || isLoadingUserData) return <Loading />;
 
@@ -25,5 +33,11 @@ export default function StudentInformationPage() {
     return null;
   }
 
-  return <StudentInformationView students={list} isLoadingStudents={isLoadingStudents} branchLabel="Seluruh Branch" />;
+  return (
+    <StudentInformationView
+      students={list}
+      isLoadingStudents={isLoadingStudents}
+      branchLabel="Seluruh Branch"
+    />
+  );
 }

@@ -73,7 +73,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  const { id, studentId, scheduleId, status, notes, date } = await request.json();
+  const { id, studentId, scheduleId, status, notes, date } =
+    await request.json();
 
   try {
     const attendance = await prisma.attendance.update({
@@ -89,7 +90,10 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json(attendance);
   } catch (error) {
     console.error("Error updating attendance:", error);
-    return NextResponse.json({ error: "Failed to update attendance" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to update attendance" },
+      { status: 500 },
+    );
   }
 }
 
@@ -103,7 +107,10 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json(attendance);
   } catch (error) {
     console.error("Error deleting attendance:", error);
-    return NextResponse.json({ error: "Failed to delete attendance" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to delete attendance" },
+      { status: 500 },
+    );
   }
 }
 

@@ -29,7 +29,14 @@ export async function GET() {
         startDate: true,
         endDate: true,
         isActive: true,
-        _count: { select: { students: true, schedules: true, calendarEvents: true, classes: true } },
+        _count: {
+          select: {
+            students: true,
+            schedules: true,
+            calendarEvents: true,
+            classes: true,
+          },
+        },
       },
       orderBy: { startDate: "asc" },
     });
@@ -43,7 +50,10 @@ export async function POST(request: NextRequest) {
   try {
     const { year, startDate, endDate, isActive } = await request.json();
     if (!year || !startDate || !endDate) {
-      return NextResponse.json({ error: "Year, startDate, and endDate are required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Year, startDate, and endDate are required" },
+        { status: 400 },
+      );
     }
 
     const newAcademicYear = await prisma.academicYear.create({
@@ -65,7 +75,10 @@ export async function PUT(request: NextRequest) {
   try {
     const { id, year, startDate, endDate, isActive } = await request.json();
     if (!id || !year || !startDate || !endDate) {
-      return NextResponse.json({ error: "ID, year, startDate, and endDate are required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "ID, year, startDate, and endDate are required" },
+        { status: 400 },
+      );
     }
 
     const updatedAcademicYear = await prisma.academicYear.update({

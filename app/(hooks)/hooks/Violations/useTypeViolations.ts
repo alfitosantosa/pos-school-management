@@ -7,7 +7,9 @@ export const useGetTypeViolations = () => {
     queryKey: ["typeViolations"],
     queryFn: async () => {
       try {
-        const response = await apiGet<ViolationTypeTypes[]>("/api/typeviolations");
+        const response = await apiGet<ViolationTypeTypes[]>(
+          "/api/typeviolations",
+        );
         return response.data;
       } catch (error) {
         console.error(error);

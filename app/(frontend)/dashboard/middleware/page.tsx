@@ -1,10 +1,22 @@
 "use client";
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertTriangle, ArrowLeft, Home, Info, ShieldAlert } from 'lucide-react';
-import Link from 'next/link';
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Home,
+  Info,
+  ShieldAlert,
+} from "lucide-react";
+import Link from "next/link";
 
 export default function MiddlewarePage() {
   return (
@@ -13,8 +25,14 @@ export default function MiddlewarePage() {
         {/* Main Alert */}
         <Alert variant="destructive" className="border-destructive/50">
           <ShieldAlert className="h-5 w-5" />
-          <AlertTitle className="text-lg font-semibold">Akses Ditolak</AlertTitle>
-          <AlertDescription>Halaman ini tidak termasuk dalam daftar izin (permissions) untuk role Anda. Sistem middleware membatasi akses berdasarkan konfigurasi role &amp; permissions.</AlertDescription>
+          <AlertTitle className="text-lg font-semibold">
+            Akses Ditolak
+          </AlertTitle>
+          <AlertDescription>
+            Halaman ini tidak termasuk dalam daftar izin (permissions) untuk
+            role Anda. Sistem middleware membatasi akses berdasarkan konfigurasi
+            role &amp; permissions.
+          </AlertDescription>
         </Alert>
 
         <div className="grid md:grid-cols-2 gap-6">
@@ -26,14 +44,20 @@ export default function MiddlewarePage() {
                   <AlertTriangle className="h-5 w-5 text-destructive" />
                   Kenapa Saya Melihat Halaman Ini?
                 </CardTitle>
-                <CardDescription>Alasan mengapa akses Anda dibatasi</CardDescription>
+                <CardDescription>
+                  Alasan mengapa akses Anda dibatasi
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-sm text-muted-foreground">
                   <li className="flex items-start gap-2">
                     <span className="text-destructive mt-1">•</span>
                     <span>
-                      URL ini tidak ada di daftar <span className="font-medium text-foreground">role.permissions</span> Anda.
+                      URL ini tidak ada di daftar{" "}
+                      <span className="font-medium text-foreground">
+                        role.permissions
+                      </span>{" "}
+                      Anda.
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
@@ -42,7 +66,9 @@ export default function MiddlewarePage() {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-destructive mt-1">•</span>
-                    <span>Admin belum memberikan izin ke menu ini untuk role Anda.</span>
+                    <span>
+                      Admin belum memberikan izin ke menu ini untuk role Anda.
+                    </span>
                   </li>
                 </ul>
               </CardContent>
@@ -54,7 +80,9 @@ export default function MiddlewarePage() {
                   <Info className="h-5 w-5 text-blue-600" />
                   Apa yang Bisa Anda Lakukan?
                 </CardTitle>
-                <CardDescription>Langkah-langkah yang dapat Anda ambil</CardDescription>
+                <CardDescription>
+                  Langkah-langkah yang dapat Anda ambil
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-sm text-muted-foreground">
@@ -64,7 +92,9 @@ export default function MiddlewarePage() {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-blue-600 mt-1">•</span>
-                    <span>Hubungi admin jika Anda merasa seharusnya punya akses.</span>
+                    <span>
+                      Hubungi admin jika Anda merasa seharusnya punya akses.
+                    </span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-blue-600 mt-1">•</span>
@@ -80,7 +110,9 @@ export default function MiddlewarePage() {
             <Card>
               <CardHeader>
                 <CardTitle>Aksi Cepat</CardTitle>
-                <CardDescription>Navigasi cepat ke halaman yang dapat diakses</CardDescription>
+                <CardDescription>
+                  Navigasi cepat ke halaman yang dapat diakses
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
                 <Link href="/dashboard" className="block">
@@ -91,7 +123,11 @@ export default function MiddlewarePage() {
                 </Link>
 
                 <Link href="/" className="block">
-                  <Button variant="outline" size="lg" className="w-full justify-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="w-full justify-center gap-2"
+                  >
                     <ArrowLeft className="h-4 w-4" />
                     Kembali ke Halaman Utama
                   </Button>
@@ -105,14 +141,22 @@ export default function MiddlewarePage() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
-                  Jika Anda yakin ini adalah kesalahan, sampaikan ke administrator sistem dan sertakan <span className="font-medium text-foreground">email &amp; role</span> Anda untuk pengecekan konfigurasi permissions.
+                  Jika Anda yakin ini adalah kesalahan, sampaikan ke
+                  administrator sistem dan sertakan{" "}
+                  <span className="font-medium text-foreground">
+                    email &amp; role
+                  </span>{" "}
+                  Anda untuk pengecekan konfigurasi permissions.
                 </p>
               </CardContent>
             </Card>
           </div>
         </div>
 
-        <p className="text-xs text-center text-muted-foreground">Middleware access control • Dibangun untuk menjaga keamanan dan ketertiban akses setiap role di sistem sekolah.</p>
+        <p className="text-xs text-center text-muted-foreground">
+          Middleware access control • Dibangun untuk menjaga keamanan dan
+          ketertiban akses setiap role di sistem sekolah.
+        </p>
       </div>
     </div>
   );

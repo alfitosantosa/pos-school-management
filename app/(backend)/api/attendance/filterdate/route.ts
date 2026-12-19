@@ -9,7 +9,10 @@ export async function GET(request: NextRequest) {
   const todate = request.nextUrl.searchParams.get("todate");
 
   if (!fromdate || !todate) {
-    return NextResponse.json({ error: "Missing fromdate or todate query parameters" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Missing fromdate or todate query parameters" },
+      { status: 400 },
+    );
   }
 
   try {

@@ -11,7 +11,10 @@ export async function POST(request: NextRequest) {
       userId: userId, // id dari database
       role: role,
     });
-    return NextResponse.json({ message: "Role assigned successfully" }, { status: 200 });
+    return NextResponse.json(
+      { message: "Role assigned successfully" },
+      { status: 200 },
+    );
   } catch (error) {
     return handlePrismaError(error);
   }

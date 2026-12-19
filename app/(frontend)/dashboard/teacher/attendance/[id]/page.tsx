@@ -9,10 +9,26 @@ import Loading from "@/components/loading";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useSession } from "@/lib/authClients";
-import { AlertTriangle, BookOpen, CheckCircle, Clock, MessageSquare, Send, Smartphone, User, Users } from "lucide-react";
+import {
+  AlertTriangle,
+  BookOpen,
+  CheckCircle,
+  Clock,
+  MessageSquare,
+  Send,
+  Smartphone,
+  User,
+  Users,
+} from "lucide-react";
 import { StaticImport } from "next/dist/shared/lib/get-img-props";
 import Image from "next/image";
 import { unauthorized, useParams } from "next/navigation";
@@ -38,30 +54,41 @@ const STATUS_MAP = {
 
 function AttendanceModule() {
   const params = useParams();
-  const [attendanceData, setAttendanceData] = useState<Record<string, { status: string; notes?: string; evidenceUrl?: string }>>({});
+  const [attendanceData, setAttendanceData] = useState<
+    Record<string, { status: string; notes?: string; evidenceUrl?: string }>
+  >({});
   const [sendWhatsApp, setSendWhatsApp] = useState(false);
   const [isSendingWA, setIsSendingWA] = useState(false);
 
   // Fetch schedule by id
-  const { data: scheduleDataById = [], isLoading: isLoadingSchedule, isError: isErrorSchedule } = useGetScheduleById(params.id as string);
+  const {
+    data: scheduleDataById = [],
+    isLoading: isLoadingSchedule,
+    isError: isErrorSchedule,
+  } = useGetScheduleById(params.id as string);
 
   // Get class ID from the first schedule item
-  const classId = scheduleDataById.length > 0 ? scheduleDataById[0]?.classId : null;
+  const classId =
+    scheduleDataById.length > 0 ? scheduleDataById[0]?.classId : null;
 
   // Fetch class by id from schedule
-  const { data: classData, isLoading: isLoadingClass, isError: isErrorClass } = useGetClassById(classId as string);
+  const {
+    data: classData,
+    isLoading: isLoadingClass,
+    isError: isErrorClass,
+  } = useGetClassById(classId as string);
 
   // Initialize mutation hooks
   const createAttendanceMutation = useCreateAttendanceBulk();
   const bulkSendWA = useBulkSendWhatsApp();
 
-  const currentSession =
-    scheduleDataById[0] ?
-      {
+  const currentSession = scheduleDataById[0]
+    ? {
         subject: scheduleDataById[0]?.subject?.name,
         class: classData?.[0]?.name || "Loading...",
         time: `${scheduleDataById[0].startTime} - ${scheduleDataById[0].endTime}`,
-        teacher: "Teacher: " + (scheduleDataById[0].teacher?.name || "Loading..."),
+        teacher:
+          "Teacher: " + (scheduleDataById[0].teacher?.name || "Loading..."),
       }
     : null;
 
@@ -83,15 +110,25 @@ function AttendanceModule() {
   };
 
   // Function to send WhatsApp notification to parents
-  const sendWhatsAppNotification = async (students: Student[], attendanceInfo: Record<string, { status: string; notes?: string }>) => {
+  const sendWhatsAppNotification = async (
+    students: Student[],
+    attendanceInfo: Record<string, { status: string; notes?: string }>,
+  ) => {
     const schedule = scheduleDataById[0];
     if (!schedule || !classData) return;
 
     // Filter students with parentPhone and attendance data and send if status not absent
-    const studentsWithPhone = students.filter((s) => s.parentPhone && s.parentPhone.trim() !== "" && attendanceInfo[s.id]?.status !== "present");
+    const studentsWithPhone = students.filter(
+      (s) =>
+        s.parentPhone &&
+        s.parentPhone.trim() !== "" &&
+        attendanceInfo[s.id]?.status !== "present",
+    );
 
     if (studentsWithPhone.length === 0) {
-      toast.warning("Tidak ada nomor HP orang tua yang valid untuk dikirim notifikasi.");
+      toast.warning(
+        "Tidak ada nomor HP orang tua yang valid untuk dikirim notifikasi.",
+      );
       return;
     }
 
@@ -219,11 +256,14 @@ Terima kasih.
     try {
       for (const student of studentsWithPhone) {
         const status = attendanceInfo[student.id]?.status || "unknown";
-        const statusLabel = STATUS_MAP[status as keyof typeof STATUS_MAP]?.label || status;
+        const statusLabel =
+          STATUS_MAP[status as keyof typeof STATUS_MAP]?.label || status;
         const notes = attendanceInfo[student.id]?.notes;
 
         // Select a random template for this student
-        const randomTemplateIndex = Math.floor(Math.random() * templates.length);
+        const randomTemplateIndex = Math.floor(
+          Math.random() * templates.length,
+        );
         const selectedTemplate = templates[randomTemplateIndex];
 
         // Personalize message for each student
@@ -249,7 +289,9 @@ Terima kasih.
       }
 
       if (successCount > 0) {
-        toast.success(`Berhasil mengirim ${successCount} notifikasi WhatsApp ke orang tua.`);
+        toast.success(
+          `Berhasil mengirim ${successCount} notifikasi WhatsApp ke orang tua.`,
+        );
       }
       if (failCount > 0) {
         toast.error(`Gagal mengirim ${failCount} notifikasi WhatsApp.`);
@@ -271,7 +313,9 @@ Terima kasih.
       }
 
       // Filter only students with attendance status set
-      const studentsWithAttendance = Object.entries(attendanceData).filter(([_, data]) => data.status);
+      const studentsWithAttendance = Object.entries(attendanceData).filter(
+        ([_, data]) => data.status,
+      );
 
       if (studentsWithAttendance.length === 0) {
         toast.warning("Silakan set status kehadiran untuk minimal satu siswa.");
@@ -285,16 +329,20 @@ Terima kasih.
       }
 
       if (totalStudents === studentsWithAttendance.length) {
-        const attendanceArray = studentsWithAttendance.map(([studentId, data]) => ({
-          studentId,
-          scheduleId: scheduleDataById[0].id,
-          status: data.status, // This will now be 'present', 'absent', 'late', 'excused', or 'sick'
-          notes: data.notes || null,
-          date: new Date(), // This should match your database date field
-        }));
+        const attendanceArray = studentsWithAttendance.map(
+          ([studentId, data]) => ({
+            studentId,
+            scheduleId: scheduleDataById[0].id,
+            status: data.status, // This will now be 'present', 'absent', 'late', 'excused', or 'sick'
+            notes: data.notes || null,
+            date: new Date(), // This should match your database date field
+          }),
+        );
 
         // Use the mutation with proper payload structure
-        await createAttendanceMutation.mutateAsync({ attendances: attendanceArray });
+        await createAttendanceMutation.mutateAsync({
+          attendances: attendanceArray,
+        });
 
         toast.success("Absensi berhasil disimpan!");
 
@@ -311,22 +359,39 @@ Terima kasih.
       }
     } catch (error) {
       console.error("Error saving attendance:", error);
-      toast.error("Error saving attendance: " + (error instanceof Error ? error.message : String(error)));
+      toast.error(
+        "Error saving attendance: " +
+          (error instanceof Error ? error.message : String(error)),
+      );
     }
   };
 
   const getStatusColor = (status: string) => {
-    return STATUS_MAP[status as keyof typeof STATUS_MAP]?.color || "bg-gray-300";
+    return (
+      STATUS_MAP[status as keyof typeof STATUS_MAP]?.color || "bg-gray-300"
+    );
   };
 
   // Get attendance statistics
   const getAttendanceStats = () => {
     const students = classData?.[0]?.students || [];
-    const present = students.filter((s: { id: string | number }) => attendanceData[s.id]?.status === "present").length;
-    const excused = students.filter((s: { id: string | number }) => attendanceData[s.id]?.status === "excused").length;
-    const sick = students.filter((s: { id: string | number }) => attendanceData[s.id]?.status === "sick").length;
-    const late = students.filter((s: { id: string | number }) => attendanceData[s.id]?.status === "late").length;
-    const absent = students.filter((s: { id: string | number }) => attendanceData[s.id]?.status === "absent").length;
+    const present = students.filter(
+      (s: { id: string | number }) =>
+        attendanceData[s.id]?.status === "present",
+    ).length;
+    const excused = students.filter(
+      (s: { id: string | number }) =>
+        attendanceData[s.id]?.status === "excused",
+    ).length;
+    const sick = students.filter(
+      (s: { id: string | number }) => attendanceData[s.id]?.status === "sick",
+    ).length;
+    const late = students.filter(
+      (s: { id: string | number }) => attendanceData[s.id]?.status === "late",
+    ).length;
+    const absent = students.filter(
+      (s: { id: string | number }) => attendanceData[s.id]?.status === "absent",
+    ).length;
 
     return { present, excused, sick, late, absent };
   };
@@ -339,7 +404,10 @@ Terima kasih.
         <div className="space-y-6">
           <Alert className="max-w-2xl">
             <AlertTriangle className="h-4 w-4" />
-            <AlertDescription>Error loading data. Please try refreshing the page or contact support.</AlertDescription>
+            <AlertDescription>
+              Error loading data. Please try refreshing the page or contact
+              support.
+            </AlertDescription>
           </Alert>
         </div>
       </>
@@ -356,14 +424,16 @@ Terima kasih.
               <Smartphone className="h-5 w-5 text-blue-600" />
               <div>
                 <CardTitle>Absensi Mobile - Sesi Aktif</CardTitle>
-                <CardDescription>Akses otomatis berdasarkan jadwal guru yang login</CardDescription>
+                <CardDescription>
+                  Akses otomatis berdasarkan jadwal guru yang login
+                </CardDescription>
               </div>
             </div>
           </CardHeader>
           <CardContent>
-            {isLoadingSchedule || isLoadingClass ?
+            {isLoadingSchedule || isLoadingClass ? (
               <Loading />
-            : currentSession ?
+            ) : currentSession ? (
               <div className="bg-blue-50 p-4 rounded-lg mb-4">
                 <div className="flex items-center justify-between">
                   <div>
@@ -385,22 +455,35 @@ Terima kasih.
                         </Badge>
                       </span>
                     </div>
-                    <p className="text-xs text-gray-500"> {currentSession.teacher}</p>
+                    <p className="text-xs text-gray-500">
+                      {" "}
+                      {currentSession.teacher}
+                    </p>
                   </div>
                 </div>
               </div>
-            : null}
+            ) : null}
 
             <div className="space-y-3">
-              {isLoadingClass ?
+              {isLoadingClass ? (
                 <Loading />
-              : classData?.[0]?.students?.map((student: Student) => (
-                  <div key={student.id} className="flex flex-wrap items-center justify-between p-3 border rounded-lg hover:bg-gray-50 transition-colors gap-3">
-                    <div className={`w-3 h-3 rounded-xl ${getStatusColor(attendanceData[student.id]?.status)}`}></div>
+              ) : (
+                classData?.[0]?.students?.map((student: Student) => (
+                  <div
+                    key={student.id}
+                    className="flex flex-wrap items-center justify-between p-3 border rounded-lg hover:bg-gray-50 transition-colors gap-3"
+                  >
+                    <div
+                      className={`w-3 h-3 rounded-xl ${getStatusColor(attendanceData[student.id]?.status)}`}
+                    ></div>
                     <div>
                       <div className="flex flex-wrap items-center w-full gap-2 border rounded-xl p-4">
                         <Image
-                          src={student?.avatarUrl ? student.avatarUrl : "https://icons.veryicon.com/png/o/miscellaneous/rookie-official-icon-gallery/225-default-avatar.png"}
+                          src={
+                            student?.avatarUrl
+                              ? student.avatarUrl
+                              : "https://icons.veryicon.com/png/o/miscellaneous/rookie-official-icon-gallery/225-default-avatar.png"
+                          }
                           alt="Picture of the author"
                           width={60}
                           height={60}
@@ -423,21 +506,40 @@ Terima kasih.
                     </div>
                     <div className="flex flex-wrap gap-1 justify-center items-center">
                       {Object.entries(STATUS_MAP).map(([status, config]) => (
-                        <Button key={status} size="sm" variant={attendanceData[student.id]?.status === status ? "default" : "outline"} onClick={() => updateAttendance(student.id, status)} className="text-xs px-2 py-1">
+                        <Button
+                          key={status}
+                          size="sm"
+                          variant={
+                            attendanceData[student.id]?.status === status
+                              ? "default"
+                              : "outline"
+                          }
+                          onClick={() => updateAttendance(student.id, status)}
+                          className="text-xs px-2 py-1"
+                        >
                           {config.label}
                         </Button>
                       ))}
                     </div>
                   </div>
                 ))
-              }
+              )}
             </div>
 
             <div className="mt-6 space-y-4">
               {/* WhatsApp Notification Option */}
               <div className="flex items-center space-x-3 p-4 bg-green-50 rounded-lg border border-green-200">
-                <Checkbox id="sendWhatsApp" checked={sendWhatsApp} onCheckedChange={(checked) => setSendWhatsApp(checked as boolean)} />
-                <label htmlFor="sendWhatsApp" className="flex items-center gap-2 text-sm font-medium text-green-800 cursor-pointer">
+                <Checkbox
+                  id="sendWhatsApp"
+                  checked={sendWhatsApp}
+                  onCheckedChange={(checked) =>
+                    setSendWhatsApp(checked as boolean)
+                  }
+                />
+                <label
+                  htmlFor="sendWhatsApp"
+                  className="flex items-center gap-2 text-sm font-medium text-green-800 cursor-pointer"
+                >
                   <MessageSquare className="h-4 w-4" />
                   Kirim notifikasi WhatsApp ke orang tua murid
                 </label>
@@ -450,24 +552,41 @@ Terima kasih.
               </div>
 
               <div className="flex justify-between items-center">
-                <Button onClick={saveAttendance} disabled={isLoadingClass || createAttendanceMutation.isPending || isSendingWA} className="min-w-45">
-                  {createAttendanceMutation.isPending || isSendingWA ?
+                <Button
+                  onClick={saveAttendance}
+                  disabled={
+                    isLoadingClass ||
+                    createAttendanceMutation.isPending ||
+                    isSendingWA
+                  }
+                  className="min-w-45"
+                >
+                  {createAttendanceMutation.isPending || isSendingWA ? (
                     <>
                       <span className="animate-spin mr-2">⏳</span>
                       {isSendingWA ? "Mengirim WA..." : "Menyimpan..."}
                     </>
-                  : <>
+                  ) : (
+                    <>
                       <CheckCircle className="h-4 w-4 mr-2" />
                       Simpan Absensi
                       {sendWhatsApp && " & Kirim WA"}
                     </>
-                  }
+                  )}
                 </Button>
 
                 {/* Show success/error states */}
                 <div className="flex items-center gap-2">
-                  {createAttendanceMutation.isSuccess && <span className="text-green-600 text-sm">✓ Berhasil disimpan</span>}
-                  {createAttendanceMutation.isError && <span className="text-red-600 text-sm">✗ Gagal menyimpan</span>}
+                  {createAttendanceMutation.isSuccess && (
+                    <span className="text-green-600 text-sm">
+                      ✓ Berhasil disimpan
+                    </span>
+                  )}
+                  {createAttendanceMutation.isError && (
+                    <span className="text-red-600 text-sm">
+                      ✗ Gagal menyimpan
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -479,37 +598,50 @@ Terima kasih.
           <CardHeader>
             <CardTitle>Ringkasan Absensi Hari Ini</CardTitle>
             <CardDescription>
-              {isLoadingClass ?
+              {isLoadingClass ? (
                 <Loading />
-              : `${classData?.[0]?.students?.length || 0} siswa dalam kelas ini`}
+              ) : (
+                `${classData?.[0]?.students?.length || 0} siswa dalam kelas ini`
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {isLoadingClass ?
+            {isLoadingClass ? (
               <Loading />
-            : <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                 <div className="text-center p-4 bg-green-50 rounded-lg">
-                  <div className="text-2xl font-bold text-green-600">{stats.present}</div>
+                  <div className="text-2xl font-bold text-green-600">
+                    {stats.present}
+                  </div>
                   <div className="text-sm text-gray-600">Hadir</div>
                 </div>
                 <div className="text-center p-4 bg-blue-50 rounded-lg">
-                  <div className="text-2xl font-bold text-blue-600">{stats.excused}</div>
+                  <div className="text-2xl font-bold text-blue-600">
+                    {stats.excused}
+                  </div>
                   <div className="text-sm text-gray-600">Izin</div>
                 </div>
                 <div className="text-center p-4 bg-purple-50 rounded-lg">
-                  <div className="text-2xl font-bold text-purple-600">{stats.sick}</div>
+                  <div className="text-2xl font-bold text-purple-600">
+                    {stats.sick}
+                  </div>
                   <div className="text-sm text-gray-600">Sakit</div>
                 </div>
                 <div className="text-center p-4 bg-yellow-50 rounded-lg">
-                  <div className="text-2xl font-bold text-yellow-600">{stats.late}</div>
+                  <div className="text-2xl font-bold text-yellow-600">
+                    {stats.late}
+                  </div>
                   <div className="text-sm text-gray-600">Terlambat</div>
                 </div>
                 <div className="text-center p-4 bg-red-50 rounded-lg">
-                  <div className="text-2xl font-bold text-red-600">{stats.absent}</div>
+                  <div className="text-2xl font-bold text-red-600">
+                    {stats.absent}
+                  </div>
                   <div className="text-sm text-gray-600">Tidak Hadir</div>
                 </div>
               </div>
-            }
+            )}
           </CardContent>
         </Card>
 
@@ -575,7 +707,8 @@ export default function UserDataTable() {
   const { data: session, isPending } = useSession();
   const userId = session?.user?.id;
 
-  const { data: userData, isLoading: isLoadingUserData } = useGetUserByIdBetterAuth(userId as string);
+  const { data: userData, isLoading: isLoadingUserData } =
+    useGetUserByIdBetterAuth(userId as string);
   const userRole = userData?.role?.name;
 
   // Show loading while checking authorization

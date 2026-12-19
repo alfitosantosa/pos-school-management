@@ -17,7 +17,8 @@ export type ExpenseDecision = "APPROVED" | "REJECTED" | "REVISION";
 export type ReceiptStatus = "PENDING" | "VALID" | "NEED_FIX";
 export type LpjStatus = "DRAFT" | "SUBMITTED" | "REVISION" | "APPROVED";
 export type SettlementType = "RETURN_CHANGE" | "SHORTFALL";
-export type AttachmentKind = "SUPPORT" | "QUOTATION" | "TRANSFER" | "RECEIPT" | "RETURN";
+export type AttachmentKind =
+  "SUPPORT" | "QUOTATION" | "TRANSFER" | "RECEIPT" | "RETURN";
 
 export interface ExpenseRegister {
   id: string;
@@ -176,9 +177,10 @@ export interface ExpenseRequestRow {
   createdAt: string;
 }
 
-export type ExpenseListResponse = import("@/lib/pagination").PaginationResponse<ExpenseRequestRow> & {
-  summary?: ExpenseSummary;
-};
+export type ExpenseListResponse =
+  import("@/lib/pagination").PaginationResponse<ExpenseRequestRow> & {
+    summary?: ExpenseSummary;
+  };
 
 export interface ExpenseInputItem {
   budgetItemId?: string;
@@ -304,7 +306,12 @@ export interface ExpenseReportResult {
     change: number;
     remaining: number;
   };
-  filters: { from: string | null; to: string | null; unit: string | null; category: string | null };
+  filters: {
+    from: string | null;
+    to: string | null;
+    unit: string | null;
+    category: string | null;
+  };
 }
 
 export interface ExpenseReportFilters {
@@ -315,7 +322,6 @@ export interface ExpenseReportFilters {
   search?: string;
   status?: string;
 }
-
 
 export interface ExpenseDashboardMonthRow {
   year: number;
@@ -355,7 +361,15 @@ export interface ExpenseDashboardRequestRow {
 }
 
 export interface ExpenseDashboardResult {
-  summary: { requested: number; approved: number; disbursed: number; receipts: number; count: number; budget: number; unaccounted: number };
+  summary: {
+    requested: number;
+    approved: number;
+    disbursed: number;
+    receipts: number;
+    count: number;
+    budget: number;
+    unaccounted: number;
+  };
   byMonth: ExpenseDashboardMonthRow[];
   byUnit: ExpenseDashboardUnitRow[];
   byUnitMonthly: ExpenseDashboardUnitMonthRow[];

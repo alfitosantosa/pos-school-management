@@ -5,7 +5,12 @@
 import { UserDataTypes } from "@/app/(types)";
 import { apiDelete, apiGet, apiPost, apiPut } from "@/lib/apiClients";
 import type { PaginationResponse } from "@/lib/pagination";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 export const useGetUsers = () => {
   return useQuery({
@@ -33,7 +38,11 @@ export type UsersQueryParams = {
   sortDir?: "asc" | "desc";
 };
 
-export const useGetUsersPaginated = ({ page, limit, ...filters }: UsersQueryParams) => {
+export const useGetUsersPaginated = ({
+  page,
+  limit,
+  ...filters
+}: UsersQueryParams) => {
   return useQuery({
     queryKey: ["users", "paginated", { page, limit, ...filters }],
     queryFn: async () => {
@@ -46,7 +55,10 @@ export const useGetUsersPaginated = ({ page, limit, ...filters }: UsersQueryPara
       if (filters.sortBy) params.sortBy = filters.sortBy;
       if (filters.sortDir) params.sortDir = filters.sortDir;
 
-      const res = await apiGet<PaginationResponse<UserDataTypes>>("/api/userdata", { params });
+      const res = await apiGet<PaginationResponse<UserDataTypes>>(
+        "/api/userdata",
+        { params },
+      );
       return res.data;
     },
     // Keep the old page on screen while the next one loads.

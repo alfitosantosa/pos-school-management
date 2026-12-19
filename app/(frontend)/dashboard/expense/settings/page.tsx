@@ -1,8 +1,20 @@
 "use client";
 
-import { useExpenseSettings, useUpdateExpenseSettings } from "@/app/(hooks)/hooks/Expense/useExpense";
+import {
+  useExpenseSettings,
+  useUpdateExpenseSettings,
+} from "@/app/(hooks)/hooks/Expense/useExpense";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
-import { Button, Card, CardTitle, Field, PageHeader, SoftBadge, TextArea, TextInput } from "@/components/expense/ui";
+import {
+  Button,
+  Card,
+  CardTitle,
+  Field,
+  PageHeader,
+  SoftBadge,
+  TextArea,
+  TextInput,
+} from "@/components/expense/ui";
 import Loading from "@/components/loading";
 import { useSession } from "@/lib/authClients";
 import { EXPENSE_ADMIN_ROLES, hasExpenseRole } from "@/lib/expense/constants";
@@ -12,7 +24,9 @@ import { toast } from "sonner";
 
 export default function PengaturanPengeluaranPage() {
   const { data: session, isPending } = useSession();
-  const { data: userData, isLoading: isLoadingUser } = useGetUserByIdBetterAuth(session?.user?.id as string);
+  const { data: userData, isLoading: isLoadingUser } = useGetUserByIdBetterAuth(
+    session?.user?.id as string,
+  );
   const { data: settings, isLoading } = useExpenseSettings();
   const update = useUpdateExpenseSettings();
 
@@ -39,10 +53,15 @@ export default function PengaturanPengeluaranPage() {
   if (!canManage) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Pengaturan" description="Batas persetujuan, tenggat LPJ, dan kategori pengeluaran." />
+        <PageHeader
+          title="Pengaturan"
+          description="Batas persetujuan, tenggat LPJ, dan kategori pengeluaran."
+        />
         <Card className="p-8 text-center">
           <SoftBadge tone="warning">Tidak punya akses</SoftBadge>
-          <p className="mt-3 text-sm text-zinc-600">Hanya Admin yang bisa mengubah pengaturan.</p>
+          <p className="mt-3 text-sm text-zinc-600">
+            Hanya Admin yang bisa mengubah pengaturan.
+          </p>
         </Card>
       </div>
     );
@@ -56,7 +75,8 @@ export default function PengaturanPengeluaranPage() {
       .map((item) => item.trim())
       .filter(Boolean);
     if (thresholdValue < 0) return toast.error("Batas persetujuan tidak valid");
-    if (!Number.isFinite(days) || days <= 0) return toast.error("Tenggat LPJ harus lebih dari 0 hari");
+    if (!Number.isFinite(days) || days <= 0)
+      return toast.error("Tenggat LPJ harus lebih dari 0 hari");
     if (!list.length) return toast.error("Minimal satu kategori diperlukan");
 
     try {
@@ -70,23 +90,39 @@ export default function PengaturanPengeluaranPage() {
       });
       toast.success("Pengaturan disimpan");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Gagal menyimpan pengaturan");
+      toast.error(
+        error instanceof Error ? error.message : "Gagal menyimpan pengaturan",
+      );
     }
   };
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Pengaturan" description="Batas persetujuan, tenggat LPJ, dan kategori pengeluaran. Berlaku untuk semua pengajuan." />
+      <PageHeader
+        title="Pengaturan"
+        description="Batas persetujuan, tenggat LPJ, dan kategori pengeluaran. Berlaku untuk semua pengajuan."
+      />
 
       <Card className="p-6">
         <CardTitle>Opening &amp; Closing (R09)</CardTitle>
-        <p className="mt-1 text-sm text-zinc-500">Transaksi sebelum tanggal opening ditolak. Tanggal closing mencatat batas input sistem lama.</p>
+        <p className="mt-1 text-sm text-zinc-500">
+          Transaksi sebelum tanggal opening ditolak. Tanggal closing mencatat
+          batas input sistem lama.
+        </p>
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
           <Field label="Tanggal opening">
-            <TextInput type="date" value={openingDate} onChange={(e) => setOpeningDate(e.target.value)} />
+            <TextInput
+              type="date"
+              value={openingDate}
+              onChange={(e) => setOpeningDate(e.target.value)}
+            />
           </Field>
           <Field label="Tanggal closing (sistem lama)">
-            <TextInput type="date" value={closingDate} onChange={(e) => setClosingDate(e.target.value)} />
+            <TextInput
+              type="date"
+              value={closingDate}
+              onChange={(e) => setClosingDate(e.target.value)}
+            />
           </Field>
         </div>
       </Card>
@@ -95,25 +131,49 @@ export default function PengaturanPengeluaranPage() {
         <Card className="p-6">
           <CardTitle>Persetujuan &amp; LPJ</CardTitle>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
-            <Field label="Batas Direktur" hint="Disimpan untuk kompatibilitas; v1.2: semua keputusan di Direktur (A10).">
+            <Field
+              label="Batas Direktur"
+              hint="Disimpan untuk kompatibilitas; v1.2: semua keputusan di Direktur (A10)."
+            >
               <TextInput
                 inputMode="numeric"
                 value={threshold}
-                onFocus={() => setThreshold(String(parseRupiahInput(threshold)))}
+                onFocus={() =>
+                  setThreshold(String(parseRupiahInput(threshold)))
+                }
                 onChange={(e) => setThreshold(e.target.value)}
-                onBlur={() => setThreshold(formatRupiah(parseRupiahInput(threshold)))}
+                onBlur={() =>
+                  setThreshold(formatRupiah(parseRupiahInput(threshold)))
+                }
               />
             </Field>
-            <Field label="Tenggat LPJ (hari)" hint="Dihitung dari tanggal pencairan.">
-              <TextInput inputMode="numeric" value={dueDays} onChange={(e) => setDueDays(e.target.value)} />
+            <Field
+              label="Tenggat LPJ (hari)"
+              hint="Dihitung dari tanggal pencairan."
+            >
+              <TextInput
+                inputMode="numeric"
+                value={dueDays}
+                onChange={(e) => setDueDays(e.target.value)}
+              />
             </Field>
           </div>
 
           <label className="mt-5 flex items-start gap-3 rounded-lg border border-zinc-200 px-4 py-3 text-sm">
-            <input type="checkbox" checked={blockOverdue} onChange={(e) => setBlockOverdue(e.target.checked)} className="mt-0.5 h-4 w-4 accent-zinc-900" />
+            <input
+              type="checkbox"
+              checked={blockOverdue}
+              onChange={(e) => setBlockOverdue(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-zinc-900"
+            />
             <span>
-              <span className="block font-medium text-zinc-900">Blokir pengajuan baru saat LPJ terlambat</span>
-              <span className="block text-xs text-zinc-500">Bendahara tidak bisa membuat pengajuan baru sampai LPJ yang terlambat selesai.</span>
+              <span className="block font-medium text-zinc-900">
+                Blokir pengajuan baru saat LPJ terlambat
+              </span>
+              <span className="block text-xs text-zinc-500">
+                Bendahara tidak bisa membuat pengajuan baru sampai LPJ yang
+                terlambat selesai.
+              </span>
             </span>
           </label>
 
@@ -121,8 +181,15 @@ export default function PengaturanPengeluaranPage() {
 
           <CardTitle>Kategori pengeluaran</CardTitle>
           <div className="mt-4">
-            <Field label="Daftar kategori" hint="Pisahkan dengan koma. Kategori ini muncul di formulir pengajuan dan bon.">
-              <TextArea value={categories} onChange={(e) => setCategories(e.target.value)} className="min-h-[80px]" />
+            <Field
+              label="Daftar kategori"
+              hint="Pisahkan dengan koma. Kategori ini muncul di formulir pengajuan dan bon."
+            >
+              <TextArea
+                value={categories}
+                onChange={(e) => setCategories(e.target.value)}
+                className="min-h-[80px]"
+              />
             </Field>
           </div>
 
@@ -138,19 +205,26 @@ export default function PengaturanPengeluaranPage() {
           <div className="mt-4 space-y-3 text-sm">
             <div className="flex items-center justify-between">
               <span className="text-zinc-500">Batas Direktur</span>
-              <span className="font-medium text-zinc-900">{formatRupiah(parseRupiahInput(threshold))}</span>
+              <span className="font-medium text-zinc-900">
+                {formatRupiah(parseRupiahInput(threshold))}
+              </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-zinc-500">Tenggat LPJ</span>
-              <span className="font-medium text-zinc-900">{dueDays || 0} hari</span>
+              <span className="font-medium text-zinc-900">
+                {dueDays || 0} hari
+              </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-zinc-500">Blokir LPJ terlambat</span>
-              <SoftBadge tone={blockOverdue ? "dark" : "neutral"}>{blockOverdue ? "Aktif" : "Nonaktif"}</SoftBadge>
+              <SoftBadge tone={blockOverdue ? "dark" : "neutral"}>
+                {blockOverdue ? "Aktif" : "Nonaktif"}
+              </SoftBadge>
             </div>
           </div>
           <p className="mt-5 text-xs leading-relaxed text-zinc-500">
-            Pengajuan di atas batas ini hanya bisa diputuskan Direktur. Untuk nominal di bawahnya, Bendahara Admin cukup.
+            Pengajuan di atas batas ini hanya bisa diputuskan Direktur. Untuk
+            nominal di bawahnya, Bendahara Admin cukup.
           </p>
         </Card>
       </div>

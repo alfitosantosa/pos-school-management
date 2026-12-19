@@ -14,11 +14,19 @@ import * as React from "react";
 export default function StudentInformationPage() {
   const { data: session, isPending } = useSession();
   const userId = session?.user?.id;
-  const { data: userData, isLoading: isLoadingUserData } = useGetUserByIdBetterAuth(userId as string);
+  const { data: userData, isLoading: isLoadingUserData } =
+    useGetUserByIdBetterAuth(userId as string);
   const userRole = userData?.role?.name;
   const userDataMajor = userData?.major;
-  const { data: students = [], isLoading: isLoadingStudents } = useGetStudentByIdMajor(userDataMajor?.id ?? "");
-  const list = React.useMemo(() => (Array.isArray(students) ? (students as unknown as StudentInfoProfile[]) : []), [students]);
+  const { data: students = [], isLoading: isLoadingStudents } =
+    useGetStudentByIdMajor(userDataMajor?.id ?? "");
+  const list = React.useMemo(
+    () =>
+      Array.isArray(students)
+        ? (students as unknown as StudentInfoProfile[])
+        : [],
+    [students],
+  );
 
   if (isPending || isLoadingUserData) return <Loading />;
 
@@ -33,11 +41,20 @@ export default function StudentInformationPage() {
         <div className="space-y-2 text-center">
           <AlertCircle className="mx-auto h-10 w-10 text-red-500" />
           <p className="font-semibold">Branch belum dikonfigurasi</p>
-          <p className="text-sm text-muted-foreground">Bendahara belum memiliki branch yang ditugaskan. Hubungi administrator.</p>
+          <p className="text-sm text-muted-foreground">
+            Bendahara belum memiliki branch yang ditugaskan. Hubungi
+            administrator.
+          </p>
         </div>
       </div>
     );
   }
 
-  return <StudentInformationView students={list} isLoadingStudents={isLoadingStudents} branchLabel={userDataMajor.name} />;
+  return (
+    <StudentInformationView
+      students={list}
+      isLoadingStudents={isLoadingStudents}
+      branchLabel={userDataMajor.name}
+    />
+  );
 }

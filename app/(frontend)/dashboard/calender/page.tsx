@@ -4,7 +4,17 @@ import { useGetSchedulesByStudent } from "@/app/(hooks)/hooks/Schedules/useSched
 import { useGetSpecialSchedules } from "@/app/(hooks)/hooks/SpecialSchedules/useSpecialSchedule";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import Loading from "@/components/loading";
-import { CalendarBody, CalendarDate, CalendarDatePagination, CalendarDatePicker, CalendarHeader, CalendarItem, CalendarMonthPicker, CalendarProvider, CalendarYearPicker } from "@/components/ui/kibo-ui/calendar";
+import {
+  CalendarBody,
+  CalendarDate,
+  CalendarDatePagination,
+  CalendarDatePicker,
+  CalendarHeader,
+  CalendarItem,
+  CalendarMonthPicker,
+  CalendarProvider,
+  CalendarYearPicker,
+} from "@/components/ui/kibo-ui/calendar";
 import { useSession } from "@/lib/authClients";
 import { useMemo } from "react";
 
@@ -66,8 +76,10 @@ export default function CalendarPage() {
   const { data: session, isPending } = useSession();
   const { data: userData } = useGetUserByIdBetterAuth(session?.user?.id ?? "");
 
-  const { data: schedules = [], isLoading: schedulesLoading } = useGetSchedulesByStudent(userData?.id ?? "");
-  const { data: specialSchedules = [], isLoading: specialSchedulesLoading } = useGetSpecialSchedules();
+  const { data: schedules = [], isLoading: schedulesLoading } =
+    useGetSchedulesByStudent(userData?.id ?? "");
+  const { data: specialSchedules = [], isLoading: specialSchedulesLoading } =
+    useGetSpecialSchedules();
 
   // Status untuk berbagai jenis event
   const statuses = {
@@ -92,13 +104,18 @@ export default function CalendarPage() {
       const currentWeekStart = new Date(startOfYear);
 
       // Cari hari pertama sesuai dayOfWeek
-      while (currentWeekStart.getDay() !== (schedule.dayOfWeek === 7 ? 0 : schedule.dayOfWeek)) {
+      while (
+        currentWeekStart.getDay() !==
+        (schedule.dayOfWeek === 7 ? 0 : schedule.dayOfWeek)
+      ) {
         currentWeekStart.setDate(currentWeekStart.getDate() + 1);
       }
 
       // Generate event untuk setiap minggu
       while (currentWeekStart <= endOfYear) {
-        const [startHour, startMinute] = schedule.startTime.split(":").map(Number);
+        const [startHour, startMinute] = schedule.startTime
+          .split(":")
+          .map(Number);
         const [endHour, endMinute] = schedule.endTime.split(":").map(Number);
 
         const startAt = new Date(currentWeekStart);
@@ -162,7 +179,9 @@ export default function CalendarPage() {
 
   // Gabungkan semua features
   const allFeatures = useMemo(() => {
-    return [...scheduleFeatures, ...specialScheduleFeatures].sort((a, b) => a.startAt.getTime() - b.startAt.getTime());
+    return [...scheduleFeatures, ...specialScheduleFeatures].sort(
+      (a, b) => a.startAt.getTime() - b.startAt.getTime(),
+    );
   }, [scheduleFeatures, specialScheduleFeatures]);
 
   // Hitung range tahun dari semua events
@@ -172,7 +191,10 @@ export default function CalendarPage() {
       return { earliestYear: currentYear, latestYear: currentYear + 1 };
     }
 
-    const years = allFeatures.flatMap((feature) => [feature.startAt.getFullYear(), feature.endAt.getFullYear()]);
+    const years = allFeatures.flatMap((feature) => [
+      feature.startAt.getFullYear(),
+      feature.endAt.getFullYear(),
+    ]);
 
     return {
       earliestYear: Math.min(...years),
@@ -192,25 +214,43 @@ export default function CalendarPage() {
         <div className="mb-6 space-y-4">
           <div>
             <h1 className="text-3xl font-bold">Kalender Akademik</h1>
-            <p className="text-muted-foreground mt-1">Jadwal kelas dan event khusus tahun akademik</p>
+            <p className="text-muted-foreground mt-1">
+              Jadwal kelas dan event khusus tahun akademik
+            </p>
           </div>
 
           {/* Legend */}
           <div className="flex flex-wrap gap-4 p-4 bg-muted/30 rounded-lg">
             <div className="flex items-center gap-2">
-              <div className="w-4 h-4 rounded" style={{ backgroundColor: statuses.regularClass.color }} />
-              <span className="text-sm font-medium">{statuses.regularClass.name}</span>
+              <div
+                className="w-4 h-4 rounded"
+                style={{ backgroundColor: statuses.regularClass.color }}
+              />
+              <span className="text-sm font-medium">
+                {statuses.regularClass.name}
+              </span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-4 h-4 rounded" style={{ backgroundColor: statuses.holiday.color }} />
-              <span className="text-sm font-medium">{statuses.holiday.name}</span>
+              <div
+                className="w-4 h-4 rounded"
+                style={{ backgroundColor: statuses.holiday.color }}
+              />
+              <span className="text-sm font-medium">
+                {statuses.holiday.name}
+              </span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-4 h-4 rounded" style={{ backgroundColor: statuses.exam.color }} />
+              <div
+                className="w-4 h-4 rounded"
+                style={{ backgroundColor: statuses.exam.color }}
+              />
               <span className="text-sm font-medium">{statuses.exam.name}</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-4 h-4 rounded" style={{ backgroundColor: statuses.event.color }} />
+              <div
+                className="w-4 h-4 rounded"
+                style={{ backgroundColor: statuses.event.color }}
+              />
               <span className="text-sm font-medium">{statuses.event.name}</span>
             </div>
           </div>
@@ -218,16 +258,28 @@ export default function CalendarPage() {
           {/* Stats */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-800">
-              <p className="text-sm text-blue-600 dark:text-blue-400 font-medium">Jadwal Reguler</p>
-              <p className="text-2xl font-bold text-blue-700 dark:text-blue-300 mt-1">{schedules.length}</p>
+              <p className="text-sm text-blue-600 dark:text-blue-400 font-medium">
+                Jadwal Reguler
+              </p>
+              <p className="text-2xl font-bold text-blue-700 dark:text-blue-300 mt-1">
+                {schedules.length}
+              </p>
             </div>
             <div className="p-4 bg-orange-50 dark:bg-orange-950/30 rounded-lg border border-orange-200 dark:border-orange-800">
-              <p className="text-sm text-orange-600 dark:text-orange-400 font-medium">Event Khusus</p>
-              <p className="text-2xl font-bold text-orange-700 dark:text-orange-300 mt-1">{specialSchedules.filter((s) => s.isPublished).length}</p>
+              <p className="text-sm text-orange-600 dark:text-orange-400 font-medium">
+                Event Khusus
+              </p>
+              <p className="text-2xl font-bold text-orange-700 dark:text-orange-300 mt-1">
+                {specialSchedules.filter((s) => s.isPublished).length}
+              </p>
             </div>
             <div className="p-4 bg-green-50 dark:bg-green-950/30 rounded-lg border border-green-200 dark:border-green-800">
-              <p className="text-sm text-green-600 dark:text-green-400 font-medium">Total Event</p>
-              <p className="text-2xl font-bold text-green-700 dark:text-green-300 mt-1">{allFeatures.length}</p>
+              <p className="text-sm text-green-600 dark:text-green-400 font-medium">
+                Total Event
+              </p>
+              <p className="text-2xl font-bold text-green-700 dark:text-green-300 mt-1">
+                {allFeatures.length}
+              </p>
             </div>
           </div>
         </div>
@@ -242,13 +294,19 @@ export default function CalendarPage() {
             <CalendarDatePagination />
           </CalendarDate>
           <CalendarHeader />
-          <CalendarBody features={allFeatures}>{({ feature }) => <CalendarItem feature={feature} key={feature.id} />}</CalendarBody>
+          <CalendarBody features={allFeatures}>
+            {({ feature }) => (
+              <CalendarItem feature={feature} key={feature.id} />
+            )}
+          </CalendarBody>
         </CalendarProvider>
 
         {/* Empty State */}
         {allFeatures.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-muted-foreground">Tidak ada jadwal atau event yang tersedia</p>
+            <p className="text-muted-foreground">
+              Tidak ada jadwal atau event yang tersedia
+            </p>
           </div>
         )}
       </div>

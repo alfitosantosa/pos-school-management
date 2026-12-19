@@ -587,79 +587,89 @@ function RoutineDataTable({
       <div className="rounded-md border w-full overflow-hidden">
         <MobileDataCards
           table={table}
-          labels={{ class: "Kelas", student: "Siswa", name: "Nama Item", paymentType: "Jenis Tagihan", quantity: "Qty", amount: "Nominal", subtotal: "Subtotal", createdAt: "Dibuat", actions: "Aksi" }}
+          labels={{
+            class: "Kelas",
+            student: "Siswa",
+            name: "Nama Item",
+            paymentType: "Jenis Tagihan",
+            quantity: "Qty",
+            amount: "Nominal",
+            subtotal: "Subtotal",
+            createdAt: "Dibuat",
+            actions: "Aksi",
+          }}
           className="lg:hidden"
         />
         <div className="hidden lg:block">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((hg) => (
-              <TableRow key={hg.id}>
-                {hg.headers.map((header) => (
-                  <TableHead key={header.id}>
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && "selected"}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableCell>
+          <Table>
+            <TableHeader>
+              {table.getHeaderGroups().map((hg) => (
+                <TableRow key={hg.id}>
+                  {hg.headers.map((header) => (
+                    <TableHead key={header.id}>
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
+                    </TableHead>
                   ))}
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center"
-                >
-                  <div className="flex flex-col items-center justify-center space-y-2">
-                    <FileText className="h-8 w-8 text-muted-foreground" />
-                    <p className="text-muted-foreground">
-                      {hasActiveFilter
-                        ? "Tidak ada data yang sesuai filter."
-                        : "Belum ada data tagihan rutin."}
-                    </p>
-                    {hasActiveFilter ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={resetFilters}
-                      >
-                        Reset Filter
-                      </Button>
-                    ) : (
-                      <Button asChild size="sm">
-                        <Link href="/dashboard/bendahara/billing/routine/upload">
-                          <Upload className="mr-2 h-4 w-4" />
-                          Bulk Upload
-                        </Link>
-                      </Button>
-                    )}
-                  </div>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && "selected"}
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length}
+                    className="h-24 text-center"
+                  >
+                    <div className="flex flex-col items-center justify-center space-y-2">
+                      <FileText className="h-8 w-8 text-muted-foreground" />
+                      <p className="text-muted-foreground">
+                        {hasActiveFilter
+                          ? "Tidak ada data yang sesuai filter."
+                          : "Belum ada data tagihan rutin."}
+                      </p>
+                      {hasActiveFilter ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={resetFilters}
+                        >
+                          Reset Filter
+                        </Button>
+                      ) : (
+                        <Button asChild size="sm">
+                          <Link href="/dashboard/bendahara/billing/routine/upload">
+                            <Upload className="mr-2 h-4 w-4" />
+                            Bulk Upload
+                          </Link>
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
         </div>
       </div>
 
@@ -1348,7 +1358,9 @@ function BulkGenerateDialog({
                       <th className="text-left p-2 font-medium">Jenis</th>
                       <th className="text-left p-2 font-medium">Nama Item</th>
                       <th className="text-right p-2 font-medium">Qty</th>
-                      <th className="text-right p-2 font-medium">Harga Satuan</th>
+                      <th className="text-right p-2 font-medium">
+                        Harga Satuan
+                      </th>
                       <th className="text-right p-2 font-medium">Subtotal</th>
                     </tr>
                   </thead>

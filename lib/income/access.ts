@@ -1,7 +1,11 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { handlePrismaError } from "@/lib/errorHandlerBackend";
-import { canAccessIncomePage, isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
+import {
+  canAccessIncomePage,
+  isIncomeTreasurerRole,
+  isSystemAdminRole,
+} from "@/lib/roleAccess";
 import { NextRequest, NextResponse } from "next/server";
 
 export interface IncomeActor {
@@ -20,7 +24,9 @@ export class IncomeAuthError extends Error {
   }
 }
 
-export async function getIncomeActor(request: NextRequest): Promise<IncomeActor> {
+export async function getIncomeActor(
+  request: NextRequest,
+): Promise<IncomeActor> {
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session?.user) throw new IncomeAuthError("Sesi tidak ditemukan", 401);
 
@@ -39,56 +45,108 @@ export async function getIncomeActor(request: NextRequest): Promise<IncomeActor>
 }
 
 /** Admin sistem atau Bendahara Pemasukan. */
-export async function requireIncomeActor(request: NextRequest): Promise<IncomeActor> {
+export async function requireIncomeActor(
+  request: NextRequest,
+): Promise<IncomeActor> {
   const actor = await getIncomeActor(request);
-  if (!canAccessIncomePage(actor.role)) throw new IncomeAuthError("Anda tidak berwenang mengakses modul pemasukan", 403);
+  if (!canAccessIncomePage(actor.role))
+    throw new IncomeAuthError(
+      "Anda tidak berwenang mengakses modul pemasukan",
+      403,
+    );
   return actor;
 }
 
-export async function requireIncomeAdmin(request: NextRequest): Promise<IncomeActor> {
+export async function requireIncomeAdmin(
+  request: NextRequest,
+): Promise<IncomeActor> {
   const actor = await getIncomeActor(request);
-  if (!isSystemAdminRole(actor.role)) throw new IncomeAuthError("Hanya Admin yang bisa melakukan tindakan ini", 403);
+  if (!isSystemAdminRole(actor.role))
+    throw new IncomeAuthError(
+      "Hanya Admin yang bisa melakukan tindakan ini",
+      403,
+    );
   return actor;
 }
 
 /** Admin boleh memilih branch; Bendahara selalu dipatok ke branch miliknya. */
-export function scopedMajorId(actor: IncomeActor, requested?: string | null): string | undefined {
+export function scopedMajorId(
+  actor: IncomeActor,
+  requested?: string | null,
+): string | undefined {
   if (isSystemAdminRole(actor.role)) return requested || undefined;
-  if (!actor.majorId) throw new IncomeAuthError("Akun bendahara belum terhubung ke branch", 403);
-  if (requested && requested !== actor.majorId) throw new IncomeAuthError("Anda hanya bisa mengakses data branch sendiri", 403);
+  if (!actor.majorId)
+    throw new IncomeAuthError("Akun bendahara belum terhubung ke branch", 403);
+  if (requested && requested !== actor.majorId)
+    throw new IncomeAuthError(
+      "Anda hanya bisa mengakses data branch sendiri",
+      403,
+    );
   return actor.majorId;
 }
 
-export function assertMajorAccess(actor: IncomeActor, majorId: string | null | undefined) {
+export function assertMajorAccess(
+  actor: IncomeActor,
+  majorId: string | null | undefined,
+) {
   if (isSystemAdminRole(actor.role)) return;
-  if (!actor.majorId || !majorId || actor.majorId !== majorId) throw new IncomeAuthError("Anda hanya bisa mengakses data branch sendiri", 403);
+  if (!actor.majorId || !majorId || actor.majorId !== majorId)
+    throw new IncomeAuthError(
+      "Anda hanya bisa mengakses data branch sendiri",
+      403,
+    );
 }
 
 export function requireIncomeRoleActor(actor: IncomeActor) {
-  if (!canAccessIncomePage(actor.role)) throw new IncomeAuthError("Anda tidak berwenang mengakses modul pemasukan", 403);
+  if (!canAccessIncomePage(actor.role))
+    throw new IncomeAuthError(
+      "Anda tidak berwenang mengakses modul pemasukan",
+      403,
+    );
 }
 
 /** Siswa/orang tua hanya boleh membaca data miliknya sendiri; staf pemasukan dibatasi branch. */
-export async function assertStudentReadable(actor: IncomeActor, studentId: string) {
+export async function assertStudentReadable(
+  actor: IncomeActor,
+  studentId: string,
+) {
   if (isSystemAdminRole(actor.role)) return;
   if (isIncomeTreasurerRole(actor.role)) {
-    if (!actor.majorId) throw new IncomeAuthError("Akun bendahara belum terhubung ke branch", 403);
-    const student = await prisma.userData.findUnique({ where: { id: studentId }, select: { majorId: true } });
-    if (!student || student.majorId !== actor.majorId) throw new IncomeAuthError("Anda hanya bisa mengakses data siswa branch sendiri", 403);
+    if (!actor.majorId)
+      throw new IncomeAuthError(
+        "Akun bendahara belum terhubung ke branch",
+        403,
+      );
+    const student = await prisma.userData.findUnique({
+      where: { id: studentId },
+      select: { majorId: true },
+    });
+    if (!student || student.majorId !== actor.majorId)
+      throw new IncomeAuthError(
+        "Anda hanya bisa mengakses data siswa branch sendiri",
+        403,
+      );
     return;
   }
   const allowed = await prisma.userData.findFirst({
     where: {
-      OR: [{ id: studentId, userId: actor.userId }, { studentIds: { has: studentId } }],
+      OR: [
+        { id: studentId, userId: actor.userId },
+        { studentIds: { has: studentId } },
+      ],
     },
     select: { id: true },
   });
-  if (!allowed) throw new IncomeAuthError("Anda tidak punya akses ke data siswa ini", 403);
+  if (!allowed)
+    throw new IncomeAuthError("Anda tidak punya akses ke data siswa ini", 403);
 }
 
 export function incomeError(error: unknown) {
   if (error instanceof IncomeAuthError) {
-    return NextResponse.json({ success: false, error: error.message, message: error.message }, { status: error.status });
+    return NextResponse.json(
+      { success: false, error: error.message, message: error.message },
+      { status: error.status },
+    );
   }
   return handlePrismaError(error);
 }

@@ -76,7 +76,9 @@ export const useGetPaymentTypeByIdMajor = (id: string) => {
   return useQuery({
     queryKey: ["paymentType", id],
     queryFn: async () => {
-      const res = await apiGet<PaymentTypeTypes[]>(`/api/paymenttype/major/${id}`);
+      const res = await apiGet<PaymentTypeTypes[]>(
+        `/api/paymenttype/major/${id}`,
+      );
       return res.data;
     },
     enabled: !!id,

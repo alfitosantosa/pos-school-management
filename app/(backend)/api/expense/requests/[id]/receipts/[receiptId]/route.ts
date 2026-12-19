@@ -3,7 +3,10 @@ import { expenseError } from "@/lib/expense/http";
 import { verifyReceipt } from "@/lib/expense/service";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string; receiptId: string }> }) {
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string; receiptId: string }> },
+) {
   try {
     const actor = await getExpenseActor(request);
     const { id, receiptId } = await params;

@@ -86,7 +86,10 @@ export async function POST(request: NextRequest) {
   try {
     const { name, email, roleId, ...rest } = await request.json();
     if (!name || !roleId) {
-      return NextResponse.json({ error: "Name and role are required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Name and role are required" },
+        { status: 400 },
+      );
     }
 
     const newUser = await prisma.userData.create({
@@ -108,7 +111,10 @@ export async function PUT(request: NextRequest) {
   try {
     const { id, name, email, roleId, ...rest } = await request.json();
     if (!id || !name || !roleId) {
-      return NextResponse.json({ error: "ID, name, and role are required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "ID, name, and role are required" },
+        { status: 400 },
+      );
     }
 
     const updatedUser = await prisma.userData.update({

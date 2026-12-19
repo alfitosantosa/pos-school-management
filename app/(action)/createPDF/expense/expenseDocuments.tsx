@@ -1,9 +1,19 @@
 "use client";
 
 import { categoryLabel } from "@/lib/expense/constants";
-import type { ExpenseReportResult, ExpenseRequestDetail } from "@/app/(types)/types/expense-types";
+import type {
+  ExpenseReportResult,
+  ExpenseRequestDetail,
+} from "@/app/(types)/types/expense-types";
 import { formatRupiah } from "@/lib/expense/money";
-import { Document, Page, pdf, StyleSheet, Text, View } from "@react-pdf/renderer";
+import {
+  Document,
+  Page,
+  pdf,
+  StyleSheet,
+  Text,
+  View,
+} from "@react-pdf/renderer";
 import { toast } from "sonner";
 
 const INSTITUTION = {
@@ -13,34 +23,85 @@ const INSTITUTION = {
 };
 
 const dateLabel = (value: string | null | undefined) =>
-  value ? new Date(value).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" }) : "-";
+  value
+    ? new Date(value).toLocaleDateString("id-ID", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+      })
+    : "-";
 
 const S = StyleSheet.create({
-  page: { padding: 28, fontSize: 8.5, fontFamily: "Helvetica", color: "#18181b" },
+  page: {
+    padding: 28,
+    fontSize: 8.5,
+    fontFamily: "Helvetica",
+    color: "#18181b",
+  },
   header: { alignItems: "center", marginBottom: 12 },
   yayasan: { fontSize: 10, fontWeight: "bold", letterSpacing: 0.4 },
   school: { fontSize: 11, fontWeight: "bold", marginTop: 1 },
   address: { fontSize: 7.5, color: "#52525b", marginTop: 2 },
-  title: { fontSize: 12, fontWeight: "bold", textAlign: "center", marginTop: 10, marginBottom: 2 },
-  subtitle: { fontSize: 8, textAlign: "center", color: "#52525b", marginBottom: 10 },
-  metaRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 2 },
+  title: {
+    fontSize: 12,
+    fontWeight: "bold",
+    textAlign: "center",
+    marginTop: 10,
+    marginBottom: 2,
+  },
+  subtitle: {
+    fontSize: 8,
+    textAlign: "center",
+    color: "#52525b",
+    marginBottom: 10,
+  },
+  metaRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 2,
+  },
   metaLabel: { color: "#52525b" },
   section: { marginTop: 10 },
   sectionTitle: { fontSize: 9, fontWeight: "bold", marginBottom: 4 },
-  tableHead: { flexDirection: "row", borderBottomWidth: 1, borderColor: "#d4d4d8", paddingBottom: 3, marginBottom: 3 },
-  tableRow: { flexDirection: "row", paddingVertical: 2.5, borderBottomWidth: 0.5, borderColor: "#e4e4e7" },
+  tableHead: {
+    flexDirection: "row",
+    borderBottomWidth: 1,
+    borderColor: "#d4d4d8",
+    paddingBottom: 3,
+    marginBottom: 3,
+  },
+  tableRow: {
+    flexDirection: "row",
+    paddingVertical: 2.5,
+    borderBottomWidth: 0.5,
+    borderColor: "#e4e4e7",
+  },
   cellHead: { fontSize: 7.5, color: "#52525b" },
   colNo: { width: "6%" },
   colDate: { width: "14%" },
   colDesc: { width: "36%" },
   colVendor: { width: "24%" },
   colAmount: { width: "20%", textAlign: "right" },
-  totalsRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 2 },
+  totalsRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingVertical: 2,
+  },
   totalsStrong: { fontWeight: "bold" },
   divider: { borderTopWidth: 1, borderColor: "#18181b", marginVertical: 6 },
-  signatureRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 26 },
+  signatureRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 26,
+  },
   signBox: { width: "40%", alignItems: "center" },
-  signName: { marginTop: 40, borderTopWidth: 0.5, borderColor: "#18181b", paddingTop: 3, fontSize: 8 },
+  signName: {
+    marginTop: 40,
+    borderTopWidth: 0.5,
+    borderColor: "#18181b",
+    paddingTop: 3,
+    fontSize: 8,
+  },
   muted: { color: "#71717a" },
   reportColSmall: { width: "14%" },
   reportColAmount: { width: "13%", textAlign: "right" },
@@ -86,31 +147,43 @@ const LpjDocument = ({ detail }: { detail: ExpenseRequestDetail }) => (
         <Text style={S.sectionTitle}>Ringkasan dana</Text>
         <View style={S.totalsRow}>
           <Text>Dana dicairkan</Text>
-          <Text style={S.totalsStrong}>{formatRupiah(detail.totals.disbursed)}</Text>
+          <Text style={S.totalsStrong}>
+            {formatRupiah(detail.totals.disbursed)}
+          </Text>
         </View>
         <View style={S.totalsRow}>
           <Text>Total bon</Text>
-          <Text style={S.totalsStrong}>{formatRupiah(detail.totals.receipts)}</Text>
+          <Text style={S.totalsStrong}>
+            {formatRupiah(detail.totals.receipts)}
+          </Text>
         </View>
         <View style={S.totalsRow}>
           <Text>Kembalian disetor</Text>
-          <Text style={S.totalsStrong}>{formatRupiah(detail.totals.change)}</Text>
+          <Text style={S.totalsStrong}>
+            {formatRupiah(detail.totals.change)}
+          </Text>
         </View>
         {Number(detail.totals.shortfall) > 0 ? (
           <View style={S.totalsRow}>
             <Text>Kekurangan (ganti rugi)</Text>
-            <Text style={S.totalsStrong}>{formatRupiah(detail.totals.shortfall)}</Text>
+            <Text style={S.totalsStrong}>
+              {formatRupiah(detail.totals.shortfall)}
+            </Text>
           </View>
         ) : null}
         <View style={S.divider} />
         <View style={S.totalsRow}>
           <Text style={S.totalsStrong}>Selisih</Text>
-          <Text style={S.totalsStrong}>{formatRupiah(detail.totals.remaining)}</Text>
+          <Text style={S.totalsStrong}>
+            {formatRupiah(detail.totals.remaining)}
+          </Text>
         </View>
       </View>
 
       <View style={S.section}>
-        <Text style={S.sectionTitle}>Rincian bon ({detail.receipts.length})</Text>
+        <Text style={S.sectionTitle}>
+          Rincian bon ({detail.receipts.length})
+        </Text>
         <View style={S.tableHead}>
           <Text style={[S.cellHead, S.colNo]}>No</Text>
           <Text style={[S.cellHead, S.colDate]}>Tanggal</Text>
@@ -121,7 +194,9 @@ const LpjDocument = ({ detail }: { detail: ExpenseRequestDetail }) => (
         {detail.receipts.map((receipt, index) => (
           <View key={receipt.id} style={S.tableRow}>
             <Text style={S.colNo}>{index + 1}</Text>
-            <Text style={S.colDate}>{new Date(receipt.date).toLocaleDateString("id-ID")}</Text>
+            <Text style={S.colDate}>
+              {new Date(receipt.date).toLocaleDateString("id-ID")}
+            </Text>
             <Text style={S.colDesc}>{receipt.description}</Text>
             <Text style={S.colVendor}>{receipt.vendor ?? "-"}</Text>
             <Text style={S.colAmount}>{formatRupiah(receipt.amount)}</Text>
@@ -129,7 +204,9 @@ const LpjDocument = ({ detail }: { detail: ExpenseRequestDetail }) => (
         ))}
         <View style={[S.totalsRow, { marginTop: 4 }]}>
           <Text style={S.totalsStrong}>Total bon</Text>
-          <Text style={S.totalsStrong}>{formatRupiah(detail.totals.receipts)}</Text>
+          <Text style={S.totalsStrong}>
+            {formatRupiah(detail.totals.receipts)}
+          </Text>
         </View>
       </View>
 
@@ -139,7 +216,11 @@ const LpjDocument = ({ detail }: { detail: ExpenseRequestDetail }) => (
           {detail.settlements.map((settlement) => (
             <View key={settlement.id} style={S.totalsRow}>
               <Text>
-                {settlement.type === "RETURN_CHANGE" ? "Kembalian disetor" : "Kekurangan"} · {dateLabel(settlement.date)} {settlement.method ? `· ${settlement.method}` : ""}
+                {settlement.type === "RETURN_CHANGE"
+                  ? "Kembalian disetor"
+                  : "Kekurangan"}{" "}
+                · {dateLabel(settlement.date)}{" "}
+                {settlement.method ? `· ${settlement.method}` : ""}
               </Text>
               <Text>{formatRupiah(settlement.amount)}</Text>
             </View>
@@ -169,7 +250,9 @@ const LpjDocument = ({ detail }: { detail: ExpenseRequestDetail }) => (
         </View>
         <View style={S.signBox}>
           <Text>Bendahara Admin</Text>
-          <Text style={S.signName}>{"......................................"}</Text>
+          <Text style={S.signName}>
+            {"......................................"}
+          </Text>
         </View>
       </View>
     </Page>
@@ -186,7 +269,9 @@ const ReportDocument = ({ report }: { report: ExpenseReportResult }) => (
       </View>
       <Text style={S.title}>LAPORAN PENGELUARAN</Text>
       <Text style={S.subtitle}>
-        {report.filters.unit ?? "Semua unit"} · {report.filters.category ?? "Semua kategori"} · {dateLabel(report.filters.from)} sampai {dateLabel(report.filters.to)}
+        {report.filters.unit ?? "Semua unit"} ·{" "}
+        {report.filters.category ?? "Semua kategori"} ·{" "}
+        {dateLabel(report.filters.from)} sampai {dateLabel(report.filters.to)}
       </Text>
 
       <View style={S.tableHead}>
@@ -218,9 +303,16 @@ const ReportDocument = ({ report }: { report: ExpenseReportResult }) => (
         </View>
       ))}
       <View style={[S.totalsRow, { marginTop: 6 }]}>
-        <Text style={S.totalsStrong}>Total ({report.summary.count} pengajuan)</Text>
         <Text style={S.totalsStrong}>
-          {formatRupiah(report.summary.budget)} · {formatRupiah(report.summary.requested)} · {formatRupiah(report.summary.disbursed)} · {formatRupiah(report.summary.receipts)} · {formatRupiah(report.summary.change)} · {formatRupiah(report.summary.remaining)}
+          Total ({report.summary.count} pengajuan)
+        </Text>
+        <Text style={S.totalsStrong}>
+          {formatRupiah(report.summary.budget)} ·{" "}
+          {formatRupiah(report.summary.requested)} ·{" "}
+          {formatRupiah(report.summary.disbursed)} ·{" "}
+          {formatRupiah(report.summary.receipts)} ·{" "}
+          {formatRupiah(report.summary.change)} ·{" "}
+          {formatRupiah(report.summary.remaining)}
         </Text>
       </View>
     </Page>
@@ -243,7 +335,9 @@ export async function exportLpjToPdf(detail: ExpenseRequestDetail) {
     download(blob, `LPJ-${detail.number.replace(/\//g, "-")}.pdf`);
     toast.success("LPJ berhasil diunduh");
   } catch (error) {
-    toast.error(`Gagal membuat PDF: ${error instanceof Error ? error.message : "tidak diketahui"}`);
+    toast.error(
+      `Gagal membuat PDF: ${error instanceof Error ? error.message : "tidak diketahui"}`,
+    );
   }
 }
 
@@ -251,9 +345,14 @@ export async function exportLpjToPdf(detail: ExpenseRequestDetail) {
 export async function exportExpenseReportToPdf(report: ExpenseReportResult) {
   try {
     const blob = await pdf(<ReportDocument report={report} />).toBlob();
-    download(blob, `Laporan-Pengeluaran-${new Date().toISOString().slice(0, 10)}.pdf`);
+    download(
+      blob,
+      `Laporan-Pengeluaran-${new Date().toISOString().slice(0, 10)}.pdf`,
+    );
     toast.success("Laporan diekspor ke PDF");
   } catch (error) {
-    toast.error(`Gagal membuat PDF: ${error instanceof Error ? error.message : "tidak diketahui"}`);
+    toast.error(
+      `Gagal membuat PDF: ${error instanceof Error ? error.message : "tidak diketahui"}`,
+    );
   }
 }

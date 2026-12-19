@@ -4,7 +4,13 @@ import { toast } from "sonner";
 import * as XLSX from "xlsx";
 
 const fmtDate = (value: string | null) =>
-  value ? new Date(value).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" }) : "-";
+  value
+    ? new Date(value).toLocaleDateString("id-ID", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+      })
+    : "-";
 
 const rangeLabel = (filters: ExpenseReportResult["filters"]) => {
   if (!filters.from && !filters.to) return "Semua periode";
@@ -35,20 +41,75 @@ export async function exportExpenseReportToExcel(report: ExpenseReportResult) {
     const header = [
       ["Laporan Pengeluaran"],
       [`Periode: ${rangeLabel(report.filters)}`],
-      [`Unit: ${report.filters.unit ?? "Semua unit"} · Kategori: ${report.filters.category ?? "Semua kategori"}`],
+      [
+        `Unit: ${report.filters.unit ?? "Semua unit"} · Kategori: ${report.filters.category ?? "Semua kategori"}`,
+      ],
       [`Tanggal ekspor: ${fmtDate(new Date().toISOString())}`],
       [],
-      ["No", "Nomor", "Nama pengajuan", "Bendahara", "Unit", "Kategori", "Anggaran", "Diajukan", "Disetujui", "Dicairkan", "Terpakai", "Kembalian", "Sisa", "Status", "Tanggal"],
+      [
+        "No",
+        "Nomor",
+        "Nama pengajuan",
+        "Bendahara",
+        "Unit",
+        "Kategori",
+        "Anggaran",
+        "Diajukan",
+        "Disetujui",
+        "Dicairkan",
+        "Terpakai",
+        "Kembalian",
+        "Sisa",
+        "Status",
+        "Tanggal",
+      ],
     ];
-    const footer = [["", "", "", "", "", "Total", report.summary.budget, report.summary.requested, report.summary.approved, report.summary.disbursed, report.summary.receipts, report.summary.change, report.summary.remaining]];
+    const footer = [
+      [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Total",
+        report.summary.budget,
+        report.summary.requested,
+        report.summary.approved,
+        report.summary.disbursed,
+        report.summary.receipts,
+        report.summary.change,
+        report.summary.remaining,
+      ],
+    ];
 
     const sheet = XLSX.utils.aoa_to_sheet([...header, ...rows, ...footer]);
-    sheet["!cols"] = [{ wch: 4 }, { wch: 16 }, { wch: 30 }, { wch: 18 }, { wch: 18 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 18 }];
+    sheet["!cols"] = [
+      { wch: 4 },
+      { wch: 16 },
+      { wch: 30 },
+      { wch: 18 },
+      { wch: 18 },
+      { wch: 14 },
+      { wch: 14 },
+      { wch: 14 },
+      { wch: 14 },
+      { wch: 14 },
+      { wch: 14 },
+      { wch: 14 },
+      { wch: 14 },
+      { wch: 16 },
+      { wch: 18 },
+    ];
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, sheet, "Laporan Pengeluaran");
-    XLSX.writeFile(workbook, `Laporan-Pengeluaran-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    XLSX.writeFile(
+      workbook,
+      `Laporan-Pengeluaran-${new Date().toISOString().slice(0, 10)}.xlsx`,
+    );
     toast.success("Laporan diekspor ke Excel");
   } catch (error) {
-    toast.error(`Gagal mengekspor Excel: ${error instanceof Error ? error.message : "tidak diketahui"}`);
+    toast.error(
+      `Gagal mengekspor Excel: ${error instanceof Error ? error.message : "tidak diketahui"}`,
+    );
   }
 }

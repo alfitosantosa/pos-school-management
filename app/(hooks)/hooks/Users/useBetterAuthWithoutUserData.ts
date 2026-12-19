@@ -8,7 +8,9 @@ export const useGetBetterAuthWithoutUserData = () => {
     queryKey: ["betterauth", "users", "withoutUserData"],
     queryFn: async () => {
       try {
-        const res = await apiGet<BetterAuthUser[]>("/api/betterauth/users/withoutuserdata");
+        const res = await apiGet<BetterAuthUser[]>(
+          "/api/betterauth/users/withoutuserdata",
+        );
         return res.data;
       } catch (error) {
         console.error(error);

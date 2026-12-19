@@ -1,6 +1,9 @@
 "use client";
 
-import { useExpenseRequest, useRecordDisbursement } from "@/app/(hooks)/hooks/Expense/useExpense";
+import {
+  useExpenseRequest,
+  useRecordDisbursement,
+} from "@/app/(hooks)/hooks/Expense/useExpense";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import type { ExpenseAttachmentInput } from "@/app/(types)/types/expense-types";
 import Loading from "@/components/loading";
@@ -18,13 +21,28 @@ import {
   UploadField,
 } from "@/components/expense/ui";
 import { formatRupiah, parseRupiahInput } from "@/lib/expense/money";
-import { EXPENSE_ADMIN_ROLES, EXPENSE_FINANCE_ADMIN_ROLES, EXPENSE_PAGE_ROLES, hasExpenseRole } from "@/lib/expense/constants";
+import {
+  EXPENSE_ADMIN_ROLES,
+  EXPENSE_FINANCE_ADMIN_ROLES,
+  EXPENSE_PAGE_ROLES,
+  hasExpenseRole,
+} from "@/lib/expense/constants";
 import { useSession } from "@/lib/authClients";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
 
-function RupiahInput({ value, onChange, placeholder, disabled }: { value: string; onChange: (value: string) => void; placeholder?: string; disabled?: boolean }) {
+function RupiahInput({
+  value,
+  onChange,
+  placeholder,
+  disabled,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  disabled?: boolean;
+}) {
   return (
     <TextInput
       inputMode="numeric"
@@ -33,7 +51,9 @@ function RupiahInput({ value, onChange, placeholder, disabled }: { value: string
       placeholder={placeholder}
       onFocus={() => onChange(value ? String(parseRupiahInput(value)) : "")}
       onChange={(e) => onChange(e.target.value)}
-      onBlur={() => onChange(value ? formatRupiah(parseRupiahInput(value)) : "")}
+      onBlur={() =>
+        onChange(value ? formatRupiah(parseRupiahInput(value)) : "")
+      }
     />
   );
 }
@@ -42,7 +62,9 @@ export default function DisbursementsPage() {
   const router = useRouter();
   const { id } = useParams<{ id: string }>();
   const { data: session, isPending } = useSession();
-  const { data: userData, isLoading: isLoadingUser } = useGetUserByIdBetterAuth(session?.user?.id as string);
+  const { data: userData, isLoading: isLoadingUser } = useGetUserByIdBetterAuth(
+    session?.user?.id as string,
+  );
   const { data: detail, isLoading } = useExpenseRequest(id);
   const record = useRecordDisbursement();
 
@@ -54,13 +76,20 @@ export default function DisbursementsPage() {
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   });
   const [amount, setAmount] = React.useState("");
-  const [attachment, setAttachment] = React.useState<ExpenseAttachmentInput | null>(null);
+  const [attachment, setAttachment] =
+    React.useState<ExpenseAttachmentInput | null>(null);
 
   const approved = Number(detail?.totalApproved ?? detail?.totalRequested ?? 0);
   const disbursed = Number(detail?.totals.disbursed ?? 0);
   const remaining = Math.max(0, approved - disbursed);
-  const canView = hasExpenseRole(userData?.role?.name, EXPENSE_PAGE_ROLES.pencairan);
-  const canAct = hasExpenseRole(userData?.role?.name, [...EXPENSE_FINANCE_ADMIN_ROLES, ...EXPENSE_ADMIN_ROLES]);
+  const canView = hasExpenseRole(
+    userData?.role?.name,
+    EXPENSE_PAGE_ROLES.pencairan,
+  );
+  const canAct = hasExpenseRole(userData?.role?.name, [
+    ...EXPENSE_FINANCE_ADMIN_ROLES,
+    ...EXPENSE_ADMIN_ROLES,
+  ]);
   const editable = canAct && detail?.status === "APPROVED" && remaining > 0;
 
   React.useEffect(() => {
@@ -70,11 +99,16 @@ export default function DisbursementsPage() {
 
   const handleRecord = async () => {
     if (!editable || !detail) return;
-    if (!bank.trim() || !accountName.trim() || !accountNumber.trim()) return toast.error("Lengkapi data transfer");
+    if (!bank.trim() || !accountName.trim() || !accountNumber.trim())
+      return toast.error("Lengkapi data transfer");
     if (!transferDate) return toast.error("Tanggal transfer wajib diisi");
     const nominal = parseRupiahInput(amount);
-    if (nominal <= 0) return toast.error("Nominal pencairan harus lebih dari 0");
-    if (nominal !== remaining) return toast.error("Nominal pencairan harus sama dengan total yang disetujui");
+    if (nominal <= 0)
+      return toast.error("Nominal pencairan harus lebih dari 0");
+    if (nominal !== remaining)
+      return toast.error(
+        "Nominal pencairan harus sama dengan total yang disetujui",
+      );
     if (!attachment) return toast.error("Bukti transfer wajib diunggah");
 
     try {
@@ -90,7 +124,9 @@ export default function DisbursementsPage() {
       toast.success("Pencairan berhasil dicatat");
       router.push(`/dashboard/expense/receipts/${id}`);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Gagal mencatat pencairan");
+      toast.error(
+        error instanceof Error ? error.message : "Gagal mencatat pencairan",
+      );
     }
   };
 
@@ -99,10 +135,15 @@ export default function DisbursementsPage() {
   if (!canView) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Pencairan dana" description="Catat transfer sekali, bukti tersimpan, sisa dana dihitung otomatis." />
+        <PageHeader
+          title="Pencairan dana"
+          description="Catat transfer sekali, bukti tersimpan, sisa dana dihitung otomatis."
+        />
         <Card className="p-8 text-center">
           <SoftBadge tone="warning">Tidak punya akses</SoftBadge>
-          <p className="mt-3 text-sm text-zinc-600">Hanya Admin Keuangan atau Admin yang bisa mencatat pencairan dana.</p>
+          <p className="mt-3 text-sm text-zinc-600">
+            Hanya Admin Keuangan atau Admin yang bisa mencatat pencairan dana.
+          </p>
         </Card>
       </div>
     );
@@ -110,32 +151,53 @@ export default function DisbursementsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Pencairan dana" description="Catat transfer sekali, bukti tersimpan, sisa dana dihitung otomatis." />
+      <PageHeader
+        title="Pencairan dana"
+        description="Catat transfer sekali, bukti tersimpan, sisa dana dihitung otomatis."
+      />
 
       {detail && detail.status !== "APPROVED" ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800">
-          Status pengajuan <StatusBadge status={detail.status} /> — pencairan hanya bisa dicatat setelah disetujui.
+          Status pengajuan <StatusBadge status={detail.status} /> — pencairan
+          hanya bisa dicatat setelah disetujui.
         </div>
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Card className="p-6">
           {isLoading || !detail ? (
-            <p className="py-10 text-center text-sm text-zinc-500">{isLoading ? "Memuat pengajuan…" : "Pengajuan tidak ditemukan."}</p>
+            <p className="py-10 text-center text-sm text-zinc-500">
+              {isLoading ? "Memuat pengajuan…" : "Pengajuan tidak ditemukan."}
+            </p>
           ) : (
             <>
               <CardTitle>Tujuan transfer</CardTitle>
               <div className="mt-5 space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Bank">
-                    <TextInput value={bank} disabled={!editable} onChange={(e) => setBank(e.target.value)} placeholder="Bank Syariah Indonesia" />
+                    <TextInput
+                      value={bank}
+                      disabled={!editable}
+                      onChange={(e) => setBank(e.target.value)}
+                      placeholder="Bank Syariah Indonesia"
+                    />
                   </Field>
                   <Field label="Nama rekening">
-                    <TextInput value={accountName} disabled={!editable} onChange={(e) => setAccountName(e.target.value)} placeholder="Yayasan Rahmaniyah" />
+                    <TextInput
+                      value={accountName}
+                      disabled={!editable}
+                      onChange={(e) => setAccountName(e.target.value)}
+                      placeholder="Yayasan Rahmaniyah"
+                    />
                   </Field>
                 </div>
                 <Field label="Nomor rekening">
-                  <TextInput value={accountNumber} disabled={!editable} onChange={(e) => setAccountNumber(e.target.value)} placeholder="7 1234 5678 9" />
+                  <TextInput
+                    value={accountNumber}
+                    disabled={!editable}
+                    onChange={(e) => setAccountNumber(e.target.value)}
+                    placeholder="7 1234 5678 9"
+                  />
                 </Field>
               </div>
 
@@ -144,10 +206,20 @@ export default function DisbursementsPage() {
               <div className="mt-5 space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Tanggal transfer">
-                    <TextInput type="date" value={transferDate} disabled={!editable} onChange={(e) => setTransferDate(e.target.value)} />
+                    <TextInput
+                      type="date"
+                      value={transferDate}
+                      disabled={!editable}
+                      onChange={(e) => setTransferDate(e.target.value)}
+                    />
                   </Field>
                   <Field label="Nominal">
-                    <RupiahInput value={amount} onChange={setAmount} placeholder="Rp 0" disabled={!editable} />
+                    <RupiahInput
+                      value={amount}
+                      onChange={setAmount}
+                      placeholder="Rp 0"
+                      disabled={!editable}
+                    />
                   </Field>
                 </div>
                 <UploadField
@@ -168,16 +240,37 @@ export default function DisbursementsPage() {
             <CardTitle>Ringkasan</CardTitle>
             <div className="mt-5">
               <DataRow label="Disetujui" value={<Money value={approved} />} />
-              <DataRow label="Sudah dicairkan" value={<Money value={disbursed} />} />
+              <DataRow
+                label="Sudah dicairkan"
+                value={<Money value={disbursed} />}
+              />
               <div className="my-2 h-px bg-zinc-200" />
-              <DataRow label="Sisa" value={<Money value={remaining} className="text-[18px] font-semibold" />} />
+              <DataRow
+                label="Sisa"
+                value={
+                  <Money
+                    value={remaining}
+                    className="text-[18px] font-semibold"
+                  />
+                }
+              />
               <div className="mt-3 flex items-center justify-between text-sm">
                 <span className="text-zinc-500">Status</span>
-                {detail ? <StatusBadge status={detail.status} /> : <SoftBadge>—</SoftBadge>}
+                {detail ? (
+                  <StatusBadge status={detail.status} />
+                ) : (
+                  <SoftBadge>—</SoftBadge>
+                )}
               </div>
             </div>
             <div className="my-5 h-px bg-zinc-200" />
-            <Button type="button" className="h-10 w-full" loading={record.isPending} disabled={!editable} onClick={handleRecord}>
+            <Button
+              type="button"
+              className="h-10 w-full"
+              loading={record.isPending}
+              disabled={!editable}
+              onClick={handleRecord}
+            >
               {editable ? "Catat pencairan" : "Tidak bisa dicairkan"}
             </Button>
           </Card>

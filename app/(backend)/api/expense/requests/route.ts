@@ -8,7 +8,11 @@ export async function GET(request: NextRequest) {
   try {
     // Public shape for client filters: `page` opts into pagination, matching /api/payment/filterdate.
     const session = await auth.api.getSession({ headers: request.headers });
-    if (!session?.user) return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    if (!session?.user)
+      return NextResponse.json(
+        { success: false, message: "Unauthorized" },
+        { status: 401 },
+      );
     const actor = await getExpenseActor(request);
     const data = await listRequests(actor, new URL(request.url).searchParams);
     return NextResponse.json(data);

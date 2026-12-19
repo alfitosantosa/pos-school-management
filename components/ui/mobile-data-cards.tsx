@@ -23,7 +23,9 @@ export function MobileDataCards<TData>({
   className?: string;
   summaryColumns?: string[];
 }) {
-  const [expandedRows, setExpandedRows] = React.useState<Set<string>>(() => new Set());
+  const [expandedRows, setExpandedRows] = React.useState<Set<string>>(
+    () => new Set(),
+  );
   const rows = table.getRowModel().rows;
   if (!rows.length) return null;
 
@@ -41,10 +43,16 @@ export function MobileDataCards<TData>({
       <div className="divide-y">
         {rows.map((row) => {
           const isExpanded = expandedRows.has(row.id);
-          const visibleCells = row.getVisibleCells().filter((cell) => cell.column.id !== "select");
+          const visibleCells = row
+            .getVisibleCells()
+            .filter((cell) => cell.column.id !== "select");
           const summaryCells = summaryColumns
-            ? visibleCells.filter((cell) => summaryColumns.includes(cell.column.id))
-            : visibleCells.filter((cell) => !HIDDEN_IN_SUMMARY.has(cell.column.id)).slice(0, 2);
+            ? visibleCells.filter((cell) =>
+                summaryColumns.includes(cell.column.id),
+              )
+            : visibleCells
+                .filter((cell) => !HIDDEN_IN_SUMMARY.has(cell.column.id))
+                .slice(0, 2);
 
           return (
             <div key={row.id}>
@@ -61,12 +69,20 @@ export function MobileDataCards<TData>({
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
                   {summaryCells.length ? (
                     summaryCells.map((cell) => (
-                      <div key={cell.id} className="min-w-0 max-w-full truncate text-sm font-medium">
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      <div
+                        key={cell.id}
+                        className="min-w-0 max-w-full truncate text-sm font-medium"
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
                       </div>
                     ))
                   ) : (
-                    <span className="truncate text-sm text-muted-foreground">Detail</span>
+                    <span className="truncate text-sm text-muted-foreground">
+                      Detail
+                    </span>
                   )}
                 </div>
               </button>
@@ -74,14 +90,22 @@ export function MobileDataCards<TData>({
               {isExpanded ? (
                 <div className="space-y-2.5 border-t px-3 py-3">
                   {visibleCells.map((cell) => (
-                    <div key={cell.id} className="flex items-start justify-between gap-3 text-sm">
+                    <div
+                      key={cell.id}
+                      className="flex items-start justify-between gap-3 text-sm"
+                    >
                       <span className="shrink-0 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         {labels?.[cell.column.id] ??
                           FALLBACK_LABELS[cell.column.id] ??
-                          (typeof cell.column.columnDef.header === "string" ? cell.column.columnDef.header : cell.column.id)}
+                          (typeof cell.column.columnDef.header === "string"
+                            ? cell.column.columnDef.header
+                            : cell.column.id)}
                       </span>
                       <div className="min-w-0 text-right break-words">
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
                       </div>
                     </div>
                   ))}

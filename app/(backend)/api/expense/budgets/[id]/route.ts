@@ -1,9 +1,15 @@
 import { getExpenseActor } from "@/lib/expense/access";
-import { deleteBudgetAccount, updateBudgetAccount } from "@/lib/expense/budgets";
+import {
+  deleteBudgetAccount,
+  updateBudgetAccount,
+} from "@/lib/expense/budgets";
 import { expenseError } from "@/lib/expense/http";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   try {
     const actor = await getExpenseActor(request);
     const { id } = await params;
@@ -14,11 +20,17 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   try {
     const actor = await getExpenseActor(request);
     const { id } = await params;
-    return NextResponse.json({ success: true, data: await deleteBudgetAccount(actor, id) });
+    return NextResponse.json({
+      success: true,
+      data: await deleteBudgetAccount(actor, id),
+    });
   } catch (error) {
     return expenseError(error);
   }

@@ -6,28 +6,83 @@ import { DatePickerWithRange } from "@/components/date/datePicker";
 import Loading from "@/components/loading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSession } from "@/lib/authClients";
 import { format, subMonths } from "date-fns";
 import { id as localeId } from "date-fns/locale";
-import { Activity, BarChart2, Building2, CalendarDays, CreditCard, PieChart as PieIcon, Receipt, RefreshCw, TrendingDown, TrendingUp } from "lucide-react";
+import {
+  Activity,
+  BarChart2,
+  Building2,
+  CalendarDays,
+  CreditCard,
+  PieChart as PieIcon,
+  Receipt,
+  RefreshCw,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react";
 import { unauthorized } from "next/navigation";
 import * as React from "react";
 import type { DateRange } from "react-day-picker";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type DashboardData = {
   summary: { total: number; sumTransaction: number };
-  yearMonthly: { year: string; month: string; total: number; sumTransaction: number }[];
+  yearMonthly: {
+    year: string;
+    month: string;
+    total: number;
+    sumTransaction: number;
+  }[];
   byMajor: { major: string; total: number; sumTransaction: number }[];
-  byMajorMonthly: { major: string; month: string; year: string; total: number; sumTransaction: number }[];
-  bySkuMajor?: { sku: string; major: string; total: number; sumTransaction: number }[];
+  byMajorMonthly: {
+    major: string;
+    month: string;
+    year: string;
+    total: number;
+    sumTransaction: number;
+  }[];
+  bySkuMajor?: {
+    sku: string;
+    major: string;
+    total: number;
+    sumTransaction: number;
+  }[];
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -49,9 +104,12 @@ const fmtFull = (v: number) =>
 const fmtNum = (v: number) => new Intl.NumberFormat("id-ID").format(v);
 
 const fmtAxis = (v: number) => {
-  if (v >= 1_000_000_000) return `${(v / 1_000_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} M`;
-  if (v >= 1_000_000) return `${(v / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt`;
-  if (v >= 1_000) return `${(v / 1_000).toLocaleString("id-ID", { maximumFractionDigits: 0 })} rb`;
+  if (v >= 1_000_000_000)
+    return `${(v / 1_000_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} M`;
+  if (v >= 1_000_000)
+    return `${(v / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt`;
+  if (v >= 1_000)
+    return `${(v / 1_000).toLocaleString("id-ID", { maximumFractionDigits: 0 })} rb`;
   return String(v);
 };
 
@@ -66,32 +124,76 @@ const SKU_COLORS: Record<string, string> = {
   Koperasi: "#DC2626",
 };
 
-function SkuUnitTick({ x, y, payload }: { x?: number | string; y?: number | string; payload?: { value?: string | number } }) {
+function SkuUnitTick({
+  x,
+  y,
+  payload,
+}: {
+  x?: number | string;
+  y?: number | string;
+  payload?: { value?: string | number };
+}) {
   const text = String(payload?.value ?? "");
   const short = text.length > 22 ? `${text.slice(0, 21)}…` : text;
   return (
-    <text x={x} y={y} dy={4} textAnchor="end" fontSize={10} className="fill-muted-foreground">
+    <text
+      x={x}
+      y={y}
+      dy={4}
+      textAnchor="end"
+      fontSize={10}
+      className="fill-muted-foreground"
+    >
       {short}
     </text>
   );
 }
 
 // ─── Color Palette ────────────────────────────────────────────────────────────
-const PALETTE = ["#2563EB", "#7C3AED", "#059669", "#D97706", "#DC2626", "#0891B2", "#65A30D", "#9333EA", "#F59E0B", "#10B981"];
+const PALETTE = [
+  "#2563EB",
+  "#7C3AED",
+  "#059669",
+  "#D97706",
+  "#DC2626",
+  "#0891B2",
+  "#65A30D",
+  "#9333EA",
+  "#F59E0B",
+  "#10B981",
+];
 
 // ─── Custom Tooltip ───────────────────────────────────────────────────────────
-function CustomTooltip({ active, payload, label }: { active?: boolean; payload?: any[]; label?: string }) {
+function CustomTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: any[];
+  label?: string;
+}) {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-xl border bg-background/95 backdrop-blur shadow-xl p-3 min-w-[180px]">
-      <p className="text-xs font-semibold text-muted-foreground mb-2">{label}</p>
+      <p className="text-xs font-semibold text-muted-foreground mb-2">
+        {label}
+      </p>
       {payload.map((p, i) => (
-        <div key={i} className="flex items-center justify-between gap-4 text-xs">
+        <div
+          key={i}
+          className="flex items-center justify-between gap-4 text-xs"
+        >
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: p.color }} />
+            <span
+              className="h-2 w-2 rounded-full"
+              style={{ backgroundColor: p.color }}
+            />
             <span className="text-muted-foreground">{p.name}</span>
           </span>
-          <span className="font-semibold">{p.name === "Transaksi" ? fmtNum(p.value) : fmt(p.value)}</span>
+          <span className="font-semibold">
+            {p.name === "Transaksi" ? fmtNum(p.value) : fmt(p.value)}
+          </span>
         </div>
       ))}
     </div>
@@ -99,22 +201,47 @@ function CustomTooltip({ active, payload, label }: { active?: boolean; payload?:
 }
 
 // ─── KPI Card ─────────────────────────────────────────────────────────────────
-function KPICard({ title, value, sub, icon: Icon, trend, color, loading }: { title: string; value: string; sub?: string; icon: React.ElementType; trend?: { value: number; label: string }; color: string; loading?: boolean }) {
+function KPICard({
+  title,
+  value,
+  sub,
+  icon: Icon,
+  trend,
+  color,
+  loading,
+}: {
+  title: string;
+  value: string;
+  sub?: string;
+  icon: React.ElementType;
+  trend?: { value: number; label: string };
+  color: string;
+  loading?: boolean;
+}) {
   return (
     <Card className="relative overflow-hidden">
       {/* Accent stripe */}
-      <div className="absolute top-0 left-0 right-0 h-1" style={{ backgroundColor: color }} />
+      <div
+        className="absolute top-0 left-0 right-0 h-1"
+        style={{ backgroundColor: color }}
+      />
       <CardContent className="pt-5 pb-4">
-        {loading ?
+        {loading ? (
           <div className="space-y-2">
             <Skeleton className="h-4 w-24" />
             <Skeleton className="h-8 w-36" />
             <Skeleton className="h-3 w-20" />
           </div>
-        : <>
+        ) : (
+          <>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-sm text-muted-foreground font-medium">{title}</span>
-              <div className="h-9 w-9 rounded-lg flex items-center justify-center" style={{ backgroundColor: color + "18" }}>
+              <span className="text-sm text-muted-foreground font-medium">
+                {title}
+              </span>
+              <div
+                className="h-9 w-9 rounded-lg flex items-center justify-center"
+                style={{ backgroundColor: color + "18" }}
+              >
                 <Icon className="h-5 w-5" style={{ color }} />
               </div>
             </div>
@@ -122,18 +249,24 @@ function KPICard({ title, value, sub, icon: Icon, trend, color, loading }: { tit
             {sub && <p className="text-xs text-muted-foreground mt-1">{sub}</p>}
             {trend && (
               <div className="flex items-center gap-1 mt-2">
-                {trend.value >= 0 ?
+                {trend.value >= 0 ? (
                   <TrendingUp className="h-3.5 w-3.5 text-green-600" />
-                : <TrendingDown className="h-3.5 w-3.5 text-red-500" />}
-                <span className={`text-xs font-medium ${trend.value >= 0 ? "text-green-600" : "text-red-500"}`}>
+                ) : (
+                  <TrendingDown className="h-3.5 w-3.5 text-red-500" />
+                )}
+                <span
+                  className={`text-xs font-medium ${trend.value >= 0 ? "text-green-600" : "text-red-500"}`}
+                >
                   {trend.value >= 0 ? "+" : ""}
                   {trend.value}%
                 </span>
-                <span className="text-xs text-muted-foreground">{trend.label}</span>
+                <span className="text-xs text-muted-foreground">
+                  {trend.label}
+                </span>
               </div>
             )}
           </>
-        }
+        )}
       </CardContent>
     </Card>
   );
@@ -155,7 +288,10 @@ function ChartSkeleton() {
     <div className="space-y-2 p-4">
       {[80, 60, 90, 50, 70, 40, 85].map((h, i) => (
         <div key={i} className="flex items-end gap-1" style={{ height: 16 }}>
-          <Skeleton className="h-full w-full rounded" style={{ opacity: h / 100 }} />
+          <Skeleton
+            className="h-full w-full rounded"
+            style={{ opacity: h / 100 }}
+          />
         </div>
       ))}
     </div>
@@ -163,14 +299,22 @@ function ChartSkeleton() {
 }
 
 // ─── Main Dashboard ───────────────────────────────────────────────────────────
-function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAdmin: boolean }) {
+function PaymentDashboard({
+  userMajorId,
+  isAdmin,
+}: {
+  userMajorId?: string;
+  isAdmin: boolean;
+}) {
   // Default: last 3 months → today
   const [dateRange, setDateRange] = React.useState<DateRange | undefined>({
     from: subMonths(new Date(), 3),
     to: new Date(),
   });
 
-  const [selectedMajorId, setSelectedMajorId] = React.useState<string>(isAdmin ? "all" : (userMajorId ?? "all"));
+  const [selectedMajorId, setSelectedMajorId] = React.useState<string>(
+    isAdmin ? "all" : (userMajorId ?? "all"),
+  );
   const [skuFilter, setSkuFilter] = React.useState<string>("all");
   const [activeTab, setActiveTab] = React.useState("overview");
 
@@ -194,7 +338,6 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
     skuType: skuFilter !== "all" ? skuFilter : undefined,
   });
 
-
   const data = rawData as DashboardData | undefined;
   const summary = data?.summary ?? { total: 0, sumTransaction: 0 };
   const yearMonthly = data?.yearMonthly ?? [];
@@ -210,7 +353,10 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
     const used = new Set<string>();
     skuNames.forEach((sku, i) => {
       const preset = SKU_COLORS[sku];
-      const color = preset && !used.has(preset) ? preset : (PALETTE.find((c) => !used.has(c)) ?? PALETTE[i % PALETTE.length]);
+      const color =
+        preset && !used.has(preset)
+          ? preset
+          : (PALETTE.find((c) => !used.has(c)) ?? PALETTE[i % PALETTE.length]);
       skuColorByName[sku] = color;
       used.add(color);
     });
@@ -218,14 +364,20 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
   const skuTotals = skuNames
     .map((sku) => ({
       sku,
-      total: bySkuMajor.filter((d) => d.sku === sku).reduce((s, d) => s + d.total, 0),
-      count: bySkuMajor.filter((d) => d.sku === sku).reduce((s, d) => s + d.sumTransaction, 0),
+      total: bySkuMajor
+        .filter((d) => d.sku === sku)
+        .reduce((s, d) => s + d.total, 0),
+      count: bySkuMajor
+        .filter((d) => d.sku === sku)
+        .reduce((s, d) => s + d.sumTransaction, 0),
     }))
     .sort((a, b) => b.total - a.total);
   const skuUnitTotals = skuUnitNames
     .map((major) => ({
       major,
-      total: bySkuMajor.filter((d) => d.major === major).reduce((s, d) => s + d.total, 0),
+      total: bySkuMajor
+        .filter((d) => d.major === major)
+        .reduce((s, d) => s + d.total, 0),
     }))
     .sort((a, b) => b.total - a.total);
   const skuChartData = skuUnitTotals.map(({ major }) => {
@@ -238,13 +390,30 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
   });
 
   // Avg per transaction
-  const avgPerTransaction = summary.sumTransaction > 0 ? summary.total / summary.sumTransaction : 0;
+  const avgPerTransaction =
+    summary.sumTransaction > 0 ? summary.total / summary.sumTransaction : 0;
 
   // Top major
-  const topMajor = byMajor.reduce<{ major: string; total: number } | null>((acc, cur) => (!acc || cur.total > acc.total ? cur : acc), null);
+  const topMajor = byMajor.reduce<{ major: string; total: number } | null>(
+    (acc, cur) => (!acc || cur.total > acc.total ? cur : acc),
+    null,
+  );
 
   // Chart data: yearMonthly sorted
-  const monthOrder = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const monthOrder = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
   const sortedMonthly = [...yearMonthly].sort((a, b) => {
     const yearDiff = Number(a.year) - Number(b.year);
     if (yearDiff !== 0) return yearDiff;
@@ -266,30 +435,46 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
 
   // Multi-line per major per month
   const majorNames = Array.from(new Set(byMajorMonthly.map((d) => d.major)));
-  const periodKeys = Array.from(new Set(byMajorMonthly.map((d) => `${d.month.slice(0, 3)} ${d.year}`))).sort((a, b) => {
+  const periodKeys = Array.from(
+    new Set(byMajorMonthly.map((d) => `${d.month.slice(0, 3)} ${d.year}`)),
+  ).sort((a, b) => {
     const [mA, yA] = a.split(" ");
     const [mB, yB] = b.split(" ");
-    return Number(yA) - Number(yB) || monthOrder.findIndex((m) => m.startsWith(mA)) - monthOrder.findIndex((m) => m.startsWith(mB));
+    return (
+      Number(yA) - Number(yB) ||
+      monthOrder.findIndex((m) => m.startsWith(mA)) -
+        monthOrder.findIndex((m) => m.startsWith(mB))
+    );
   });
 
   const multiLineData = periodKeys.map((period) => {
     const row: Record<string, string | number> = { period };
     majorNames.forEach((major) => {
-      const entry = byMajorMonthly.find((d) => `${d.month.slice(0, 3)} ${d.year}` === period && d.major === major);
+      const entry = byMajorMonthly.find(
+        (d) =>
+          `${d.month.slice(0, 3)} ${d.year}` === period && d.major === major,
+      );
       row[major] = entry?.total ?? 0;
     });
     return row;
   });
 
-  const dateLabel = dateRange?.from && dateRange?.to ? `${format(dateRange.from, "d MMM yyyy", { locale: localeId })} – ${format(dateRange.to, "d MMM yyyy", { locale: localeId })}` : "Belum dipilih";
+  const dateLabel =
+    dateRange?.from && dateRange?.to
+      ? `${format(dateRange.from, "d MMM yyyy", { locale: localeId })} – ${format(dateRange.to, "d MMM yyyy", { locale: localeId })}`
+      : "Belum dipilih";
 
   return (
     <div className="w-full space-y-6">
       {/* ── Page Header ── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard Pembayaran</h1>
-          <p className="text-muted-foreground text-sm mt-1">Analitik & ringkasan transaksi keuangan sekolah</p>
+          <h1 className="text-3xl font-bold tracking-tight">
+            Dashboard Pembayaran
+          </h1>
+          <p className="text-muted-foreground text-sm mt-1">
+            Analitik & ringkasan transaksi keuangan sekolah
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -297,8 +482,15 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
             <CalendarDays className="h-3 w-3" />
             {dateLabel}
           </Badge>
-          <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${isFetching ? "animate-spin" : ""}`} />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => refetch()}
+            disabled={isFetching}
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 mr-1.5 ${isFetching ? "animate-spin" : ""}`}
+            />
             Refresh
           </Button>
         </div>
@@ -310,14 +502,18 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2">
               <CalendarDays className="h-4 w-4 text-muted-foreground shrink-0" />
-              <span className="text-sm font-medium text-muted-foreground">Periode:</span>
+              <span className="text-sm font-medium text-muted-foreground">
+                Periode:
+              </span>
             </div>
 
             <DatePickerWithRange date={dateRange} setDate={setDateRange} />
 
             <div className="flex items-center gap-2">
               <Receipt className="h-4 w-4 text-muted-foreground shrink-0" />
-              <span className="text-sm font-medium text-muted-foreground">SKU:</span>
+              <span className="text-sm font-medium text-muted-foreground">
+                SKU:
+              </span>
             </div>
             <Select value={skuFilter} onValueChange={setSkuFilter}>
               <SelectTrigger className="w-36 h-9">
@@ -338,9 +534,14 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
                 <Separator orientation="vertical" className="h-8" />
                 <div className="flex items-center gap-2">
                   <Building2 className="h-4 w-4 text-muted-foreground shrink-0" />
-                  <span className="text-sm font-medium text-muted-foreground">Branch:</span>
+                  <span className="text-sm font-medium text-muted-foreground">
+                    Branch:
+                  </span>
                 </div>
-                <Select value={selectedMajorId} onValueChange={setSelectedMajorId}>
+                <Select
+                  value={selectedMajorId}
+                  onValueChange={setSelectedMajorId}
+                >
                   <SelectTrigger className="w-48 h-9">
                     <SelectValue placeholder="Semua Branch" />
                   </SelectTrigger>
@@ -364,7 +565,18 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
                 { label: "6 Bln", months: 6 },
                 { label: "1 Thn", months: 12 },
               ].map(({ label, months }) => (
-                <Button key={label} size="sm" variant="outline" className="h-8 text-xs" onClick={() => setDateRange({ from: subMonths(new Date(), months), to: new Date() })}>
+                <Button
+                  key={label}
+                  size="sm"
+                  variant="outline"
+                  className="h-8 text-xs"
+                  onClick={() =>
+                    setDateRange({
+                      from: subMonths(new Date(), months),
+                      to: new Date(),
+                    })
+                  }
+                >
                   {label}
                 </Button>
               ))}
@@ -375,10 +587,38 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
 
       {/* ── KPI Cards ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <KPICard title="Total Pendapatan" value={isLoading ? "—" : fmt(summary.total)} sub={isLoading ? undefined : `Dalam periode ${dateLabel}`} icon={CreditCard} color="#2563EB" loading={isLoading} />
-        <KPICard title="Total Transaksi" value={isLoading ? "—" : fmtNum(summary.sumTransaction)} sub="Jumlah kwitansi terbuat" icon={Receipt} color="#7C3AED" loading={isLoading} />
-        <KPICard title="Rata-rata / Transaksi" value={isLoading ? "—" : fmt(avgPerTransaction)} sub="Nominal rata-rata per kwitansi" icon={Activity} color="#059669" loading={isLoading} />
-        <KPICard title="Branch Terbesar" value={isLoading ? "—" : (topMajor?.major ?? "-")} sub={topMajor ? fmt(topMajor.total) : undefined} icon={Building2} color="#D97706" loading={isLoading} />
+        <KPICard
+          title="Total Pendapatan"
+          value={isLoading ? "—" : fmt(summary.total)}
+          sub={isLoading ? undefined : `Dalam periode ${dateLabel}`}
+          icon={CreditCard}
+          color="#2563EB"
+          loading={isLoading}
+        />
+        <KPICard
+          title="Total Transaksi"
+          value={isLoading ? "—" : fmtNum(summary.sumTransaction)}
+          sub="Jumlah kwitansi terbuat"
+          icon={Receipt}
+          color="#7C3AED"
+          loading={isLoading}
+        />
+        <KPICard
+          title="Rata-rata / Transaksi"
+          value={isLoading ? "—" : fmt(avgPerTransaction)}
+          sub="Nominal rata-rata per kwitansi"
+          icon={Activity}
+          color="#059669"
+          loading={isLoading}
+        />
+        <KPICard
+          title="Branch Terbesar"
+          value={isLoading ? "—" : (topMajor?.major ?? "-")}
+          sub={topMajor ? fmt(topMajor.total) : undefined}
+          icon={Building2}
+          color="#D97706"
+          loading={isLoading}
+        />
       </div>
 
       {/* ── Tabs ── */}
@@ -405,29 +645,68 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
             <Card className="lg:col-span-2">
               <CardHeader className="pb-2">
                 <CardTitle className="text-base">Pendapatan Bulanan</CardTitle>
-                <CardDescription className="text-xs">Total nominal transaksi per bulan dalam periode terpilih</CardDescription>
+                <CardDescription className="text-xs">
+                  Total nominal transaksi per bulan dalam periode terpilih
+                </CardDescription>
               </CardHeader>
               <CardContent>
-                {isLoading ?
+                {isLoading ? (
                   <ChartSkeleton />
-                : monthlyChartData.length === 0 ?
+                ) : monthlyChartData.length === 0 ? (
                   <EmptyChart message="Tidak ada data dalam rentang tanggal ini" />
-                : <ResponsiveContainer width="100%" height={260}>
-                    <AreaChart data={monthlyChartData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+                ) : (
+                  <ResponsiveContainer width="100%" height={260}>
+                    <AreaChart
+                      data={monthlyChartData}
+                      margin={{ top: 4, right: 8, left: 0, bottom: 0 }}
+                    >
                       <defs>
-                        <linearGradient id="gradTotal" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#2563EB" stopOpacity={0.2} />
-                          <stop offset="95%" stopColor="#2563EB" stopOpacity={0} />
+                        <linearGradient
+                          id="gradTotal"
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="5%"
+                            stopColor="#2563EB"
+                            stopOpacity={0.2}
+                          />
+                          <stop
+                            offset="95%"
+                            stopColor="#2563EB"
+                            stopOpacity={0}
+                          />
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                      <XAxis dataKey="period" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
-                      <YAxis tick={{ fontSize: 10 }} tickLine={false} axisLine={false} tickFormatter={(v) => fmt(v).replace("Rp", "").trim()} width={52} />
+                      <XAxis
+                        dataKey="period"
+                        tick={{ fontSize: 10 }}
+                        tickLine={false}
+                        axisLine={false}
+                      />
+                      <YAxis
+                        tick={{ fontSize: 10 }}
+                        tickLine={false}
+                        axisLine={false}
+                        tickFormatter={(v) => fmt(v).replace("Rp", "").trim()}
+                        width={52}
+                      />
                       <Tooltip content={<CustomTooltip />} />
-                      <Area type="monotone" dataKey="Total" stroke="#2563EB" strokeWidth={2.5} fill="url(#gradTotal)" dot={{ r: 3, fill: "#2563EB" }} activeDot={{ r: 5 }} />
+                      <Area
+                        type="monotone"
+                        dataKey="Total"
+                        stroke="#2563EB"
+                        strokeWidth={2.5}
+                        fill="url(#gradTotal)"
+                        dot={{ r: 3, fill: "#2563EB" }}
+                        activeDot={{ r: 5 }}
+                      />
                     </AreaChart>
                   </ResponsiveContainer>
-                }
+                )}
               </CardContent>
             </Card>
 
@@ -435,27 +714,54 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-base">Volume Transaksi</CardTitle>
-                <CardDescription className="text-xs">Jumlah kwitansi per bulan</CardDescription>
+                <CardDescription className="text-xs">
+                  Jumlah kwitansi per bulan
+                </CardDescription>
               </CardHeader>
               <CardContent>
-                {isLoading ?
+                {isLoading ? (
                   <ChartSkeleton />
-                : monthlyChartData.length === 0 ?
+                ) : monthlyChartData.length === 0 ? (
                   <EmptyChart message="Tidak ada data" />
-                : <ResponsiveContainer width="100%" height={260}>
-                    <BarChart data={monthlyChartData} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
-                      <XAxis dataKey="period" tick={{ fontSize: 9 }} tickLine={false} axisLine={false} />
-                      <YAxis tick={{ fontSize: 9 }} tickLine={false} axisLine={false} width={28} />
+                ) : (
+                  <ResponsiveContainer width="100%" height={260}>
+                    <BarChart
+                      data={monthlyChartData}
+                      margin={{ top: 4, right: 4, left: 0, bottom: 0 }}
+                    >
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="#f0f0f0"
+                        vertical={false}
+                      />
+                      <XAxis
+                        dataKey="period"
+                        tick={{ fontSize: 9 }}
+                        tickLine={false}
+                        axisLine={false}
+                      />
+                      <YAxis
+                        tick={{ fontSize: 9 }}
+                        tickLine={false}
+                        axisLine={false}
+                        width={28}
+                      />
                       <Tooltip content={<CustomTooltip />} />
-                      <Bar dataKey="Transaksi" fill="#7C3AED" radius={[4, 4, 0, 0]}>
+                      <Bar
+                        dataKey="Transaksi"
+                        fill="#7C3AED"
+                        radius={[4, 4, 0, 0]}
+                      >
                         {monthlyChartData.map((_, i) => (
-                          <Cell key={i} fill={`hsl(${258 + i * 8}, 70%, ${55 + (i % 3) * 5}%)`} />
+                          <Cell
+                            key={i}
+                            fill={`hsl(${258 + i * 8}, 70%, ${55 + (i % 3) * 5}%)`}
+                          />
                         ))}
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
-                }
+                )}
               </CardContent>
             </Card>
           </div>
@@ -465,38 +771,70 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-base">Rincian Bulanan</CardTitle>
-                <CardDescription className="text-xs">Breakdown lengkap per bulan</CardDescription>
+                <CardDescription className="text-xs">
+                  Breakdown lengkap per bulan
+                </CardDescription>
               </CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b bg-muted/40">
-                        <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">Periode</th>
-                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Transaksi</th>
-                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Total</th>
-                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Rata-rata</th>
-                        <th className="px-4 py-2.5 text-xs font-medium text-muted-foreground">Porsi</th>
+                        <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">
+                          Periode
+                        </th>
+                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">
+                          Transaksi
+                        </th>
+                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">
+                          Total
+                        </th>
+                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">
+                          Rata-rata
+                        </th>
+                        <th className="px-4 py-2.5 text-xs font-medium text-muted-foreground">
+                          Porsi
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
                       {sortedMonthly.map((row, i) => {
-                        const pct = summary.total > 0 ? Math.round((row.total / summary.total) * 100) : 0;
-                        const avg = row.sumTransaction > 0 ? row.total / row.sumTransaction : 0;
+                        const pct =
+                          summary.total > 0
+                            ? Math.round((row.total / summary.total) * 100)
+                            : 0;
+                        const avg =
+                          row.sumTransaction > 0
+                            ? row.total / row.sumTransaction
+                            : 0;
                         return (
-                          <tr key={i} className={`border-b ${i % 2 === 1 ? "bg-muted/20" : ""} hover:bg-muted/30 transition-colors`}>
+                          <tr
+                            key={i}
+                            className={`border-b ${i % 2 === 1 ? "bg-muted/20" : ""} hover:bg-muted/30 transition-colors`}
+                          >
                             <td className="px-4 py-2.5 font-medium">
                               {row.month} {row.year}
                             </td>
-                            <td className="px-4 py-2.5 text-right tabular-nums">{fmtNum(row.sumTransaction)}</td>
-                            <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-blue-600">{fmtFull(row.total)}</td>
-                            <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">{fmt(avg)}</td>
+                            <td className="px-4 py-2.5 text-right tabular-nums">
+                              {fmtNum(row.sumTransaction)}
+                            </td>
+                            <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-blue-600">
+                              {fmtFull(row.total)}
+                            </td>
+                            <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">
+                              {fmt(avg)}
+                            </td>
                             <td className="px-4 py-2.5">
                               <div className="flex items-center gap-2">
                                 <div className="flex-1 bg-muted rounded-full h-1.5 max-w-[80px]">
-                                  <div className="bg-blue-500 h-1.5 rounded-full" style={{ width: `${pct}%` }} />
+                                  <div
+                                    className="bg-blue-500 h-1.5 rounded-full"
+                                    style={{ width: `${pct}%` }}
+                                  />
                                 </div>
-                                <span className="text-xs text-muted-foreground tabular-nums w-8 text-right">{pct}%</span>
+                                <span className="text-xs text-muted-foreground tabular-nums w-8 text-right">
+                                  {pct}%
+                                </span>
                               </div>
                             </td>
                           </tr>
@@ -506,9 +844,15 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
                     <tfoot>
                       <tr className="bg-blue-50 dark:bg-blue-950/30 border-t-2">
                         <td className="px-4 py-3 font-bold text-sm">Total</td>
-                        <td className="px-4 py-3 text-right font-bold tabular-nums">{fmtNum(summary.sumTransaction)}</td>
-                        <td className="px-4 py-3 text-right font-bold tabular-nums text-blue-700">{fmtFull(summary.total)}</td>
-                        <td className="px-4 py-3 text-right font-bold tabular-nums text-muted-foreground">{fmt(avgPerTransaction)}</td>
+                        <td className="px-4 py-3 text-right font-bold tabular-nums">
+                          {fmtNum(summary.sumTransaction)}
+                        </td>
+                        <td className="px-4 py-3 text-right font-bold tabular-nums text-blue-700">
+                          {fmtFull(summary.total)}
+                        </td>
+                        <td className="px-4 py-3 text-right font-bold tabular-nums text-muted-foreground">
+                          {fmt(avgPerTransaction)}
+                        </td>
                         <td className="px-4 py-3" />
                       </tr>
                     </tfoot>
@@ -525,36 +869,64 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
             {/* Pie chart */}
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-base">Distribusi per Branch</CardTitle>
-                <CardDescription className="text-xs">Porsi total pendapatan per branch</CardDescription>
+                <CardTitle className="text-base">
+                  Distribusi per Branch
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Porsi total pendapatan per branch
+                </CardDescription>
               </CardHeader>
               <CardContent>
-                {isLoading ?
+                {isLoading ? (
                   <ChartSkeleton />
-                : majorPieData.length === 0 ?
+                ) : majorPieData.length === 0 ? (
                   <EmptyChart message="Tidak ada data per branch" />
-                : <div className="flex flex-col items-center">
+                ) : (
+                  <div className="flex flex-col items-center">
                     <ResponsiveContainer width="100%" height={220}>
                       <PieChart>
-                        <Pie data={majorPieData} cx="50%" cy="50%" innerRadius={55} outerRadius={90} paddingAngle={3} dataKey="value">
+                        <Pie
+                          data={majorPieData}
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={55}
+                          outerRadius={90}
+                          paddingAngle={3}
+                          dataKey="value"
+                        >
                           {majorPieData.map((_, i) => (
                             <Cell key={i} fill={PALETTE[i % PALETTE.length]} />
                           ))}
                         </Pie>
-                        <Tooltip formatter={(value: any) => (value ? [fmtFull(Number(value)), "Total"] : ["", ""])} labelFormatter={(name) => name} />
+                        <Tooltip
+                          formatter={(value: any) =>
+                            value ? [fmtFull(Number(value)), "Total"] : ["", ""]
+                          }
+                          labelFormatter={(name) => name}
+                        />
                       </PieChart>
                     </ResponsiveContainer>
                     {/* Legend */}
                     <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 w-full mt-2">
                       {majorPieData.map((d, i) => (
-                        <div key={i} className="flex items-center gap-2 text-xs">
-                          <span className="h-2.5 w-2.5 rounded-sm shrink-0" style={{ backgroundColor: PALETTE[i % PALETTE.length] }} />
-                          <span className="text-muted-foreground truncate">{d.name}</span>
+                        <div
+                          key={i}
+                          className="flex items-center gap-2 text-xs"
+                        >
+                          <span
+                            className="h-2.5 w-2.5 rounded-sm shrink-0"
+                            style={{
+                              backgroundColor: PALETTE[i % PALETTE.length],
+                            }}
+                          />
+                          <span className="text-muted-foreground truncate">
+                            {d.name}
+                          </span>
                         </div>
                       ))}
                     </div>
                   </div>
-                }
+                )}
               </CardContent>
             </Card>
 
@@ -562,19 +934,47 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-base">Total per Branch</CardTitle>
-                <CardDescription className="text-xs">Nominal pendapatan masing-masing branch</CardDescription>
+                <CardDescription className="text-xs">
+                  Nominal pendapatan masing-masing branch
+                </CardDescription>
               </CardHeader>
               <CardContent>
-                {isLoading ?
+                {isLoading ? (
                   <ChartSkeleton />
-                : majorPieData.length === 0 ?
+                ) : majorPieData.length === 0 ? (
                   <EmptyChart message="Tidak ada data per branch" />
-                : <ResponsiveContainer width="100%" height={260}>
-                    <BarChart data={byMajor} layout="vertical" margin={{ top: 0, right: 16, left: 4, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f0f0f0" />
-                      <XAxis type="number" tick={{ fontSize: 9 }} tickLine={false} axisLine={false} tickFormatter={(v) => fmt(v).replace("Rp", "").trim()} />
-                      <YAxis dataKey="major" type="category" tick={{ fontSize: 9 }} tickLine={false} axisLine={false} width={80} />
-                      <Tooltip formatter={(v: any) => (v ? [fmtFull(Number(v)), "Total"] : ["", ""])} />
+                ) : (
+                  <ResponsiveContainer width="100%" height={260}>
+                    <BarChart
+                      data={byMajor}
+                      layout="vertical"
+                      margin={{ top: 0, right: 16, left: 4, bottom: 0 }}
+                    >
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        horizontal={false}
+                        stroke="#f0f0f0"
+                      />
+                      <XAxis
+                        type="number"
+                        tick={{ fontSize: 9 }}
+                        tickLine={false}
+                        axisLine={false}
+                        tickFormatter={(v) => fmt(v).replace("Rp", "").trim()}
+                      />
+                      <YAxis
+                        dataKey="major"
+                        type="category"
+                        tick={{ fontSize: 9 }}
+                        tickLine={false}
+                        axisLine={false}
+                        width={80}
+                      />
+                      <Tooltip
+                        formatter={(v: any) =>
+                          v ? [fmtFull(Number(v)), "Total"] : ["", ""]
+                        }
+                      />
                       <Bar dataKey="total" name="Total" radius={[0, 4, 4, 0]}>
                         {byMajor.map((_, i) => (
                           <Cell key={i} fill={PALETTE[i % PALETTE.length]} />
@@ -582,7 +982,7 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
-                }
+                )}
               </CardContent>
             </Card>
           </div>
@@ -598,40 +998,87 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b bg-muted/40">
-                        <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">#</th>
-                        <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">Branch</th>
-                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Transaksi</th>
-                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Total</th>
-                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Rata-rata</th>
-                        <th className="px-4 py-2.5 text-xs font-medium text-muted-foreground">Kontribusi</th>
+                        <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">
+                          #
+                        </th>
+                        <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">
+                          Branch
+                        </th>
+                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">
+                          Transaksi
+                        </th>
+                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">
+                          Total
+                        </th>
+                        <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">
+                          Rata-rata
+                        </th>
+                        <th className="px-4 py-2.5 text-xs font-medium text-muted-foreground">
+                          Kontribusi
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
                       {[...byMajor]
                         .sort((a, b) => b.total - a.total)
                         .map((row, i) => {
-                          const pct = summary.total > 0 ? Math.round((row.total / summary.total) * 100) : 0;
-                          const avg = row.sumTransaction > 0 ? row.total / row.sumTransaction : 0;
+                          const pct =
+                            summary.total > 0
+                              ? Math.round((row.total / summary.total) * 100)
+                              : 0;
+                          const avg =
+                            row.sumTransaction > 0
+                              ? row.total / row.sumTransaction
+                              : 0;
                           return (
-                            <tr key={i} className={`border-b ${i % 2 === 1 ? "bg-muted/20" : ""} hover:bg-muted/30 transition-colors`}>
-                              <td className="px-4 py-2.5 text-muted-foreground text-xs">{i + 1}</td>
+                            <tr
+                              key={i}
+                              className={`border-b ${i % 2 === 1 ? "bg-muted/20" : ""} hover:bg-muted/30 transition-colors`}
+                            >
+                              <td className="px-4 py-2.5 text-muted-foreground text-xs">
+                                {i + 1}
+                              </td>
                               <td className="px-4 py-2.5">
                                 <div className="flex items-center gap-2">
-                                  <span className="h-2.5 w-2.5 rounded-sm shrink-0" style={{ backgroundColor: PALETTE[i % PALETTE.length] }} />
-                                  <span className="font-medium">{row.major}</span>
+                                  <span
+                                    className="h-2.5 w-2.5 rounded-sm shrink-0"
+                                    style={{
+                                      backgroundColor:
+                                        PALETTE[i % PALETTE.length],
+                                    }}
+                                  />
+                                  <span className="font-medium">
+                                    {row.major}
+                                  </span>
                                 </div>
                               </td>
-                              <td className="px-4 py-2.5 text-right tabular-nums">{fmtNum(row.sumTransaction)}</td>
-                              <td className="px-4 py-2.5 text-right tabular-nums font-semibold" style={{ color: PALETTE[i % PALETTE.length] }}>
+                              <td className="px-4 py-2.5 text-right tabular-nums">
+                                {fmtNum(row.sumTransaction)}
+                              </td>
+                              <td
+                                className="px-4 py-2.5 text-right tabular-nums font-semibold"
+                                style={{ color: PALETTE[i % PALETTE.length] }}
+                              >
                                 {fmtFull(row.total)}
                               </td>
-                              <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">{fmt(avg)}</td>
+                              <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">
+                                {fmt(avg)}
+                              </td>
                               <td className="px-4 py-2.5">
                                 <div className="flex items-center gap-2">
                                   <div className="flex-1 bg-muted rounded-full h-1.5 max-w-[80px]">
-                                    <div className="h-1.5 rounded-full" style={{ width: `${pct}%`, backgroundColor: PALETTE[i % PALETTE.length] }} />
+                                    <div
+                                      className="h-1.5 rounded-full"
+                                      style={{
+                                        width: `${pct}%`,
+                                        backgroundColor:
+                                          PALETTE[i % PALETTE.length],
+                                      }}
+                                    />
                                   </div>
-                                  <span className="text-xs text-muted-foreground tabular-nums w-8 text-right">{pct}%</span>
+                                  <span className="text-xs text-muted-foreground tabular-nums w-8 text-right">
+                                    {pct}%
+                                  </span>
                                 </div>
                               </td>
                             </tr>
@@ -651,33 +1098,83 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
             {/* SKU per unit chart */}
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-base">Perbandingan SKU per Unit</CardTitle>
-                <CardDescription className="text-xs">Total subtotal item per SKU di setiap unit / branch. Arahkan kursor ke batang untuk detail nominal.</CardDescription>
+                <CardTitle className="text-base">
+                  Perbandingan SKU per Unit
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Total subtotal item per SKU di setiap unit / branch. Arahkan
+                  kursor ke batang untuk detail nominal.
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                {isLoading ?
+                {isLoading ? (
                   <ChartSkeleton />
-                : skuChartData.length === 0 ?
+                ) : skuChartData.length === 0 ? (
                   <EmptyChart message="Tidak ada data SKU per unit" />
-                : <>
+                ) : (
+                  <>
                     <div className="flex flex-wrap gap-2">
                       {skuTotals.map((s) => (
-                        <div key={s.sku} className="flex items-center gap-2 rounded-lg border bg-muted/30 px-3 py-1.5 text-xs">
-                          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: skuColorByName[s.sku] }} />
+                        <div
+                          key={s.sku}
+                          className="flex items-center gap-2 rounded-lg border bg-muted/30 px-3 py-1.5 text-xs"
+                        >
+                          <span
+                            className="h-2.5 w-2.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: skuColorByName[s.sku] }}
+                          />
                           <span className="font-medium">{s.sku}</span>
-                          <span className="tabular-nums text-muted-foreground">{fmtFull(s.total)}</span>
+                          <span className="tabular-nums text-muted-foreground">
+                            {fmtFull(s.total)}
+                          </span>
                         </div>
                       ))}
                     </div>
 
-                    <ResponsiveContainer width="100%" height={Math.max(220, skuUnitTotals.length * 46 + 40)}>
-                      <BarChart data={skuChartData} layout="vertical" margin={{ top: 4, right: 24, left: 0, bottom: 4 }} barCategoryGap="22%">
-                        <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f0f0f0" />
-                        <XAxis type="number" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} tickFormatter={fmtAxis} />
-                        <YAxis type="category" dataKey="major" width={140} tick={<SkuUnitTick />} tickLine={false} axisLine={false} />
-                        <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(0,0,0,0.04)" }} />
+                    <ResponsiveContainer
+                      width="100%"
+                      height={Math.max(220, skuUnitTotals.length * 46 + 40)}
+                    >
+                      <BarChart
+                        data={skuChartData}
+                        layout="vertical"
+                        margin={{ top: 4, right: 24, left: 0, bottom: 4 }}
+                        barCategoryGap="22%"
+                      >
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          horizontal={false}
+                          stroke="#f0f0f0"
+                        />
+                        <XAxis
+                          type="number"
+                          tick={{ fontSize: 10 }}
+                          tickLine={false}
+                          axisLine={false}
+                          tickFormatter={fmtAxis}
+                        />
+                        <YAxis
+                          type="category"
+                          dataKey="major"
+                          width={140}
+                          tick={<SkuUnitTick />}
+                          tickLine={false}
+                          axisLine={false}
+                        />
+                        <Tooltip
+                          content={<CustomTooltip />}
+                          cursor={{ fill: "rgba(0,0,0,0.04)" }}
+                        />
                         {skuNames.map((sku) => (
-                          <Bar key={sku} dataKey={sku} name={sku} stackId="sku" fill={skuColorByName[sku]} radius={[0, 3, 3, 0]} maxBarSize={20} />
+                          <Bar
+                            key={sku}
+                            dataKey={sku}
+                            name={sku}
+                            stackId="sku"
+                            fill={skuColorByName[sku]}
+                            radius={[0, 3, 3, 0]}
+                            maxBarSize={20}
+                          />
                         ))}
                       </BarChart>
                     </ResponsiveContainer>
@@ -687,31 +1184,54 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
                       <table className="w-full text-sm">
                         <thead>
                           <tr className="border-b bg-muted/40">
-                            <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Unit / Branch</th>
+                            <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">
+                              Unit / Branch
+                            </th>
                             {skuTotals.map((s) => (
-                              <th key={s.sku} className="px-3 py-2 text-right text-xs font-medium text-muted-foreground whitespace-nowrap">
+                              <th
+                                key={s.sku}
+                                className="px-3 py-2 text-right text-xs font-medium text-muted-foreground whitespace-nowrap"
+                              >
                                 <span className="inline-flex items-center gap-1.5">
-                                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: skuColorByName[s.sku] }} />
+                                  <span
+                                    className="h-2 w-2 rounded-full"
+                                    style={{
+                                      backgroundColor: skuColorByName[s.sku],
+                                    }}
+                                  />
                                   {s.sku}
                                 </span>
                               </th>
                             ))}
-                            <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Total</th>
+                            <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">
+                              Total
+                            </th>
                           </tr>
                         </thead>
                         <tbody>
                           {skuUnitTotals.map(({ major, total }) => (
-                            <tr key={major} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
+                            <tr
+                              key={major}
+                              className="border-b last:border-0 hover:bg-muted/30 transition-colors"
+                            >
                               <td className="px-3 py-2 font-medium">{major}</td>
                               {skuTotals.map((s) => {
-                                const value = bySkuMajor.find((d) => d.major === major && d.sku === s.sku)?.total ?? 0;
+                                const value =
+                                  bySkuMajor.find(
+                                    (d) => d.major === major && d.sku === s.sku,
+                                  )?.total ?? 0;
                                 return (
-                                  <td key={s.sku} className="px-3 py-2 text-right tabular-nums text-muted-foreground">
+                                  <td
+                                    key={s.sku}
+                                    className="px-3 py-2 text-right tabular-nums text-muted-foreground"
+                                  >
                                     {value > 0 ? fmtFull(value) : "–"}
                                   </td>
                                 );
                               })}
-                              <td className="px-3 py-2 text-right font-semibold tabular-nums">{fmtFull(total)}</td>
+                              <td className="px-3 py-2 text-right font-semibold tabular-nums">
+                                {fmtFull(total)}
+                              </td>
                             </tr>
                           ))}
                         </tbody>
@@ -724,19 +1244,34 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
                         <div key={major} className="rounded-lg border p-3">
                           <div className="flex items-start justify-between gap-2">
                             <p className="text-sm font-semibold">{major}</p>
-                            <p className="text-sm font-semibold tabular-nums whitespace-nowrap">{fmtFull(total)}</p>
+                            <p className="text-sm font-semibold tabular-nums whitespace-nowrap">
+                              {fmtFull(total)}
+                            </p>
                           </div>
                           <div className="mt-2 space-y-1">
                             {skuTotals.map((s) => {
-                              const value = bySkuMajor.find((d) => d.major === major && d.sku === s.sku)?.total ?? 0;
+                              const value =
+                                bySkuMajor.find(
+                                  (d) => d.major === major && d.sku === s.sku,
+                                )?.total ?? 0;
                               if (value <= 0) return null;
                               return (
-                                <div key={s.sku} className="flex items-center justify-between gap-2 text-xs">
+                                <div
+                                  key={s.sku}
+                                  className="flex items-center justify-between gap-2 text-xs"
+                                >
                                   <span className="flex items-center gap-1.5 text-muted-foreground">
-                                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: skuColorByName[s.sku] }} />
+                                    <span
+                                      className="h-2 w-2 rounded-full"
+                                      style={{
+                                        backgroundColor: skuColorByName[s.sku],
+                                      }}
+                                    />
                                     {s.sku}
                                   </span>
-                                  <span className="tabular-nums">{fmtFull(value)}</span>
+                                  <span className="tabular-nums">
+                                    {fmtFull(value)}
+                                  </span>
                                 </div>
                               );
                             })}
@@ -745,34 +1280,61 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
                       ))}
                     </div>
                   </>
-                }
+                )}
               </CardContent>
             </Card>
 
             {/* Multi-line chart — per major per month */}
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-base">Tren Bulanan per Branch</CardTitle>
-                <CardDescription className="text-xs">Perbandingan pendapatan antar branch dalam satu grafik</CardDescription>
+                <CardTitle className="text-base">
+                  Tren Bulanan per Branch
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Perbandingan pendapatan antar branch dalam satu grafik
+                </CardDescription>
               </CardHeader>
               <CardContent>
-                {isLoading ?
+                {isLoading ? (
                   <ChartSkeleton />
-                : multiLineData.length === 0 ?
+                ) : multiLineData.length === 0 ? (
                   <EmptyChart message="Tidak ada data perbandingan" />
-                : <ResponsiveContainer width="100%" height={300}>
-                    <LineChart data={multiLineData} margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
+                ) : (
+                  <ResponsiveContainer width="100%" height={300}>
+                    <LineChart
+                      data={multiLineData}
+                      margin={{ top: 4, right: 16, left: 0, bottom: 0 }}
+                    >
                       <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                      <XAxis dataKey="period" tick={{ fontSize: 9 }} tickLine={false} axisLine={false} />
-                      <YAxis tick={{ fontSize: 9 }} tickLine={false} axisLine={false} tickFormatter={(v) => fmt(v).replace("Rp", "").trim()} width={52} />
+                      <XAxis
+                        dataKey="period"
+                        tick={{ fontSize: 9 }}
+                        tickLine={false}
+                        axisLine={false}
+                      />
+                      <YAxis
+                        tick={{ fontSize: 9 }}
+                        tickLine={false}
+                        axisLine={false}
+                        tickFormatter={(v) => fmt(v).replace("Rp", "").trim()}
+                        width={52}
+                      />
                       <Tooltip content={<CustomTooltip />} />
                       <Legend wrapperStyle={{ fontSize: 10 }} />
                       {majorNames.map((name, i) => (
-                        <Line key={name} type="monotone" dataKey={name} stroke={PALETTE[i % PALETTE.length]} strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }} />
+                        <Line
+                          key={name}
+                          type="monotone"
+                          dataKey={name}
+                          stroke={PALETTE[i % PALETTE.length]}
+                          strokeWidth={2}
+                          dot={{ r: 3 }}
+                          activeDot={{ r: 5 }}
+                        />
                       ))}
                     </LineChart>
                   </ResponsiveContainer>
-                }
+                )}
               </CardContent>
             </Card>
 
@@ -780,25 +1342,54 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
             {isAdmin && byMajorMonthly.length > 0 && (
               <Card>
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-base">Perbandingan Bulanan (Batang)</CardTitle>
-                  <CardDescription className="text-xs">Grouped bar chart per branch per bulan</CardDescription>
+                  <CardTitle className="text-base">
+                    Perbandingan Bulanan (Batang)
+                  </CardTitle>
+                  <CardDescription className="text-xs">
+                    Grouped bar chart per branch per bulan
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  {isLoading ?
+                  {isLoading ? (
                     <ChartSkeleton />
-                  : <ResponsiveContainer width="100%" height={280}>
-                      <BarChart data={multiLineData} margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
-                        <XAxis dataKey="period" tick={{ fontSize: 9 }} tickLine={false} axisLine={false} />
-                        <YAxis tick={{ fontSize: 9 }} tickLine={false} axisLine={false} tickFormatter={(v) => fmt(v).replace("Rp", "").trim()} width={52} />
+                  ) : (
+                    <ResponsiveContainer width="100%" height={280}>
+                      <BarChart
+                        data={multiLineData}
+                        margin={{ top: 4, right: 16, left: 0, bottom: 0 }}
+                      >
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          stroke="#f0f0f0"
+                          vertical={false}
+                        />
+                        <XAxis
+                          dataKey="period"
+                          tick={{ fontSize: 9 }}
+                          tickLine={false}
+                          axisLine={false}
+                        />
+                        <YAxis
+                          tick={{ fontSize: 9 }}
+                          tickLine={false}
+                          axisLine={false}
+                          tickFormatter={(v) => fmt(v).replace("Rp", "").trim()}
+                          width={52}
+                        />
                         <Tooltip content={<CustomTooltip />} />
                         <Legend wrapperStyle={{ fontSize: 10 }} />
                         {majorNames.map((name, i) => (
-                          <Bar key={name} dataKey={name} fill={PALETTE[i % PALETTE.length]} radius={[3, 3, 0, 0]} maxBarSize={32} />
+                          <Bar
+                            key={name}
+                            dataKey={name}
+                            fill={PALETTE[i % PALETTE.length]}
+                            radius={[3, 3, 0, 0]}
+                            maxBarSize={32}
+                          />
                         ))}
                       </BarChart>
                     </ResponsiveContainer>
-                  }
+                  )}
                 </CardContent>
               </Card>
             )}
@@ -813,7 +1404,9 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
 export default function DashboardPage() {
   const { data: session, isPending } = useSession();
   const userId = session?.user?.id;
-  const { data: userData, isLoading } = useGetUserByIdBetterAuth(userId as string);
+  const { data: userData, isLoading } = useGetUserByIdBetterAuth(
+    userId as string,
+  );
 
   if (isPending || isLoading) return <Loading />;
 

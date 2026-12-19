@@ -1,4 +1,9 @@
-import type { BudgetStatus, ExpenseStatus, LpjStatus, ReceiptStatus } from "@/app/(types)/types/expense-types";
+import type {
+  BudgetStatus,
+  ExpenseStatus,
+  LpjStatus,
+  ReceiptStatus,
+} from "@/app/(types)/types/expense-types";
 
 export const EXPENSE_STATUS_LABEL: Record<ExpenseStatus, string> = {
   DRAFT: "Draf",
@@ -64,7 +69,14 @@ export const EXPENSE_CHECKLIST = [
   "Tidak ada pengeluaran di luar tujuan pengajuan",
 ] as const;
 
-export const EXPENSE_CATEGORIES = ["Operations", "Maintenance", "Office Supplies", "Events", "Transport", "Other"] as const;
+export const EXPENSE_CATEGORIES = [
+  "Operations",
+  "Maintenance",
+  "Office Supplies",
+  "Events",
+  "Transport",
+  "Other",
+] as const;
 
 /** Display labels for the default (stored) category values. Custom values fall back to the raw value. */
 const EXPENSE_CATEGORY_LABEL: Record<string, string> = {
@@ -76,18 +88,35 @@ const EXPENSE_CATEGORY_LABEL: Record<string, string> = {
   Other: "Lainnya",
 };
 
-export const categoryLabel = (value: string) => EXPENSE_CATEGORY_LABEL[value] ?? value;
+export const categoryLabel = (value: string) =>
+  EXPENSE_CATEGORY_LABEL[value] ?? value;
 
-export const EXPENSE_UNITS = ["SDIT Rahmaniyah", "SMPIT Rahmaniyah", "SMAIT Rahmaniyah", "Yayasan"] as const;
+export const EXPENSE_UNITS = [
+  "SDIT Rahmaniyah",
+  "SMPIT Rahmaniyah",
+  "SMAIT Rahmaniyah",
+  "Yayasan",
+] as const;
 
 // ---------------------------------------------------------------------------
 // Roles — PRD §3. Legacy names stay accepted so existing accounts keep working.
 // ---------------------------------------------------------------------------
 
-export const EXPENSE_TREASURER_ROLES = ["bendahara", "bendahara pengeluaran", "treasurer"];
-export const EXPENSE_KEPSEK_ROLES = ["kepala sekolah", "kepsek", "head of school"];
+export const EXPENSE_TREASURER_ROLES = [
+  "bendahara",
+  "bendahara pengeluaran",
+  "treasurer",
+];
+export const EXPENSE_KEPSEK_ROLES = [
+  "kepala sekolah",
+  "kepsek",
+  "head of school",
+];
 export const EXPENSE_DIRECTOR_ROLES = ["direktur", "director"];
-export const EXPENSE_FINANCE_ADMIN_ROLES = ["admin keuangan", "admin bendahara"];
+export const EXPENSE_FINANCE_ADMIN_ROLES = [
+  "admin keuangan",
+  "admin bendahara",
+];
 export const EXPENSE_ADMIN_ROLES = ["admin", "super admin"];
 
 /** Anyone who may review: Kepala Sekolah, Direktur, Admin Keuangan, Admin. */
@@ -98,14 +127,21 @@ export const EXPENSE_APPROVER_ROLES = [
   ...EXPENSE_ADMIN_ROLES,
 ];
 
-export const hasExpenseRole = (role: string | undefined | null, roles: readonly string[]) => roles.includes((role ?? "").trim().toLowerCase());
+export const hasExpenseRole = (
+  role: string | undefined | null,
+  roles: readonly string[],
+) => roles.includes((role ?? "").trim().toLowerCase());
 
 /** Which roles may open each module page. */
 export const EXPENSE_PAGE_ROLES = {
   pengajuan: [...EXPENSE_TREASURER_ROLES, ...EXPENSE_APPROVER_ROLES],
   anggaran: [...EXPENSE_TREASURER_ROLES, ...EXPENSE_APPROVER_ROLES],
   persetujuan: [...EXPENSE_KEPSEK_ROLES, ...EXPENSE_DIRECTOR_ROLES],
-  pencairan: [...EXPENSE_FINANCE_ADMIN_ROLES, ...EXPENSE_ADMIN_ROLES, ...EXPENSE_DIRECTOR_ROLES],
+  pencairan: [
+    ...EXPENSE_FINANCE_ADMIN_ROLES,
+    ...EXPENSE_ADMIN_ROLES,
+    ...EXPENSE_DIRECTOR_ROLES,
+  ],
   bon: [...EXPENSE_TREASURER_ROLES, ...EXPENSE_APPROVER_ROLES],
   lpj: [...EXPENSE_TREASURER_ROLES, ...EXPENSE_APPROVER_ROLES],
   verifikasi: [...EXPENSE_FINANCE_ADMIN_ROLES, ...EXPENSE_ADMIN_ROLES],
@@ -115,4 +151,8 @@ export const EXPENSE_PAGE_ROLES = {
 
 // File server nginx menolak >1 MB (413). Naikkan bersama client_max_body_size di server.
 export const MAX_ATTACHMENT_SIZE = 1024 * 1024;
-export const ALLOWED_ATTACHMENT_TYPES = ["image/jpeg", "image/png", "application/pdf"];
+export const ALLOWED_ATTACHMENT_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "application/pdf",
+];

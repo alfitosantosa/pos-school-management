@@ -24,12 +24,20 @@ import { NextRequest, NextResponse } from "next/server";
 
 //use params for get id
 
-export async function GET(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(
+  _: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
   const { id } = await params;
   try {
     const schedules = await prisma.schedule.findMany({
       where: { classId: id },
-      include: { class: true, subject: true, teacher: true, academicYear: true },
+      include: {
+        class: true,
+        subject: true,
+        teacher: true,
+        academicYear: true,
+      },
     });
     return NextResponse.json(schedules);
   } catch (error) {

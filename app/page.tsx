@@ -4,15 +4,40 @@
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSession } from "@/lib/authClients";
 
-import { Award, BookOpen, Building2, Calendar, CheckCircle, GraduationCap, Key, Mail, MapPin, Phone, School, Shield, User, Users } from "lucide-react";
+import {
+  Award,
+  BookOpen,
+  Building2,
+  Calendar,
+  CheckCircle,
+  GraduationCap,
+  Key,
+  Mail,
+  MapPin,
+  Phone,
+  School,
+  Shield,
+  User,
+  Users,
+} from "lucide-react";
 import Image from "next/image";
 import React from "react";
 
-const NoUserDataComponent = ({ session }: { session?: { id: string; name: string; email: string; image?: string | null } }) => {
+const NoUserDataComponent = ({
+  session,
+}: {
+  session?: { id: string; name: string; email: string; image?: string | null };
+}) => {
   console.log(session);
   return (
     <div className="min-h-screen py-8 px-4">
@@ -20,7 +45,9 @@ const NoUserDataComponent = ({ session }: { session?: { id: string; name: string
         <Card>
           <CardHeader>
             <CardTitle>Akun Belum Terhubung</CardTitle>
-            <CardDescription>Akun Better Auth Anda belum terhubung dengan sistem sekolah</CardDescription>
+            <CardDescription>
+              Akun Better Auth Anda belum terhubung dengan sistem sekolah
+            </CardDescription>
           </CardHeader>
           <CardContent>
             {session && (
@@ -30,7 +57,13 @@ const NoUserDataComponent = ({ session }: { session?: { id: string; name: string
                 <AlertDescription>
                   {session.image && (
                     <div className="mb-4">
-                      <Image src={session.image} alt={session.name} width={64} height={64} className="rounded-full" />
+                      <Image
+                        src={session.image}
+                        alt={session.name}
+                        width={64}
+                        height={64}
+                        className="rounded-full"
+                      />
                     </div>
                   )}
                   <p>
@@ -76,7 +109,17 @@ const UserProfileSkeleton = () => (
   </div>
 );
 
-const StatCard = ({ icon: Icon, label, value, variant = "default" }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string | React.ReactNode; variant?: "default" | "success" | "warning" | "destructive" }) => {
+const StatCard = ({
+  icon: Icon,
+  label,
+  value,
+  variant = "default",
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: string | React.ReactNode;
+  variant?: "default" | "success" | "warning" | "destructive";
+}) => {
   if (!value || value === "N/A") return null;
 
   const variantStyles = {
@@ -103,14 +146,30 @@ const StatCard = ({ icon: Icon, label, value, variant = "default" }: { icon: Rea
   );
 };
 
-const InfoItem = ({ icon: Icon, label, value }: { icon: React.ComponentType<{ className?: string }>; label: string; value: React.ReactNode }) => {
-  if (value === null || value === undefined || value === "N/A" || (typeof value === "string" && value.trim() === "")) return null;
+const InfoItem = ({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: React.ReactNode;
+}) => {
+  if (
+    value === null ||
+    value === undefined ||
+    value === "N/A" ||
+    (typeof value === "string" && value.trim() === "")
+  )
+    return null;
 
   return (
     <div className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/50 transition-colors">
       <Icon className="h-5 w-5 text-muted-foreground mt-0.5 shrink-0" />
       <div className="flex-1 min-w-0">
-        <p className="text-xs font-medium text-muted-foreground mb-1">{label}</p>
+        <p className="text-xs font-medium text-muted-foreground mb-1">
+          {label}
+        </p>
         <div className="text-sm font-medium">{value}</div>
       </div>
     </div>
@@ -119,13 +178,22 @@ const InfoItem = ({ icon: Icon, label, value }: { icon: React.ComponentType<{ cl
 
 export default function Home() {
   const { data: session } = useSession();
-  const { data: userData, isPending: userLoading } = useGetUserByIdBetterAuth(session?.user?.id ?? "");
+  const { data: userData, isPending: userLoading } = useGetUserByIdBetterAuth(
+    session?.user?.id ?? "",
+  );
 
   if (userLoading) return <UserProfileSkeleton />;
   if (!userData) return <NoUserDataComponent session={session?.user} />;
 
   // Extract nested objects
-  const { class: classData, major, academicYear, role, user, ...mainData } = userData;
+  const {
+    class: classData,
+    major,
+    academicYear,
+    role,
+    user,
+    ...mainData
+  } = userData;
 
   return (
     <div className="min-h-screen bg-linear-to-br from-background to-muted/20 py-8 px-4">
@@ -137,7 +205,14 @@ export default function Home() {
               {(user?.image || mainData.avatarUrl) && (
                 <div className="relative">
                   <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-background shadow-xl ring-4 ring-primary/20">
-                    <Image src={user?.image || mainData.avatarUrl || ""} alt={user?.name || mainData.name || "User Avatar"} width={128} height={128} className="w-full h-full object-cover" priority />
+                    <Image
+                      src={user?.image || mainData.avatarUrl || ""}
+                      alt={user?.name || mainData.name || "User Avatar"}
+                      width={128}
+                      height={128}
+                      className="w-full h-full object-cover"
+                      priority
+                    />
                   </div>
                   {mainData.isActive && (
                     <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-green-500 rounded-full border-4 border-background flex items-center justify-center">
@@ -147,8 +222,12 @@ export default function Home() {
                 </div>
               )}
               <div className="flex-1 text-center md:text-left">
-                <CardTitle className="text-3xl md:text-4xl mb-2">{user?.name || mainData.name}</CardTitle>
-                <CardDescription className="text-lg mb-4">{user?.email || mainData.email}</CardDescription>
+                <CardTitle className="text-3xl md:text-4xl mb-2">
+                  {user?.name || mainData.name}
+                </CardTitle>
+                <CardDescription className="text-lg mb-4">
+                  {user?.email || mainData.email}
+                </CardDescription>
                 <div className="flex flex-wrap gap-2 justify-center md:justify-start">
                   {role?.name && (
                     <Badge variant="default" className="text-sm px-3 py-1">
@@ -157,7 +236,10 @@ export default function Home() {
                     </Badge>
                   )}
                   {mainData.isActive !== undefined && (
-                    <Badge variant={mainData.isActive ? "default" : "destructive"} className="text-sm px-3 py-1">
+                    <Badge
+                      variant={mainData.isActive ? "default" : "destructive"}
+                      className="text-sm px-3 py-1"
+                    >
                       {mainData.isActive ? "Active" : "Inactive"}
                     </Badge>
                   )}
@@ -171,7 +253,11 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard icon={School} label="Class" value={classData?.name} />
           <StatCard icon={BookOpen} label="Major" value={major?.name} />
-          <StatCard icon={Calendar} label="Academic Year" value={academicYear?.year} />
+          <StatCard
+            icon={Calendar}
+            label="Academic Year"
+            value={academicYear?.year}
+          />
           <StatCard icon={Users} label="Role" value={role?.name} />
         </div>
 
@@ -182,15 +268,37 @@ export default function Home() {
               <User className="h-5 w-5" />
               Personal Information
             </CardTitle>
-            <CardDescription>Basic personal details and contact information</CardDescription>
+            <CardDescription>
+              Basic personal details and contact information
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <InfoItem icon={Mail} label="Email" value={mainData.email} />
-              <InfoItem icon={Phone} label="Parent Phone" value={mainData.parentPhone} />
-              <InfoItem icon={MapPin} label="Address" value={mainData.address} />
-              <InfoItem icon={Calendar} label="Birth Date" value={mainData.birthDate ? new Date(mainData.birthDate).toLocaleDateString("id-ID") : null} />
-              <InfoItem icon={MapPin} label="Birth Place" value={mainData.birthPlace} />
+              <InfoItem
+                icon={Phone}
+                label="Parent Phone"
+                value={mainData.parentPhone}
+              />
+              <InfoItem
+                icon={MapPin}
+                label="Address"
+                value={mainData.address}
+              />
+              <InfoItem
+                icon={Calendar}
+                label="Birth Date"
+                value={
+                  mainData.birthDate
+                    ? new Date(mainData.birthDate).toLocaleDateString("id-ID")
+                    : null
+                }
+              />
+              <InfoItem
+                icon={MapPin}
+                label="Birth Place"
+                value={mainData.birthPlace}
+              />
               <InfoItem icon={User} label="Gender" value={mainData.gender} />
             </div>
           </CardContent>
@@ -203,16 +311,54 @@ export default function Home() {
               <GraduationCap className="h-5 w-5" />
               Academic Information
             </CardTitle>
-            <CardDescription>Academic details and enrollment information</CardDescription>
+            <CardDescription>
+              Academic details and enrollment information
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <InfoItem icon={Key} label="NIK" value={mainData.nik} />
               <InfoItem icon={Key} label="NISN" value={mainData.nisn} />
-              <InfoItem icon={Calendar} label="Enrollment Date" value={mainData.enrollmentDate ? new Date(mainData.enrollmentDate).toLocaleDateString("id-ID") : null} />
-              <InfoItem icon={Calendar} label="Start Date" value={mainData.startDate ? new Date(mainData.startDate).toLocaleDateString("id-ID") : null} />
-              <InfoItem icon={Calendar} label="End Date" value={mainData.endDate ? new Date(mainData.endDate).toLocaleDateString("id-ID") : null} />
-              <InfoItem icon={Calendar} label="Graduation Date" value={mainData.graduationDate ? new Date(mainData.graduationDate).toLocaleDateString("id-ID") : null} />
+              <InfoItem
+                icon={Calendar}
+                label="Enrollment Date"
+                value={
+                  mainData.enrollmentDate
+                    ? new Date(mainData.enrollmentDate).toLocaleDateString(
+                        "id-ID",
+                      )
+                    : null
+                }
+              />
+              <InfoItem
+                icon={Calendar}
+                label="Start Date"
+                value={
+                  mainData.startDate
+                    ? new Date(mainData.startDate).toLocaleDateString("id-ID")
+                    : null
+                }
+              />
+              <InfoItem
+                icon={Calendar}
+                label="End Date"
+                value={
+                  mainData.endDate
+                    ? new Date(mainData.endDate).toLocaleDateString("id-ID")
+                    : null
+                }
+              />
+              <InfoItem
+                icon={Calendar}
+                label="Graduation Date"
+                value={
+                  mainData.graduationDate
+                    ? new Date(mainData.graduationDate).toLocaleDateString(
+                        "id-ID",
+                      )
+                    : null
+                }
+              />
             </div>
           </CardContent>
         </Card>
@@ -229,9 +375,21 @@ export default function Home() {
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <InfoItem icon={Key} label="Employee ID" value={mainData.employeeId} />
-                <InfoItem icon={Award} label="Position" value={mainData.position} />
-                <InfoItem icon={Users} label="Relation" value={mainData.relation} />
+                <InfoItem
+                  icon={Key}
+                  label="Employee ID"
+                  value={mainData.employeeId}
+                />
+                <InfoItem
+                  icon={Award}
+                  label="Position"
+                  value={mainData.position}
+                />
+                <InfoItem
+                  icon={Users}
+                  label="Relation"
+                  value={mainData.relation}
+                />
               </div>
             </CardContent>
           </Card>

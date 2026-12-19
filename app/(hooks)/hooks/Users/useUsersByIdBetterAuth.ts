@@ -10,7 +10,9 @@ export const useGetUserByIdBetterAuth = (id: string) => {
   return useQuery<UserDataTypes | null>({
     queryKey: ["users", id],
     queryFn: async () => {
-      const response = await apiGet<UserDataTypes>(`/api/userdata/betterauth/id/${id}`);
+      const response = await apiGet<UserDataTypes>(
+        `/api/userdata/betterauth/id/${id}`,
+      );
       return response?.data || null;
     },
     staleTime: 1000 * 60 * 10, // 10 minutes

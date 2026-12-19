@@ -9,13 +9,53 @@ import { DataTablePageSize } from "@/components/ui/data-table-page-size";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useSession } from "@/lib/authClients";
-import { ColumnDef, ColumnFiltersState, flexRender, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, SortingState, useReactTable, VisibilityState } from "@tanstack/react-table";
-import { AlertTriangle, ArrowUpDown, Calendar, ChevronDown, MoreHorizontal, Search, User, X } from "lucide-react";
+import {
+  ColumnDef,
+  ColumnFiltersState,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  SortingState,
+  useReactTable,
+  VisibilityState,
+} from "@tanstack/react-table";
+import {
+  AlertTriangle,
+  ArrowUpDown,
+  Calendar,
+  ChevronDown,
+  MoreHorizontal,
+  Search,
+  User,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import * as React from "react";
 
@@ -59,8 +99,11 @@ const violationStatuses = [
 
 export default function ViolationDataTable() {
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
-  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
+    [],
+  );
+  const [columnVisibility, setColumnVisibility] =
+    React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
   const [statusFilter, setStatusFilter] = React.useState<string>("all");
   const [classFilter, setClassFilter] = React.useState<string>("all");
@@ -70,7 +113,9 @@ export default function ViolationDataTable() {
   const { data: session, isPending } = useSession();
   const { data: userData } = useGetUserByIdBetterAuth(session?.user?.id ?? "");
 
-  const { data: violations = [], isLoading } = useGetViolationsByIdStudent(userData?.id ?? "");
+  const { data: violations = [], isLoading } = useGetViolationsByIdStudent(
+    userData?.id ?? "",
+  );
   const { data: classes } = useGetClasses();
   const { data: dataStudent } = useGetStudentById(userData?.id ?? "");
 
@@ -102,23 +147,52 @@ export default function ViolationDataTable() {
     return found ? found.label : status;
   };
 
-  const globalFilterFn = React.useCallback((row: any, columnId: string, filterValue: string) => {
-    if (!filterValue) return true;
-    const searchValue = filterValue.toLowerCase();
-    const student = row.original.student;
-    const violationType = row.original.violationType;
-    const classData = row.original.class;
-    const reportedBy = row.original.reportedBy;
-    const description = row.original.description;
-    const searchableText = [student?.name, student?.email, violationType?.name, classData?.name, reportedBy, description, getStatusLabel(row.original.status)].filter(Boolean).join(" ").toLowerCase();
-    return searchableText.includes(searchValue);
-  }, []);
+  const globalFilterFn = React.useCallback(
+    (row: any, columnId: string, filterValue: string) => {
+      if (!filterValue) return true;
+      const searchValue = filterValue.toLowerCase();
+      const student = row.original.student;
+      const violationType = row.original.violationType;
+      const classData = row.original.class;
+      const reportedBy = row.original.reportedBy;
+      const description = row.original.description;
+      const searchableText = [
+        student?.name,
+        student?.email,
+        violationType?.name,
+        classData?.name,
+        reportedBy,
+        description,
+        getStatusLabel(row.original.status),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return searchableText.includes(searchValue);
+    },
+    [],
+  );
 
   const columns: ColumnDef<ViolationData>[] = [
     {
       id: "select",
-      header: ({ table }) => <Checkbox checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")} onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)} aria-label="Select all" />,
-      cell: ({ row }) => <Checkbox checked={row.getIsSelected()} onCheckedChange={(value) => row.toggleSelected(!!value)} aria-label="Select row" />,
+      header: ({ table }) => (
+        <Checkbox
+          checked={
+            table.getIsAllPageRowsSelected() ||
+            (table.getIsSomePageRowsSelected() && "indeterminate")
+          }
+          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+          aria-label="Select all"
+        />
+      ),
+      cell: ({ row }) => (
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
+          aria-label="Select row"
+        />
+      ),
       enableSorting: false,
       enableHiding: false,
     },
@@ -127,7 +201,10 @@ export default function ViolationDataTable() {
       accessorFn: (row) => row.student?.name || "Unknown Student",
       header: ({ column }) => {
         return (
-          <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+          <Button
+            variant="ghost"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          >
             <User className="mr-2 h-4 w-4" />
             Siswa
             <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -138,8 +215,12 @@ export default function ViolationDataTable() {
         const student = row.original.student;
         return (
           <div>
-            <div className="font-medium">{student?.name || "Unknown Student"}</div>
-            <div className="text-sm text-muted-foreground">{student?.email}</div>
+            <div className="font-medium">
+              {student?.name || "Unknown Student"}
+            </div>
+            <div className="text-sm text-muted-foreground">
+              {student?.email}
+            </div>
           </div>
         );
       },
@@ -166,7 +247,9 @@ export default function ViolationDataTable() {
         const violationType = row.original.violationType;
         return (
           <div className="max-w-xs">
-            <div className="font-medium">{violationType?.name || "Unknown Violation"}</div>
+            <div className="font-medium">
+              {violationType?.name || "Unknown Violation"}
+            </div>
             {violationType?.points && (
               <Badge variant="secondary" className="mt-1">
                 {violationType.points} poin
@@ -180,7 +263,10 @@ export default function ViolationDataTable() {
       accessorKey: "date",
       header: ({ column }) => {
         return (
-          <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+          <Button
+            variant="ghost"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          >
             <Calendar className="mr-2 h-4 w-4" />
             Tanggal
             <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -193,7 +279,10 @@ export default function ViolationDataTable() {
       accessorKey: "status",
       header: ({ column }) => {
         return (
-          <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+          <Button
+            variant="ghost"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          >
             Status
             <ArrowUpDown className="ml-2 h-4 w-4" />
           </Button>
@@ -201,7 +290,11 @@ export default function ViolationDataTable() {
       },
       cell: ({ row }) => {
         const status = row.getValue("status") as string;
-        return <Badge className={`text-white ${getStatusBadgeColor(status)}`}>{getStatusLabel(status)}</Badge>;
+        return (
+          <Badge className={`text-white ${getStatusBadgeColor(status)}`}>
+            {getStatusLabel(status)}
+          </Badge>
+        );
       },
       filterFn: (row, id, value) => {
         if (value === "all") return true;
@@ -240,7 +333,11 @@ export default function ViolationDataTable() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Aksi</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => navigator.clipboard.writeText(violationData.id)}>Copy ID Pelanggaran</DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => navigator.clipboard.writeText(violationData.id)}
+              >
+                Copy ID Pelanggaran
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         );
@@ -248,7 +345,9 @@ export default function ViolationDataTable() {
     },
   ];
 
-  const violationRows: ViolationData[] = Array.isArray(violations) ? (violations as ViolationData[]) : [];
+  const violationRows: ViolationData[] = Array.isArray(violations)
+    ? (violations as ViolationData[])
+    : [];
 
   const table = useReactTable<ViolationData>({
     data: violationRows,
@@ -300,11 +399,21 @@ export default function ViolationDataTable() {
         {dataStudent && (
           <div className="bg-card rounded-lg border p-6 mb-6">
             <div className="flex items-center space-x-4">
-              <Image className="rounded-full " src={dataStudent.avatarUrl ?? "/avatar-placeholder.png"} alt="Avatar" width={50} height={50} />
+              <Image
+                className="rounded-full "
+                src={dataStudent.avatarUrl ?? "/avatar-placeholder.png"}
+                alt="Avatar"
+                width={50}
+                height={50}
+              />
 
               <div className="flex-1">
-                <h2 className="text-xl font-semibold">{dataStudent.name || "Nama Siswa"}</h2>
-                <p className="text-muted-foreground">{dataStudent.email || "Email tidak tersedia"}</p>
+                <h2 className="text-xl font-semibold">
+                  {dataStudent.name || "Nama Siswa"}
+                </h2>
+                <p className="text-muted-foreground">
+                  {dataStudent.email || "Email tidak tersedia"}
+                </p>
                 {dataStudent.class && (
                   <Badge variant="secondary" className="mt-2">
                     Kelas: {dataStudent.class.name}
@@ -320,7 +429,12 @@ export default function ViolationDataTable() {
             <div className="flex flex-wrap  items-center gap-2">
               <div className="relative">
                 <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Cari siswa, kelas, pelanggaran..." value={globalFilter ?? ""} onChange={(event) => setGlobalFilter(event.target.value)} className="max-w-sm pl-8" />
+                <Input
+                  placeholder="Cari siswa, kelas, pelanggaran..."
+                  value={globalFilter ?? ""}
+                  onChange={(event) => setGlobalFilter(event.target.value)}
+                  className="max-w-sm pl-8"
+                />
               </div>
 
               <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -351,7 +465,9 @@ export default function ViolationDataTable() {
                 </SelectContent>
               </Select>
 
-              {(globalFilter || statusFilter !== "all" || classFilter !== "all") && (
+              {(globalFilter ||
+                statusFilter !== "all" ||
+                classFilter !== "all") && (
                 <Button
                   variant="outline"
                   size="sm"
@@ -380,7 +496,14 @@ export default function ViolationDataTable() {
                   .filter((column) => column.getCanHide())
                   .map((column) => {
                     return (
-                      <DropdownMenuCheckboxItem key={column.id} className="capitalize" checked={column.getIsVisible()} onCheckedChange={(value) => column.toggleVisibility(!!value)}>
+                      <DropdownMenuCheckboxItem
+                        key={column.id}
+                        className="capitalize"
+                        checked={column.getIsVisible()}
+                        onCheckedChange={(value) =>
+                          column.toggleVisibility(!!value)
+                        }
+                      >
                         {column.id === "student"
                           ? "Siswa"
                           : column.id === "class"
@@ -403,25 +526,38 @@ export default function ViolationDataTable() {
             </DropdownMenu>
           </div>
 
-          {(globalFilter || statusFilter !== "all" || classFilter !== "all") && (
+          {(globalFilter ||
+            statusFilter !== "all" ||
+            classFilter !== "all") && (
             <div className="flex items-center space-x-2 py-2">
-              <span className="text-sm text-muted-foreground">Filter aktif:</span>
+              <span className="text-sm text-muted-foreground">
+                Filter aktif:
+              </span>
               {globalFilter && (
                 <Badge variant="secondary" className="gap-1">
                   Pencarian: {globalFilter}
-                  <X className="h-3 w-3 cursor-pointer" onClick={() => setGlobalFilter("")} />
+                  <X
+                    className="h-3 w-3 cursor-pointer"
+                    onClick={() => setGlobalFilter("")}
+                  />
                 </Badge>
               )}
               {statusFilter !== "all" && (
                 <Badge variant="secondary" className="gap-1">
                   Status: {getStatusLabel(statusFilter)}
-                  <X className="h-3 w-3 cursor-pointer" onClick={() => setStatusFilter("all")} />
+                  <X
+                    className="h-3 w-3 cursor-pointer"
+                    onClick={() => setStatusFilter("all")}
+                  />
                 </Badge>
               )}
               {classFilter !== "all" && (
                 <Badge variant="secondary" className="gap-1">
                   Kelas: {classes?.find((c: any) => c.id === classFilter)?.name}
-                  <X className="h-3 w-3 cursor-pointer" onClick={() => setClassFilter("all")} />
+                  <X
+                    className="h-3 w-3 cursor-pointer"
+                    onClick={() => setClassFilter("all")}
+                  />
                 </Badge>
               )}
             </div>
@@ -433,7 +569,16 @@ export default function ViolationDataTable() {
                 {table.getHeaderGroups().map((headerGroup) => (
                   <TableRow key={headerGroup.id}>
                     {headerGroup.headers.map((header) => {
-                      return <TableHead key={header.id}>{header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}</TableHead>;
+                      return (
+                        <TableHead key={header.id}>
+                          {header.isPlaceholder
+                            ? null
+                            : flexRender(
+                                header.column.columnDef.header,
+                                header.getContext(),
+                              )}
+                        </TableHead>
+                      );
                     })}
                   </TableRow>
                 ))}
@@ -441,19 +586,38 @@ export default function ViolationDataTable() {
               <TableBody>
                 {table.getRowModel().rows?.length ? (
                   table.getRowModel().rows.map((row) => (
-                    <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
+                    <TableRow
+                      key={row.id}
+                      data-state={row.getIsSelected() && "selected"}
+                    >
                       {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                        <TableCell key={cell.id}>
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </TableCell>
                       ))}
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={columns.length} className="h-24 text-center">
+                    <TableCell
+                      colSpan={columns.length}
+                      className="h-24 text-center"
+                    >
                       <div className="flex flex-col items-center justify-center space-y-2">
                         <AlertTriangle className="h-8 w-8 text-muted-foreground" />
-                        <p className="text-muted-foreground">{globalFilter || statusFilter !== "all" || classFilter !== "all" ? "Tidak ada data yang sesuai dengan filter." : "Tidak ada data pelanggaran yang ditemukan."}</p>
-                        {(globalFilter || statusFilter !== "all" || classFilter !== "all") && (
+                        <p className="text-muted-foreground">
+                          {globalFilter ||
+                          statusFilter !== "all" ||
+                          classFilter !== "all"
+                            ? "Tidak ada data yang sesuai dengan filter."
+                            : "Tidak ada data pelanggaran yang ditemukan."}
+                        </p>
+                        {(globalFilter ||
+                          statusFilter !== "all" ||
+                          classFilter !== "all") && (
                           <Button
                             variant="outline"
                             size="sm"
@@ -477,19 +641,38 @@ export default function ViolationDataTable() {
 
           <div className="flex items-center justify-between space-x-2 py-4">
             <div className="flex flex-1 items-center gap-3 text-sm text-muted-foreground">
-              <span>{table.getFilteredSelectedRowModel().rows.length} dari {table.getFilteredRowModel().rows.length} baris dipilih.</span>
-              {table.getFilteredRowModel().rows.length !== violations.length && <span className="ml-2">(difilter dari {violations.length} total)</span>}
+              <span>
+                {table.getFilteredSelectedRowModel().rows.length} dari{" "}
+                {table.getFilteredRowModel().rows.length} baris dipilih.
+              </span>
+              {table.getFilteredRowModel().rows.length !==
+                violations.length && (
+                <span className="ml-2">
+                  (difilter dari {violations.length} total)
+                </span>
+              )}
               <DataTablePageSize table={table} />
             </div>
             <div className="flex items-center space-x-2">
               <p className="text-sm font-medium">
-                Halaman {table.getState().pagination.pageIndex + 1} dari {table.getPageCount()}
+                Halaman {table.getState().pagination.pageIndex + 1} dari{" "}
+                {table.getPageCount()}
               </p>
               <div className="space-x-2">
-                <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => table.previousPage()}
+                  disabled={!table.getCanPreviousPage()}
+                >
                   Sebelumnya
                 </Button>
-                <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => table.nextPage()}
+                  disabled={!table.getCanNextPage()}
+                >
                   Selanjutnya
                 </Button>
               </div>
@@ -503,7 +686,12 @@ export default function ViolationDataTable() {
                 <h3 className="font-semibold">Total Pelanggaran</h3>
               </div>
               <p className="text-2xl font-bold mt-2">{violations.length}</p>
-              {table.getFilteredRowModel().rows.length !== violations.length && <p className="text-sm text-muted-foreground">({table.getFilteredRowModel().rows.length} terfilter)</p>}
+              {table.getFilteredRowModel().rows.length !==
+                violations.length && (
+                <p className="text-sm text-muted-foreground">
+                  ({table.getFilteredRowModel().rows.length} terfilter)
+                </p>
+              )}
             </div>
 
             <div className="bg-card rounded-lg border p-4">
@@ -511,7 +699,14 @@ export default function ViolationDataTable() {
                 <div className="h-3 w-3 rounded-full bg-red-600"></div>
                 <h3 className="font-semibold">Aktif</h3>
               </div>
-              <p className="text-2xl font-bold mt-2">{table.getFilteredRowModel().rows.filter((row) => row.original.status === "active").length}</p>
+              <p className="text-2xl font-bold mt-2">
+                {
+                  table
+                    .getFilteredRowModel()
+                    .rows.filter((row) => row.original.status === "active")
+                    .length
+                }
+              </p>
             </div>
 
             <div className="bg-card rounded-lg border p-4">
@@ -519,7 +714,14 @@ export default function ViolationDataTable() {
                 <div className="h-3 w-3 rounded-full bg-green-600"></div>
                 <h3 className="font-semibold">Selesai</h3>
               </div>
-              <p className="text-2xl font-bold mt-2">{table.getFilteredRowModel().rows.filter((row) => row.original.status === "resolved").length}</p>
+              <p className="text-2xl font-bold mt-2">
+                {
+                  table
+                    .getFilteredRowModel()
+                    .rows.filter((row) => row.original.status === "resolved")
+                    .length
+                }
+              </p>
             </div>
 
             <div className="bg-card rounded-lg border p-4">
@@ -527,7 +729,14 @@ export default function ViolationDataTable() {
                 <div className="h-3 w-3 rounded-full bg-yellow-600"></div>
                 <h3 className="font-semibold">Pending</h3>
               </div>
-              <p className="text-2xl font-bold mt-2">{table.getFilteredRowModel().rows.filter((row) => row.original.status === "pending").length}</p>
+              <p className="text-2xl font-bold mt-2">
+                {
+                  table
+                    .getFilteredRowModel()
+                    .rows.filter((row) => row.original.status === "pending")
+                    .length
+                }
+              </p>
             </div>
           </div>
         </div>

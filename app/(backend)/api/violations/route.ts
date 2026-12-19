@@ -53,7 +53,17 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const { studentId, violationTypeId, classId, description, status, reportedBy, date, resolutionDate, resolutionNotes } = await request.json();
+  const {
+    studentId,
+    violationTypeId,
+    classId,
+    description,
+    status,
+    reportedBy,
+    date,
+    resolutionDate,
+    resolutionNotes,
+  } = await request.json();
 
   try {
     const violation = await prisma.violation.create({
@@ -72,13 +82,27 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(violation);
   } catch (error) {
     console.error("Error creating violation:", error);
-    return NextResponse.json({ error: "Failed to create violation" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to create violation" },
+      { status: 500 },
+    );
   }
 }
 
 export async function PUT(request: NextRequest) {
   try {
-    const { id, studentId, violationTypeId, classId, description, status, reportedBy, date, resolutionDate, resolutionNotes } = await request.json();
+    const {
+      id,
+      studentId,
+      violationTypeId,
+      classId,
+      description,
+      status,
+      reportedBy,
+      date,
+      resolutionDate,
+      resolutionNotes,
+    } = await request.json();
 
     const violation = await prisma.violation.update({
       where: { id },
@@ -97,7 +121,10 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json(violation);
   } catch (error) {
     console.error("Error updating violation:", error);
-    return NextResponse.json({ error: "Failed to update violation" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to update violation" },
+      { status: 500 },
+    );
   }
 }
 
@@ -111,6 +138,9 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json(violation);
   } catch (error) {
     console.error("Error deleting violation:", error);
-    return NextResponse.json({ error: "Failed to delete violation" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to delete violation" },
+      { status: 500 },
+    );
   }
 }

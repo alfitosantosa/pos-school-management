@@ -7,7 +7,8 @@ import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
 
 describe("expense money helpers", () => {
   test("formats rupiah without decimals", () => {
-    const compact = (value: string | number | null | undefined) => formatRupiah(value).replace(/\s/g, "");
+    const compact = (value: string | number | null | undefined) =>
+      formatRupiah(value).replace(/\s/g, "");
     expect(compact(0)).toBe("Rp0");
     expect(compact(1_250_000)).toBe("Rp1.250.000");
     expect(compact(null)).toBe("Rp0");
@@ -31,7 +32,9 @@ describe("expense money helpers", () => {
 
 describe("role and category helpers", () => {
   test("matches expense roles case-insensitively with whitespace", () => {
-    expect(hasExpenseRole("  Bendahara Pengeluaran ", ["bendahara pengeluaran"])).toBe(true);
+    expect(
+      hasExpenseRole("  Bendahara Pengeluaran ", ["bendahara pengeluaran"]),
+    ).toBe(true);
     expect(hasExpenseRole("Direktur", ["direktur"])).toBe(true);
     expect(hasExpenseRole(null, ["direktur"])).toBe(false);
   });

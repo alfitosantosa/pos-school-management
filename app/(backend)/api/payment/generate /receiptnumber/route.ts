@@ -19,17 +19,33 @@
 // receiptNumber = oderid in midtrans;
 
 import { prisma } from "@/lib/prisma";
-import { IncomeAuthError, assertMajorAccess, incomeError, requireIncomeActor } from "@/lib/income/access";
+import {
+  IncomeAuthError,
+  assertMajorAccess,
+  incomeError,
+  requireIncomeActor,
+} from "@/lib/income/access";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
   try {
     const actor = await requireIncomeActor(request);
-    const body = (await request.json().catch(() => null)) as { id?: unknown; receiptNumber?: unknown } | null;
-    const id = typeof body?.id === "string" && body.id.trim() ? body.id.trim() : "";
-    const receiptNumber = typeof body?.receiptNumber === "string" && body.receiptNumber.trim() ? body.receiptNumber.trim() : "";
-    if (!id || !receiptNumber) throw new IncomeAuthError("id dan receiptNumber wajib diisi", 400);
-    const payment = await prisma.payment.findUnique({ where: { id }, select: { id: true, majorId: true } });
+    const body = (await request.json().catch(() => null)) as {
+      id?: unknown;
+      receiptNumber?: unknown;
+    } | null;
+    const id =
+      typeof body?.id === "string" && body.id.trim() ? body.id.trim() : "";
+    const receiptNumber =
+      typeof body?.receiptNumber === "string" && body.receiptNumber.trim()
+        ? body.receiptNumber.trim()
+        : "";
+    if (!id || !receiptNumber)
+      throw new IncomeAuthError("id dan receiptNumber wajib diisi", 400);
+    const payment = await prisma.payment.findUnique({
+      where: { id },
+      select: { id: true, majorId: true },
+    });
     if (!payment) throw new IncomeAuthError("Pembayaran tidak ditemukan", 404);
     assertMajorAccess(actor, payment.majorId);
 

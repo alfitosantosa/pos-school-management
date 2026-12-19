@@ -38,7 +38,9 @@ export const useGetStudentByIdMajorActive = (id: string) => {
     queryKey: ["students", id, "active"],
     queryFn: async () => {
       try {
-        const res = await apiGet<userDataMajorTypes[]>(`/api/students/major/${id}/active`);
+        const res = await apiGet<userDataMajorTypes[]>(
+          `/api/students/major/${id}/active`,
+        );
         return res.data;
       } catch (error) {
         console.error(error);

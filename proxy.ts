@@ -15,7 +15,10 @@ export async function proxy(request: NextRequest) {
   }
 
   if (pathname.startsWith("/api")) {
-    return NextResponse.json({ error: "Unauthorized", message: "Authentication required" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Unauthorized", message: "Authentication required" },
+      { status: 401 },
+    );
   }
 
   return NextResponse.redirect(new URL("/auth/sign-in", request.url));
