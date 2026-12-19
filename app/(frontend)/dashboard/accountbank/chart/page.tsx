@@ -573,14 +573,45 @@ function AccountBankBalanceDashboard({
                   <ChartSkeleton />
                 : byBankGroup.length === 0 ?
                   <EmptyChart message="Tidak ada data per bank" />
-                : <ResponsiveContainer width="100%" height={260}>
-                    <BarChart data={byBankGroup} layout="vertical" margin={{ top: 0, right: 16, left: 4, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f0f0f0" />
-                      <XAxis type="number" tick={{ fontSize: 9 }} tickLine={false} axisLine={false} tickFormatter={(v) => fmt(v).replace("Rp", "").trim()} />
-                      <YAxis dataKey="bankName" type="category" tick={{ fontSize: 9 }} tickLine={false} axisLine={false} width={80} />
-                      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                      <Tooltip formatter={(v: any) => (v ? [fmtFull(Number(v)), "Saldo Masuk"] : ["", ""])} />
-                      <Bar dataKey="totalRevenue" name="Saldo Masuk" radius={[0, 4, 4, 0]}>
+                ) : (
+                  <ResponsiveContainer width="100%" height={260}>
+                    <BarChart
+                      data={byBankGroup}
+                      layout="vertical"
+                      margin={{ top: 0, right: 16, left: 4, bottom: 0 }}
+                    >
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        horizontal={false}
+                        stroke="#f0f0f0"
+                      />
+                      <XAxis
+                        type="number"
+                        tick={{ fontSize: 9 }}
+                        tickLine={false}
+                        axisLine={false}
+                        tickFormatter={(v) => fmt(v).replace("Rp", "").trim()}
+                      />
+                      <YAxis
+                        dataKey="bankName"
+                        type="category"
+                        tick={{ fontSize: 9 }}
+                        tickLine={false}
+                        axisLine={false}
+                        width={80}
+                      />
+                      <Tooltip
+                        formatter={(v: unknown) =>
+                          v != null
+                            ? [fmtFull(Number(v)), "Saldo Masuk"]
+                            : ["", ""]
+                        }
+                      />
+                      <Bar
+                        dataKey="totalRevenue"
+                        name="Saldo Masuk"
+                        radius={[0, 4, 4, 0]}
+                      >
                         {byBankGroup.map((_, i) => (
                           <Cell key={i} fill={PALETTE[i % PALETTE.length]} />
                         ))}

@@ -241,7 +241,8 @@ export default function ScheduleDataTable() {
     },
     {
       id: "academicYear",
-      accessorFn: (row) => `${row.academicYear?.year} - ${row.academicYear?.semester}` || "",
+      accessorFn: (row) =>
+        `${row.academicYear?.year ?? ""} - ${row.academicYear?.semester ?? ""}`,
       header: "Tahun Akademik",
       cell: ({ row }) => <div className="text-sm">{row.original.academicYear?.year}</div>,
     },

@@ -204,8 +204,10 @@ function UploadBilling({ majorId, majorName }: { majorId: string; majorName?: st
       const worksheet = workbook.Sheets[targetSheet];
 
       // Convert sheet to array of arrays
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as any[][];
+      const rows = XLSX.utils.sheet_to_json<Array<string | number | boolean>>(
+        worksheet,
+        { header: 1 },
+      );
 
       const parsed: PreviewRow[] = [];
 
