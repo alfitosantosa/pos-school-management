@@ -8,7 +8,6 @@
     "build:webpack": "next build --webpack",
     "build:turbopack": "next build --turbopack",
     "start": "NODE_ENV=production next start",
-    "lint": "eslint",
     "test": "bun test",
     "lint": "bun lint --ignore-pattern 'public/**'",
     "check": "bun check",

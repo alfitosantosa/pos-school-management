@@ -573,7 +573,7 @@ function AccountBankBalanceDashboard({
                   <ChartSkeleton />
                 : byBankGroup.length === 0 ?
                   <EmptyChart message="Tidak ada data per bank" />
-                ) : (
+                : (
                   <ResponsiveContainer width="100%" height={260}>
                     <BarChart
                       data={byBankGroup}
@@ -618,7 +618,7 @@ function AccountBankBalanceDashboard({
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
-                }
+                )}
               </CardContent>
             </Card>
           </div>
