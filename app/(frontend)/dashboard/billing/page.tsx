@@ -2,8 +2,16 @@
 
 import { useGetClassByIdMajor } from "@/app/(hooks)/hooks/Classes/useGetClassById";
 import { useGetMajors } from "@/app/(hooks)/hooks/Majors/useMajors";
-import { useCreatePaymentItems, useDeletePaymentItems, usePaymentItemsUnpaidStudent, useUpdatePaymentItems } from "@/app/(hooks)/hooks/Payments/usePaymentItems";
-import { fetchAllPaymentItemsForExport, usePaymentsItemsByDatePaginated } from "@/app/(hooks)/hooks/Payments/usePaymentItemsByDate";
+import {
+  useCreatePaymentItems,
+  useDeletePaymentItems,
+  usePaymentItemsUnpaidStudent,
+  useUpdatePaymentItems,
+} from "@/app/(hooks)/hooks/Payments/usePaymentItems";
+import {
+  fetchAllPaymentItemsForExport,
+  usePaymentsItemsByDatePaginated,
+} from "@/app/(hooks)/hooks/Payments/usePaymentItemsByDate";
 import { useGetPaymentTypeByIdMajor } from "@/app/(hooks)/hooks/Payments/usePaymentType";
 import { useGetStudentByIdMajor } from "@/app/(hooks)/hooks/Users/useGetStudentById";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
@@ -11,21 +19,84 @@ import { majorTypes, PaymentTypeTypes, UserDataTypes } from "@/app/(types)";
 import { DatePickerWithRange } from "@/components/date/datePicker";
 import Loading from "@/components/loading";
 import { DataTablePageSize } from "@/components/ui/data-table-page-size";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { StudentCombobox } from "@/components/ui/student-combobox";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useSession } from "@/lib/authClients";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ColumnDef, flexRender, getCoreRowModel, PaginationState, SortingState, useReactTable, VisibilityState } from "@tanstack/react-table";
-import { ArrowUpDown, BadgeCheck, Building, Calendar, CalendarDays, ChevronDown, Clock, CreditCard, FileText, MoreHorizontal, Package, Pencil, Plus, Search, Trash2, User, X } from "lucide-react";
+import {
+  ColumnDef,
+  flexRender,
+  getCoreRowModel,
+  PaginationState,
+  SortingState,
+  useReactTable,
+  VisibilityState,
+} from "@tanstack/react-table";
+import {
+  ArrowUpDown,
+  BadgeCheck,
+  Building,
+  Calendar,
+  CalendarDays,
+  ChevronDown,
+  Clock,
+  CreditCard,
+  FileText,
+  Landmark,
+  MoreHorizontal,
+  Package,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  User,
+  X,
+} from "lucide-react";
 import { unauthorized } from "next/navigation";
 import * as React from "react";
 import { DateRange } from "react-day-picker";
@@ -106,7 +177,20 @@ function formatExportDateTime(value?: string | null) {
   });
 }
 
-const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+const MONTHS = [
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
+];
 
 const MONTH_NUMBER: Record<string, number> = {
   Januari: 1,
@@ -128,15 +212,17 @@ const YEARS = Array.from({ length: 5 }, (_, i) => String(currentYear - 2 + i));
 
 // ─── Status Badge ─────────────────────────────────────────────────────────────
 function PaidBadge({ isPaid }: { isPaid: boolean }) {
-  return isPaid ?
-      <Badge className="bg-green-600 text-white flex items-center gap-1 w-fit">
-        <BadgeCheck className="h-3 w-3" />
-        Lunas
-      </Badge>
-    : <Badge className="bg-yellow-500 text-white flex items-center gap-1 w-fit">
-        <Clock className="h-3 w-3" />
-        Belum Lunas
-      </Badge>;
+  return isPaid ? (
+    <Badge className="bg-green-600 text-white flex items-center gap-1 w-fit">
+      <BadgeCheck className="h-3 w-3" />
+      Lunas
+    </Badge>
+  ) : (
+    <Badge className="bg-yellow-500 text-white flex items-center gap-1 w-fit">
+      <Clock className="h-3 w-3" />
+      Belum Lunas
+    </Badge>
+  );
 }
 
 // function ActiveBadge({ isActive }: { isActive: boolean }) {
@@ -222,17 +308,23 @@ function SingleItemDialog({
   // const isMonthly = watch("isMonthly");
 
   // Fetch unpaid items for selected student
-  const { data: unpaidItems = [] } = usePaymentItemsUnpaidStudent(watchedStudentId);
+  const { data: unpaidItems = [] } =
+    usePaymentItemsUnpaidStudent(watchedStudentId);
 
   // ✅ FIX #2: Memoize selectedPT to prevent unnecessary recalculations
-  const selectedPT = React.useMemo(() => allPaymentTypes.find((p) => p.id === watchedPaymentTypeId), [allPaymentTypes, watchedPaymentTypeId]);
+  const selectedPT = React.useMemo(
+    () => allPaymentTypes.find((p) => p.id === watchedPaymentTypeId),
+    [allPaymentTypes, watchedPaymentTypeId],
+  );
 
   // ✅ FIX #5: Wrap callbacks with useCallback to prevent recreation on every render
   const handlePaymentTypeChange = React.useCallback(
     (ptId: string) => {
       const pt = allPaymentTypes.find((p) => p.id === ptId);
       if (pt) {
-        const qty = pt.isFixedQuantity ? parseFloat(String(pt.quantity)) || 1 : (watch("quantity") ?? 1);
+        const qty = pt.isFixedQuantity
+          ? parseFloat(String(pt.quantity)) || 1
+          : (watch("quantity") ?? 1);
         setValue("paymentTypeId", ptId);
         setValue("name", pt.name);
         setValue("skuType", pt.owner || "default");
@@ -332,7 +424,8 @@ function SingleItemDialog({
       onOpenChange(false);
       onSuccess();
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Terjadi kesalahan";
+      const errorMessage =
+        error instanceof Error ? error.message : "Terjadi kesalahan";
       toast.error(errorMessage);
     }
   };
@@ -341,10 +434,19 @@ function SingleItemDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent aria-describedby="Test" className="max-w-xl max-h-[90vh] overflow-y-auto">
+      <DialogContent
+        aria-describedby="Test"
+        className="max-w-xl max-h-[90vh] overflow-y-auto"
+      >
         <DialogHeader>
-          <DialogTitle>{editData ? "Edit Item Tagihan" : "Tambah Item Tagihan"}</DialogTitle>
-          <DialogDescription>{editData ? "Perbarui item tagihan siswa" : "Buat item pembayaran baru untuk siswa "}</DialogDescription>
+          <DialogTitle>
+            {editData ? "Edit Item Tagihan" : "Tambah Item Tagihan"}
+          </DialogTitle>
+          <DialogDescription>
+            {editData
+              ? "Perbarui item tagihan siswa"
+              : "Buat item pembayaran baru untuk siswa "}
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {/* Student */}
@@ -365,18 +467,27 @@ function SingleItemDialog({
                 />
               )}
             />
-            {errors.studentId && <p className="text-sm text-red-500">{errors.studentId.message}</p>}
+            {errors.studentId && (
+              <p className="text-sm text-red-500">{errors.studentId.message}</p>
+            )}
           </div>
 
           {/* Payment */}
           {unpaidItems.length > 0 && (
             <div className="space-y-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
-              <Label className="text-sm font-semibold text-blue-900">Tagihan Belum Lunas</Label>
+              <Label className="text-sm font-semibold text-blue-900">
+                Tagihan Belum Lunas
+              </Label>
               <div className="space-y-1 max-h-40 overflow-y-auto">
                 {unpaidItems.map((item) => (
-                  <div key={item.id} className="text-xs p-2 bg-white rounded border border-blue-100 flex justify-between">
+                  <div
+                    key={item.id}
+                    className="text-xs p-2 bg-white rounded border border-blue-100 flex justify-between"
+                  >
                     <span className="font-medium">{item.name}</span>
-                    <span className="text-blue-600 font-semibold">{formatRupiah(item.subtotal)}</span>
+                    <span className="text-blue-600 font-semibold">
+                      {formatRupiah(item.subtotal)}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -390,7 +501,10 @@ function SingleItemDialog({
               name="paymentTypeId"
               control={control}
               render={({ field }) => (
-                <Select value={field.value} onValueChange={handlePaymentTypeChange}>
+                <Select
+                  value={field.value}
+                  onValueChange={handlePaymentTypeChange}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Pilih Jenis Tagihan" />
                   </SelectTrigger>
@@ -400,7 +514,11 @@ function SingleItemDialog({
                       .map((pt) => (
                         <SelectItem key={pt.id} value={pt.id}>
                           {pt.name}
-                          {pt.major && <span className="text-muted-foreground ml-1 text-xs">· {pt.major.name}</span>}
+                          {pt.major && (
+                            <span className="text-muted-foreground ml-1 text-xs">
+                              · {pt.major.name}
+                            </span>
+                          )}
                         </SelectItem>
                       ))}
                   </SelectContent>
@@ -412,14 +530,24 @@ function SingleItemDialog({
                 {selectedPT.description} · {formatRupiah(selectedPT.amount)}
               </p>
             )}
-            {errors.paymentTypeId && <p className="text-sm text-red-500">{errors.paymentTypeId.message}</p>}
+            {errors.paymentTypeId && (
+              <p className="text-sm text-red-500">
+                {errors.paymentTypeId.message}
+              </p>
+            )}
           </div>
 
           {/* Name */}
           <div className="space-y-2">
             <Label htmlFor="name">Nama Item</Label>
-            <Input id="name" placeholder="Nama item tagihan" {...register("name")} />
-            {errors.name && <p className="text-sm text-red-500">{errors.name.message}</p>}
+            <Input
+              id="name"
+              placeholder="Nama item tagihan"
+              {...register("name")}
+            />
+            {errors.name && (
+              <p className="text-sm text-red-500">{errors.name.message}</p>
+            )}
           </div>
 
           {/* Month & Year */}
@@ -444,7 +572,9 @@ function SingleItemDialog({
                   </Select>
                 )}
               />
-              {errors.month && <p className="text-sm text-red-500">{errors.month.message}</p>}
+              {errors.month && (
+                <p className="text-sm text-red-500">{errors.month.message}</p>
+              )}
             </div>
             <div className="space-y-2">
               <Label>Tahun</Label>
@@ -466,7 +596,9 @@ function SingleItemDialog({
                   </Select>
                 )}
               />
-              {errors.year && <p className="text-sm text-red-500">{errors.year.message}</p>}
+              {errors.year && (
+                <p className="text-sm text-red-500">{errors.year.message}</p>
+              )}
             </div>
           </div>
 
@@ -474,53 +606,105 @@ function SingleItemDialog({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="amount">Nominal (Rp)</Label>
-              <Input id="amount" type="number" disabled={watch("isFixedAmount")} value={watch("amount") ?? 0} onChange={(e) => handleAmountChange(Number(e.target.value))} />
-              {watch("isFixedAmount") && <p className="text-xs text-muted-foreground">Nominal tetap</p>}
+              <Input
+                id="amount"
+                type="number"
+                disabled={watch("isFixedAmount")}
+                value={watch("amount") ?? 0}
+                onChange={(e) => handleAmountChange(Number(e.target.value))}
+              />
+              {watch("isFixedAmount") && (
+                <p className="text-xs text-muted-foreground">Nominal tetap</p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="quantity">Jumlah</Label>
               <div className="space-y-2">
-                <Input id="quantity" type="number" step="0.01" disabled={watch("isFixedQuantity")} value={watch("quantity") ?? 1} onChange={(e) => handleQtyChange(parseFloat(e.target.value) || 0)} placeholder="Masukkan jumlah" />
+                <Input
+                  id="quantity"
+                  type="number"
+                  step="0.01"
+                  disabled={watch("isFixedQuantity")}
+                  value={watch("quantity") ?? 1}
+                  onChange={(e) =>
+                    handleQtyChange(parseFloat(e.target.value) || 0)
+                  }
+                  placeholder="Masukkan jumlah"
+                />
                 {!watch("isFixedQuantity") && (
                   <div className="flex flex-wrap gap-2">
-                    <Button type="button" variant="outline" size="sm" className="h-8 px-2 text-xs" onClick={() => handleQtyChange(0.5)}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 px-2 text-xs"
+                      onClick={() => handleQtyChange(0.5)}
+                    >
                       0,5
                     </Button>
-                    <Button type="button" variant="outline" size="sm" className="h-8 px-2 text-xs" onClick={() => handleQtyChange(1)}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 px-2 text-xs"
+                      onClick={() => handleQtyChange(1)}
+                    >
                       1
                     </Button>
-                    <Button type="button" variant="outline" size="sm" className="h-8 px-2 text-xs" onClick={() => handleQtyChange(1.5)}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 px-2 text-xs"
+                      onClick={() => handleQtyChange(1.5)}
+                    >
                       1,5
                     </Button>
-                    <Button type="button" variant="outline" size="sm" className="h-8 px-2 text-xs" onClick={() => handleQtyChange(2)}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 px-2 text-xs"
+                      onClick={() => handleQtyChange(2)}
+                    >
                       2
                     </Button>
-                    <Button type="button" variant="outline" size="sm" className="h-8 px-2 text-xs" onClick={() => handleQtyChange(2.5)}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 px-2 text-xs"
+                      onClick={() => handleQtyChange(2.5)}
+                    >
                       2,5
                     </Button>
                   </div>
                 )}
               </div>
-              {watch("isFixedQuantity") && <p className="text-xs text-muted-foreground">Jumlah tetap</p>}
+              {watch("isFixedQuantity") && (
+                <p className="text-xs text-muted-foreground">Jumlah tetap</p>
+              )}
             </div>
           </div>
 
           {/* Subtotal */}
           <div className="flex justify-between items-center rounded-lg bg-muted/40 px-4 py-2">
             <span className="text-sm text-muted-foreground">Subtotal</span>
-            <span className="font-bold tabular-nums">{formatRupiah(watch("subtotal") ?? 0)}</span>
+            <span className="font-bold tabular-nums">
+              {formatRupiah(watch("subtotal") ?? 0)}
+            </span>
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               Batal
             </Button>
             <Button type="submit">
-              {isPending ?
-                "Menyimpan..."
-              : editData ?
-                "Perbarui"
-              : "Simpan"}
+              {isPending ? "Menyimpan..." : editData ? "Perbarui" : "Simpan"}
             </Button>
           </div>
 
@@ -557,7 +741,17 @@ function SingleItemDialog({
 }
 
 // ─── Delete Dialog ────────────────────────────────────────────────────────────
-function DeleteItemDialog({ open, onOpenChange, itemData, onSuccess }: { open: boolean; onOpenChange: (open: boolean) => void; itemData: PaymentItemData | null; onSuccess: () => void }) {
+function DeleteItemDialog({
+  open,
+  onOpenChange,
+  itemData,
+  onSuccess,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  itemData: PaymentItemData | null;
+  onSuccess: () => void;
+}) {
   const deleteItem = useDeletePaymentItems();
 
   const handleDelete = async () => {
@@ -568,7 +762,8 @@ function DeleteItemDialog({ open, onOpenChange, itemData, onSuccess }: { open: b
       onOpenChange(false);
       onSuccess();
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Gagal menghapus item tagihan";
+      const errorMessage =
+        error instanceof Error ? error.message : "Gagal menghapus item tagihan";
       toast.error(errorMessage);
     }
   };
@@ -579,12 +774,18 @@ function DeleteItemDialog({ open, onOpenChange, itemData, onSuccess }: { open: b
         <AlertDialogHeader>
           <AlertDialogTitle>Hapus Item Tagihan</AlertDialogTitle>
           <AlertDialogDescription>
-            Apakah Anda yakin ingin menghapus item tagihan <span className="font-semibold">"{itemData?.name}"</span> milik {itemData?.student?.name ?? "siswa ini"}? Tindakan ini tidak dapat dibatalkan.
+            Apakah Anda yakin ingin menghapus item tagihan{" "}
+            <span className="font-semibold">"{itemData?.name}"</span> milik{" "}
+            {itemData?.student?.name ?? "siswa ini"}? Tindakan ini tidak dapat
+            dibatalkan.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Batal</AlertDialogCancel>
-          <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700">
+          <AlertDialogAction
+            onClick={handleDelete}
+            className="bg-red-600 hover:bg-red-700"
+          >
             {deleteItem.isPending ? "Menghapus..." : "Hapus"}
           </AlertDialogAction>
         </AlertDialogFooter>
@@ -594,7 +795,10 @@ function DeleteItemDialog({ open, onOpenChange, itemData, onSuccess }: { open: b
 }
 
 // ─── Export Excel Function ────────────────────────────────────────────────────
-async function exportToExcel(data: PaymentItemData[], filename: string = "Data_Tagihan.xlsx") {
+async function exportToExcel(
+  data: PaymentItemData[],
+  filename: string = "Data_Tagihan.xlsx",
+) {
   try {
     const XLSX = await import("xlsx");
 
@@ -646,7 +850,8 @@ async function exportToExcel(data: PaymentItemData[], filename: string = "Data_T
     XLSX.writeFile(wb, filename);
     toast.success("Data berhasil diexport ke Excel!");
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : "Gagal menghapus item tagihan";
+    const errorMessage =
+      error instanceof Error ? error.message : "Gagal menghapus item tagihan";
     toast.error(errorMessage);
   }
 }
@@ -666,8 +871,12 @@ function BillingDataTable({
     undefined,
   );
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [pagination, setPagination] = React.useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
-  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
+  const [pagination, setPagination] = React.useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: 10,
+  });
+  const [columnVisibility, setColumnVisibility] =
+    React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
   const [searchInput, setSearchInput] = React.useState<string>("");
   const [search, setSearch] = React.useState<string>("");
@@ -684,7 +893,8 @@ function BillingDataTable({
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
   const [bulkDeleteOpen, setBulkDeleteOpen] = React.useState(false);
   const bulkDelete = useDeletePaymentItems();
-  const [selectedItem, setSelectedItem] = React.useState<PaymentItemData | null>(null);
+  const [selectedItem, setSelectedItem] =
+    React.useState<PaymentItemData | null>(null);
 
   // Debounce search so each keystroke does not hit the API.
   React.useEffect(() => {
@@ -694,8 +904,21 @@ function BillingDataTable({
 
   // Any filter/sort/date change invalidates the current page index.
   React.useEffect(() => {
-    setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }));
-  }, [search, paidFilter, classFilter, monthFilter, yearFilter, skuFilter, dateRange?.from, dateRange?.to, sorting]);
+    setPagination((prev) =>
+      prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 },
+    );
+  }, [
+    search,
+    paidFilter,
+    classFilter,
+    majorFilter,
+    monthFilter,
+    yearFilter,
+    skuFilter,
+    dateRange?.from,
+    dateRange?.to,
+    sorting,
+  ]);
 
   const { data: majors = [] } = useGetMajors();
   const effectiveMajorId = canSelectMajor
@@ -720,17 +943,21 @@ function BillingDataTable({
     classId: classFilter !== "all" ? classFilter : undefined,
     skuType: skuFilter !== "all" ? skuFilter : undefined,
     isPaid:
-      paidFilter === "all" ? undefined
-      : paidFilter === "paid" ? true
-      : false,
-    month: monthFilter !== "all" ? String(MONTH_NUMBER[monthFilter]) : undefined,
+      paidFilter === "all" ? undefined : paidFilter === "paid" ? true : false,
+    month:
+      monthFilter !== "all" ? String(MONTH_NUMBER[monthFilter]) : undefined,
     year: yearFilter !== "all" ? yearFilter : undefined,
     sortBy: sorting[0]?.id,
     sortDir: sorting[0]?.desc ? "desc" : "asc",
   });
 
   const paymentItems = paymentItemsPage?.data ?? [];
-  const summary = paymentItemsPage?.summary ?? { totalItems: 0, paidCount: 0, unpaidCount: 0, totalSubtotal: 0 };
+  const summary = paymentItemsPage?.summary ?? {
+    totalItems: 0,
+    paidCount: 0,
+    unpaidCount: 0,
+    totalSubtotal: 0,
+  };
   const pageCount = paymentItemsPage?.pagination.pages ?? 0;
 
   // Deleting the last row of the last page can leave the index out of range.
@@ -741,16 +968,32 @@ function BillingDataTable({
   }, [pageCount, pagination.pageIndex]);
 
   const { data: allStudents = [] } = useGetStudentByIdMajor(effectiveMajorId ?? "");
-  const { data: allPaymentTypes = [] } = useGetPaymentTypeByIdMajor(majorData?.id);
+  const { data: allPaymentTypes = [] } = useGetPaymentTypeByIdMajor(
     effectiveMajorId ?? "",
+  );
   const { data: allClassById = [] } = useGetClassByIdMajor(effectiveMajorId ?? "");
   const handleSuccess = () => refetch();
 
   const columns: ColumnDef<PaymentItemData>[] = [
     {
       id: "select",
-      header: ({ table }) => <Checkbox checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")} onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)} aria-label="Select all" />,
-      cell: ({ row }) => <Checkbox checked={row.getIsSelected()} onCheckedChange={(v) => row.toggleSelected(!!v)} aria-label="Select row" />,
+      header: ({ table }) => (
+        <Checkbox
+          checked={
+            table.getIsAllPageRowsSelected() ||
+            (table.getIsSomePageRowsSelected() && "indeterminate")
+          }
+          onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
+          aria-label="Select all"
+        />
+      ),
+      cell: ({ row }) => (
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(v) => row.toggleSelected(!!v)}
+          aria-label="Select row"
+        />
+      ),
       enableSorting: false,
       enableHiding: false,
     },
@@ -775,7 +1018,10 @@ function BillingDataTable({
       id: "class",
       accessorFn: (row) => row.student?.class?.name ?? "-",
       header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
           <Building className="mr-2 h-4 w-4" />
           Kelas
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -786,18 +1032,26 @@ function BillingDataTable({
       id: "student",
       accessorFn: (row) => row.student?.name ?? "-",
       header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
           <User className="mr-2 h-4 w-4" />
           Siswa
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       ),
-      cell: ({ row }) => <div className="font-medium">{row.original.student?.name ?? "-"}</div>,
+      cell: ({ row }) => (
+        <div className="font-medium">{row.original.student?.name ?? "-"}</div>
+      ),
     },
     {
       accessorKey: "name",
       header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
           <Package className="mr-2 h-4 w-4" />
           Nama Item
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -806,7 +1060,12 @@ function BillingDataTable({
       cell: ({ row }) => (
         <div>
           <div className="font-medium">{row.getValue("name")}</div>
-          {row.original.PaymentType?.name && row.original.PaymentType.name !== row.getValue("name") && <div className="text-xs text-muted-foreground">{row.original.PaymentType.name}</div>}
+          {row.original.PaymentType?.name &&
+            row.original.PaymentType.name !== row.getValue("name") && (
+              <div className="text-xs text-muted-foreground">
+                {row.original.PaymentType.name}
+              </div>
+            )}
         </div>
       ),
     },
@@ -822,38 +1081,59 @@ function BillingDataTable({
       id: "owner",
       accessorFn: (row) => row.PaymentType?.owner,
       header: "Owner",
-      cell: ({ row }) => <Badge variant="outline">{row.getValue("owner")}</Badge>,
+      cell: ({ row }) => (
+        <Badge variant="outline">{row.getValue("owner")}</Badge>
+      ),
     },
     {
       accessorKey: "amount",
       header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
           <CreditCard className="mr-2 h-4 w-4" />
           Nominal
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       ),
-      cell: ({ row }) => <div className="tabular-nums">{formatRupiah(row.getValue("amount"))}</div>,
+      cell: ({ row }) => (
+        <div className="tabular-nums">
+          {formatRupiah(row.getValue("amount"))}
+        </div>
+      ),
     },
     {
       accessorKey: "quantity",
       header: "Qty",
-      cell: ({ row }) => <div className="text-center">{row.getValue("quantity")}</div>,
+      cell: ({ row }) => (
+        <div className="text-center">{row.getValue("quantity")}</div>
+      ),
     },
     {
       accessorKey: "subtotal",
       header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
           Subtotal
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       ),
-      cell: ({ row }) => <div className="font-semibold tabular-nums">{formatRupiah(row.getValue("subtotal"))}</div>,
+      cell: ({ row }) => (
+        <div className="font-semibold tabular-nums">
+          {formatRupiah(row.getValue("subtotal"))}
+        </div>
+      ),
     },
     {
       accessorKey: "month",
       header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
           <CalendarDays className="mr-2 h-4 w-4" />
           Bulan
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -861,14 +1141,18 @@ function BillingDataTable({
       ),
       cell: ({ row }) => (
         <Badge variant="outline">
-          {MONTHS[parseInt(row.getValue("month")) - 1] ?? row.getValue("month")} {row.original.year}
+          {MONTHS[parseInt(row.getValue("month")) - 1] ?? row.getValue("month")}{" "}
+          {row.original.year}
         </Badge>
       ),
     },
     {
       accessorKey: "year",
       header: ({ column }) => (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
           <Calendar className="mr-2 h-4 w-4" />
           Tahun
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -886,20 +1170,32 @@ function BillingDataTable({
       id: "receipt",
       accessorFn: (row) => row.payment?.receiptNumber ?? "-",
       header: "Kwitansi",
-      cell: ({ row }) => <div className="font-mono text-xs text-muted-foreground">{row.original.payment?.receiptNumber ?? "-"}</div>,
+      cell: ({ row }) => (
+        <div className="font-mono text-xs text-muted-foreground">
+          {row.original.payment?.receiptNumber ?? "-"}
+        </div>
+      ),
     },
     {
       accessorKey: "createdAt",
       header: "Tanggal Pembuatan",
       cell: ({ row }) => {
-        return <div className="text-xs">{new Date(row.getValue("createdAt")).toLocaleDateString("id-ID")}</div>;
+        return (
+          <div className="text-xs">
+            {new Date(row.getValue("createdAt")).toLocaleDateString("id-ID")}
+          </div>
+        );
       },
     },
     {
       accessorKey: "updatedAt",
       header: "Update / Tanggal Input",
       cell: ({ row }) => {
-        return <div className="text-xs">{new Date(row.getValue("updatedAt")).toLocaleString("id-ID")}</div>;
+        return (
+          <div className="text-xs">
+            {new Date(row.getValue("updatedAt")).toLocaleDateString("id-ID")}
+          </div>
+        );
       },
     },
     {
@@ -917,7 +1213,11 @@ function BillingDataTable({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Aksi</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => navigator.clipboard.writeText(item.id)}>Copy ID</DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => navigator.clipboard.writeText(item.id)}
+              >
+                Copy ID
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => {
@@ -971,7 +1271,9 @@ function BillingDataTable({
       table.resetRowSelection();
       setBulkDeleteOpen(false);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Gagal menghapus item tagihan");
+      toast.error(
+        error instanceof Error ? error.message : "Gagal menghapus item tagihan",
+      );
     }
   };
 
@@ -1002,7 +1304,15 @@ function BillingDataTable({
     actions: "Aksi",
   };
 
-  const hasActiveFilter = searchInput || paidFilter !== "all" || classFilter !== "all" || monthFilter !== "all" || yearFilter !== "all" || skuFilter !== "all" || dateRange;
+  const hasActiveFilter =
+    searchInput ||
+    paidFilter !== "all" ||
+    classFilter !== "all" ||
+    majorFilter !== "all" ||
+    monthFilter !== "all" ||
+    yearFilter !== "all" ||
+    skuFilter !== "all" ||
+    dateRange;
 
   const resetFilters = () => {
     setSearchInput("");
@@ -1024,7 +1334,12 @@ function BillingDataTable({
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <div className="relative">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Cari siswa, item, kwitansi..." value={searchInput} onChange={(e) => setSearchInput(e.target.value)} className="max-w-xs pl-8" />
+            <Input
+              placeholder="Cari siswa, item, kwitansi..."
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              className="max-w-xs pl-8"
+            />
           </div>
           <div>
             <DatePickerWithRange date={dateRange} setDate={setDateRange} />
@@ -1053,7 +1368,7 @@ function BillingDataTable({
           )}
 
           <Select value={classFilter} onValueChange={setClassFilter}>
-              <SelectTrigger className="w-full sm:w-36">
+            <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="Filter Kelas" />
             </SelectTrigger>
             <SelectContent>
@@ -1067,7 +1382,7 @@ function BillingDataTable({
           </Select>
 
           <Select value={paidFilter} onValueChange={setPaidFilter}>
-              <SelectTrigger className="w-full sm:w-36">
+            <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="Status Bayar" />
             </SelectTrigger>
             <SelectContent>
@@ -1078,7 +1393,7 @@ function BillingDataTable({
           </Select>
 
           <Select value={monthFilter} onValueChange={setMonthFilter}>
-              <SelectTrigger className="w-full sm:w-36">
+            <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="Filter Bulan" />
             </SelectTrigger>
             <SelectContent>
@@ -1093,7 +1408,7 @@ function BillingDataTable({
 
           {/* filter tahun  */}
           <Select value={yearFilter} onValueChange={setYearFilter}>
-              <SelectTrigger className="w-full sm:w-36">
+            <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="Filter Tahun" />
             </SelectTrigger>
             <SelectContent>
@@ -1107,7 +1422,7 @@ function BillingDataTable({
           </Select>
           {/* filter SKU */}
           <Select value={skuFilter} onValueChange={setSkuFilter}>
-              <SelectTrigger className="w-full sm:w-36">
+            <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="Filter SKU" />
             </SelectTrigger>
             <SelectContent>
@@ -1130,7 +1445,10 @@ function BillingDataTable({
 
         <div className="flex items-center gap-2">
           {selectedCount > 0 && (
-            <Button variant="destructive" onClick={() => setBulkDeleteOpen(true)}>
+            <Button
+              variant="destructive"
+              onClick={() => setBulkDeleteOpen(true)}
+            >
               <Trash2 className="mr-2 h-4 w-4" />
               Hapus {selectedCount} Item
             </Button>
@@ -1146,7 +1464,12 @@ function BillingDataTable({
                 .getAllColumns()
                 .filter((c) => c.getCanHide())
                 .map((column) => (
-                  <DropdownMenuCheckboxItem key={column.id} className="capitalize" checked={column.getIsVisible()} onCheckedChange={(v) => column.toggleVisibility(!!v)}>
+                  <DropdownMenuCheckboxItem
+                    key={column.id}
+                    className="capitalize"
+                    checked={column.getIsVisible()}
+                    onCheckedChange={(v) => column.toggleVisibility(!!v)}
+                  >
                     {columnLabels[column.id] ?? column.id}
                   </DropdownMenuCheckboxItem>
                 ))}
@@ -1163,15 +1486,23 @@ function BillingDataTable({
                   search: search || undefined,
                   classId: classFilter !== "all" ? classFilter : undefined,
                   skuType: skuFilter !== "all" ? skuFilter : undefined,
-                  isPaid: paidFilter === "all" ? undefined : paidFilter === "paid",
-                  month: monthFilter !== "all" ? String(MONTH_NUMBER[monthFilter]) : undefined,
+                  isPaid:
+                    paidFilter === "all" ? undefined : paidFilter === "paid",
+                  month:
+                    monthFilter !== "all"
+                      ? String(MONTH_NUMBER[monthFilter])
+                      : undefined,
                   year: yearFilter !== "all" ? yearFilter : undefined,
                   sortBy: sorting[0]?.id,
                   sortDir: sorting[0]?.desc ? "desc" : "asc",
                 });
                 await exportToExcel(exportData as PaymentItemData[]);
               } catch (error: unknown) {
-                toast.error(error instanceof Error ? error.message : "Gagal menyiapkan data export");
+                toast.error(
+                  error instanceof Error
+                    ? error.message
+                    : "Gagal menyiapkan data export",
+                );
               } finally {
                 setIsExporting(false);
               }
@@ -1196,7 +1527,10 @@ function BillingDataTable({
           {searchInput && (
             <Badge variant="secondary" className="gap-1">
               Pencarian: {searchInput}
-              <X className="h-3 w-3 cursor-pointer" onClick={() => setSearchInput("")} />
+              <X
+                className="h-3 w-3 cursor-pointer"
+                onClick={() => setSearchInput("")}
+              />
             </Badge>
           )}
           {/* {dateRange && (
@@ -1208,7 +1542,10 @@ function BillingDataTable({
           {paidFilter !== "all" && (
             <Badge variant="secondary" className="gap-1">
               {paidFilter === "paid" ? "Lunas" : "Belum Lunas"}
-              <X className="h-3 w-3 cursor-pointer" onClick={() => setPaidFilter("all")} />
+              <X
+                className="h-3 w-3 cursor-pointer"
+                onClick={() => setPaidFilter("all")}
+              />
             </Badge>
           )}
           {majorFilter !== "all" && (
@@ -1223,71 +1560,118 @@ function BillingDataTable({
           )}
           {classFilter !== "all" && (
             <Badge variant="secondary" className="gap-1">
-              Kelas: {allClassById.find((c) => c.id === classFilter)?.name ?? classFilter}
-              <X className="h-3 w-3 cursor-pointer" onClick={() => setClassFilter("all")} />
+              Kelas:{" "}
+              {allClassById.find((c) => c.id === classFilter)?.name ??
+                classFilter}
+              <X
+                className="h-3 w-3 cursor-pointer"
+                onClick={() => setClassFilter("all")}
+              />
             </Badge>
           )}
           {monthFilter !== "all" && (
             <Badge variant="secondary" className="gap-1">
               Bulan: {monthFilter}
-              <X className="h-3 w-3 cursor-pointer" onClick={() => setMonthFilter("all")} />
+              <X
+                className="h-3 w-3 cursor-pointer"
+                onClick={() => setMonthFilter("all")}
+              />
             </Badge>
           )}
           {yearFilter !== "all" && (
             <Badge variant="secondary" className="gap-1">
               Tahun: {yearFilter}
-              <X className="h-3 w-3 cursor-pointer" onClick={() => setYearFilter("all")} />
+              <X
+                className="h-3 w-3 cursor-pointer"
+                onClick={() => setYearFilter("all")}
+              />
             </Badge>
           )}
         </div>
       )}
 
       {/* Table */}
-      <div className={`rounded-md border w-full overflow-hidden transition-opacity ${isFetching ? "opacity-60" : ""}`}>
-        <MobileDataCards table={table} labels={columnLabels} className="lg:hidden" />
+      <div
+        className={`rounded-md border w-full overflow-hidden transition-opacity ${isFetching ? "opacity-60" : ""}`}
+      >
+        <MobileDataCards
+          table={table}
+          labels={columnLabels}
+          className="lg:hidden"
+        />
         <div className="hidden lg:block">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((hg) => (
-              <TableRow key={hg.id}>
-                {hg.headers.map((header) => (
-                  <TableHead key={header.id}>{header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}</TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ?
-              table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+          <Table>
+            <TableHeader>
+              {table.getHeaderGroups().map((hg) => (
+                <TableRow key={hg.id}>
+                  {hg.headers.map((header) => (
+                    <TableHead key={header.id}>
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
+                    </TableHead>
                   ))}
                 </TableRow>
-              ))
-            : <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
-                  <div className="flex flex-col items-center justify-center space-y-2">
-                    <FileText className="h-8 w-8 text-muted-foreground" />
-                    <p className="text-muted-foreground">{hasActiveFilter ? "Tidak ada data yang sesuai filter." : "Tidak ada data tagihan."}</p>
-                    {hasActiveFilter && (
-                      <Button variant="outline" size="sm" onClick={resetFilters}>
-                        Reset Filter
-                      </Button>
-                    )}
-                  </div>
-                </TableCell>
-              </TableRow>
-            }
-          </TableBody>
-        </Table>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows?.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && "selected"}
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length}
+                    className="h-24 text-center"
+                  >
+                    <div className="flex flex-col items-center justify-center space-y-2">
+                      <FileText className="h-8 w-8 text-muted-foreground" />
+                      <p className="text-muted-foreground">
+                        {hasActiveFilter
+                          ? "Tidak ada data yang sesuai filter."
+                          : "Tidak ada data tagihan."}
+                      </p>
+                      {hasActiveFilter && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={resetFilters}
+                        >
+                          Reset Filter
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
         </div>
       </div>
 
       {/* Pagination */}
       <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:space-x-2">
         <div className="flex flex-1 items-center gap-3 text-sm text-muted-foreground">
-          <span>{table.getSelectedRowModel().rows.length} dari {totalItems} baris dipilih.</span>
+          <span>
+            {table.getSelectedRowModel().rows.length} dari {totalItems} baris
+            dipilih.
+          </span>
           <DataTablePageSize table={table} />
         </div>
         <div className="flex items-center space-x-2">
@@ -1295,10 +1679,20 @@ function BillingDataTable({
             Halaman {pagination.pageIndex + 1} dari {Math.max(pageCount, 1)}
           </p>
           <div className="space-x-2">
-            <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => table.previousPage()}
+              disabled={!table.getCanPreviousPage()}
+            >
               Sebelumnya
             </Button>
-            <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => table.nextPage()}
+              disabled={!table.getCanNextPage()}
+            >
               Selanjutnya
             </Button>
           </div>
@@ -1336,32 +1730,61 @@ function BillingDataTable({
             <CreditCard className="h-5 w-5 text-purple-500" />
             <h3 className="font-semibold">Total Subtotal</h3>
           </div>
-          <p className="text-lg font-bold mt-2 tabular-nums">{formatRupiah(totalSubtotal)}</p>
+          <p className="text-lg font-bold mt-2 tabular-nums">
+            {formatRupiah(totalSubtotal)}
+          </p>
           <p className="text-xs text-muted-foreground">dari item terfilter</p>
         </div>
       </div>
       {/* dialog find studnet */}
 
       {/* Dialogs */}
-      <SingleItemDialog open={singleDialogOpen} onOpenChange={setSingleDialogOpen} onSuccess={handleSuccess} allStudents={allStudents} allPaymentTypes={allPaymentTypes} />
-      <SingleItemDialog open={editDialogOpen} onOpenChange={setEditDialogOpen} editData={selectedItem} onSuccess={handleSuccess} allStudents={allStudents} allPaymentTypes={allPaymentTypes} />
+      <SingleItemDialog
+        open={singleDialogOpen}
+        onOpenChange={setSingleDialogOpen}
+        onSuccess={handleSuccess}
+        allStudents={allStudents}
+        allPaymentTypes={allPaymentTypes}
+      />
+      <SingleItemDialog
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
+        editData={selectedItem}
+        onSuccess={handleSuccess}
+        allStudents={allStudents}
+        allPaymentTypes={allPaymentTypes}
+      />
       <AlertDialog open={bulkDeleteOpen} onOpenChange={setBulkDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Hapus {selectedCount} item tagihan?</AlertDialogTitle>
+            <AlertDialogTitle>
+              Hapus {selectedCount} item tagihan?
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              {selectedCount} item tagihan yang dipilih akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.
+              {selectedCount} item tagihan yang dipilih akan dihapus permanen.
+              Tindakan ini tidak dapat dibatalkan.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={bulkDelete.isPending}>Batal</AlertDialogCancel>
-            <AlertDialogAction onClick={handleBulkDelete} disabled={bulkDelete.isPending} className="bg-red-600 hover:bg-red-700">
+            <AlertDialogCancel disabled={bulkDelete.isPending}>
+              Batal
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleBulkDelete}
+              disabled={bulkDelete.isPending}
+              className="bg-red-600 hover:bg-red-700"
+            >
               {bulkDelete.isPending ? "Menghapus..." : "Hapus"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <DeleteItemDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen} itemData={selectedItem} onSuccess={handleSuccess} />
+      <DeleteItemDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        itemData={selectedItem}
+        onSuccess={handleSuccess}
+      />
     </div>
   );
 }
@@ -1370,7 +1793,8 @@ function BillingDataTable({
 export default function BillingPage() {
   const { data: session, isPending } = useSession();
   const userId = session?.user?.id;
-  const { data: userData, isLoading: isLoadingUserData } = useGetUserByIdBetterAuth(userId as string);
+  const { data: userData, isLoading: isLoadingUserData } =
+    useGetUserByIdBetterAuth(userId as string);
   const userRole = userData?.role?.name;
   const majorData = userData?.major;
   // const majorId = userData?.major?.id;
