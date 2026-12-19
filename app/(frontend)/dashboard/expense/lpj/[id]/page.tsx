@@ -47,7 +47,7 @@ export default function LpjPage() {
   const { id } = useParams<{ id: string }>();
   const { data: session, isPending } = useSession();
   const { data: userData, isLoading: isLoadingUser } = useGetUserByIdBetterAuth(session?.user?.id as string);
-  const { data: detail, isLoading } = useExpenseRequest(id);
+  const { data: detail } = useExpenseRequest(id);
   const saveLpj = useSaveExpenseLpj();
   const addSettlement = useAddSettlement();
 
@@ -78,7 +78,7 @@ export default function LpjPage() {
   React.useEffect(() => {
     settlementRecorded.current = false;
     if (detail) setChangeInput(formatRupiah(Math.max(0, Number(detail.totals.disbursed) - Number(detail.totals.receipts))));
-  }, [detail?.id, detail?.totals.disbursed, detail?.totals.receipts]);
+  }, [detail]);
 
   const handleSave = async (submit: boolean) => {
     if (!detail || locked) return;

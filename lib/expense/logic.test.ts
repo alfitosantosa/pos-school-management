@@ -1,4 +1,5 @@
-// @ts-nocheck -- bun:test types are provided by the bun runtime, not @types/node.
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment -- bun:test types are provided by the bun runtime, not @types/node.
+// @ts-nocheck
 import { describe, expect, test } from "bun:test";
 import { formatRupiah, money, parseRupiahInput } from "./money";
 import { categoryLabel, hasExpenseRole } from "./constants";

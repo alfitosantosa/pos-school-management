@@ -54,7 +54,7 @@ import {
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
 import { signOut, useSession } from "@/lib/authClients";
-import { useState, type ElementType } from "react";
+import type { ElementType } from "react";
 import Logo from "@/public/Logo.svg";
 
 // Icon mapping

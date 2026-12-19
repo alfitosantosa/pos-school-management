@@ -21,7 +21,6 @@ import { unauthorized } from "next/navigation";
 import Script from "next/script";
 import * as React from "react";
 import { toast } from "sonner";
-import * as z from "zod";
 
 // Import hooks
 // Declare Snap type for TypeScript
@@ -31,9 +30,9 @@ declare global {
       pay: (
         token: string,
         options?: {
-          onSuccess?: (result: any) => void;
-          onPending?: (result: any) => void;
-          onError?: (result: any) => void;
+          onSuccess?: (result: { order_id: string }) => void;
+          onPending?: (result: unknown) => void;
+          onError?: (result: unknown) => void;
           onClose?: () => void;
         },
       ) => void;
@@ -79,18 +78,6 @@ export type StudentPaymentData = {
     finishRedirectUrl: string;
   };
 };
-
-// Form schema
-const paymentSchema = z.object({
-  studentId: z.string().min(1, "Siswa wajib dipilih"),
-  paymentTypeId: z.string().min(1, "Jenis pembayaran wajib dipilih"),
-  amount: z.number().min(0, "Jumlah minimal 0"),
-  dueDate: z.string().optional(),
-  status: z.string().min(1, "Status wajib dipilih"),
-  notes: z.string().optional(),
-  paymentDate: z.string().min(1, "Tanggal pembayaran wajib diisi"),
-  receiptNumber: z.string().optional(),
-});
 
 // Payment status options
 const paymentStatuses = [
@@ -183,7 +170,6 @@ function MidtransPaymentDialog({
   const mutationSnapMidtrans = useCreateSnapMidtransTransaction();
   const mutationPaymentSuccess = useUpdateMidtransSuccessTransaction();
   const mutationSendWhatsapp = useBulkSendWhatsApp();
-  const mutationCheckStatusPayment = useMidtransCheckStatusOderId();
 
   const handlePayment = () => {
     if (!paymentData) {
@@ -246,8 +232,6 @@ function MidtransPaymentDialog({
           return;
         }
 
-        console.log(response);
-
         // Open Snap payment popup
         window.snap.pay((response as { token: string }).token, {
           onSuccess: function (result) {
@@ -270,13 +254,13 @@ function MidtransPaymentDialog({
             onOpenChange(false);
             setIsProcessing(false);
           },
-          onPending: function (result) {
+          onPending: function () {
             toast.info("Pembayaran menunggu konfirmasi");
             onSuccess();
             onOpenChange(false);
             setIsProcessing(false);
           },
-          onError: function (result) {
+          onError: function () {
             toast.error("Pembayaran gagal. Silakan coba lagi.");
             setIsProcessing(false);
           },
