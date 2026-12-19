@@ -659,13 +659,9 @@ function BillingDataTable({
     name: string;
   };
 }) {
-  const [dateRange, setDateRange] = React.useState<DateRange | undefined>(() => {
-    const today = new Date();
-    return {
-      from: today,
-      to: today,
-    };
-  });
+  const [dateRange, setDateRange] = React.useState<DateRange | undefined>(
+    undefined,
+  );
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [pagination, setPagination] = React.useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
@@ -985,6 +981,7 @@ function BillingDataTable({
     setMonthFilter("all");
     setYearFilter("all");
     setSkuFilter("all");
+    setDateRange(undefined);
   };
 
   return (

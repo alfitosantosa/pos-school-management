@@ -666,14 +666,7 @@ async function exportToExcel(data: PaymentItemData[], filename: string = "Data_T
 
 // ─── Main DataTable ───────────────────────────────────────────────────────────
 function BillingDataTable({ majorData }: { majorData: { id: string; name: string } | null | undefined }) {
-  const [dateRange, setDateRange] = React.useState<DateRange | undefined>(() => {
-    const today = new Date();
-    const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-    return {
-      from: firstDayOfMonth,
-      to: today,
-    };
-  });
+  const [dateRange, setDateRange] = React.useState<DateRange | undefined>(undefined);
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [pagination, setPagination] = React.useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
@@ -975,6 +968,7 @@ function BillingDataTable({ majorData }: { majorData: { id: string; name: string
     setMonthFilter("all");
     setYearFilter("all");
     setSkuFilter("all");
+    setDateRange(undefined);
   };
 
   return (

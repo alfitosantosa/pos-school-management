@@ -38,12 +38,11 @@ export type PaymentItemsFilters = {
 
 function buildFilterParams(filters: PaymentItemsFilters) {
   const range = toDateRange(filters.fromdate, filters.todate);
-  if (!range) return null;
-
-  const params: Record<string, string | number | boolean> = {
-    fromdate: range.from,
-    todate: range.to,
-  };
+  const params: Record<string, string | number | boolean> = {};
+  if (range) {
+    params.fromdate = range.from;
+    params.todate = range.to;
+  }
   if (filters.majorId) params.majorId = filters.majorId;
   if (filters.search) params.search = filters.search;
   if (filters.classId) params.classId = filters.classId;
@@ -76,14 +75,13 @@ export const usePaymentsItemsByDatePaginated = ({
   return useQuery({
     queryKey: ["payments-items-by-date", "paginated", range?.from, range?.to, majorId, page, limit, search, classId, isPaid, skuType, month, year, sortBy, sortDir],
     queryFn: async () => {
-      const params = buildFilterParams({ fromdate, todate, majorId, search, classId, isPaid, skuType, month, year, sortBy, sortDir })!;
+      const params = buildFilterParams({ fromdate, todate, majorId, search, classId, isPaid, skuType, month, year, sortBy, sortDir });
       params.page = page;
       params.limit = limit;
 
       const response = await apiGet<PaymentItemsPageResponse>("/api/payment/items/filterdate", { params });
       return response.data;
     },
-    enabled: !!range,
     placeholderData: keepPreviousData,
   });
 };
@@ -94,7 +92,6 @@ export const usePaymentsItemsByDatePaginated = ({
  */
 export async function fetchAllPaymentItemsForExport(filters: PaymentItemsFilters): Promise<PaymentItemsTypes[]> {
   const params = buildFilterParams(filters);
-  if (!params) throw new Error("Rentang tanggal wajib diisi");
 
   const response = await apiGet<PaymentItemsTypes[]>("/api/payment/items/filterdate", { params });
   if (!Array.isArray(response.data)) {

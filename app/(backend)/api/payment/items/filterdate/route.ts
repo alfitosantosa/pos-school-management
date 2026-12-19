@@ -18,25 +18,24 @@ export async function GET(request: NextRequest) {
   const month = searchParams.get("month");
   const year = searchParams.get("year");
 
-  if (!fromdate || !todate) {
-    return NextResponse.json(
-      { error: "Missing fromdate or todate query parameters" },
-      { status: 400 },
-    );
-  }
-
   try {
     const actor = await requireIncomeActor(request);
     const majorId = scopedMajorId(actor, requestedMajorId);
-    const startDate = new Date(fromdate);
-    const endDate = new Date(todate);
-    if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+
+    const parseWibBoundary = (value: string, endOfDay: boolean) => {
+      const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+      const parsed = dateOnly
+        ? new Date(`${value}T${endOfDay ? "23:59:59.999" : "00:00:00.000"}+07:00`)
+        : new Date(value);
+      if (Number.isNaN(parsed.getTime())) return null;
+      return parsed;
+    };
+
+    const startDate = fromdate ? parseWibBoundary(fromdate, false) : null;
+    const endDate = todate ? parseWibBoundary(todate, true) : null;
+    if ((fromdate && !startDate) || (todate && !endDate)) {
       return NextResponse.json({ error: "Format tanggal tidak valid" }, { status: 400 });
     }
-
-    // Set time boundaries
-    startDate.setHours(0, 0, 0, 1);
-    endDate.setHours(23, 59, 59, 999);
 
     const studentWhere: Prisma.UserDataWhereInput = {
       ...(majorId ? { majorId } : {}),
@@ -45,8 +44,12 @@ export async function GET(request: NextRequest) {
 
     const search = searchParams.get("search")?.trim();
 
+    const createdAtFilter: Prisma.DateTimeFilter = {};
+    if (startDate) createdAtFilter.gte = startDate;
+    if (endDate) createdAtFilter.lte = endDate;
+
     const where: Prisma.PaymentItemsWhereInput = {
-      createdAt: { gte: startDate, lte: endDate },
+      ...(startDate || endDate ? { createdAt: createdAtFilter } : {}),
       ...(Object.keys(studentWhere).length ? { student: studentWhere } : {}),
       ...(status ? { payment: { status } } : {}),
       ...(skuType ? { PaymentType: { skuType } } : {}),
