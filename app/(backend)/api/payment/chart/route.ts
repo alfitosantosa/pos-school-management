@@ -7,6 +7,7 @@ export async function GET(request: NextRequest) {
   const fromdate = request.nextUrl.searchParams.get("fromdate");
   const todate = request.nextUrl.searchParams.get("todate");
   const requestedMajorId = request.nextUrl.searchParams.get("majorId");
+  const skuType = request.nextUrl.searchParams.get("skuType")?.trim();
 
   if (!fromdate || !todate) {
     return NextResponse.json({ error: "Missing fromdate or todate query parameters" }, { status: 400 });
@@ -15,14 +16,18 @@ export async function GET(request: NextRequest) {
   try {
     const actor = await requireIncomeActor(request);
     const majorId = scopedMajorId(actor, requestedMajorId);
-    const startDate = new Date(fromdate);
-    const endDate = new Date(todate);
-    if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+    const parseWibBoundary = (value: string, endOfDay: boolean) => {
+      const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+      const parsed = dateOnly
+        ? new Date(`${value}T${endOfDay ? "23:59:59.999" : "00:00:00.000"}+07:00`)
+        : new Date(value);
+      return Number.isNaN(parsed.getTime()) ? null : parsed;
+    };
+    const startDate = parseWibBoundary(fromdate, false);
+    const endDate = parseWibBoundary(todate, true);
+    if (!startDate || !endDate) {
       return NextResponse.json({ error: "Format tanggal tidak valid" }, { status: 400 });
     }
-
-    startDate.setHours(0, 0, 0, 0);
-    endDate.setHours(23, 59, 59, 999);
 
     const payments = await prisma.payment.findMany({
       where: {
@@ -31,6 +36,7 @@ export async function GET(request: NextRequest) {
           lte: endDate,
         },
         ...(majorId && { majorId }),
+        ...(skuType ? { paymentItems: { some: { skuType } } } : {}),
       },
       include: {
         student: {
@@ -48,9 +54,18 @@ export async function GET(request: NextRequest) {
       },
     });
 
+    const amountOf = (payment: (typeof payments)[number]) =>
+      skuType
+        ? payment.paymentItems
+            .filter((item) => item.skuType === skuType)
+            .reduce((sum, item) => sum + Number(item.subtotal ?? 0), 0)
+        : payment.amount
+          ? Number(payment.amount)
+          : 0;
+
     // Transform data sesuai format yang diinginkan
     const summary = {
-      total: payments.reduce((sum, p) => sum + (p.amount ? Number(p.amount) : 0), 0),
+      total: payments.reduce((sum, p) => sum + amountOf(p), 0),
       sumTransaction: payments.length,
     };
 
@@ -74,7 +89,7 @@ export async function GET(request: NextRequest) {
       }
 
       const entry = yearMonthlyMap.get(key)!;
-      entry.total += payment.amount ? Number(payment.amount) : 0;
+      entry.total += amountOf(payment);
       entry.sumTransaction += 1;
     });
 
@@ -95,7 +110,7 @@ export async function GET(request: NextRequest) {
       }
 
       const entry = byMajorMap.get(majorName)!;
-      entry.total += payment.amount ? Number(payment.amount) : 0;
+      entry.total += amountOf(payment);
       entry.sumTransaction += 1;
     });
 
@@ -132,17 +147,40 @@ export async function GET(request: NextRequest) {
       }
 
       const entry = byMajorMonthlyMap.get(key)!;
-      entry.total += payment.amount ? Number(payment.amount) : 0;
+      entry.total += amountOf(payment);
       entry.sumTransaction += 1;
     });
 
     const byMajorMonthly = Array.from(byMajorMonthlyMap.values());
+
+    // Group by SKU-Major (item subtotals per SKU per unit)
+    const bySkuMajorMap = new Map<
+      string,
+      { sku: string; major: string; total: number; sumTransaction: number }
+    >();
+
+    payments.forEach((payment) => {
+      const majorName = payment.major?.name || "Unknown";
+      payment.paymentItems.forEach((item) => {
+        if (skuType && item.skuType !== skuType) return;
+        const key = `${item.skuType}-${majorName}`;
+        if (!bySkuMajorMap.has(key)) {
+          bySkuMajorMap.set(key, { sku: item.skuType, major: majorName, total: 0, sumTransaction: 0 });
+        }
+        const entry = bySkuMajorMap.get(key)!;
+        entry.total += Number(item.subtotal ?? 0);
+        entry.sumTransaction += 1;
+      });
+    });
+
+    const bySkuMajor = Array.from(bySkuMajorMap.values());
 
     const result = {
       summary,
       yearMonthly,
       byMajor,
       byMajorMonthly,
+      bySkuMajor,
     };
 
     return NextResponse.json(result);

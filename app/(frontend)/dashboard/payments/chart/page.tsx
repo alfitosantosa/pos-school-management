@@ -27,6 +27,7 @@ type DashboardData = {
   yearMonthly: { year: string; month: string; total: number; sumTransaction: number }[];
   byMajor: { major: string; total: number; sumTransaction: number }[];
   byMajorMonthly: { major: string; month: string; year: string; total: number; sumTransaction: number }[];
+  bySkuMajor?: { sku: string; major: string; total: number; sumTransaction: number }[];
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -46,6 +47,34 @@ const fmtFull = (v: number) =>
   }).format(v);
 
 const fmtNum = (v: number) => new Intl.NumberFormat("id-ID").format(v);
+
+const fmtAxis = (v: number) => {
+  if (v >= 1_000_000_000) return `${(v / 1_000_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} M`;
+  if (v >= 1_000_000) return `${(v / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt`;
+  if (v >= 1_000) return `${(v / 1_000).toLocaleString("id-ID", { maximumFractionDigits: 0 })} rb`;
+  return String(v);
+};
+
+const SKU_COLORS: Record<string, string> = {
+  SPP: "#2563EB",
+  Seragam: "#7C3AED",
+  Kegiatan: "#059669",
+  Catering: "#D97706",
+  Lainnya: "#6B7280",
+  Sekolah: "#DB2777",
+  Buku: "#0891B2",
+  Koperasi: "#DC2626",
+};
+
+function SkuUnitTick({ x, y, payload }: { x?: number | string; y?: number | string; payload?: { value?: string | number } }) {
+  const text = String(payload?.value ?? "");
+  const short = text.length > 22 ? `${text.slice(0, 21)}…` : text;
+  return (
+    <text x={x} y={y} dy={4} textAnchor="end" fontSize={10} className="fill-muted-foreground">
+      {short}
+    </text>
+  );
+}
 
 // ─── Color Palette ────────────────────────────────────────────────────────────
 const PALETTE = ["#2563EB", "#7C3AED", "#059669", "#D97706", "#DC2626", "#0891B2", "#65A30D", "#9333EA", "#F59E0B", "#10B981"];
@@ -142,6 +171,7 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
   });
 
   const [selectedMajorId, setSelectedMajorId] = React.useState<string>(isAdmin ? "all" : (userMajorId ?? "all"));
+  const [skuFilter, setSkuFilter] = React.useState<string>("all");
   const [activeTab, setActiveTab] = React.useState("overview");
 
   const { data: majors = [] } = useGetMajors();
@@ -161,6 +191,7 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
     fromdate: dateRange?.from,
     todate: dateRange?.to,
     majorId: queryMajorId,
+    skuType: skuFilter !== "all" ? skuFilter : undefined,
   });
 
 
@@ -169,6 +200,42 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
   const yearMonthly = data?.yearMonthly ?? [];
   const byMajor = data?.byMajor ?? [];
   const byMajorMonthly = data?.byMajorMonthly ?? [];
+  const bySkuMajor = data?.bySkuMajor ?? [];
+
+  // SKU per unit comparison data
+  const skuNames = Array.from(new Set(bySkuMajor.map((d) => d.sku))).sort();
+  const skuUnitNames = Array.from(new Set(bySkuMajor.map((d) => d.major)));
+  const skuColorByName: Record<string, string> = {};
+  {
+    const used = new Set<string>();
+    skuNames.forEach((sku, i) => {
+      const preset = SKU_COLORS[sku];
+      const color = preset && !used.has(preset) ? preset : (PALETTE.find((c) => !used.has(c)) ?? PALETTE[i % PALETTE.length]);
+      skuColorByName[sku] = color;
+      used.add(color);
+    });
+  }
+  const skuTotals = skuNames
+    .map((sku) => ({
+      sku,
+      total: bySkuMajor.filter((d) => d.sku === sku).reduce((s, d) => s + d.total, 0),
+      count: bySkuMajor.filter((d) => d.sku === sku).reduce((s, d) => s + d.sumTransaction, 0),
+    }))
+    .sort((a, b) => b.total - a.total);
+  const skuUnitTotals = skuUnitNames
+    .map((major) => ({
+      major,
+      total: bySkuMajor.filter((d) => d.major === major).reduce((s, d) => s + d.total, 0),
+    }))
+    .sort((a, b) => b.total - a.total);
+  const skuChartData = skuUnitTotals.map(({ major }) => {
+    const row: Record<string, string | number> = { major };
+    skuNames.forEach((sku) => {
+      const entry = bySkuMajor.find((d) => d.major === major && d.sku === sku);
+      row[sku] = entry?.total ?? 0;
+    });
+    return row;
+  });
 
   // Avg per transaction
   const avgPerTransaction = summary.sumTransaction > 0 ? summary.total / summary.sumTransaction : 0;
@@ -247,6 +314,24 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
             </div>
 
             <DatePickerWithRange date={dateRange} setDate={setDateRange} />
+
+            <div className="flex items-center gap-2">
+              <Receipt className="h-4 w-4 text-muted-foreground shrink-0" />
+              <span className="text-sm font-medium text-muted-foreground">SKU:</span>
+            </div>
+            <Select value={skuFilter} onValueChange={setSkuFilter}>
+              <SelectTrigger className="w-36 h-9">
+                <SelectValue placeholder="Semua SKU" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Semua SKU</SelectItem>
+                <SelectItem value="SPP">SPP</SelectItem>
+                <SelectItem value="Seragam">Seragam</SelectItem>
+                <SelectItem value="Kegiatan">Kegiatan</SelectItem>
+                <SelectItem value="Catering">Catering</SelectItem>
+                <SelectItem value="Lainnya">Lainnya</SelectItem>
+              </SelectContent>
+            </Select>
 
             {isAdmin && (
               <>
@@ -563,6 +648,107 @@ function PaymentDashboard({ userMajorId, isAdmin }: { userMajorId?: string; isAd
         {/* ═══════════ TAB: PERBANDINGAN ═══════════ */}
         <TabsContent value="comparison" className="mt-4 space-y-4">
           <div className="grid grid-cols-1 gap-4">
+            {/* SKU per unit chart */}
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base">Perbandingan SKU per Unit</CardTitle>
+                <CardDescription className="text-xs">Total subtotal item per SKU di setiap unit / branch. Arahkan kursor ke batang untuk detail nominal.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {isLoading ?
+                  <ChartSkeleton />
+                : skuChartData.length === 0 ?
+                  <EmptyChart message="Tidak ada data SKU per unit" />
+                : <>
+                    <div className="flex flex-wrap gap-2">
+                      {skuTotals.map((s) => (
+                        <div key={s.sku} className="flex items-center gap-2 rounded-lg border bg-muted/30 px-3 py-1.5 text-xs">
+                          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: skuColorByName[s.sku] }} />
+                          <span className="font-medium">{s.sku}</span>
+                          <span className="tabular-nums text-muted-foreground">{fmtFull(s.total)}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <ResponsiveContainer width="100%" height={Math.max(220, skuUnitTotals.length * 46 + 40)}>
+                      <BarChart data={skuChartData} layout="vertical" margin={{ top: 4, right: 24, left: 0, bottom: 4 }} barCategoryGap="22%">
+                        <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f0f0f0" />
+                        <XAxis type="number" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} tickFormatter={fmtAxis} />
+                        <YAxis type="category" dataKey="major" width={140} tick={<SkuUnitTick />} tickLine={false} axisLine={false} />
+                        <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(0,0,0,0.04)" }} />
+                        {skuNames.map((sku) => (
+                          <Bar key={sku} dataKey={sku} name={sku} stackId="sku" fill={skuColorByName[sku]} radius={[0, 3, 3, 0]} maxBarSize={20} />
+                        ))}
+                      </BarChart>
+                    </ResponsiveContainer>
+
+                    {/* Desktop detail table */}
+                    <div className="hidden md:block overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="border-b bg-muted/40">
+                            <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">Unit / Branch</th>
+                            {skuTotals.map((s) => (
+                              <th key={s.sku} className="px-3 py-2 text-right text-xs font-medium text-muted-foreground whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1.5">
+                                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: skuColorByName[s.sku] }} />
+                                  {s.sku}
+                                </span>
+                              </th>
+                            ))}
+                            <th className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">Total</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {skuUnitTotals.map(({ major, total }) => (
+                            <tr key={major} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
+                              <td className="px-3 py-2 font-medium">{major}</td>
+                              {skuTotals.map((s) => {
+                                const value = bySkuMajor.find((d) => d.major === major && d.sku === s.sku)?.total ?? 0;
+                                return (
+                                  <td key={s.sku} className="px-3 py-2 text-right tabular-nums text-muted-foreground">
+                                    {value > 0 ? fmtFull(value) : "–"}
+                                  </td>
+                                );
+                              })}
+                              <td className="px-3 py-2 text-right font-semibold tabular-nums">{fmtFull(total)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Mobile detail cards */}
+                    <div className="space-y-2 md:hidden">
+                      {skuUnitTotals.map(({ major, total }) => (
+                        <div key={major} className="rounded-lg border p-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-sm font-semibold">{major}</p>
+                            <p className="text-sm font-semibold tabular-nums whitespace-nowrap">{fmtFull(total)}</p>
+                          </div>
+                          <div className="mt-2 space-y-1">
+                            {skuTotals.map((s) => {
+                              const value = bySkuMajor.find((d) => d.major === major && d.sku === s.sku)?.total ?? 0;
+                              if (value <= 0) return null;
+                              return (
+                                <div key={s.sku} className="flex items-center justify-between gap-2 text-xs">
+                                  <span className="flex items-center gap-1.5 text-muted-foreground">
+                                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: skuColorByName[s.sku] }} />
+                                    {s.sku}
+                                  </span>
+                                  <span className="tabular-nums">{fmtFull(value)}</span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                }
+              </CardContent>
+            </Card>
+
             {/* Multi-line chart — per major per month */}
             <Card>
               <CardHeader className="pb-2">

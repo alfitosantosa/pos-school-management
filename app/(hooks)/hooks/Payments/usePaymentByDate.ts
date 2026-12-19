@@ -148,7 +148,7 @@ export const usePaymentsByDate = ({ fromdate, todate, majorId }: { fromdate?: Da
   });
 };
 
-export const usePaymentsDashboardByDate = ({ fromdate, todate, majorId }: { fromdate?: Date; todate?: Date; majorId?: string }) => {
+export const usePaymentsDashboardByDate = ({ fromdate, todate, majorId, skuType }: { fromdate?: Date; todate?: Date; majorId?: string; skuType?: string }) => {
   // Format tanggal ke YYYY-MM-DD menggunakan timezone lokal
   const formatLocalDate = (date: Date) => {
     const year = date.getFullYear();
@@ -172,7 +172,7 @@ export const usePaymentsDashboardByDate = ({ fromdate, todate, majorId }: { from
   const todateStr = normalizedToDate ? formatLocalDate(normalizedToDate) : undefined;
 
   return useQuery({
-    queryKey: ["payments-dashboard-chart", fromdateStr, todateStr, majorId],
+    queryKey: ["payments-dashboard-chart", fromdateStr, todateStr, majorId, skuType],
     queryFn: async () => {
       // Jika tidak ada date range, return empty dashboard data
       if (!normalizedFromDate || !normalizedToDate || !fromdateStr || !todateStr) {
@@ -192,6 +192,9 @@ export const usePaymentsDashboardByDate = ({ fromdate, todate, majorId }: { from
 
       if (majorId) {
         params.majorId = majorId;
+      }
+      if (skuType) {
+        params.skuType = skuType;
       }
 
       const response = await apiGet("/api/payment/chart", { params });
