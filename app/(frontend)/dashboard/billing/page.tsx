@@ -77,6 +77,8 @@ export type PaymentItemData = {
   PaymentType?: PaymentTypeData;
   student?: { id: string; name: string; class?: { name: string } };
   payment?: { id: string; receiptNumber: string; status: string };
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -88,6 +90,19 @@ function formatRupiah(value: number | string) {
     currency: "IDR",
     minimumFractionDigits: 0,
   }).format(num);
+}
+
+function formatExportDateTime(value?: string | null) {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "-";
+  return date.toLocaleString("id-ID", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
@@ -596,6 +611,8 @@ async function exportToExcel(data: PaymentItemData[], filename: string = "Data_T
       Tahun: item.year,
       "Status Bayar": item.isPaid ? "Lunas" : "Belum Lunas",
       Kwitansi: item.payment?.receiptNumber ?? "-",
+      "Tanggal Pembuatan": formatExportDateTime(item.createdAt),
+      "Update / Tanggal Input": formatExportDateTime(item.updatedAt),
     }));
 
     // Create workbook and worksheet
@@ -617,6 +634,8 @@ async function exportToExcel(data: PaymentItemData[], filename: string = "Data_T
       { wch: 6 }, // Tahun
       { wch: 12 }, // Status Bayar
       { wch: 15 }, // Kwitansi
+      { wch: 20 }, // Tanggal Pembuatan
+      { wch: 20 }, // Update / Tanggal Input
     ];
     ws["!cols"] = colWidths;
 
