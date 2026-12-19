@@ -75,7 +75,7 @@ export type PaymentItemData = {
   paymentId: string;
   studentId: string;
   PaymentType?: PaymentTypeData;
-  student?: { id: string; name: string; class?: { name: string } };
+  student?: { id: string; name: string; class?: { name: string }; major?: { name: string } };
   payment?: { id: string; receiptNumber: string; status: string };
   createdAt?: string;
   updatedAt?: string;
@@ -599,6 +599,7 @@ async function exportToExcel(data: PaymentItemData[], filename: string = "Data_T
 
     // Prepare data for export
     const exportData = data.map((item) => ({
+      Major: item.student?.major?.name ?? "-",
       Kelas: item.student?.class?.name ?? "-",
       Siswa: item.student?.name ?? "-",
       "Nama Item": item.name,
@@ -622,6 +623,7 @@ async function exportToExcel(data: PaymentItemData[], filename: string = "Data_T
 
     // Set column widths
     const colWidths = [
+      { wch: 20 }, // Major
       { wch: 12 }, // Kelas
       { wch: 20 }, // Siswa
       { wch: 25 }, // Nama Item

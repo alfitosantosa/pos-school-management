@@ -74,6 +74,7 @@ export async function GET(request: NextRequest) {
       student: {
         include: {
           class: true,
+          major: true,
         },
       },
     } satisfies Prisma.PaymentItemsInclude;
