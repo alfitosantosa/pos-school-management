@@ -1,6 +1,7 @@
 "use client";
 
 import { useGetClassByIdMajor } from "@/app/(hooks)/hooks/Classes/useGetClassById";
+import { useGetMajors } from "@/app/(hooks)/hooks/Majors/useMajors";
 import { useCreatePaymentItems, useDeletePaymentItems, usePaymentItemsUnpaidStudent, useUpdatePaymentItems } from "@/app/(hooks)/hooks/Payments/usePaymentItems";
 import { fetchAllPaymentItemsForExport, usePaymentsItemsByDatePaginated } from "@/app/(hooks)/hooks/Payments/usePaymentItemsByDate";
 import { useGetPaymentTypeByIdMajor } from "@/app/(hooks)/hooks/Payments/usePaymentType";
@@ -653,11 +654,13 @@ async function exportToExcel(data: PaymentItemData[], filename: string = "Data_T
 // ─── Main DataTable ───────────────────────────────────────────────────────────
 function BillingDataTable({
   majorData,
+  canSelectMajor = false,
 }: {
   majorData: {
     id: string;
     name: string;
   };
+  canSelectMajor?: boolean;
 }) {
   const [dateRange, setDateRange] = React.useState<DateRange | undefined>(
     undefined,
@@ -670,6 +673,7 @@ function BillingDataTable({
   const [search, setSearch] = React.useState<string>("");
   const [paidFilter, setPaidFilter] = React.useState<string>("all");
   const [classFilter, setClassFilter] = React.useState<string>("all");
+  const [majorFilter, setMajorFilter] = React.useState<string>("all");
   const [monthFilter, setMonthFilter] = React.useState<string>("all");
   const [yearFilter, setYearFilter] = React.useState<string>("all");
   const [skuFilter, setSkuFilter] = React.useState<string>("all");
@@ -693,6 +697,13 @@ function BillingDataTable({
     setPagination((prev) => (prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }));
   }, [search, paidFilter, classFilter, monthFilter, yearFilter, skuFilter, dateRange?.from, dateRange?.to, sorting]);
 
+  const { data: majors = [] } = useGetMajors();
+  const effectiveMajorId = canSelectMajor
+    ? majorFilter !== "all"
+      ? majorFilter
+      : undefined
+    : majorData?.id;
+
   // Fetch only the current page from the API.
   const {
     data: paymentItemsPage,
@@ -702,7 +713,7 @@ function BillingDataTable({
   } = usePaymentsItemsByDatePaginated({
     fromdate: dateRange?.from,
     todate: dateRange?.to,
-    majorId: majorData?.id,
+    majorId: effectiveMajorId,
     page: pagination.pageIndex + 1,
     limit: pagination.pageSize,
     search: search || undefined,
@@ -729,9 +740,10 @@ function BillingDataTable({
     }
   }, [pageCount, pagination.pageIndex]);
 
-  const { data: allStudents = [] } = useGetStudentByIdMajor(majorData?.id);
+  const { data: allStudents = [] } = useGetStudentByIdMajor(effectiveMajorId ?? "");
   const { data: allPaymentTypes = [] } = useGetPaymentTypeByIdMajor(majorData?.id);
-  const { data: allClassById = [] } = useGetClassByIdMajor(majorData?.id);
+    effectiveMajorId ?? "",
+  const { data: allClassById = [] } = useGetClassByIdMajor(effectiveMajorId ?? "");
   const handleSuccess = () => refetch();
 
   const columns: ColumnDef<PaymentItemData>[] = [
@@ -741,6 +753,23 @@ function BillingDataTable({
       cell: ({ row }) => <Checkbox checked={row.getIsSelected()} onCheckedChange={(v) => row.toggleSelected(!!v)} aria-label="Select row" />,
       enableSorting: false,
       enableHiding: false,
+    },
+    {
+      id: "major",
+      accessorFn: (row) => row.student?.major?.name ?? "-",
+      header: ({ column }) => (
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
+          <Landmark className="mr-2 h-4 w-4" />
+          Unit / Major
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
+      cell: ({ row }) => (
+        <Badge variant="secondary">{row.original.student?.major?.name ?? "-"}</Badge>
+      ),
     },
     {
       id: "class",
@@ -954,6 +983,7 @@ function BillingDataTable({
   const unpaidCount = summary.unpaidCount;
 
   const columnLabels: Record<string, string> = {
+    major: "Unit / Major",
     class: "Kelas",
     student: "Siswa",
     name: "Nama Item",
@@ -978,6 +1008,7 @@ function BillingDataTable({
     setSearchInput("");
     setPaidFilter("all");
     setClassFilter("all");
+    setMajorFilter("all");
     setMonthFilter("all");
     setYearFilter("all");
     setSkuFilter("all");
@@ -998,6 +1029,28 @@ function BillingDataTable({
           <div>
             <DatePickerWithRange date={dateRange} setDate={setDateRange} />
           </div>
+
+          {canSelectMajor && (
+            <Select
+              value={majorFilter}
+              onValueChange={(value) => {
+                setMajorFilter(value);
+                setClassFilter("all");
+              }}
+            >
+              <SelectTrigger className="w-full sm:w-40">
+                <SelectValue placeholder="Filter Unit / Major" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Semua Unit / Major</SelectItem>
+                {majors.map((m) => (
+                  <SelectItem key={m.id} value={m.id}>
+                    {m.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
 
           <Select value={classFilter} onValueChange={setClassFilter}>
               <SelectTrigger className="w-full sm:w-36">
@@ -1106,7 +1159,7 @@ function BillingDataTable({
                 const exportData = await fetchAllPaymentItemsForExport({
                   fromdate: dateRange?.from,
                   todate: dateRange?.to,
-                  majorId: majorData?.id,
+                  majorId: effectiveMajorId,
                   search: search || undefined,
                   classId: classFilter !== "all" ? classFilter : undefined,
                   skuType: skuFilter !== "all" ? skuFilter : undefined,
@@ -1156,6 +1209,16 @@ function BillingDataTable({
             <Badge variant="secondary" className="gap-1">
               {paidFilter === "paid" ? "Lunas" : "Belum Lunas"}
               <X className="h-3 w-3 cursor-pointer" onClick={() => setPaidFilter("all")} />
+            </Badge>
+          )}
+          {majorFilter !== "all" && (
+            <Badge variant="secondary" className="gap-1">
+              Unit / Major:{" "}
+              {majors.find((m) => m.id === majorFilter)?.name ?? majorFilter}
+              <X
+                className="h-3 w-3 cursor-pointer"
+                onClick={() => setMajorFilter("all")}
+              />
             </Badge>
           )}
           {classFilter !== "all" && (
@@ -1318,5 +1381,10 @@ export default function BillingPage() {
     unauthorized();
     return null;
   }
-  return <BillingDataTable majorData={majorData as majorTypes} />;
+  return (
+    <BillingDataTable
+      majorData={majorData as majorTypes}
+      canSelectMajor={isSystemAdminRole(userRole)}
+    />
+  );
 }

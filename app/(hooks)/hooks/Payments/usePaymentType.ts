@@ -79,5 +79,6 @@ export const useGetPaymentTypeByIdMajor = (id: string) => {
       const res = await apiGet<PaymentTypeTypes[]>(`/api/paymenttype/major/${id}`);
       return res.data;
     },
+    enabled: !!id,
   });
 };

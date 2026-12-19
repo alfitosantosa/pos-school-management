@@ -2,6 +2,7 @@
 
 import { createPDFKwitansi } from "@/app/(action)/createPDF/Invoice/studentInvoice";
 import { useGetAccountBank } from "@/app/(hooks)/hooks/AccountBank/useAccountBank";
+import { useGetMajors } from "@/app/(hooks)/hooks/Majors/useMajors";
 import {
   useCreatePayment,
   useDeletePayment,
@@ -1232,12 +1233,14 @@ function DeletePaymentDialog({
 function PaymentDataTable({
   userDataId,
   userDataMajor,
+  canSelectMajor = false,
 }: {
   userDataId?: string;
   userDataMajor: {
     id?: string;
     name?: string;
   };
+  canSelectMajor?: boolean;
 }) {
   // ✅ Memoize initial date range to prevent re-creation
   const initialDateRange = React.useMemo(() => {
@@ -1272,6 +1275,7 @@ function PaymentDataTable({
   const [searchInput, setSearchInput] = React.useState<string>("");
   const [search, setSearch] = React.useState<string>("");
   const [statusFilter, setStatusFilter] = React.useState<string>("all");
+  const [majorFilter, setMajorFilter] = React.useState<string>("all");
   const [monthFilter, setMonthFilter] = React.useState<string>("all");
   const [expandedRows, setExpandedRows] = React.useState<Set<string>>(
     new Set(),
@@ -1285,7 +1289,13 @@ function PaymentDataTable({
     React.useState<PaymentData | null>(null);
   // const [totalTransfer, setTotalTransfer] = React.useState(0);
 
-  const majorId = userDataMajor.id;
+  const { data: majors = [] } = useGetMajors();
+  const effectiveMajorId = canSelectMajor
+    ? majorFilter !== "all"
+      ? majorFilter
+      : undefined
+    : userDataMajor?.id;
+  const majorId = effectiveMajorId;
 
   // Debounce search so each keystroke does not hit the API.
   React.useEffect(() => {
@@ -1301,6 +1311,7 @@ function PaymentDataTable({
   }, [
     search,
     statusFilter,
+    majorFilter,
     monthFilter,
     dateRange?.from,
     dateRange?.to,
@@ -1316,7 +1327,7 @@ function PaymentDataTable({
   } = usePaymentsByDatePaginated({
     fromdate: dateRange?.from,
     todate: dateRange?.to,
-    majorId: userDataMajor?.id,
+    majorId: effectiveMajorId,
     page: pagination.pageIndex + 1,
     limit: pagination.pageSize,
     search: search || undefined,
@@ -1342,7 +1353,14 @@ function PaymentDataTable({
     }
   }, [pageCount, pagination.pageIndex]);
 
-  const { data: allStudents = [] } = useGetStudents();
+  const { data: allStudentsRaw = [] } = useGetStudents();
+  const allStudents = React.useMemo(
+    () =>
+      effectiveMajorId
+        ? (allStudentsRaw ?? []).filter((s) => s.majorId === effectiveMajorId)
+        : (allStudentsRaw ?? []),
+    [allStudentsRaw, effectiveMajorId],
+  );
   const { data: allAccountBanks = [] } = useGetAccountBank();
 
   const toggleExpand = React.useCallback((id: string) => {
@@ -1493,7 +1511,7 @@ function PaymentDataTable({
       {
         id: "major",
         accessorFn: (row) => row.major?.name ?? "-",
-        header: "Branch",
+        header: "Unit / Major",
         cell: ({ row }) => (
           <Badge variant="secondary">{row.original.major?.name ?? "-"}</Badge>
         ),
@@ -1679,7 +1697,7 @@ function PaymentDataTable({
     month: "Bulan",
     amount: "Jumlah",
     status: "Status",
-    major: "Branch",
+    major: "Unit / Major",
     accountBank: "Bank",
     paymentDate: "Tgl Bayar",
     createdAt: "Tgl Bayar",
@@ -1692,6 +1710,7 @@ function PaymentDataTable({
   const hasActiveFilter =
     searchInput ||
     statusFilter !== "all" ||
+    majorFilter !== "all" ||
     monthFilter !== "all" ||
     dateRange;
 
@@ -1728,6 +1747,21 @@ function PaymentDataTable({
               setDate={handleDateRangeChange}
             />
           </div>
+          {canSelectMajor && (
+            <Select value={majorFilter} onValueChange={setMajorFilter}>
+              <SelectTrigger className="w-full sm:w-40">
+                <SelectValue placeholder="Filter Unit / Major" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Semua Unit / Major</SelectItem>
+                {majors.map((m) => (
+                  <SelectItem key={m.id} value={m.id}>
+                    {m.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
           <Select value={monthFilter} onValueChange={setMonthFilter}>
             <SelectTrigger className="w-full sm:w-36">
               <SelectValue placeholder="Filter Bulan" />
@@ -1748,6 +1782,7 @@ function PaymentDataTable({
               onClick={() => {
                 setSearchInput("");
                 setStatusFilter("all");
+                setMajorFilter("all");
                 setMonthFilter("all");
                 handleResetDateRange();
               }}
@@ -1788,7 +1823,7 @@ function PaymentDataTable({
                 const exportData = await fetchAllPaymentsForExport({
                   fromdate: dateRange?.from,
                   todate: dateRange?.to,
-                  majorId: userDataMajor?.id,
+                  majorId: effectiveMajorId,
                   search: search || undefined,
                   status: statusFilter !== "all" ? statusFilter : undefined,
                   month: monthFilter !== "all" ? monthFilter : undefined,
@@ -1838,6 +1873,16 @@ function PaymentDataTable({
               <X
                 className="h-3 w-3 cursor-pointer"
                 onClick={() => setStatusFilter("all")}
+              />
+            </Badge>
+          )}
+          {majorFilter !== "all" && (
+            <Badge variant="secondary" className="gap-1">
+              Unit / Major:{" "}
+              {majors.find((m) => m.id === majorFilter)?.name ?? majorFilter}
+              <X
+                className="h-3 w-3 cursor-pointer"
+                onClick={() => setMajorFilter("all")}
               />
             </Badge>
           )}
@@ -2062,6 +2107,10 @@ export default function PaymentPage() {
   }
 
   return (
-    <PaymentDataTable userDataId={userDataId} userDataMajor={userDataMajor} />
+    <PaymentDataTable
+      userDataId={userDataId}
+      userDataMajor={userDataMajor}
+      canSelectMajor={isSystemAdminRole(userRole)}
+    />
   );
 }
