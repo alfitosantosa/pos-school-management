@@ -91,12 +91,9 @@ export const useGetMajorById = (id: string) => {
   return useQuery({
     queryKey: ["major", id],
     queryFn: async () => {
-      try {
-        const res = await apiGet<majorTypes>(`/api/major/${id}`);
-        return res.data;
-      } catch (error) {
-        console.error(error);
-      }
+      const res = await apiGet<majorTypes>(`/api/major/${id}`);
+      return res.data;
     },
+    enabled: !!id,
   });
 };

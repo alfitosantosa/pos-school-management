@@ -299,6 +299,7 @@ export type PaymentItemsWhereInput = {
   payment?: Prisma.XOR<Prisma.PaymentNullableScalarRelationFilter, Prisma.PaymentWhereInput> | null
   PaymentType?: Prisma.XOR<Prisma.PaymentTypeScalarRelationFilter, Prisma.PaymentTypeWhereInput>
   student?: Prisma.XOR<Prisma.UserDataScalarRelationFilter, Prisma.UserDataWhereInput>
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemListRelationFilter
 }
 
 export type PaymentItemsOrderByWithRelationInput = {
@@ -319,6 +320,7 @@ export type PaymentItemsOrderByWithRelationInput = {
   payment?: Prisma.PaymentOrderByWithRelationInput
   PaymentType?: Prisma.PaymentTypeOrderByWithRelationInput
   student?: Prisma.UserDataOrderByWithRelationInput
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemOrderByRelationAggregateInput
 }
 
 export type PaymentItemsWhereUniqueInput = Prisma.AtLeast<{
@@ -342,6 +344,7 @@ export type PaymentItemsWhereUniqueInput = Prisma.AtLeast<{
   payment?: Prisma.XOR<Prisma.PaymentNullableScalarRelationFilter, Prisma.PaymentWhereInput> | null
   PaymentType?: Prisma.XOR<Prisma.PaymentTypeScalarRelationFilter, Prisma.PaymentTypeWhereInput>
   student?: Prisma.XOR<Prisma.UserDataScalarRelationFilter, Prisma.UserDataWhereInput>
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemListRelationFilter
 }, "id">
 
 export type PaymentItemsOrderByWithAggregationInput = {
@@ -401,6 +404,7 @@ export type PaymentItemsCreateInput = {
   payment?: Prisma.PaymentCreateNestedOneWithoutPaymentItemsInput
   PaymentType: Prisma.PaymentTypeCreateNestedOneWithoutPaymentItemsInput
   student: Prisma.UserDataCreateNestedOneWithoutPaymentItemsInput
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemCreateNestedManyWithoutPaymentItemInput
 }
 
 export type PaymentItemsUncheckedCreateInput = {
@@ -418,6 +422,7 @@ export type PaymentItemsUncheckedCreateInput = {
   skuType: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemUncheckedCreateNestedManyWithoutPaymentItemInput
 }
 
 export type PaymentItemsUpdateInput = {
@@ -435,6 +440,7 @@ export type PaymentItemsUpdateInput = {
   payment?: Prisma.PaymentUpdateOneWithoutPaymentItemsNestedInput
   PaymentType?: Prisma.PaymentTypeUpdateOneRequiredWithoutPaymentItemsNestedInput
   student?: Prisma.UserDataUpdateOneRequiredWithoutPaymentItemsNestedInput
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemUpdateManyWithoutPaymentItemNestedInput
 }
 
 export type PaymentItemsUncheckedUpdateInput = {
@@ -452,6 +458,7 @@ export type PaymentItemsUncheckedUpdateInput = {
   skuType?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemUncheckedUpdateManyWithoutPaymentItemNestedInput
 }
 
 export type PaymentItemsCreateManyInput = {
@@ -573,6 +580,11 @@ export type PaymentItemsSumOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
+}
+
+export type PaymentItemsScalarRelationFilter = {
+  is?: Prisma.PaymentItemsWhereInput
+  isNot?: Prisma.PaymentItemsWhereInput
 }
 
 export type PaymentItemsCreateNestedManyWithoutStudentInput = {
@@ -701,6 +713,20 @@ export type PaymentItemsUncheckedUpdateManyWithoutPaymentNestedInput = {
   deleteMany?: Prisma.PaymentItemsScalarWhereInput | Prisma.PaymentItemsScalarWhereInput[]
 }
 
+export type PaymentItemsCreateNestedOneWithoutParentPaymentRequestItemsInput = {
+  create?: Prisma.XOR<Prisma.PaymentItemsCreateWithoutParentPaymentRequestItemsInput, Prisma.PaymentItemsUncheckedCreateWithoutParentPaymentRequestItemsInput>
+  connectOrCreate?: Prisma.PaymentItemsCreateOrConnectWithoutParentPaymentRequestItemsInput
+  connect?: Prisma.PaymentItemsWhereUniqueInput
+}
+
+export type PaymentItemsUpdateOneRequiredWithoutParentPaymentRequestItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.PaymentItemsCreateWithoutParentPaymentRequestItemsInput, Prisma.PaymentItemsUncheckedCreateWithoutParentPaymentRequestItemsInput>
+  connectOrCreate?: Prisma.PaymentItemsCreateOrConnectWithoutParentPaymentRequestItemsInput
+  upsert?: Prisma.PaymentItemsUpsertWithoutParentPaymentRequestItemsInput
+  connect?: Prisma.PaymentItemsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PaymentItemsUpdateToOneWithWhereWithoutParentPaymentRequestItemsInput, Prisma.PaymentItemsUpdateWithoutParentPaymentRequestItemsInput>, Prisma.PaymentItemsUncheckedUpdateWithoutParentPaymentRequestItemsInput>
+}
+
 export type PaymentItemsCreateWithoutStudentInput = {
   id?: string
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -715,6 +741,7 @@ export type PaymentItemsCreateWithoutStudentInput = {
   updatedAt?: Date | string
   payment?: Prisma.PaymentCreateNestedOneWithoutPaymentItemsInput
   PaymentType: Prisma.PaymentTypeCreateNestedOneWithoutPaymentItemsInput
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemCreateNestedManyWithoutPaymentItemInput
 }
 
 export type PaymentItemsUncheckedCreateWithoutStudentInput = {
@@ -731,6 +758,7 @@ export type PaymentItemsUncheckedCreateWithoutStudentInput = {
   skuType: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemUncheckedCreateNestedManyWithoutPaymentItemInput
 }
 
 export type PaymentItemsCreateOrConnectWithoutStudentInput = {
@@ -793,6 +821,7 @@ export type PaymentItemsCreateWithoutPaymentTypeInput = {
   updatedAt?: Date | string
   payment?: Prisma.PaymentCreateNestedOneWithoutPaymentItemsInput
   student: Prisma.UserDataCreateNestedOneWithoutPaymentItemsInput
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemCreateNestedManyWithoutPaymentItemInput
 }
 
 export type PaymentItemsUncheckedCreateWithoutPaymentTypeInput = {
@@ -809,6 +838,7 @@ export type PaymentItemsUncheckedCreateWithoutPaymentTypeInput = {
   skuType: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemUncheckedCreateNestedManyWithoutPaymentItemInput
 }
 
 export type PaymentItemsCreateOrConnectWithoutPaymentTypeInput = {
@@ -851,6 +881,7 @@ export type PaymentItemsCreateWithoutPaymentInput = {
   updatedAt?: Date | string
   PaymentType: Prisma.PaymentTypeCreateNestedOneWithoutPaymentItemsInput
   student: Prisma.UserDataCreateNestedOneWithoutPaymentItemsInput
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemCreateNestedManyWithoutPaymentItemInput
 }
 
 export type PaymentItemsUncheckedCreateWithoutPaymentInput = {
@@ -867,6 +898,7 @@ export type PaymentItemsUncheckedCreateWithoutPaymentInput = {
   skuType: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemUncheckedCreateNestedManyWithoutPaymentItemInput
 }
 
 export type PaymentItemsCreateOrConnectWithoutPaymentInput = {
@@ -893,6 +925,90 @@ export type PaymentItemsUpdateWithWhereUniqueWithoutPaymentInput = {
 export type PaymentItemsUpdateManyWithWhereWithoutPaymentInput = {
   where: Prisma.PaymentItemsScalarWhereInput
   data: Prisma.XOR<Prisma.PaymentItemsUpdateManyMutationInput, Prisma.PaymentItemsUncheckedUpdateManyWithoutPaymentInput>
+}
+
+export type PaymentItemsCreateWithoutParentPaymentRequestItemsInput = {
+  id?: string
+  quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isPaid?: boolean
+  month: string
+  name: string
+  year: string
+  skuType: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  payment?: Prisma.PaymentCreateNestedOneWithoutPaymentItemsInput
+  PaymentType: Prisma.PaymentTypeCreateNestedOneWithoutPaymentItemsInput
+  student: Prisma.UserDataCreateNestedOneWithoutPaymentItemsInput
+}
+
+export type PaymentItemsUncheckedCreateWithoutParentPaymentRequestItemsInput = {
+  id?: string
+  paymentId?: string | null
+  studentId: string
+  paymentTypeId: string
+  quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isPaid?: boolean
+  month: string
+  name: string
+  year: string
+  skuType: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PaymentItemsCreateOrConnectWithoutParentPaymentRequestItemsInput = {
+  where: Prisma.PaymentItemsWhereUniqueInput
+  create: Prisma.XOR<Prisma.PaymentItemsCreateWithoutParentPaymentRequestItemsInput, Prisma.PaymentItemsUncheckedCreateWithoutParentPaymentRequestItemsInput>
+}
+
+export type PaymentItemsUpsertWithoutParentPaymentRequestItemsInput = {
+  update: Prisma.XOR<Prisma.PaymentItemsUpdateWithoutParentPaymentRequestItemsInput, Prisma.PaymentItemsUncheckedUpdateWithoutParentPaymentRequestItemsInput>
+  create: Prisma.XOR<Prisma.PaymentItemsCreateWithoutParentPaymentRequestItemsInput, Prisma.PaymentItemsUncheckedCreateWithoutParentPaymentRequestItemsInput>
+  where?: Prisma.PaymentItemsWhereInput
+}
+
+export type PaymentItemsUpdateToOneWithWhereWithoutParentPaymentRequestItemsInput = {
+  where?: Prisma.PaymentItemsWhereInput
+  data: Prisma.XOR<Prisma.PaymentItemsUpdateWithoutParentPaymentRequestItemsInput, Prisma.PaymentItemsUncheckedUpdateWithoutParentPaymentRequestItemsInput>
+}
+
+export type PaymentItemsUpdateWithoutParentPaymentRequestItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  month?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  year?: Prisma.StringFieldUpdateOperationsInput | string
+  skuType?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  payment?: Prisma.PaymentUpdateOneWithoutPaymentItemsNestedInput
+  PaymentType?: Prisma.PaymentTypeUpdateOneRequiredWithoutPaymentItemsNestedInput
+  student?: Prisma.UserDataUpdateOneRequiredWithoutPaymentItemsNestedInput
+}
+
+export type PaymentItemsUncheckedUpdateWithoutParentPaymentRequestItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  month?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  year?: Prisma.StringFieldUpdateOperationsInput | string
+  skuType?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type PaymentItemsCreateManyStudentInput = {
@@ -925,6 +1041,7 @@ export type PaymentItemsUpdateWithoutStudentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payment?: Prisma.PaymentUpdateOneWithoutPaymentItemsNestedInput
   PaymentType?: Prisma.PaymentTypeUpdateOneRequiredWithoutPaymentItemsNestedInput
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemUpdateManyWithoutPaymentItemNestedInput
 }
 
 export type PaymentItemsUncheckedUpdateWithoutStudentInput = {
@@ -941,6 +1058,7 @@ export type PaymentItemsUncheckedUpdateWithoutStudentInput = {
   skuType?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemUncheckedUpdateManyWithoutPaymentItemNestedInput
 }
 
 export type PaymentItemsUncheckedUpdateManyWithoutStudentInput = {
@@ -989,6 +1107,7 @@ export type PaymentItemsUpdateWithoutPaymentTypeInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payment?: Prisma.PaymentUpdateOneWithoutPaymentItemsNestedInput
   student?: Prisma.UserDataUpdateOneRequiredWithoutPaymentItemsNestedInput
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemUpdateManyWithoutPaymentItemNestedInput
 }
 
 export type PaymentItemsUncheckedUpdateWithoutPaymentTypeInput = {
@@ -1005,6 +1124,7 @@ export type PaymentItemsUncheckedUpdateWithoutPaymentTypeInput = {
   skuType?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemUncheckedUpdateManyWithoutPaymentItemNestedInput
 }
 
 export type PaymentItemsUncheckedUpdateManyWithoutPaymentTypeInput = {
@@ -1053,6 +1173,7 @@ export type PaymentItemsUpdateWithoutPaymentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   PaymentType?: Prisma.PaymentTypeUpdateOneRequiredWithoutPaymentItemsNestedInput
   student?: Prisma.UserDataUpdateOneRequiredWithoutPaymentItemsNestedInput
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemUpdateManyWithoutPaymentItemNestedInput
 }
 
 export type PaymentItemsUncheckedUpdateWithoutPaymentInput = {
@@ -1069,6 +1190,7 @@ export type PaymentItemsUncheckedUpdateWithoutPaymentInput = {
   skuType?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentPaymentRequestItems?: Prisma.ParentPaymentRequestItemUncheckedUpdateManyWithoutPaymentItemNestedInput
 }
 
 export type PaymentItemsUncheckedUpdateManyWithoutPaymentInput = {
@@ -1087,6 +1209,35 @@ export type PaymentItemsUncheckedUpdateManyWithoutPaymentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type PaymentItemsCountOutputType
+ */
+
+export type PaymentItemsCountOutputType = {
+  parentPaymentRequestItems: number
+}
+
+export type PaymentItemsCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  parentPaymentRequestItems?: boolean | PaymentItemsCountOutputTypeCountParentPaymentRequestItemsArgs
+}
+
+/**
+ * PaymentItemsCountOutputType without action
+ */
+export type PaymentItemsCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentItemsCountOutputType
+   */
+  select?: Prisma.PaymentItemsCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * PaymentItemsCountOutputType without action
+ */
+export type PaymentItemsCountOutputTypeCountParentPaymentRequestItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ParentPaymentRequestItemWhereInput
+}
 
 
 export type PaymentItemsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1107,6 +1258,8 @@ export type PaymentItemsSelect<ExtArgs extends runtime.Types.Extensions.Internal
   payment?: boolean | Prisma.PaymentItems$paymentArgs<ExtArgs>
   PaymentType?: boolean | Prisma.PaymentTypeDefaultArgs<ExtArgs>
   student?: boolean | Prisma.UserDataDefaultArgs<ExtArgs>
+  parentPaymentRequestItems?: boolean | Prisma.PaymentItems$parentPaymentRequestItemsArgs<ExtArgs>
+  _count?: boolean | Prisma.PaymentItemsCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["paymentItems"]>
 
 export type PaymentItemsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1171,6 +1324,8 @@ export type PaymentItemsInclude<ExtArgs extends runtime.Types.Extensions.Interna
   payment?: boolean | Prisma.PaymentItems$paymentArgs<ExtArgs>
   PaymentType?: boolean | Prisma.PaymentTypeDefaultArgs<ExtArgs>
   student?: boolean | Prisma.UserDataDefaultArgs<ExtArgs>
+  parentPaymentRequestItems?: boolean | Prisma.PaymentItems$parentPaymentRequestItemsArgs<ExtArgs>
+  _count?: boolean | Prisma.PaymentItemsCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PaymentItemsIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   payment?: boolean | Prisma.PaymentItems$paymentArgs<ExtArgs>
@@ -1189,6 +1344,7 @@ export type $PaymentItemsPayload<ExtArgs extends runtime.Types.Extensions.Intern
     payment: Prisma.$PaymentPayload<ExtArgs> | null
     PaymentType: Prisma.$PaymentTypePayload<ExtArgs>
     student: Prisma.$UserDataPayload<ExtArgs>
+    parentPaymentRequestItems: Prisma.$ParentPaymentRequestItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1602,6 +1758,7 @@ export interface Prisma__PaymentItemsClient<T, Null = never, ExtArgs extends run
   payment<T extends Prisma.PaymentItems$paymentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentItems$paymentArgs<ExtArgs>>): Prisma.Prisma__PaymentClient<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   PaymentType<T extends Prisma.PaymentTypeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentTypeDefaultArgs<ExtArgs>>): Prisma.Prisma__PaymentTypeClient<runtime.Types.Result.GetResult<Prisma.$PaymentTypePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   student<T extends Prisma.UserDataDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDataDefaultArgs<ExtArgs>>): Prisma.Prisma__UserDataClient<runtime.Types.Result.GetResult<Prisma.$UserDataPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  parentPaymentRequestItems<T extends Prisma.PaymentItems$parentPaymentRequestItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentItems$parentPaymentRequestItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParentPaymentRequestItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2062,6 +2219,30 @@ export type PaymentItems$paymentArgs<ExtArgs extends runtime.Types.Extensions.In
    */
   include?: Prisma.PaymentInclude<ExtArgs> | null
   where?: Prisma.PaymentWhereInput
+}
+
+/**
+ * PaymentItems.parentPaymentRequestItems
+ */
+export type PaymentItems$parentPaymentRequestItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ParentPaymentRequestItem
+   */
+  select?: Prisma.ParentPaymentRequestItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ParentPaymentRequestItem
+   */
+  omit?: Prisma.ParentPaymentRequestItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ParentPaymentRequestItemInclude<ExtArgs> | null
+  where?: Prisma.ParentPaymentRequestItemWhereInput
+  orderBy?: Prisma.ParentPaymentRequestItemOrderByWithRelationInput | Prisma.ParentPaymentRequestItemOrderByWithRelationInput[]
+  cursor?: Prisma.ParentPaymentRequestItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ParentPaymentRequestItemScalarFieldEnum | Prisma.ParentPaymentRequestItemScalarFieldEnum[]
 }
 
 /**

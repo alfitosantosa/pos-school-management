@@ -89,6 +89,7 @@ export const useGetPaymentById = (id: string) => {
       const res = await apiGet<PaymentData>(`/api/payment/${id}`);
       return res.data;
     },
+    enabled: !!id,
   });
 };
 
@@ -99,6 +100,7 @@ export const useGetPaymentByIdMajor = (majorId: string) => {
       const res = await apiGet<PaymentData[]>(`/api/payment/major/${majorId}`);
       return res.data;
     },
+    enabled: !!majorId,
   });
 };
 
@@ -111,5 +113,6 @@ export const useGetPaymentByStudentId = (studentId: string) => {
       );
       return res.data;
     },
+    enabled: !!studentId,
   });
 };

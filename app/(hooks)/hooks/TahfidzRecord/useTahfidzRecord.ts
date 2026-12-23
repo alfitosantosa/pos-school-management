@@ -30,6 +30,7 @@ export const useGetTahfidzRecords = (studentId: string) => {
       const response = await apiGet(`/api/tahfidzrecord/${studentId}`);
       return response.data;
     },
+    enabled: !!studentId,
   });
 };
 
@@ -93,6 +94,7 @@ export const useGetTahfidzRecordByStudentId = (studentId: string) => {
       const response = await apiGet(`/api/tahfidzrecord/${studentId}`);
       return response.data;
     },
+    enabled: !!studentId,
   });
 };
 
@@ -103,5 +105,6 @@ export const useGetTahfidzRecordByIdTeacher = (teacherId: string) => {
       const response = await apiGet(`/api/tahfidzrecord/teacher/${teacherId}`);
       return response.data;
     },
+    enabled: !!teacherId,
   });
 };

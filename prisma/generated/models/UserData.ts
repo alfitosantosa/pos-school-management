@@ -394,6 +394,9 @@ export type UserDataWhereInput = {
   tahfidzGroup?: Prisma.XOR<Prisma.TahfidzGroupNullableScalarRelationFilter, Prisma.TahfidzGroupWhereInput> | null
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   violations?: Prisma.ViolationListRelationFilter
+  parentPaymentRequests?: Prisma.ParentPaymentRequestListRelationFilter
+  studentPaymentRequests?: Prisma.ParentPaymentRequestListRelationFilter
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestListRelationFilter
 }
 
 export type UserDataOrderByWithRelationInput = {
@@ -450,6 +453,9 @@ export type UserDataOrderByWithRelationInput = {
   tahfidzGroup?: Prisma.TahfidzGroupOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
   violations?: Prisma.ViolationOrderByRelationAggregateInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestOrderByRelationAggregateInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestOrderByRelationAggregateInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestOrderByRelationAggregateInput
 }
 
 export type UserDataWhereUniqueInput = Prisma.AtLeast<{
@@ -509,6 +515,9 @@ export type UserDataWhereUniqueInput = Prisma.AtLeast<{
   tahfidzGroup?: Prisma.XOR<Prisma.TahfidzGroupNullableScalarRelationFilter, Prisma.TahfidzGroupWhereInput> | null
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   violations?: Prisma.ViolationListRelationFilter
+  parentPaymentRequests?: Prisma.ParentPaymentRequestListRelationFilter
+  studentPaymentRequests?: Prisma.ParentPaymentRequestListRelationFilter
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestListRelationFilter
 }, "id" | "id" | "userId">
 
 export type UserDataOrderByWithAggregationInput = {
@@ -629,6 +638,9 @@ export type UserDataCreateInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateInput = {
@@ -679,6 +691,9 @@ export type UserDataUncheckedCreateInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUpdateInput = {
@@ -729,6 +744,9 @@ export type UserDataUpdateInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateInput = {
@@ -779,6 +797,9 @@ export type UserDataUncheckedUpdateInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataCreateManyInput = {
@@ -1300,6 +1321,50 @@ export type UserDataUpdateOneRequiredWithoutPaymentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserDataUpdateToOneWithWhereWithoutPaymentsInput, Prisma.UserDataUpdateWithoutPaymentsInput>, Prisma.UserDataUncheckedUpdateWithoutPaymentsInput>
 }
 
+export type UserDataCreateNestedOneWithoutParentPaymentRequestsInput = {
+  create?: Prisma.XOR<Prisma.UserDataCreateWithoutParentPaymentRequestsInput, Prisma.UserDataUncheckedCreateWithoutParentPaymentRequestsInput>
+  connectOrCreate?: Prisma.UserDataCreateOrConnectWithoutParentPaymentRequestsInput
+  connect?: Prisma.UserDataWhereUniqueInput
+}
+
+export type UserDataCreateNestedOneWithoutStudentPaymentRequestsInput = {
+  create?: Prisma.XOR<Prisma.UserDataCreateWithoutStudentPaymentRequestsInput, Prisma.UserDataUncheckedCreateWithoutStudentPaymentRequestsInput>
+  connectOrCreate?: Prisma.UserDataCreateOrConnectWithoutStudentPaymentRequestsInput
+  connect?: Prisma.UserDataWhereUniqueInput
+}
+
+export type UserDataCreateNestedOneWithoutReviewedPaymentRequestsInput = {
+  create?: Prisma.XOR<Prisma.UserDataCreateWithoutReviewedPaymentRequestsInput, Prisma.UserDataUncheckedCreateWithoutReviewedPaymentRequestsInput>
+  connectOrCreate?: Prisma.UserDataCreateOrConnectWithoutReviewedPaymentRequestsInput
+  connect?: Prisma.UserDataWhereUniqueInput
+}
+
+export type UserDataUpdateOneRequiredWithoutParentPaymentRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserDataCreateWithoutParentPaymentRequestsInput, Prisma.UserDataUncheckedCreateWithoutParentPaymentRequestsInput>
+  connectOrCreate?: Prisma.UserDataCreateOrConnectWithoutParentPaymentRequestsInput
+  upsert?: Prisma.UserDataUpsertWithoutParentPaymentRequestsInput
+  connect?: Prisma.UserDataWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserDataUpdateToOneWithWhereWithoutParentPaymentRequestsInput, Prisma.UserDataUpdateWithoutParentPaymentRequestsInput>, Prisma.UserDataUncheckedUpdateWithoutParentPaymentRequestsInput>
+}
+
+export type UserDataUpdateOneRequiredWithoutStudentPaymentRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserDataCreateWithoutStudentPaymentRequestsInput, Prisma.UserDataUncheckedCreateWithoutStudentPaymentRequestsInput>
+  connectOrCreate?: Prisma.UserDataCreateOrConnectWithoutStudentPaymentRequestsInput
+  upsert?: Prisma.UserDataUpsertWithoutStudentPaymentRequestsInput
+  connect?: Prisma.UserDataWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserDataUpdateToOneWithWhereWithoutStudentPaymentRequestsInput, Prisma.UserDataUpdateWithoutStudentPaymentRequestsInput>, Prisma.UserDataUncheckedUpdateWithoutStudentPaymentRequestsInput>
+}
+
+export type UserDataUpdateOneWithoutReviewedPaymentRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserDataCreateWithoutReviewedPaymentRequestsInput, Prisma.UserDataUncheckedCreateWithoutReviewedPaymentRequestsInput>
+  connectOrCreate?: Prisma.UserDataCreateOrConnectWithoutReviewedPaymentRequestsInput
+  upsert?: Prisma.UserDataUpsertWithoutReviewedPaymentRequestsInput
+  disconnect?: Prisma.UserDataWhereInput | boolean
+  delete?: Prisma.UserDataWhereInput | boolean
+  connect?: Prisma.UserDataWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserDataUpdateToOneWithWhereWithoutReviewedPaymentRequestsInput, Prisma.UserDataUpdateWithoutReviewedPaymentRequestsInput>, Prisma.UserDataUncheckedUpdateWithoutReviewedPaymentRequestsInput>
+}
+
 export type UserDataCreateNestedOneWithoutGradesInput = {
   create?: Prisma.XOR<Prisma.UserDataCreateWithoutGradesInput, Prisma.UserDataUncheckedCreateWithoutGradesInput>
   connectOrCreate?: Prisma.UserDataCreateOrConnectWithoutGradesInput
@@ -1551,6 +1616,9 @@ export type UserDataCreateWithoutUserInput = {
   role?: Prisma.RoleCreateNestedOneWithoutUserDataInput
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutUserInput = {
@@ -1600,6 +1668,9 @@ export type UserDataUncheckedCreateWithoutUserInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutUserInput = {
@@ -1665,6 +1736,9 @@ export type UserDataUpdateWithoutUserInput = {
   role?: Prisma.RoleUpdateOneWithoutUserDataNestedInput
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutUserInput = {
@@ -1714,6 +1788,9 @@ export type UserDataUncheckedUpdateWithoutUserInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataCreateWithoutRoleInput = {
@@ -1763,6 +1840,9 @@ export type UserDataCreateWithoutRoleInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutRoleInput = {
@@ -1812,6 +1892,9 @@ export type UserDataUncheckedCreateWithoutRoleInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutRoleInput = {
@@ -1922,6 +2005,9 @@ export type UserDataCreateWithoutAcademicYearInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutAcademicYearInput = {
@@ -1971,6 +2057,9 @@ export type UserDataUncheckedCreateWithoutAcademicYearInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutAcademicYearInput = {
@@ -2046,6 +2135,9 @@ export type UserDataCreateWithoutMajorInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutMajorInput = {
@@ -2095,6 +2187,9 @@ export type UserDataUncheckedCreateWithoutMajorInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutMajorInput = {
@@ -2170,6 +2265,9 @@ export type UserDataCreateWithoutClassInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutClassInput = {
@@ -2219,6 +2317,9 @@ export type UserDataUncheckedCreateWithoutClassInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutClassInput = {
@@ -2294,6 +2395,9 @@ export type UserDataCreateWithoutSchedulesInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutSchedulesInput = {
@@ -2343,6 +2447,9 @@ export type UserDataUncheckedCreateWithoutSchedulesInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutSchedulesInput = {
@@ -2408,6 +2515,9 @@ export type UserDataUpdateWithoutSchedulesInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutSchedulesInput = {
@@ -2457,6 +2567,9 @@ export type UserDataUncheckedUpdateWithoutSchedulesInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataCreateWithoutAttendancesInput = {
@@ -2506,6 +2619,9 @@ export type UserDataCreateWithoutAttendancesInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutAttendancesInput = {
@@ -2555,6 +2671,9 @@ export type UserDataUncheckedCreateWithoutAttendancesInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutAttendancesInput = {
@@ -2620,6 +2739,9 @@ export type UserDataUpdateWithoutAttendancesInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutAttendancesInput = {
@@ -2669,6 +2791,9 @@ export type UserDataUncheckedUpdateWithoutAttendancesInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataCreateWithoutViolationsInput = {
@@ -2718,6 +2843,9 @@ export type UserDataCreateWithoutViolationsInput = {
   role?: Prisma.RoleCreateNestedOneWithoutUserDataInput
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutViolationsInput = {
@@ -2767,6 +2895,9 @@ export type UserDataUncheckedCreateWithoutViolationsInput = {
   tahfidzRecordsAsTeacher?: Prisma.TahfidzRecordUncheckedCreateNestedManyWithoutTeacherInput
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutViolationsInput = {
@@ -2832,6 +2963,9 @@ export type UserDataUpdateWithoutViolationsInput = {
   role?: Prisma.RoleUpdateOneWithoutUserDataNestedInput
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutViolationsInput = {
@@ -2881,6 +3015,9 @@ export type UserDataUncheckedUpdateWithoutViolationsInput = {
   tahfidzRecordsAsTeacher?: Prisma.TahfidzRecordUncheckedUpdateManyWithoutTeacherNestedInput
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataCreateWithoutPaymentItemsInput = {
@@ -2930,6 +3067,9 @@ export type UserDataCreateWithoutPaymentItemsInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutPaymentItemsInput = {
@@ -2979,6 +3119,9 @@ export type UserDataUncheckedCreateWithoutPaymentItemsInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutPaymentItemsInput = {
@@ -3044,6 +3187,9 @@ export type UserDataUpdateWithoutPaymentItemsInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutPaymentItemsInput = {
@@ -3093,6 +3239,9 @@ export type UserDataUncheckedUpdateWithoutPaymentItemsInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataCreateWithoutPaymentItemsRoutineInput = {
@@ -3142,6 +3291,9 @@ export type UserDataCreateWithoutPaymentItemsRoutineInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutPaymentItemsRoutineInput = {
@@ -3191,6 +3343,9 @@ export type UserDataUncheckedCreateWithoutPaymentItemsRoutineInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutPaymentItemsRoutineInput = {
@@ -3256,6 +3411,9 @@ export type UserDataUpdateWithoutPaymentItemsRoutineInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutPaymentItemsRoutineInput = {
@@ -3305,6 +3463,9 @@ export type UserDataUncheckedUpdateWithoutPaymentItemsRoutineInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataCreateWithoutPaymentCreatedInput = {
@@ -3354,6 +3515,9 @@ export type UserDataCreateWithoutPaymentCreatedInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutPaymentCreatedInput = {
@@ -3403,6 +3567,9 @@ export type UserDataUncheckedCreateWithoutPaymentCreatedInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutPaymentCreatedInput = {
@@ -3457,6 +3624,9 @@ export type UserDataCreateWithoutPaymentsInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutPaymentsInput = {
@@ -3506,6 +3676,9 @@ export type UserDataUncheckedCreateWithoutPaymentsInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutPaymentsInput = {
@@ -3571,6 +3744,9 @@ export type UserDataUpdateWithoutPaymentCreatedInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutPaymentCreatedInput = {
@@ -3620,6 +3796,9 @@ export type UserDataUncheckedUpdateWithoutPaymentCreatedInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUpsertWithoutPaymentsInput = {
@@ -3680,6 +3859,9 @@ export type UserDataUpdateWithoutPaymentsInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutPaymentsInput = {
@@ -3729,6 +3911,681 @@ export type UserDataUncheckedUpdateWithoutPaymentsInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
+}
+
+export type UserDataCreateWithoutParentPaymentRequestsInput = {
+  id?: string
+  address?: string | null
+  avatarUrl?: string | null
+  birthDate?: Date | string | null
+  birthPlace?: string | null
+  employeeId?: string | null
+  endDate?: Date | string | null
+  enrollmentDate?: Date | string | null
+  gender?: string | null
+  graduationDate?: Date | string | null
+  nik?: string | null
+  nisn?: string | null
+  parentPhone?: string | null
+  position?: string | null
+  relation?: string | null
+  startDate?: Date | string | null
+  status?: string | null
+  studentIds?: Prisma.UserDataCreatestudentIdsInput | string[]
+  email?: string | null
+  name: string
+  isActive?: boolean
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  Announcements?: Prisma.AnnouncementCreateNestedManyWithoutUserInput
+  studentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutStudentInput
+  teacherAssignments?: Prisma.AssignmentCreateNestedManyWithoutTeacherInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutStudentInput
+  DashboardContents?: Prisma.DashboardContentCreateNestedManyWithoutUserInput
+  grades?: Prisma.GradeCreateNestedManyWithoutStudentInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  paymentItems?: Prisma.PaymentItemsCreateNestedManyWithoutStudentInput
+  paymentItemsRoutine?: Prisma.PaymentItemsRoutineCreateNestedManyWithoutStudentInput
+  PaymentCreated?: Prisma.PaymentCreateNestedManyWithoutCreatedByInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutStudentInput
+  reportCards?: Prisma.ReportCardCreateNestedManyWithoutStudentInput
+  schedules?: Prisma.ScheduleCreateNestedManyWithoutTeacherInput
+  tahfidzRecords?: Prisma.TahfidzRecordCreateNestedManyWithoutStudentInput
+  tahfidzRecordsAsTeacher?: Prisma.TahfidzRecordCreateNestedManyWithoutTeacherInput
+  createdAttendances?: Prisma.TeacherAttendanceCreateNestedManyWithoutCreatedByUserInput
+  teacherAttendances?: Prisma.TeacherAttendanceCreateNestedManyWithoutTeacherInput
+  academicYear?: Prisma.AcademicYearCreateNestedOneWithoutStudentsInput
+  class?: Prisma.ClassCreateNestedOneWithoutStudentsInput
+  major?: Prisma.MajorCreateNestedOneWithoutStudentsInput
+  role?: Prisma.RoleCreateNestedOneWithoutUserDataInput
+  tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
+  user?: Prisma.UserCreateNestedOneWithoutUserDataInput
+  violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
+}
+
+export type UserDataUncheckedCreateWithoutParentPaymentRequestsInput = {
+  id?: string
+  userId?: string | null
+  academicYearId?: string | null
+  address?: string | null
+  avatarUrl?: string | null
+  birthDate?: Date | string | null
+  birthPlace?: string | null
+  classId?: string | null
+  employeeId?: string | null
+  endDate?: Date | string | null
+  enrollmentDate?: Date | string | null
+  gender?: string | null
+  graduationDate?: Date | string | null
+  majorId?: string | null
+  nik?: string | null
+  nisn?: string | null
+  parentPhone?: string | null
+  position?: string | null
+  relation?: string | null
+  roleId?: string | null
+  startDate?: Date | string | null
+  status?: string | null
+  studentIds?: Prisma.UserDataCreatestudentIdsInput | string[]
+  email?: string | null
+  name: string
+  isActive?: boolean
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  tahfidzGroupId?: string | null
+  Announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutUserInput
+  studentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutStudentInput
+  teacherAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutTeacherInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutStudentInput
+  DashboardContents?: Prisma.DashboardContentUncheckedCreateNestedManyWithoutUserInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutStudentInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  paymentItems?: Prisma.PaymentItemsUncheckedCreateNestedManyWithoutStudentInput
+  paymentItemsRoutine?: Prisma.PaymentItemsRoutineUncheckedCreateNestedManyWithoutStudentInput
+  PaymentCreated?: Prisma.PaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutStudentInput
+  reportCards?: Prisma.ReportCardUncheckedCreateNestedManyWithoutStudentInput
+  schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutTeacherInput
+  tahfidzRecords?: Prisma.TahfidzRecordUncheckedCreateNestedManyWithoutStudentInput
+  tahfidzRecordsAsTeacher?: Prisma.TahfidzRecordUncheckedCreateNestedManyWithoutTeacherInput
+  createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
+  teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
+  violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
+}
+
+export type UserDataCreateOrConnectWithoutParentPaymentRequestsInput = {
+  where: Prisma.UserDataWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserDataCreateWithoutParentPaymentRequestsInput, Prisma.UserDataUncheckedCreateWithoutParentPaymentRequestsInput>
+}
+
+export type UserDataCreateWithoutStudentPaymentRequestsInput = {
+  id?: string
+  address?: string | null
+  avatarUrl?: string | null
+  birthDate?: Date | string | null
+  birthPlace?: string | null
+  employeeId?: string | null
+  endDate?: Date | string | null
+  enrollmentDate?: Date | string | null
+  gender?: string | null
+  graduationDate?: Date | string | null
+  nik?: string | null
+  nisn?: string | null
+  parentPhone?: string | null
+  position?: string | null
+  relation?: string | null
+  startDate?: Date | string | null
+  status?: string | null
+  studentIds?: Prisma.UserDataCreatestudentIdsInput | string[]
+  email?: string | null
+  name: string
+  isActive?: boolean
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  Announcements?: Prisma.AnnouncementCreateNestedManyWithoutUserInput
+  studentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutStudentInput
+  teacherAssignments?: Prisma.AssignmentCreateNestedManyWithoutTeacherInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutStudentInput
+  DashboardContents?: Prisma.DashboardContentCreateNestedManyWithoutUserInput
+  grades?: Prisma.GradeCreateNestedManyWithoutStudentInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  paymentItems?: Prisma.PaymentItemsCreateNestedManyWithoutStudentInput
+  paymentItemsRoutine?: Prisma.PaymentItemsRoutineCreateNestedManyWithoutStudentInput
+  PaymentCreated?: Prisma.PaymentCreateNestedManyWithoutCreatedByInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutStudentInput
+  reportCards?: Prisma.ReportCardCreateNestedManyWithoutStudentInput
+  schedules?: Prisma.ScheduleCreateNestedManyWithoutTeacherInput
+  tahfidzRecords?: Prisma.TahfidzRecordCreateNestedManyWithoutStudentInput
+  tahfidzRecordsAsTeacher?: Prisma.TahfidzRecordCreateNestedManyWithoutTeacherInput
+  createdAttendances?: Prisma.TeacherAttendanceCreateNestedManyWithoutCreatedByUserInput
+  teacherAttendances?: Prisma.TeacherAttendanceCreateNestedManyWithoutTeacherInput
+  academicYear?: Prisma.AcademicYearCreateNestedOneWithoutStudentsInput
+  class?: Prisma.ClassCreateNestedOneWithoutStudentsInput
+  major?: Prisma.MajorCreateNestedOneWithoutStudentsInput
+  role?: Prisma.RoleCreateNestedOneWithoutUserDataInput
+  tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
+  user?: Prisma.UserCreateNestedOneWithoutUserDataInput
+  violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
+}
+
+export type UserDataUncheckedCreateWithoutStudentPaymentRequestsInput = {
+  id?: string
+  userId?: string | null
+  academicYearId?: string | null
+  address?: string | null
+  avatarUrl?: string | null
+  birthDate?: Date | string | null
+  birthPlace?: string | null
+  classId?: string | null
+  employeeId?: string | null
+  endDate?: Date | string | null
+  enrollmentDate?: Date | string | null
+  gender?: string | null
+  graduationDate?: Date | string | null
+  majorId?: string | null
+  nik?: string | null
+  nisn?: string | null
+  parentPhone?: string | null
+  position?: string | null
+  relation?: string | null
+  roleId?: string | null
+  startDate?: Date | string | null
+  status?: string | null
+  studentIds?: Prisma.UserDataCreatestudentIdsInput | string[]
+  email?: string | null
+  name: string
+  isActive?: boolean
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  tahfidzGroupId?: string | null
+  Announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutUserInput
+  studentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutStudentInput
+  teacherAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutTeacherInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutStudentInput
+  DashboardContents?: Prisma.DashboardContentUncheckedCreateNestedManyWithoutUserInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutStudentInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  paymentItems?: Prisma.PaymentItemsUncheckedCreateNestedManyWithoutStudentInput
+  paymentItemsRoutine?: Prisma.PaymentItemsRoutineUncheckedCreateNestedManyWithoutStudentInput
+  PaymentCreated?: Prisma.PaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutStudentInput
+  reportCards?: Prisma.ReportCardUncheckedCreateNestedManyWithoutStudentInput
+  schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutTeacherInput
+  tahfidzRecords?: Prisma.TahfidzRecordUncheckedCreateNestedManyWithoutStudentInput
+  tahfidzRecordsAsTeacher?: Prisma.TahfidzRecordUncheckedCreateNestedManyWithoutTeacherInput
+  createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
+  teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
+  violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
+}
+
+export type UserDataCreateOrConnectWithoutStudentPaymentRequestsInput = {
+  where: Prisma.UserDataWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserDataCreateWithoutStudentPaymentRequestsInput, Prisma.UserDataUncheckedCreateWithoutStudentPaymentRequestsInput>
+}
+
+export type UserDataCreateWithoutReviewedPaymentRequestsInput = {
+  id?: string
+  address?: string | null
+  avatarUrl?: string | null
+  birthDate?: Date | string | null
+  birthPlace?: string | null
+  employeeId?: string | null
+  endDate?: Date | string | null
+  enrollmentDate?: Date | string | null
+  gender?: string | null
+  graduationDate?: Date | string | null
+  nik?: string | null
+  nisn?: string | null
+  parentPhone?: string | null
+  position?: string | null
+  relation?: string | null
+  startDate?: Date | string | null
+  status?: string | null
+  studentIds?: Prisma.UserDataCreatestudentIdsInput | string[]
+  email?: string | null
+  name: string
+  isActive?: boolean
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  Announcements?: Prisma.AnnouncementCreateNestedManyWithoutUserInput
+  studentSubmissions?: Prisma.AssignmentSubmissionCreateNestedManyWithoutStudentInput
+  teacherAssignments?: Prisma.AssignmentCreateNestedManyWithoutTeacherInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutStudentInput
+  DashboardContents?: Prisma.DashboardContentCreateNestedManyWithoutUserInput
+  grades?: Prisma.GradeCreateNestedManyWithoutStudentInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  paymentItems?: Prisma.PaymentItemsCreateNestedManyWithoutStudentInput
+  paymentItemsRoutine?: Prisma.PaymentItemsRoutineCreateNestedManyWithoutStudentInput
+  PaymentCreated?: Prisma.PaymentCreateNestedManyWithoutCreatedByInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutStudentInput
+  reportCards?: Prisma.ReportCardCreateNestedManyWithoutStudentInput
+  schedules?: Prisma.ScheduleCreateNestedManyWithoutTeacherInput
+  tahfidzRecords?: Prisma.TahfidzRecordCreateNestedManyWithoutStudentInput
+  tahfidzRecordsAsTeacher?: Prisma.TahfidzRecordCreateNestedManyWithoutTeacherInput
+  createdAttendances?: Prisma.TeacherAttendanceCreateNestedManyWithoutCreatedByUserInput
+  teacherAttendances?: Prisma.TeacherAttendanceCreateNestedManyWithoutTeacherInput
+  academicYear?: Prisma.AcademicYearCreateNestedOneWithoutStudentsInput
+  class?: Prisma.ClassCreateNestedOneWithoutStudentsInput
+  major?: Prisma.MajorCreateNestedOneWithoutStudentsInput
+  role?: Prisma.RoleCreateNestedOneWithoutUserDataInput
+  tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
+  user?: Prisma.UserCreateNestedOneWithoutUserDataInput
+  violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+}
+
+export type UserDataUncheckedCreateWithoutReviewedPaymentRequestsInput = {
+  id?: string
+  userId?: string | null
+  academicYearId?: string | null
+  address?: string | null
+  avatarUrl?: string | null
+  birthDate?: Date | string | null
+  birthPlace?: string | null
+  classId?: string | null
+  employeeId?: string | null
+  endDate?: Date | string | null
+  enrollmentDate?: Date | string | null
+  gender?: string | null
+  graduationDate?: Date | string | null
+  majorId?: string | null
+  nik?: string | null
+  nisn?: string | null
+  parentPhone?: string | null
+  position?: string | null
+  relation?: string | null
+  roleId?: string | null
+  startDate?: Date | string | null
+  status?: string | null
+  studentIds?: Prisma.UserDataCreatestudentIdsInput | string[]
+  email?: string | null
+  name: string
+  isActive?: boolean
+  createdAt?: Date | string | null
+  updatedAt?: Date | string | null
+  tahfidzGroupId?: string | null
+  Announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutUserInput
+  studentSubmissions?: Prisma.AssignmentSubmissionUncheckedCreateNestedManyWithoutStudentInput
+  teacherAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutTeacherInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutStudentInput
+  DashboardContents?: Prisma.DashboardContentUncheckedCreateNestedManyWithoutUserInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutStudentInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  paymentItems?: Prisma.PaymentItemsUncheckedCreateNestedManyWithoutStudentInput
+  paymentItemsRoutine?: Prisma.PaymentItemsRoutineUncheckedCreateNestedManyWithoutStudentInput
+  PaymentCreated?: Prisma.PaymentUncheckedCreateNestedManyWithoutCreatedByInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutStudentInput
+  reportCards?: Prisma.ReportCardUncheckedCreateNestedManyWithoutStudentInput
+  schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutTeacherInput
+  tahfidzRecords?: Prisma.TahfidzRecordUncheckedCreateNestedManyWithoutStudentInput
+  tahfidzRecordsAsTeacher?: Prisma.TahfidzRecordUncheckedCreateNestedManyWithoutTeacherInput
+  createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
+  teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
+  violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+}
+
+export type UserDataCreateOrConnectWithoutReviewedPaymentRequestsInput = {
+  where: Prisma.UserDataWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserDataCreateWithoutReviewedPaymentRequestsInput, Prisma.UserDataUncheckedCreateWithoutReviewedPaymentRequestsInput>
+}
+
+export type UserDataUpsertWithoutParentPaymentRequestsInput = {
+  update: Prisma.XOR<Prisma.UserDataUpdateWithoutParentPaymentRequestsInput, Prisma.UserDataUncheckedUpdateWithoutParentPaymentRequestsInput>
+  create: Prisma.XOR<Prisma.UserDataCreateWithoutParentPaymentRequestsInput, Prisma.UserDataUncheckedCreateWithoutParentPaymentRequestsInput>
+  where?: Prisma.UserDataWhereInput
+}
+
+export type UserDataUpdateToOneWithWhereWithoutParentPaymentRequestsInput = {
+  where?: Prisma.UserDataWhereInput
+  data: Prisma.XOR<Prisma.UserDataUpdateWithoutParentPaymentRequestsInput, Prisma.UserDataUncheckedUpdateWithoutParentPaymentRequestsInput>
+}
+
+export type UserDataUpdateWithoutParentPaymentRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  enrollmentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  graduationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  relation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentIds?: Prisma.UserDataUpdatestudentIdsInput | string[]
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  Announcements?: Prisma.AnnouncementUpdateManyWithoutUserNestedInput
+  studentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutStudentNestedInput
+  teacherAssignments?: Prisma.AssignmentUpdateManyWithoutTeacherNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutStudentNestedInput
+  DashboardContents?: Prisma.DashboardContentUpdateManyWithoutUserNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutStudentNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  paymentItems?: Prisma.PaymentItemsUpdateManyWithoutStudentNestedInput
+  paymentItemsRoutine?: Prisma.PaymentItemsRoutineUpdateManyWithoutStudentNestedInput
+  PaymentCreated?: Prisma.PaymentUpdateManyWithoutCreatedByNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutStudentNestedInput
+  reportCards?: Prisma.ReportCardUpdateManyWithoutStudentNestedInput
+  schedules?: Prisma.ScheduleUpdateManyWithoutTeacherNestedInput
+  tahfidzRecords?: Prisma.TahfidzRecordUpdateManyWithoutStudentNestedInput
+  tahfidzRecordsAsTeacher?: Prisma.TahfidzRecordUpdateManyWithoutTeacherNestedInput
+  createdAttendances?: Prisma.TeacherAttendanceUpdateManyWithoutCreatedByUserNestedInput
+  teacherAttendances?: Prisma.TeacherAttendanceUpdateManyWithoutTeacherNestedInput
+  academicYear?: Prisma.AcademicYearUpdateOneWithoutStudentsNestedInput
+  class?: Prisma.ClassUpdateOneWithoutStudentsNestedInput
+  major?: Prisma.MajorUpdateOneWithoutStudentsNestedInput
+  role?: Prisma.RoleUpdateOneWithoutUserDataNestedInput
+  tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
+  user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
+  violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
+}
+
+export type UserDataUncheckedUpdateWithoutParentPaymentRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYearId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  classId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  enrollmentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  graduationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  majorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  relation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentIds?: Prisma.UserDataUpdatestudentIdsInput | string[]
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tahfidzGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutUserNestedInput
+  studentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutStudentNestedInput
+  teacherAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutTeacherNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutStudentNestedInput
+  DashboardContents?: Prisma.DashboardContentUncheckedUpdateManyWithoutUserNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutStudentNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  paymentItems?: Prisma.PaymentItemsUncheckedUpdateManyWithoutStudentNestedInput
+  paymentItemsRoutine?: Prisma.PaymentItemsRoutineUncheckedUpdateManyWithoutStudentNestedInput
+  PaymentCreated?: Prisma.PaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutStudentNestedInput
+  reportCards?: Prisma.ReportCardUncheckedUpdateManyWithoutStudentNestedInput
+  schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutTeacherNestedInput
+  tahfidzRecords?: Prisma.TahfidzRecordUncheckedUpdateManyWithoutStudentNestedInput
+  tahfidzRecordsAsTeacher?: Prisma.TahfidzRecordUncheckedUpdateManyWithoutTeacherNestedInput
+  createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
+  violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
+}
+
+export type UserDataUpsertWithoutStudentPaymentRequestsInput = {
+  update: Prisma.XOR<Prisma.UserDataUpdateWithoutStudentPaymentRequestsInput, Prisma.UserDataUncheckedUpdateWithoutStudentPaymentRequestsInput>
+  create: Prisma.XOR<Prisma.UserDataCreateWithoutStudentPaymentRequestsInput, Prisma.UserDataUncheckedCreateWithoutStudentPaymentRequestsInput>
+  where?: Prisma.UserDataWhereInput
+}
+
+export type UserDataUpdateToOneWithWhereWithoutStudentPaymentRequestsInput = {
+  where?: Prisma.UserDataWhereInput
+  data: Prisma.XOR<Prisma.UserDataUpdateWithoutStudentPaymentRequestsInput, Prisma.UserDataUncheckedUpdateWithoutStudentPaymentRequestsInput>
+}
+
+export type UserDataUpdateWithoutStudentPaymentRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  enrollmentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  graduationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  relation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentIds?: Prisma.UserDataUpdatestudentIdsInput | string[]
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  Announcements?: Prisma.AnnouncementUpdateManyWithoutUserNestedInput
+  studentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutStudentNestedInput
+  teacherAssignments?: Prisma.AssignmentUpdateManyWithoutTeacherNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutStudentNestedInput
+  DashboardContents?: Prisma.DashboardContentUpdateManyWithoutUserNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutStudentNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  paymentItems?: Prisma.PaymentItemsUpdateManyWithoutStudentNestedInput
+  paymentItemsRoutine?: Prisma.PaymentItemsRoutineUpdateManyWithoutStudentNestedInput
+  PaymentCreated?: Prisma.PaymentUpdateManyWithoutCreatedByNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutStudentNestedInput
+  reportCards?: Prisma.ReportCardUpdateManyWithoutStudentNestedInput
+  schedules?: Prisma.ScheduleUpdateManyWithoutTeacherNestedInput
+  tahfidzRecords?: Prisma.TahfidzRecordUpdateManyWithoutStudentNestedInput
+  tahfidzRecordsAsTeacher?: Prisma.TahfidzRecordUpdateManyWithoutTeacherNestedInput
+  createdAttendances?: Prisma.TeacherAttendanceUpdateManyWithoutCreatedByUserNestedInput
+  teacherAttendances?: Prisma.TeacherAttendanceUpdateManyWithoutTeacherNestedInput
+  academicYear?: Prisma.AcademicYearUpdateOneWithoutStudentsNestedInput
+  class?: Prisma.ClassUpdateOneWithoutStudentsNestedInput
+  major?: Prisma.MajorUpdateOneWithoutStudentsNestedInput
+  role?: Prisma.RoleUpdateOneWithoutUserDataNestedInput
+  tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
+  user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
+  violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
+}
+
+export type UserDataUncheckedUpdateWithoutStudentPaymentRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYearId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  classId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  enrollmentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  graduationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  majorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  relation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentIds?: Prisma.UserDataUpdatestudentIdsInput | string[]
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tahfidzGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutUserNestedInput
+  studentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutStudentNestedInput
+  teacherAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutTeacherNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutStudentNestedInput
+  DashboardContents?: Prisma.DashboardContentUncheckedUpdateManyWithoutUserNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutStudentNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  paymentItems?: Prisma.PaymentItemsUncheckedUpdateManyWithoutStudentNestedInput
+  paymentItemsRoutine?: Prisma.PaymentItemsRoutineUncheckedUpdateManyWithoutStudentNestedInput
+  PaymentCreated?: Prisma.PaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutStudentNestedInput
+  reportCards?: Prisma.ReportCardUncheckedUpdateManyWithoutStudentNestedInput
+  schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutTeacherNestedInput
+  tahfidzRecords?: Prisma.TahfidzRecordUncheckedUpdateManyWithoutStudentNestedInput
+  tahfidzRecordsAsTeacher?: Prisma.TahfidzRecordUncheckedUpdateManyWithoutTeacherNestedInput
+  createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
+  violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
+}
+
+export type UserDataUpsertWithoutReviewedPaymentRequestsInput = {
+  update: Prisma.XOR<Prisma.UserDataUpdateWithoutReviewedPaymentRequestsInput, Prisma.UserDataUncheckedUpdateWithoutReviewedPaymentRequestsInput>
+  create: Prisma.XOR<Prisma.UserDataCreateWithoutReviewedPaymentRequestsInput, Prisma.UserDataUncheckedCreateWithoutReviewedPaymentRequestsInput>
+  where?: Prisma.UserDataWhereInput
+}
+
+export type UserDataUpdateToOneWithWhereWithoutReviewedPaymentRequestsInput = {
+  where?: Prisma.UserDataWhereInput
+  data: Prisma.XOR<Prisma.UserDataUpdateWithoutReviewedPaymentRequestsInput, Prisma.UserDataUncheckedUpdateWithoutReviewedPaymentRequestsInput>
+}
+
+export type UserDataUpdateWithoutReviewedPaymentRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  enrollmentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  graduationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  relation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentIds?: Prisma.UserDataUpdatestudentIdsInput | string[]
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  Announcements?: Prisma.AnnouncementUpdateManyWithoutUserNestedInput
+  studentSubmissions?: Prisma.AssignmentSubmissionUpdateManyWithoutStudentNestedInput
+  teacherAssignments?: Prisma.AssignmentUpdateManyWithoutTeacherNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutStudentNestedInput
+  DashboardContents?: Prisma.DashboardContentUpdateManyWithoutUserNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutStudentNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  paymentItems?: Prisma.PaymentItemsUpdateManyWithoutStudentNestedInput
+  paymentItemsRoutine?: Prisma.PaymentItemsRoutineUpdateManyWithoutStudentNestedInput
+  PaymentCreated?: Prisma.PaymentUpdateManyWithoutCreatedByNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutStudentNestedInput
+  reportCards?: Prisma.ReportCardUpdateManyWithoutStudentNestedInput
+  schedules?: Prisma.ScheduleUpdateManyWithoutTeacherNestedInput
+  tahfidzRecords?: Prisma.TahfidzRecordUpdateManyWithoutStudentNestedInput
+  tahfidzRecordsAsTeacher?: Prisma.TahfidzRecordUpdateManyWithoutTeacherNestedInput
+  createdAttendances?: Prisma.TeacherAttendanceUpdateManyWithoutCreatedByUserNestedInput
+  teacherAttendances?: Prisma.TeacherAttendanceUpdateManyWithoutTeacherNestedInput
+  academicYear?: Prisma.AcademicYearUpdateOneWithoutStudentsNestedInput
+  class?: Prisma.ClassUpdateOneWithoutStudentsNestedInput
+  major?: Prisma.MajorUpdateOneWithoutStudentsNestedInput
+  role?: Prisma.RoleUpdateOneWithoutUserDataNestedInput
+  tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
+  user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
+  violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+}
+
+export type UserDataUncheckedUpdateWithoutReviewedPaymentRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYearId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  classId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  enrollmentDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  graduationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  majorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  relation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentIds?: Prisma.UserDataUpdatestudentIdsInput | string[]
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tahfidzGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutUserNestedInput
+  studentSubmissions?: Prisma.AssignmentSubmissionUncheckedUpdateManyWithoutStudentNestedInput
+  teacherAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutTeacherNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutStudentNestedInput
+  DashboardContents?: Prisma.DashboardContentUncheckedUpdateManyWithoutUserNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutStudentNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  paymentItems?: Prisma.PaymentItemsUncheckedUpdateManyWithoutStudentNestedInput
+  paymentItemsRoutine?: Prisma.PaymentItemsRoutineUncheckedUpdateManyWithoutStudentNestedInput
+  PaymentCreated?: Prisma.PaymentUncheckedUpdateManyWithoutCreatedByNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutStudentNestedInput
+  reportCards?: Prisma.ReportCardUncheckedUpdateManyWithoutStudentNestedInput
+  schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutTeacherNestedInput
+  tahfidzRecords?: Prisma.TahfidzRecordUncheckedUpdateManyWithoutStudentNestedInput
+  tahfidzRecordsAsTeacher?: Prisma.TahfidzRecordUncheckedUpdateManyWithoutTeacherNestedInput
+  createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
+  violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type UserDataCreateWithoutGradesInput = {
@@ -3778,6 +4635,9 @@ export type UserDataCreateWithoutGradesInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutGradesInput = {
@@ -3827,6 +4687,9 @@ export type UserDataUncheckedCreateWithoutGradesInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutGradesInput = {
@@ -3892,6 +4755,9 @@ export type UserDataUpdateWithoutGradesInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutGradesInput = {
@@ -3941,6 +4807,9 @@ export type UserDataUncheckedUpdateWithoutGradesInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataCreateWithoutReportCardsInput = {
@@ -3990,6 +4859,9 @@ export type UserDataCreateWithoutReportCardsInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutReportCardsInput = {
@@ -4039,6 +4911,9 @@ export type UserDataUncheckedCreateWithoutReportCardsInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutReportCardsInput = {
@@ -4104,6 +4979,9 @@ export type UserDataUpdateWithoutReportCardsInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutReportCardsInput = {
@@ -4153,6 +5031,9 @@ export type UserDataUncheckedUpdateWithoutReportCardsInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataCreateWithoutTeacherAssignmentsInput = {
@@ -4202,6 +5083,9 @@ export type UserDataCreateWithoutTeacherAssignmentsInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutTeacherAssignmentsInput = {
@@ -4251,6 +5135,9 @@ export type UserDataUncheckedCreateWithoutTeacherAssignmentsInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutTeacherAssignmentsInput = {
@@ -4316,6 +5203,9 @@ export type UserDataUpdateWithoutTeacherAssignmentsInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutTeacherAssignmentsInput = {
@@ -4365,6 +5255,9 @@ export type UserDataUncheckedUpdateWithoutTeacherAssignmentsInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataCreateWithoutStudentSubmissionsInput = {
@@ -4414,6 +5307,9 @@ export type UserDataCreateWithoutStudentSubmissionsInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutStudentSubmissionsInput = {
@@ -4463,6 +5359,9 @@ export type UserDataUncheckedCreateWithoutStudentSubmissionsInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutStudentSubmissionsInput = {
@@ -4528,6 +5427,9 @@ export type UserDataUpdateWithoutStudentSubmissionsInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutStudentSubmissionsInput = {
@@ -4577,6 +5479,9 @@ export type UserDataUncheckedUpdateWithoutStudentSubmissionsInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataCreateWithoutNotificationsInput = {
@@ -4626,6 +5531,9 @@ export type UserDataCreateWithoutNotificationsInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutNotificationsInput = {
@@ -4675,6 +5583,9 @@ export type UserDataUncheckedCreateWithoutNotificationsInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutNotificationsInput = {
@@ -4740,6 +5651,9 @@ export type UserDataUpdateWithoutNotificationsInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutNotificationsInput = {
@@ -4789,6 +5703,9 @@ export type UserDataUncheckedUpdateWithoutNotificationsInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataCreateWithoutDashboardContentsInput = {
@@ -4838,6 +5755,9 @@ export type UserDataCreateWithoutDashboardContentsInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutDashboardContentsInput = {
@@ -4887,6 +5807,9 @@ export type UserDataUncheckedCreateWithoutDashboardContentsInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutDashboardContentsInput = {
@@ -4952,6 +5875,9 @@ export type UserDataUpdateWithoutDashboardContentsInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutDashboardContentsInput = {
@@ -5001,6 +5927,9 @@ export type UserDataUncheckedUpdateWithoutDashboardContentsInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataCreateWithoutAnnouncementsInput = {
@@ -5050,6 +5979,9 @@ export type UserDataCreateWithoutAnnouncementsInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutAnnouncementsInput = {
@@ -5099,6 +6031,9 @@ export type UserDataUncheckedCreateWithoutAnnouncementsInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutAnnouncementsInput = {
@@ -5164,6 +6099,9 @@ export type UserDataUpdateWithoutAnnouncementsInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutAnnouncementsInput = {
@@ -5213,6 +6151,9 @@ export type UserDataUncheckedUpdateWithoutAnnouncementsInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataCreateWithoutTahfidzRecordsInput = {
@@ -5262,6 +6203,9 @@ export type UserDataCreateWithoutTahfidzRecordsInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutTahfidzRecordsInput = {
@@ -5311,6 +6255,9 @@ export type UserDataUncheckedCreateWithoutTahfidzRecordsInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutTahfidzRecordsInput = {
@@ -5365,6 +6312,9 @@ export type UserDataCreateWithoutTahfidzRecordsAsTeacherInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutTahfidzRecordsAsTeacherInput = {
@@ -5414,6 +6364,9 @@ export type UserDataUncheckedCreateWithoutTahfidzRecordsAsTeacherInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutTahfidzRecordsAsTeacherInput = {
@@ -5479,6 +6432,9 @@ export type UserDataUpdateWithoutTahfidzRecordsInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutTahfidzRecordsInput = {
@@ -5528,6 +6484,9 @@ export type UserDataUncheckedUpdateWithoutTahfidzRecordsInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUpsertWithoutTahfidzRecordsAsTeacherInput = {
@@ -5588,6 +6547,9 @@ export type UserDataUpdateWithoutTahfidzRecordsAsTeacherInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutTahfidzRecordsAsTeacherInput = {
@@ -5637,6 +6599,9 @@ export type UserDataUncheckedUpdateWithoutTahfidzRecordsAsTeacherInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataCreateWithoutCreatedAttendancesInput = {
@@ -5686,6 +6651,9 @@ export type UserDataCreateWithoutCreatedAttendancesInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutCreatedAttendancesInput = {
@@ -5735,6 +6703,9 @@ export type UserDataUncheckedCreateWithoutCreatedAttendancesInput = {
   tahfidzRecordsAsTeacher?: Prisma.TahfidzRecordUncheckedCreateNestedManyWithoutTeacherInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutCreatedAttendancesInput = {
@@ -5789,6 +6760,9 @@ export type UserDataCreateWithoutTeacherAttendancesInput = {
   tahfidzGroup?: Prisma.TahfidzGroupCreateNestedOneWithoutStudentsInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutTeacherAttendancesInput = {
@@ -5838,6 +6812,9 @@ export type UserDataUncheckedCreateWithoutTeacherAttendancesInput = {
   tahfidzRecordsAsTeacher?: Prisma.TahfidzRecordUncheckedCreateNestedManyWithoutTeacherInput
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutTeacherAttendancesInput = {
@@ -5903,6 +6880,9 @@ export type UserDataUpdateWithoutCreatedAttendancesInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutCreatedAttendancesInput = {
@@ -5952,6 +6932,9 @@ export type UserDataUncheckedUpdateWithoutCreatedAttendancesInput = {
   tahfidzRecordsAsTeacher?: Prisma.TahfidzRecordUncheckedUpdateManyWithoutTeacherNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUpsertWithoutTeacherAttendancesInput = {
@@ -6012,6 +6995,9 @@ export type UserDataUpdateWithoutTeacherAttendancesInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutTeacherAttendancesInput = {
@@ -6061,6 +7047,9 @@ export type UserDataUncheckedUpdateWithoutTeacherAttendancesInput = {
   tahfidzRecordsAsTeacher?: Prisma.TahfidzRecordUncheckedUpdateManyWithoutTeacherNestedInput
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataCreateWithoutTahfidzGroupInput = {
@@ -6110,6 +7099,9 @@ export type UserDataCreateWithoutTahfidzGroupInput = {
   role?: Prisma.RoleCreateNestedOneWithoutUserDataInput
   user?: Prisma.UserCreateNestedOneWithoutUserDataInput
   violations?: Prisma.ViolationCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataUncheckedCreateWithoutTahfidzGroupInput = {
@@ -6159,6 +7151,9 @@ export type UserDataUncheckedCreateWithoutTahfidzGroupInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutCreatedByUserInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedCreateNestedManyWithoutTeacherInput
   violations?: Prisma.ViolationUncheckedCreateNestedManyWithoutStudentInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutParentInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutStudentInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type UserDataCreateOrConnectWithoutTahfidzGroupInput = {
@@ -6265,6 +7260,9 @@ export type UserDataUpdateWithoutRoleInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutRoleInput = {
@@ -6314,6 +7312,9 @@ export type UserDataUncheckedUpdateWithoutRoleInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateManyWithoutRoleInput = {
@@ -6425,6 +7426,9 @@ export type UserDataUpdateWithoutAcademicYearInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutAcademicYearInput = {
@@ -6474,6 +7478,9 @@ export type UserDataUncheckedUpdateWithoutAcademicYearInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateManyWithoutAcademicYearInput = {
@@ -6585,6 +7592,9 @@ export type UserDataUpdateWithoutMajorInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutMajorInput = {
@@ -6634,6 +7644,9 @@ export type UserDataUncheckedUpdateWithoutMajorInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateManyWithoutMajorInput = {
@@ -6745,6 +7758,9 @@ export type UserDataUpdateWithoutClassInput = {
   tahfidzGroup?: Prisma.TahfidzGroupUpdateOneWithoutStudentsNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutClassInput = {
@@ -6794,6 +7810,9 @@ export type UserDataUncheckedUpdateWithoutClassInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateManyWithoutClassInput = {
@@ -6905,6 +7924,9 @@ export type UserDataUpdateWithoutTahfidzGroupInput = {
   role?: Prisma.RoleUpdateOneWithoutUserDataNestedInput
   user?: Prisma.UserUpdateOneWithoutUserDataNestedInput
   violations?: Prisma.ViolationUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateWithoutTahfidzGroupInput = {
@@ -6954,6 +7976,9 @@ export type UserDataUncheckedUpdateWithoutTahfidzGroupInput = {
   createdAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
   teacherAttendances?: Prisma.TeacherAttendanceUncheckedUpdateManyWithoutTeacherNestedInput
   violations?: Prisma.ViolationUncheckedUpdateManyWithoutStudentNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutParentNestedInput
+  studentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutStudentNestedInput
+  reviewedPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type UserDataUncheckedUpdateManyWithoutTahfidzGroupInput = {
@@ -7011,6 +8036,9 @@ export type UserDataCountOutputType = {
   createdAttendances: number
   teacherAttendances: number
   violations: number
+  parentPaymentRequests: number
+  studentPaymentRequests: number
+  reviewedPaymentRequests: number
 }
 
 export type UserDataCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -7032,6 +8060,9 @@ export type UserDataCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   createdAttendances?: boolean | UserDataCountOutputTypeCountCreatedAttendancesArgs
   teacherAttendances?: boolean | UserDataCountOutputTypeCountTeacherAttendancesArgs
   violations?: boolean | UserDataCountOutputTypeCountViolationsArgs
+  parentPaymentRequests?: boolean | UserDataCountOutputTypeCountParentPaymentRequestsArgs
+  studentPaymentRequests?: boolean | UserDataCountOutputTypeCountStudentPaymentRequestsArgs
+  reviewedPaymentRequests?: boolean | UserDataCountOutputTypeCountReviewedPaymentRequestsArgs
 }
 
 /**
@@ -7170,6 +8201,27 @@ export type UserDataCountOutputTypeCountViolationsArgs<ExtArgs extends runtime.T
   where?: Prisma.ViolationWhereInput
 }
 
+/**
+ * UserDataCountOutputType without action
+ */
+export type UserDataCountOutputTypeCountParentPaymentRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ParentPaymentRequestWhereInput
+}
+
+/**
+ * UserDataCountOutputType without action
+ */
+export type UserDataCountOutputTypeCountStudentPaymentRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ParentPaymentRequestWhereInput
+}
+
+/**
+ * UserDataCountOutputType without action
+ */
+export type UserDataCountOutputTypeCountReviewedPaymentRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ParentPaymentRequestWhereInput
+}
+
 
 export type UserDataSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -7225,6 +8277,9 @@ export type UserDataSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   tahfidzGroup?: boolean | Prisma.UserData$tahfidzGroupArgs<ExtArgs>
   user?: boolean | Prisma.UserData$userArgs<ExtArgs>
   violations?: boolean | Prisma.UserData$violationsArgs<ExtArgs>
+  parentPaymentRequests?: boolean | Prisma.UserData$parentPaymentRequestsArgs<ExtArgs>
+  studentPaymentRequests?: boolean | Prisma.UserData$studentPaymentRequestsArgs<ExtArgs>
+  reviewedPaymentRequests?: boolean | Prisma.UserData$reviewedPaymentRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.UserDataCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userData"]>
 
@@ -7362,6 +8417,9 @@ export type UserDataInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   tahfidzGroup?: boolean | Prisma.UserData$tahfidzGroupArgs<ExtArgs>
   user?: boolean | Prisma.UserData$userArgs<ExtArgs>
   violations?: boolean | Prisma.UserData$violationsArgs<ExtArgs>
+  parentPaymentRequests?: boolean | Prisma.UserData$parentPaymentRequestsArgs<ExtArgs>
+  studentPaymentRequests?: boolean | Prisma.UserData$studentPaymentRequestsArgs<ExtArgs>
+  reviewedPaymentRequests?: boolean | Prisma.UserData$reviewedPaymentRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.UserDataCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserDataIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -7408,6 +8466,9 @@ export type $UserDataPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     tahfidzGroup: Prisma.$TahfidzGroupPayload<ExtArgs> | null
     user: Prisma.$UserPayload<ExtArgs> | null
     violations: Prisma.$ViolationPayload<ExtArgs>[]
+    parentPaymentRequests: Prisma.$ParentPaymentRequestPayload<ExtArgs>[]
+    studentPaymentRequests: Prisma.$ParentPaymentRequestPayload<ExtArgs>[]
+    reviewedPaymentRequests: Prisma.$ParentPaymentRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -7857,6 +8918,9 @@ export interface Prisma__UserDataClient<T, Null = never, ExtArgs extends runtime
   tahfidzGroup<T extends Prisma.UserData$tahfidzGroupArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserData$tahfidzGroupArgs<ExtArgs>>): Prisma.Prisma__TahfidzGroupClient<runtime.Types.Result.GetResult<Prisma.$TahfidzGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.UserData$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserData$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   violations<T extends Prisma.UserData$violationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserData$violationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ViolationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  parentPaymentRequests<T extends Prisma.UserData$parentPaymentRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserData$parentPaymentRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParentPaymentRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  studentPaymentRequests<T extends Prisma.UserData$studentPaymentRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserData$studentPaymentRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParentPaymentRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reviewedPaymentRequests<T extends Prisma.UserData$reviewedPaymentRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserData$reviewedPaymentRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParentPaymentRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -8859,6 +9923,78 @@ export type UserData$violationsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.ViolationScalarFieldEnum | Prisma.ViolationScalarFieldEnum[]
+}
+
+/**
+ * UserData.parentPaymentRequests
+ */
+export type UserData$parentPaymentRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ParentPaymentRequest
+   */
+  select?: Prisma.ParentPaymentRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ParentPaymentRequest
+   */
+  omit?: Prisma.ParentPaymentRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ParentPaymentRequestInclude<ExtArgs> | null
+  where?: Prisma.ParentPaymentRequestWhereInput
+  orderBy?: Prisma.ParentPaymentRequestOrderByWithRelationInput | Prisma.ParentPaymentRequestOrderByWithRelationInput[]
+  cursor?: Prisma.ParentPaymentRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ParentPaymentRequestScalarFieldEnum | Prisma.ParentPaymentRequestScalarFieldEnum[]
+}
+
+/**
+ * UserData.studentPaymentRequests
+ */
+export type UserData$studentPaymentRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ParentPaymentRequest
+   */
+  select?: Prisma.ParentPaymentRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ParentPaymentRequest
+   */
+  omit?: Prisma.ParentPaymentRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ParentPaymentRequestInclude<ExtArgs> | null
+  where?: Prisma.ParentPaymentRequestWhereInput
+  orderBy?: Prisma.ParentPaymentRequestOrderByWithRelationInput | Prisma.ParentPaymentRequestOrderByWithRelationInput[]
+  cursor?: Prisma.ParentPaymentRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ParentPaymentRequestScalarFieldEnum | Prisma.ParentPaymentRequestScalarFieldEnum[]
+}
+
+/**
+ * UserData.reviewedPaymentRequests
+ */
+export type UserData$reviewedPaymentRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ParentPaymentRequest
+   */
+  select?: Prisma.ParentPaymentRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ParentPaymentRequest
+   */
+  omit?: Prisma.ParentPaymentRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ParentPaymentRequestInclude<ExtArgs> | null
+  where?: Prisma.ParentPaymentRequestWhereInput
+  orderBy?: Prisma.ParentPaymentRequestOrderByWithRelationInput | Prisma.ParentPaymentRequestOrderByWithRelationInput[]
+  cursor?: Prisma.ParentPaymentRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ParentPaymentRequestScalarFieldEnum | Prisma.ParentPaymentRequestScalarFieldEnum[]
 }
 
 /**

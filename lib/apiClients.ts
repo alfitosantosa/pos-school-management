@@ -50,7 +50,16 @@ function errorMessage(data: unknown, status: number): string {
     if (typeof record.error === "string" && record.error.trim())
       return record.error;
   }
-  if (typeof data === "string" && data.trim()) return data;
+  if (typeof data === "string" && data.trim()) {
+    const text = data.trim();
+    // Next.js dev/prod HTML error pages (e.g. 404 route) must not leak as error text.
+    if (/^<!doctype html|<html[\s>]/i.test(text)) {
+      return status === 404
+        ? "Endpoint tidak ditemukan (404)"
+        : `Terjadi kesalahan server (${status})`;
+    }
+    return text;
+  }
   return `Permintaan gagal (${status})`;
 }
 

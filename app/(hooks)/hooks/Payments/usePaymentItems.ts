@@ -86,6 +86,7 @@ export const useGetPaymentItemsById = (id: string) => {
       const res = await apiGet<PaymentItemData>(`/api/payment/items/${id}`);
       return res.data;
     },
+    enabled: !!id,
   });
 };
 

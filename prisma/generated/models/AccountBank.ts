@@ -192,6 +192,7 @@ export type AccountBankWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"AccountBank"> | Date | string
   majors?: Prisma.XOR<Prisma.MajorScalarRelationFilter, Prisma.MajorWhereInput>
   payments?: Prisma.PaymentListRelationFilter
+  parentPaymentRequests?: Prisma.ParentPaymentRequestListRelationFilter
 }
 
 export type AccountBankOrderByWithRelationInput = {
@@ -203,6 +204,7 @@ export type AccountBankOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   majors?: Prisma.MajorOrderByWithRelationInput
   payments?: Prisma.PaymentOrderByRelationAggregateInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestOrderByRelationAggregateInput
 }
 
 export type AccountBankWhereUniqueInput = Prisma.AtLeast<{
@@ -217,6 +219,7 @@ export type AccountBankWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"AccountBank"> | Date | string
   majors?: Prisma.XOR<Prisma.MajorScalarRelationFilter, Prisma.MajorWhereInput>
   payments?: Prisma.PaymentListRelationFilter
+  parentPaymentRequests?: Prisma.ParentPaymentRequestListRelationFilter
 }, "id">
 
 export type AccountBankOrderByWithAggregationInput = {
@@ -251,6 +254,7 @@ export type AccountBankCreateInput = {
   createdAt?: Date | string
   majors: Prisma.MajorCreateNestedOneWithoutAccountBankInput
   payments?: Prisma.PaymentCreateNestedManyWithoutAccountBankInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutAccountBankInput
 }
 
 export type AccountBankUncheckedCreateInput = {
@@ -261,6 +265,7 @@ export type AccountBankUncheckedCreateInput = {
   majorId: string
   createdAt?: Date | string
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutAccountBankInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutAccountBankInput
 }
 
 export type AccountBankUpdateInput = {
@@ -271,6 +276,7 @@ export type AccountBankUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   majors?: Prisma.MajorUpdateOneRequiredWithoutAccountBankNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutAccountBankNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutAccountBankNestedInput
 }
 
 export type AccountBankUncheckedUpdateInput = {
@@ -281,6 +287,7 @@ export type AccountBankUncheckedUpdateInput = {
   majorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutAccountBankNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutAccountBankNestedInput
 }
 
 export type AccountBankCreateManyInput = {
@@ -407,6 +414,20 @@ export type AccountBankUpdateOneRequiredWithoutPaymentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AccountBankUpdateToOneWithWhereWithoutPaymentsInput, Prisma.AccountBankUpdateWithoutPaymentsInput>, Prisma.AccountBankUncheckedUpdateWithoutPaymentsInput>
 }
 
+export type AccountBankCreateNestedOneWithoutParentPaymentRequestsInput = {
+  create?: Prisma.XOR<Prisma.AccountBankCreateWithoutParentPaymentRequestsInput, Prisma.AccountBankUncheckedCreateWithoutParentPaymentRequestsInput>
+  connectOrCreate?: Prisma.AccountBankCreateOrConnectWithoutParentPaymentRequestsInput
+  connect?: Prisma.AccountBankWhereUniqueInput
+}
+
+export type AccountBankUpdateOneRequiredWithoutParentPaymentRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.AccountBankCreateWithoutParentPaymentRequestsInput, Prisma.AccountBankUncheckedCreateWithoutParentPaymentRequestsInput>
+  connectOrCreate?: Prisma.AccountBankCreateOrConnectWithoutParentPaymentRequestsInput
+  upsert?: Prisma.AccountBankUpsertWithoutParentPaymentRequestsInput
+  connect?: Prisma.AccountBankWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AccountBankUpdateToOneWithWhereWithoutParentPaymentRequestsInput, Prisma.AccountBankUpdateWithoutParentPaymentRequestsInput>, Prisma.AccountBankUncheckedUpdateWithoutParentPaymentRequestsInput>
+}
+
 export type AccountBankCreateWithoutMajorsInput = {
   id?: string
   accountName: string
@@ -414,6 +435,7 @@ export type AccountBankCreateWithoutMajorsInput = {
   accountNumber: string
   createdAt?: Date | string
   payments?: Prisma.PaymentCreateNestedManyWithoutAccountBankInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutAccountBankInput
 }
 
 export type AccountBankUncheckedCreateWithoutMajorsInput = {
@@ -423,6 +445,7 @@ export type AccountBankUncheckedCreateWithoutMajorsInput = {
   accountNumber: string
   createdAt?: Date | string
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutAccountBankInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutAccountBankInput
 }
 
 export type AccountBankCreateOrConnectWithoutMajorsInput = {
@@ -470,6 +493,7 @@ export type AccountBankCreateWithoutPaymentsInput = {
   accountNumber: string
   createdAt?: Date | string
   majors: Prisma.MajorCreateNestedOneWithoutAccountBankInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutAccountBankInput
 }
 
 export type AccountBankUncheckedCreateWithoutPaymentsInput = {
@@ -479,6 +503,7 @@ export type AccountBankUncheckedCreateWithoutPaymentsInput = {
   accountNumber: string
   majorId: string
   createdAt?: Date | string
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutAccountBankInput
 }
 
 export type AccountBankCreateOrConnectWithoutPaymentsInput = {
@@ -504,6 +529,7 @@ export type AccountBankUpdateWithoutPaymentsInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   majors?: Prisma.MajorUpdateOneRequiredWithoutAccountBankNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutAccountBankNestedInput
 }
 
 export type AccountBankUncheckedUpdateWithoutPaymentsInput = {
@@ -513,6 +539,63 @@ export type AccountBankUncheckedUpdateWithoutPaymentsInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   majorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutAccountBankNestedInput
+}
+
+export type AccountBankCreateWithoutParentPaymentRequestsInput = {
+  id?: string
+  accountName: string
+  accountBank: string
+  accountNumber: string
+  createdAt?: Date | string
+  majors: Prisma.MajorCreateNestedOneWithoutAccountBankInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutAccountBankInput
+}
+
+export type AccountBankUncheckedCreateWithoutParentPaymentRequestsInput = {
+  id?: string
+  accountName: string
+  accountBank: string
+  accountNumber: string
+  majorId: string
+  createdAt?: Date | string
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutAccountBankInput
+}
+
+export type AccountBankCreateOrConnectWithoutParentPaymentRequestsInput = {
+  where: Prisma.AccountBankWhereUniqueInput
+  create: Prisma.XOR<Prisma.AccountBankCreateWithoutParentPaymentRequestsInput, Prisma.AccountBankUncheckedCreateWithoutParentPaymentRequestsInput>
+}
+
+export type AccountBankUpsertWithoutParentPaymentRequestsInput = {
+  update: Prisma.XOR<Prisma.AccountBankUpdateWithoutParentPaymentRequestsInput, Prisma.AccountBankUncheckedUpdateWithoutParentPaymentRequestsInput>
+  create: Prisma.XOR<Prisma.AccountBankCreateWithoutParentPaymentRequestsInput, Prisma.AccountBankUncheckedCreateWithoutParentPaymentRequestsInput>
+  where?: Prisma.AccountBankWhereInput
+}
+
+export type AccountBankUpdateToOneWithWhereWithoutParentPaymentRequestsInput = {
+  where?: Prisma.AccountBankWhereInput
+  data: Prisma.XOR<Prisma.AccountBankUpdateWithoutParentPaymentRequestsInput, Prisma.AccountBankUncheckedUpdateWithoutParentPaymentRequestsInput>
+}
+
+export type AccountBankUpdateWithoutParentPaymentRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  accountName?: Prisma.StringFieldUpdateOperationsInput | string
+  accountBank?: Prisma.StringFieldUpdateOperationsInput | string
+  accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  majors?: Prisma.MajorUpdateOneRequiredWithoutAccountBankNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutAccountBankNestedInput
+}
+
+export type AccountBankUncheckedUpdateWithoutParentPaymentRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  accountName?: Prisma.StringFieldUpdateOperationsInput | string
+  accountBank?: Prisma.StringFieldUpdateOperationsInput | string
+  accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  majorId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutAccountBankNestedInput
 }
 
 export type AccountBankCreateManyMajorsInput = {
@@ -530,6 +613,7 @@ export type AccountBankUpdateWithoutMajorsInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payments?: Prisma.PaymentUpdateManyWithoutAccountBankNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutAccountBankNestedInput
 }
 
 export type AccountBankUncheckedUpdateWithoutMajorsInput = {
@@ -539,6 +623,7 @@ export type AccountBankUncheckedUpdateWithoutMajorsInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutAccountBankNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutAccountBankNestedInput
 }
 
 export type AccountBankUncheckedUpdateManyWithoutMajorsInput = {
@@ -556,10 +641,12 @@ export type AccountBankUncheckedUpdateManyWithoutMajorsInput = {
 
 export type AccountBankCountOutputType = {
   payments: number
+  parentPaymentRequests: number
 }
 
 export type AccountBankCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   payments?: boolean | AccountBankCountOutputTypeCountPaymentsArgs
+  parentPaymentRequests?: boolean | AccountBankCountOutputTypeCountParentPaymentRequestsArgs
 }
 
 /**
@@ -579,6 +666,13 @@ export type AccountBankCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.
   where?: Prisma.PaymentWhereInput
 }
 
+/**
+ * AccountBankCountOutputType without action
+ */
+export type AccountBankCountOutputTypeCountParentPaymentRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ParentPaymentRequestWhereInput
+}
+
 
 export type AccountBankSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -589,6 +683,7 @@ export type AccountBankSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   createdAt?: boolean
   majors?: boolean | Prisma.MajorDefaultArgs<ExtArgs>
   payments?: boolean | Prisma.AccountBank$paymentsArgs<ExtArgs>
+  parentPaymentRequests?: boolean | Prisma.AccountBank$parentPaymentRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.AccountBankCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["accountBank"]>
 
@@ -625,6 +720,7 @@ export type AccountBankOmit<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type AccountBankInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   majors?: boolean | Prisma.MajorDefaultArgs<ExtArgs>
   payments?: boolean | Prisma.AccountBank$paymentsArgs<ExtArgs>
+  parentPaymentRequests?: boolean | Prisma.AccountBank$parentPaymentRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.AccountBankCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AccountBankIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -639,6 +735,7 @@ export type $AccountBankPayload<ExtArgs extends runtime.Types.Extensions.Interna
   objects: {
     majors: Prisma.$MajorPayload<ExtArgs>
     payments: Prisma.$PaymentPayload<ExtArgs>[]
+    parentPaymentRequests: Prisma.$ParentPaymentRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1043,6 +1140,7 @@ export interface Prisma__AccountBankClient<T, Null = never, ExtArgs extends runt
   readonly [Symbol.toStringTag]: "PrismaPromise"
   majors<T extends Prisma.MajorDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MajorDefaultArgs<ExtArgs>>): Prisma.Prisma__MajorClient<runtime.Types.Result.GetResult<Prisma.$MajorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   payments<T extends Prisma.AccountBank$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AccountBank$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  parentPaymentRequests<T extends Prisma.AccountBank$parentPaymentRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AccountBank$parentPaymentRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParentPaymentRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1500,6 +1598,30 @@ export type AccountBank$paymentsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[]
+}
+
+/**
+ * AccountBank.parentPaymentRequests
+ */
+export type AccountBank$parentPaymentRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ParentPaymentRequest
+   */
+  select?: Prisma.ParentPaymentRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ParentPaymentRequest
+   */
+  omit?: Prisma.ParentPaymentRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ParentPaymentRequestInclude<ExtArgs> | null
+  where?: Prisma.ParentPaymentRequestWhereInput
+  orderBy?: Prisma.ParentPaymentRequestOrderByWithRelationInput | Prisma.ParentPaymentRequestOrderByWithRelationInput[]
+  cursor?: Prisma.ParentPaymentRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ParentPaymentRequestScalarFieldEnum | Prisma.ParentPaymentRequestScalarFieldEnum[]
 }
 
 /**

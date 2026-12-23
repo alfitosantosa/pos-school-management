@@ -510,6 +510,16 @@ export const menuGroups: Record<string, MenuGroup[]> = {
           icon: "payment",
         },
         {
+          title: "Verifikasi Pembayaran",
+          url: "/dashboard/bendahara/payment-verification",
+          icon: "payment",
+        },
+        {
+          title: "Akun Orang Tua",
+          url: "/dashboard/bendahara/parent-accounts",
+          icon: "users",
+        },
+        {
           title: "Rekap Pembayaran",
           url: "/dashboard/recappayment",
           icon: "file",
@@ -738,6 +748,16 @@ export const menuGroups: Record<string, MenuGroup[]> = {
           title: "Data Pembayaran",
           url: "/dashboard/bendahara/payment",
           icon: "payment",
+        },
+        {
+          title: "Verifikasi Pembayaran",
+          url: "/dashboard/bendahara/payment-verification",
+          icon: "payment",
+        },
+        {
+          title: "Akun Orang Tua",
+          url: "/dashboard/bendahara/parent-accounts",
+          icon: "users",
         },
         {
           title: "Rekap Pembayaran",
@@ -1015,39 +1035,12 @@ export const menuGroups: Record<string, MenuGroup[]> = {
   // =====================================================
   parent: [
     {
-      title: "Utama",
+      title: "Pembayaran",
       items: [
         {
-          title: "Profile",
-          url: "/dashboard/profile",
-          icon: "users",
-        },
-      ],
-    },
-
-    {
-      title: "Informasi Anak",
-      items: [
-        {
-          title: "Portal Orang Tua",
-          url: "/dashboard/parent",
-          icon: "users",
-        },
-      ],
-    },
-
-    {
-      title: "Pengembangan Anak",
-      items: [
-        {
-          title: "Perkembangan Anak",
-          url: "/dashboard/parent/development",
-          icon: "chart",
-        },
-        {
-          title: "Rapor Anak",
-          url: "/dashboard/parent/development/report",
-          icon: "file",
+          title: "Tagihan & Pembayaran",
+          url: "/dashboard/parent/payment",
+          icon: "payment",
         },
       ],
     },

@@ -67,5 +67,6 @@ export const useGetAccountBankByIdMajor = (majorId: string) => {
       );
       return res.data;
     },
+    enabled: !!majorId,
   });
 };

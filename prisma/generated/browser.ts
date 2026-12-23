@@ -123,6 +123,21 @@ export type PaymentTransaction = Prisma.PaymentTransactionModel
  */
 export type AccountBank = Prisma.AccountBankModel
 /**
+ * Model ParentPaymentRequest
+ * 
+ */
+export type ParentPaymentRequest = Prisma.ParentPaymentRequestModel
+/**
+ * Model ParentPaymentRequestItem
+ * 
+ */
+export type ParentPaymentRequestItem = Prisma.ParentPaymentRequestItemModel
+/**
+ * Model ParentPaymentRequestProof
+ * 
+ */
+export type ParentPaymentRequestProof = Prisma.ParentPaymentRequestProofModel
+/**
  * Model CalendarEvent
  * 
  */

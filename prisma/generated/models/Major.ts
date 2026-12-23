@@ -223,6 +223,7 @@ export type MajorWhereInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountListRelationFilter
   expenseRequests?: Prisma.ExpenseRequestListRelationFilter
   expenseCaps?: Prisma.ExpenseUnitCapListRelationFilter
+  parentPaymentRequests?: Prisma.ParentPaymentRequestListRelationFilter
 }
 
 export type MajorOrderByWithRelationInput = {
@@ -244,6 +245,7 @@ export type MajorOrderByWithRelationInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountOrderByRelationAggregateInput
   expenseRequests?: Prisma.ExpenseRequestOrderByRelationAggregateInput
   expenseCaps?: Prisma.ExpenseUnitCapOrderByRelationAggregateInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestOrderByRelationAggregateInput
 }
 
 export type MajorWhereUniqueInput = Prisma.AtLeast<{
@@ -268,6 +270,7 @@ export type MajorWhereUniqueInput = Prisma.AtLeast<{
   expenseBudgets?: Prisma.ExpenseBudgetAccountListRelationFilter
   expenseRequests?: Prisma.ExpenseRequestListRelationFilter
   expenseCaps?: Prisma.ExpenseUnitCapListRelationFilter
+  parentPaymentRequests?: Prisma.ParentPaymentRequestListRelationFilter
 }, "id" | "code">
 
 export type MajorOrderByWithAggregationInput = {
@@ -319,6 +322,7 @@ export type MajorCreateInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutMajorInput
   expenseRequests?: Prisma.ExpenseRequestCreateNestedManyWithoutMajorInput
   expenseCaps?: Prisma.ExpenseUnitCapCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutMajorInput
 }
 
 export type MajorUncheckedCreateInput = {
@@ -340,6 +344,7 @@ export type MajorUncheckedCreateInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutMajorInput
   expenseRequests?: Prisma.ExpenseRequestUncheckedCreateNestedManyWithoutMajorInput
   expenseCaps?: Prisma.ExpenseUnitCapUncheckedCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutMajorInput
 }
 
 export type MajorUpdateInput = {
@@ -361,6 +366,7 @@ export type MajorUpdateInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutMajorNestedInput
   expenseRequests?: Prisma.ExpenseRequestUpdateManyWithoutMajorNestedInput
   expenseCaps?: Prisma.ExpenseUnitCapUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutMajorNestedInput
 }
 
 export type MajorUncheckedUpdateInput = {
@@ -382,6 +388,7 @@ export type MajorUncheckedUpdateInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutMajorNestedInput
   expenseRequests?: Prisma.ExpenseRequestUncheckedUpdateManyWithoutMajorNestedInput
   expenseCaps?: Prisma.ExpenseUnitCapUncheckedUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutMajorNestedInput
 }
 
 export type MajorCreateManyInput = {
@@ -554,6 +561,20 @@ export type MajorUpdateOneRequiredWithoutAccountBankNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MajorUpdateToOneWithWhereWithoutAccountBankInput, Prisma.MajorUpdateWithoutAccountBankInput>, Prisma.MajorUncheckedUpdateWithoutAccountBankInput>
 }
 
+export type MajorCreateNestedOneWithoutParentPaymentRequestsInput = {
+  create?: Prisma.XOR<Prisma.MajorCreateWithoutParentPaymentRequestsInput, Prisma.MajorUncheckedCreateWithoutParentPaymentRequestsInput>
+  connectOrCreate?: Prisma.MajorCreateOrConnectWithoutParentPaymentRequestsInput
+  connect?: Prisma.MajorWhereUniqueInput
+}
+
+export type MajorUpdateOneRequiredWithoutParentPaymentRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.MajorCreateWithoutParentPaymentRequestsInput, Prisma.MajorUncheckedCreateWithoutParentPaymentRequestsInput>
+  connectOrCreate?: Prisma.MajorCreateOrConnectWithoutParentPaymentRequestsInput
+  upsert?: Prisma.MajorUpsertWithoutParentPaymentRequestsInput
+  connect?: Prisma.MajorWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MajorUpdateToOneWithWhereWithoutParentPaymentRequestsInput, Prisma.MajorUpdateWithoutParentPaymentRequestsInput>, Prisma.MajorUncheckedUpdateWithoutParentPaymentRequestsInput>
+}
+
 export type MajorCreateNestedOneWithoutExpenseRequestsInput = {
   create?: Prisma.XOR<Prisma.MajorCreateWithoutExpenseRequestsInput, Prisma.MajorUncheckedCreateWithoutExpenseRequestsInput>
   connectOrCreate?: Prisma.MajorCreateOrConnectWithoutExpenseRequestsInput
@@ -620,6 +641,7 @@ export type MajorCreateWithoutStudentsInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutMajorInput
   expenseRequests?: Prisma.ExpenseRequestCreateNestedManyWithoutMajorInput
   expenseCaps?: Prisma.ExpenseUnitCapCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutMajorInput
 }
 
 export type MajorUncheckedCreateWithoutStudentsInput = {
@@ -640,6 +662,7 @@ export type MajorUncheckedCreateWithoutStudentsInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutMajorInput
   expenseRequests?: Prisma.ExpenseRequestUncheckedCreateNestedManyWithoutMajorInput
   expenseCaps?: Prisma.ExpenseUnitCapUncheckedCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutMajorInput
 }
 
 export type MajorCreateOrConnectWithoutStudentsInput = {
@@ -676,6 +699,7 @@ export type MajorUpdateWithoutStudentsInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutMajorNestedInput
   expenseRequests?: Prisma.ExpenseRequestUpdateManyWithoutMajorNestedInput
   expenseCaps?: Prisma.ExpenseUnitCapUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutMajorNestedInput
 }
 
 export type MajorUncheckedUpdateWithoutStudentsInput = {
@@ -696,6 +720,7 @@ export type MajorUncheckedUpdateWithoutStudentsInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutMajorNestedInput
   expenseRequests?: Prisma.ExpenseRequestUncheckedUpdateManyWithoutMajorNestedInput
   expenseCaps?: Prisma.ExpenseUnitCapUncheckedUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutMajorNestedInput
 }
 
 export type MajorCreateWithoutClassesInput = {
@@ -716,6 +741,7 @@ export type MajorCreateWithoutClassesInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutMajorInput
   expenseRequests?: Prisma.ExpenseRequestCreateNestedManyWithoutMajorInput
   expenseCaps?: Prisma.ExpenseUnitCapCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutMajorInput
 }
 
 export type MajorUncheckedCreateWithoutClassesInput = {
@@ -736,6 +762,7 @@ export type MajorUncheckedCreateWithoutClassesInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutMajorInput
   expenseRequests?: Prisma.ExpenseRequestUncheckedCreateNestedManyWithoutMajorInput
   expenseCaps?: Prisma.ExpenseUnitCapUncheckedCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutMajorInput
 }
 
 export type MajorCreateOrConnectWithoutClassesInput = {
@@ -772,6 +799,7 @@ export type MajorUpdateWithoutClassesInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutMajorNestedInput
   expenseRequests?: Prisma.ExpenseRequestUpdateManyWithoutMajorNestedInput
   expenseCaps?: Prisma.ExpenseUnitCapUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutMajorNestedInput
 }
 
 export type MajorUncheckedUpdateWithoutClassesInput = {
@@ -792,6 +820,7 @@ export type MajorUncheckedUpdateWithoutClassesInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutMajorNestedInput
   expenseRequests?: Prisma.ExpenseRequestUncheckedUpdateManyWithoutMajorNestedInput
   expenseCaps?: Prisma.ExpenseUnitCapUncheckedUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutMajorNestedInput
 }
 
 export type MajorCreateWithoutSubjectsInput = {
@@ -812,6 +841,7 @@ export type MajorCreateWithoutSubjectsInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutMajorInput
   expenseRequests?: Prisma.ExpenseRequestCreateNestedManyWithoutMajorInput
   expenseCaps?: Prisma.ExpenseUnitCapCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutMajorInput
 }
 
 export type MajorUncheckedCreateWithoutSubjectsInput = {
@@ -832,6 +862,7 @@ export type MajorUncheckedCreateWithoutSubjectsInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutMajorInput
   expenseRequests?: Prisma.ExpenseRequestUncheckedCreateNestedManyWithoutMajorInput
   expenseCaps?: Prisma.ExpenseUnitCapUncheckedCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutMajorInput
 }
 
 export type MajorCreateOrConnectWithoutSubjectsInput = {
@@ -868,6 +899,7 @@ export type MajorUpdateWithoutSubjectsInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutMajorNestedInput
   expenseRequests?: Prisma.ExpenseRequestUpdateManyWithoutMajorNestedInput
   expenseCaps?: Prisma.ExpenseUnitCapUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutMajorNestedInput
 }
 
 export type MajorUncheckedUpdateWithoutSubjectsInput = {
@@ -888,6 +920,7 @@ export type MajorUncheckedUpdateWithoutSubjectsInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutMajorNestedInput
   expenseRequests?: Prisma.ExpenseRequestUncheckedUpdateManyWithoutMajorNestedInput
   expenseCaps?: Prisma.ExpenseUnitCapUncheckedUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutMajorNestedInput
 }
 
 export type MajorCreateWithoutPaymenttypeInput = {
@@ -908,6 +941,7 @@ export type MajorCreateWithoutPaymenttypeInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutMajorInput
   expenseRequests?: Prisma.ExpenseRequestCreateNestedManyWithoutMajorInput
   expenseCaps?: Prisma.ExpenseUnitCapCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutMajorInput
 }
 
 export type MajorUncheckedCreateWithoutPaymenttypeInput = {
@@ -928,6 +962,7 @@ export type MajorUncheckedCreateWithoutPaymenttypeInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutMajorInput
   expenseRequests?: Prisma.ExpenseRequestUncheckedCreateNestedManyWithoutMajorInput
   expenseCaps?: Prisma.ExpenseUnitCapUncheckedCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutMajorInput
 }
 
 export type MajorCreateOrConnectWithoutPaymenttypeInput = {
@@ -964,6 +999,7 @@ export type MajorUpdateWithoutPaymenttypeInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutMajorNestedInput
   expenseRequests?: Prisma.ExpenseRequestUpdateManyWithoutMajorNestedInput
   expenseCaps?: Prisma.ExpenseUnitCapUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutMajorNestedInput
 }
 
 export type MajorUncheckedUpdateWithoutPaymenttypeInput = {
@@ -984,6 +1020,7 @@ export type MajorUncheckedUpdateWithoutPaymenttypeInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutMajorNestedInput
   expenseRequests?: Prisma.ExpenseRequestUncheckedUpdateManyWithoutMajorNestedInput
   expenseCaps?: Prisma.ExpenseUnitCapUncheckedUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutMajorNestedInput
 }
 
 export type MajorCreateWithoutPaymentsInput = {
@@ -1004,6 +1041,7 @@ export type MajorCreateWithoutPaymentsInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutMajorInput
   expenseRequests?: Prisma.ExpenseRequestCreateNestedManyWithoutMajorInput
   expenseCaps?: Prisma.ExpenseUnitCapCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutMajorInput
 }
 
 export type MajorUncheckedCreateWithoutPaymentsInput = {
@@ -1024,6 +1062,7 @@ export type MajorUncheckedCreateWithoutPaymentsInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutMajorInput
   expenseRequests?: Prisma.ExpenseRequestUncheckedCreateNestedManyWithoutMajorInput
   expenseCaps?: Prisma.ExpenseUnitCapUncheckedCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutMajorInput
 }
 
 export type MajorCreateOrConnectWithoutPaymentsInput = {
@@ -1060,6 +1099,7 @@ export type MajorUpdateWithoutPaymentsInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutMajorNestedInput
   expenseRequests?: Prisma.ExpenseRequestUpdateManyWithoutMajorNestedInput
   expenseCaps?: Prisma.ExpenseUnitCapUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutMajorNestedInput
 }
 
 export type MajorUncheckedUpdateWithoutPaymentsInput = {
@@ -1080,6 +1120,7 @@ export type MajorUncheckedUpdateWithoutPaymentsInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutMajorNestedInput
   expenseRequests?: Prisma.ExpenseRequestUncheckedUpdateManyWithoutMajorNestedInput
   expenseCaps?: Prisma.ExpenseUnitCapUncheckedUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutMajorNestedInput
 }
 
 export type MajorCreateWithoutAccountBankInput = {
@@ -1100,6 +1141,7 @@ export type MajorCreateWithoutAccountBankInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutMajorInput
   expenseRequests?: Prisma.ExpenseRequestCreateNestedManyWithoutMajorInput
   expenseCaps?: Prisma.ExpenseUnitCapCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutMajorInput
 }
 
 export type MajorUncheckedCreateWithoutAccountBankInput = {
@@ -1120,6 +1162,7 @@ export type MajorUncheckedCreateWithoutAccountBankInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutMajorInput
   expenseRequests?: Prisma.ExpenseRequestUncheckedCreateNestedManyWithoutMajorInput
   expenseCaps?: Prisma.ExpenseUnitCapUncheckedCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutMajorInput
 }
 
 export type MajorCreateOrConnectWithoutAccountBankInput = {
@@ -1156,6 +1199,7 @@ export type MajorUpdateWithoutAccountBankInput = {
   expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutMajorNestedInput
   expenseRequests?: Prisma.ExpenseRequestUpdateManyWithoutMajorNestedInput
   expenseCaps?: Prisma.ExpenseUnitCapUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutMajorNestedInput
 }
 
 export type MajorUncheckedUpdateWithoutAccountBankInput = {
@@ -1168,6 +1212,107 @@ export type MajorUncheckedUpdateWithoutAccountBankInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  classes?: Prisma.ClassUncheckedUpdateManyWithoutMajorNestedInput
+  paymenttype?: Prisma.PaymentTypeUncheckedUpdateManyWithoutMajorNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutMajorNestedInput
+  subjects?: Prisma.SubjectUncheckedUpdateManyWithoutMajorNestedInput
+  students?: Prisma.UserDataUncheckedUpdateManyWithoutMajorNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutMajorNestedInput
+  expenseRequests?: Prisma.ExpenseRequestUncheckedUpdateManyWithoutMajorNestedInput
+  expenseCaps?: Prisma.ExpenseUnitCapUncheckedUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutMajorNestedInput
+}
+
+export type MajorCreateWithoutParentPaymentRequestsInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  isActive?: boolean
+  address?: string | null
+  phone?: string | null
+  adminName?: string | null
+  signatureUrl?: string | null
+  accountBank?: Prisma.AccountBankCreateNestedManyWithoutMajorsInput
+  classes?: Prisma.ClassCreateNestedManyWithoutMajorInput
+  paymenttype?: Prisma.PaymentTypeCreateNestedManyWithoutMajorInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutMajorInput
+  subjects?: Prisma.SubjectCreateNestedManyWithoutMajorInput
+  students?: Prisma.UserDataCreateNestedManyWithoutMajorInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutMajorInput
+  expenseRequests?: Prisma.ExpenseRequestCreateNestedManyWithoutMajorInput
+  expenseCaps?: Prisma.ExpenseUnitCapCreateNestedManyWithoutMajorInput
+}
+
+export type MajorUncheckedCreateWithoutParentPaymentRequestsInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  isActive?: boolean
+  address?: string | null
+  phone?: string | null
+  adminName?: string | null
+  signatureUrl?: string | null
+  accountBank?: Prisma.AccountBankUncheckedCreateNestedManyWithoutMajorsInput
+  classes?: Prisma.ClassUncheckedCreateNestedManyWithoutMajorInput
+  paymenttype?: Prisma.PaymentTypeUncheckedCreateNestedManyWithoutMajorInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutMajorInput
+  subjects?: Prisma.SubjectUncheckedCreateNestedManyWithoutMajorInput
+  students?: Prisma.UserDataUncheckedCreateNestedManyWithoutMajorInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutMajorInput
+  expenseRequests?: Prisma.ExpenseRequestUncheckedCreateNestedManyWithoutMajorInput
+  expenseCaps?: Prisma.ExpenseUnitCapUncheckedCreateNestedManyWithoutMajorInput
+}
+
+export type MajorCreateOrConnectWithoutParentPaymentRequestsInput = {
+  where: Prisma.MajorWhereUniqueInput
+  create: Prisma.XOR<Prisma.MajorCreateWithoutParentPaymentRequestsInput, Prisma.MajorUncheckedCreateWithoutParentPaymentRequestsInput>
+}
+
+export type MajorUpsertWithoutParentPaymentRequestsInput = {
+  update: Prisma.XOR<Prisma.MajorUpdateWithoutParentPaymentRequestsInput, Prisma.MajorUncheckedUpdateWithoutParentPaymentRequestsInput>
+  create: Prisma.XOR<Prisma.MajorCreateWithoutParentPaymentRequestsInput, Prisma.MajorUncheckedCreateWithoutParentPaymentRequestsInput>
+  where?: Prisma.MajorWhereInput
+}
+
+export type MajorUpdateToOneWithWhereWithoutParentPaymentRequestsInput = {
+  where?: Prisma.MajorWhereInput
+  data: Prisma.XOR<Prisma.MajorUpdateWithoutParentPaymentRequestsInput, Prisma.MajorUncheckedUpdateWithoutParentPaymentRequestsInput>
+}
+
+export type MajorUpdateWithoutParentPaymentRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountBank?: Prisma.AccountBankUpdateManyWithoutMajorsNestedInput
+  classes?: Prisma.ClassUpdateManyWithoutMajorNestedInput
+  paymenttype?: Prisma.PaymentTypeUpdateManyWithoutMajorNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutMajorNestedInput
+  subjects?: Prisma.SubjectUpdateManyWithoutMajorNestedInput
+  students?: Prisma.UserDataUpdateManyWithoutMajorNestedInput
+  expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutMajorNestedInput
+  expenseRequests?: Prisma.ExpenseRequestUpdateManyWithoutMajorNestedInput
+  expenseCaps?: Prisma.ExpenseUnitCapUpdateManyWithoutMajorNestedInput
+}
+
+export type MajorUncheckedUpdateWithoutParentPaymentRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatureUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountBank?: Prisma.AccountBankUncheckedUpdateManyWithoutMajorsNestedInput
   classes?: Prisma.ClassUncheckedUpdateManyWithoutMajorNestedInput
   paymenttype?: Prisma.PaymentTypeUncheckedUpdateManyWithoutMajorNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutMajorNestedInput
@@ -1196,6 +1341,7 @@ export type MajorCreateWithoutExpenseRequestsInput = {
   students?: Prisma.UserDataCreateNestedManyWithoutMajorInput
   expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutMajorInput
   expenseCaps?: Prisma.ExpenseUnitCapCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutMajorInput
 }
 
 export type MajorUncheckedCreateWithoutExpenseRequestsInput = {
@@ -1216,6 +1362,7 @@ export type MajorUncheckedCreateWithoutExpenseRequestsInput = {
   students?: Prisma.UserDataUncheckedCreateNestedManyWithoutMajorInput
   expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutMajorInput
   expenseCaps?: Prisma.ExpenseUnitCapUncheckedCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutMajorInput
 }
 
 export type MajorCreateOrConnectWithoutExpenseRequestsInput = {
@@ -1252,6 +1399,7 @@ export type MajorUpdateWithoutExpenseRequestsInput = {
   students?: Prisma.UserDataUpdateManyWithoutMajorNestedInput
   expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutMajorNestedInput
   expenseCaps?: Prisma.ExpenseUnitCapUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutMajorNestedInput
 }
 
 export type MajorUncheckedUpdateWithoutExpenseRequestsInput = {
@@ -1272,6 +1420,7 @@ export type MajorUncheckedUpdateWithoutExpenseRequestsInput = {
   students?: Prisma.UserDataUncheckedUpdateManyWithoutMajorNestedInput
   expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutMajorNestedInput
   expenseCaps?: Prisma.ExpenseUnitCapUncheckedUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutMajorNestedInput
 }
 
 export type MajorCreateWithoutExpenseBudgetsInput = {
@@ -1292,6 +1441,7 @@ export type MajorCreateWithoutExpenseBudgetsInput = {
   students?: Prisma.UserDataCreateNestedManyWithoutMajorInput
   expenseRequests?: Prisma.ExpenseRequestCreateNestedManyWithoutMajorInput
   expenseCaps?: Prisma.ExpenseUnitCapCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutMajorInput
 }
 
 export type MajorUncheckedCreateWithoutExpenseBudgetsInput = {
@@ -1312,6 +1462,7 @@ export type MajorUncheckedCreateWithoutExpenseBudgetsInput = {
   students?: Prisma.UserDataUncheckedCreateNestedManyWithoutMajorInput
   expenseRequests?: Prisma.ExpenseRequestUncheckedCreateNestedManyWithoutMajorInput
   expenseCaps?: Prisma.ExpenseUnitCapUncheckedCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutMajorInput
 }
 
 export type MajorCreateOrConnectWithoutExpenseBudgetsInput = {
@@ -1348,6 +1499,7 @@ export type MajorUpdateWithoutExpenseBudgetsInput = {
   students?: Prisma.UserDataUpdateManyWithoutMajorNestedInput
   expenseRequests?: Prisma.ExpenseRequestUpdateManyWithoutMajorNestedInput
   expenseCaps?: Prisma.ExpenseUnitCapUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutMajorNestedInput
 }
 
 export type MajorUncheckedUpdateWithoutExpenseBudgetsInput = {
@@ -1368,6 +1520,7 @@ export type MajorUncheckedUpdateWithoutExpenseBudgetsInput = {
   students?: Prisma.UserDataUncheckedUpdateManyWithoutMajorNestedInput
   expenseRequests?: Prisma.ExpenseRequestUncheckedUpdateManyWithoutMajorNestedInput
   expenseCaps?: Prisma.ExpenseUnitCapUncheckedUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutMajorNestedInput
 }
 
 export type MajorCreateWithoutExpenseCapsInput = {
@@ -1388,6 +1541,7 @@ export type MajorCreateWithoutExpenseCapsInput = {
   students?: Prisma.UserDataCreateNestedManyWithoutMajorInput
   expenseBudgets?: Prisma.ExpenseBudgetAccountCreateNestedManyWithoutMajorInput
   expenseRequests?: Prisma.ExpenseRequestCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestCreateNestedManyWithoutMajorInput
 }
 
 export type MajorUncheckedCreateWithoutExpenseCapsInput = {
@@ -1408,6 +1562,7 @@ export type MajorUncheckedCreateWithoutExpenseCapsInput = {
   students?: Prisma.UserDataUncheckedCreateNestedManyWithoutMajorInput
   expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedCreateNestedManyWithoutMajorInput
   expenseRequests?: Prisma.ExpenseRequestUncheckedCreateNestedManyWithoutMajorInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedCreateNestedManyWithoutMajorInput
 }
 
 export type MajorCreateOrConnectWithoutExpenseCapsInput = {
@@ -1444,6 +1599,7 @@ export type MajorUpdateWithoutExpenseCapsInput = {
   students?: Prisma.UserDataUpdateManyWithoutMajorNestedInput
   expenseBudgets?: Prisma.ExpenseBudgetAccountUpdateManyWithoutMajorNestedInput
   expenseRequests?: Prisma.ExpenseRequestUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUpdateManyWithoutMajorNestedInput
 }
 
 export type MajorUncheckedUpdateWithoutExpenseCapsInput = {
@@ -1464,6 +1620,7 @@ export type MajorUncheckedUpdateWithoutExpenseCapsInput = {
   students?: Prisma.UserDataUncheckedUpdateManyWithoutMajorNestedInput
   expenseBudgets?: Prisma.ExpenseBudgetAccountUncheckedUpdateManyWithoutMajorNestedInput
   expenseRequests?: Prisma.ExpenseRequestUncheckedUpdateManyWithoutMajorNestedInput
+  parentPaymentRequests?: Prisma.ParentPaymentRequestUncheckedUpdateManyWithoutMajorNestedInput
 }
 
 
@@ -1481,6 +1638,7 @@ export type MajorCountOutputType = {
   expenseBudgets: number
   expenseRequests: number
   expenseCaps: number
+  parentPaymentRequests: number
 }
 
 export type MajorCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1493,6 +1651,7 @@ export type MajorCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   expenseBudgets?: boolean | MajorCountOutputTypeCountExpenseBudgetsArgs
   expenseRequests?: boolean | MajorCountOutputTypeCountExpenseRequestsArgs
   expenseCaps?: boolean | MajorCountOutputTypeCountExpenseCapsArgs
+  parentPaymentRequests?: boolean | MajorCountOutputTypeCountParentPaymentRequestsArgs
 }
 
 /**
@@ -1568,6 +1727,13 @@ export type MajorCountOutputTypeCountExpenseCapsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.ExpenseUnitCapWhereInput
 }
 
+/**
+ * MajorCountOutputType without action
+ */
+export type MajorCountOutputTypeCountParentPaymentRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ParentPaymentRequestWhereInput
+}
+
 
 export type MajorSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1588,6 +1754,7 @@ export type MajorSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   expenseBudgets?: boolean | Prisma.Major$expenseBudgetsArgs<ExtArgs>
   expenseRequests?: boolean | Prisma.Major$expenseRequestsArgs<ExtArgs>
   expenseCaps?: boolean | Prisma.Major$expenseCapsArgs<ExtArgs>
+  parentPaymentRequests?: boolean | Prisma.Major$parentPaymentRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.MajorCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["major"]>
 
@@ -1638,6 +1805,7 @@ export type MajorInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   expenseBudgets?: boolean | Prisma.Major$expenseBudgetsArgs<ExtArgs>
   expenseRequests?: boolean | Prisma.Major$expenseRequestsArgs<ExtArgs>
   expenseCaps?: boolean | Prisma.Major$expenseCapsArgs<ExtArgs>
+  parentPaymentRequests?: boolean | Prisma.Major$parentPaymentRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.MajorCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MajorIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1655,6 +1823,7 @@ export type $MajorPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     expenseBudgets: Prisma.$ExpenseBudgetAccountPayload<ExtArgs>[]
     expenseRequests: Prisma.$ExpenseRequestPayload<ExtArgs>[]
     expenseCaps: Prisma.$ExpenseUnitCapPayload<ExtArgs>[]
+    parentPaymentRequests: Prisma.$ParentPaymentRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2069,6 +2238,7 @@ export interface Prisma__MajorClient<T, Null = never, ExtArgs extends runtime.Ty
   expenseBudgets<T extends Prisma.Major$expenseBudgetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Major$expenseBudgetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseBudgetAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   expenseRequests<T extends Prisma.Major$expenseRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Major$expenseRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   expenseCaps<T extends Prisma.Major$expenseCapsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Major$expenseCapsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseUnitCapPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  parentPaymentRequests<T extends Prisma.Major$parentPaymentRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Major$parentPaymentRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParentPaymentRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2713,6 +2883,30 @@ export type Major$expenseCapsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.ExpenseUnitCapScalarFieldEnum | Prisma.ExpenseUnitCapScalarFieldEnum[]
+}
+
+/**
+ * Major.parentPaymentRequests
+ */
+export type Major$parentPaymentRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ParentPaymentRequest
+   */
+  select?: Prisma.ParentPaymentRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ParentPaymentRequest
+   */
+  omit?: Prisma.ParentPaymentRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ParentPaymentRequestInclude<ExtArgs> | null
+  where?: Prisma.ParentPaymentRequestWhereInput
+  orderBy?: Prisma.ParentPaymentRequestOrderByWithRelationInput | Prisma.ParentPaymentRequestOrderByWithRelationInput[]
+  cursor?: Prisma.ParentPaymentRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ParentPaymentRequestScalarFieldEnum | Prisma.ParentPaymentRequestScalarFieldEnum[]
 }
 
 /**

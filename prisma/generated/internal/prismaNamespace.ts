@@ -418,6 +418,9 @@ export const ModelName = {
   Payment: 'Payment',
   PaymentTransaction: 'PaymentTransaction',
   AccountBank: 'AccountBank',
+  ParentPaymentRequest: 'ParentPaymentRequest',
+  ParentPaymentRequestItem: 'ParentPaymentRequestItem',
+  ParentPaymentRequestProof: 'ParentPaymentRequestProof',
   CalendarEvent: 'CalendarEvent',
   GradeType: 'GradeType',
   GradeConfiguration: 'GradeConfiguration',
@@ -463,7 +466,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "userData" | "role" | "academicYear" | "major" | "class" | "subject" | "schedule" | "attendance" | "violationType" | "violation" | "paymentType" | "paymentItems" | "paymentItemsRoutine" | "paymentSubmission" | "payment" | "paymentTransaction" | "accountBank" | "calendarEvent" | "gradeType" | "gradeConfiguration" | "grade" | "reportCard" | "gradeScale" | "assignment" | "assignmentSubmission" | "notification" | "dashboardContent" | "announcement" | "tahfidzRecord" | "surahQuran" | "teacherAttendance" | "tahfidzGroup" | "expenseRequest" | "expenseBudgetAccount" | "expenseBudgetItem" | "expenseUnitCap" | "expenseItem" | "expenseApproval" | "expenseDisbursement" | "expenseReceipt" | "expenseSettlement" | "expenseLpj" | "expenseAttachment" | "expenseAuditLog" | "expenseNotification" | "expenseSetting" | "expenseCounter"
+    modelProps: "user" | "session" | "account" | "verification" | "userData" | "role" | "academicYear" | "major" | "class" | "subject" | "schedule" | "attendance" | "violationType" | "violation" | "paymentType" | "paymentItems" | "paymentItemsRoutine" | "paymentSubmission" | "payment" | "paymentTransaction" | "accountBank" | "parentPaymentRequest" | "parentPaymentRequestItem" | "parentPaymentRequestProof" | "calendarEvent" | "gradeType" | "gradeConfiguration" | "grade" | "reportCard" | "gradeScale" | "assignment" | "assignmentSubmission" | "notification" | "dashboardContent" | "announcement" | "tahfidzRecord" | "surahQuran" | "teacherAttendance" | "tahfidzGroup" | "expenseRequest" | "expenseBudgetAccount" | "expenseBudgetItem" | "expenseUnitCap" | "expenseItem" | "expenseApproval" | "expenseDisbursement" | "expenseReceipt" | "expenseSettlement" | "expenseLpj" | "expenseAttachment" | "expenseAuditLog" | "expenseNotification" | "expenseSetting" | "expenseCounter"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2018,6 +2021,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AccountBankCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AccountBankCountAggregateOutputType> | number
+        }
+      }
+    }
+    ParentPaymentRequest: {
+      payload: Prisma.$ParentPaymentRequestPayload<ExtArgs>
+      fields: Prisma.ParentPaymentRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ParentPaymentRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ParentPaymentRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.ParentPaymentRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ParentPaymentRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestPayload>
+        }
+        findMany: {
+          args: Prisma.ParentPaymentRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestPayload>[]
+        }
+        create: {
+          args: Prisma.ParentPaymentRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestPayload>
+        }
+        createMany: {
+          args: Prisma.ParentPaymentRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ParentPaymentRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.ParentPaymentRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestPayload>
+        }
+        update: {
+          args: Prisma.ParentPaymentRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.ParentPaymentRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ParentPaymentRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ParentPaymentRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.ParentPaymentRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.ParentPaymentRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateParentPaymentRequest>
+        }
+        groupBy: {
+          args: Prisma.ParentPaymentRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ParentPaymentRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ParentPaymentRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ParentPaymentRequestCountAggregateOutputType> | number
+        }
+      }
+    }
+    ParentPaymentRequestItem: {
+      payload: Prisma.$ParentPaymentRequestItemPayload<ExtArgs>
+      fields: Prisma.ParentPaymentRequestItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ParentPaymentRequestItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ParentPaymentRequestItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestItemPayload>
+        }
+        findFirst: {
+          args: Prisma.ParentPaymentRequestItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ParentPaymentRequestItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestItemPayload>
+        }
+        findMany: {
+          args: Prisma.ParentPaymentRequestItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestItemPayload>[]
+        }
+        create: {
+          args: Prisma.ParentPaymentRequestItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestItemPayload>
+        }
+        createMany: {
+          args: Prisma.ParentPaymentRequestItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ParentPaymentRequestItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestItemPayload>[]
+        }
+        delete: {
+          args: Prisma.ParentPaymentRequestItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestItemPayload>
+        }
+        update: {
+          args: Prisma.ParentPaymentRequestItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.ParentPaymentRequestItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ParentPaymentRequestItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ParentPaymentRequestItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.ParentPaymentRequestItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestItemPayload>
+        }
+        aggregate: {
+          args: Prisma.ParentPaymentRequestItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateParentPaymentRequestItem>
+        }
+        groupBy: {
+          args: Prisma.ParentPaymentRequestItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ParentPaymentRequestItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ParentPaymentRequestItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ParentPaymentRequestItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    ParentPaymentRequestProof: {
+      payload: Prisma.$ParentPaymentRequestProofPayload<ExtArgs>
+      fields: Prisma.ParentPaymentRequestProofFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ParentPaymentRequestProofFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestProofPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ParentPaymentRequestProofFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestProofPayload>
+        }
+        findFirst: {
+          args: Prisma.ParentPaymentRequestProofFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestProofPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ParentPaymentRequestProofFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestProofPayload>
+        }
+        findMany: {
+          args: Prisma.ParentPaymentRequestProofFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestProofPayload>[]
+        }
+        create: {
+          args: Prisma.ParentPaymentRequestProofCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestProofPayload>
+        }
+        createMany: {
+          args: Prisma.ParentPaymentRequestProofCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ParentPaymentRequestProofCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestProofPayload>[]
+        }
+        delete: {
+          args: Prisma.ParentPaymentRequestProofDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestProofPayload>
+        }
+        update: {
+          args: Prisma.ParentPaymentRequestProofUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestProofPayload>
+        }
+        deleteMany: {
+          args: Prisma.ParentPaymentRequestProofDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ParentPaymentRequestProofUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ParentPaymentRequestProofUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestProofPayload>[]
+        }
+        upsert: {
+          args: Prisma.ParentPaymentRequestProofUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentPaymentRequestProofPayload>
+        }
+        aggregate: {
+          args: Prisma.ParentPaymentRequestProofAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateParentPaymentRequestProof>
+        }
+        groupBy: {
+          args: Prisma.ParentPaymentRequestProofGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ParentPaymentRequestProofGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ParentPaymentRequestProofCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ParentPaymentRequestProofCountAggregateOutputType> | number
         }
       }
     }
@@ -4621,6 +4846,53 @@ export const AccountBankScalarFieldEnum = {
 export type AccountBankScalarFieldEnum = (typeof AccountBankScalarFieldEnum)[keyof typeof AccountBankScalarFieldEnum]
 
 
+export const ParentPaymentRequestScalarFieldEnum = {
+  id: 'id',
+  parentId: 'parentId',
+  studentId: 'studentId',
+  majorId: 'majorId',
+  accountBankId: 'accountBankId',
+  simulatedOrderId: 'simulatedOrderId',
+  channel: 'channel',
+  totalAmount: 'totalAmount',
+  status: 'status',
+  bankRef: 'bankRef',
+  notes: 'notes',
+  submittedAt: 'submittedAt',
+  reviewedBy: 'reviewedBy',
+  reviewedAt: 'reviewedAt',
+  reviewNotes: 'reviewNotes',
+  paymentId: 'paymentId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ParentPaymentRequestScalarFieldEnum = (typeof ParentPaymentRequestScalarFieldEnum)[keyof typeof ParentPaymentRequestScalarFieldEnum]
+
+
+export const ParentPaymentRequestItemScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  paymentItemId: 'paymentItemId',
+  amountSnapshot: 'amountSnapshot'
+} as const
+
+export type ParentPaymentRequestItemScalarFieldEnum = (typeof ParentPaymentRequestItemScalarFieldEnum)[keyof typeof ParentPaymentRequestItemScalarFieldEnum]
+
+
+export const ParentPaymentRequestProofScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  fileUrl: 'fileUrl',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  size: 'size',
+  createdAt: 'createdAt'
+} as const
+
+export type ParentPaymentRequestProofScalarFieldEnum = (typeof ParentPaymentRequestProofScalarFieldEnum)[keyof typeof ParentPaymentRequestProofScalarFieldEnum]
+
+
 export const CalendarEventScalarFieldEnum = {
   id: 'id',
   title: 'title',
@@ -5435,6 +5707,9 @@ export type GlobalOmitConfig = {
   payment?: Prisma.PaymentOmit
   paymentTransaction?: Prisma.PaymentTransactionOmit
   accountBank?: Prisma.AccountBankOmit
+  parentPaymentRequest?: Prisma.ParentPaymentRequestOmit
+  parentPaymentRequestItem?: Prisma.ParentPaymentRequestItemOmit
+  parentPaymentRequestProof?: Prisma.ParentPaymentRequestProofOmit
   calendarEvent?: Prisma.CalendarEventOmit
   gradeType?: Prisma.GradeTypeOmit
   gradeConfiguration?: Prisma.GradeConfigurationOmit

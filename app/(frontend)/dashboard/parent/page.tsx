@@ -42,7 +42,7 @@ import {
   User,
   XCircle,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 // Simple Table Component
 function SimpleTable({ columns, data, emptyMessage = "Tidak ada data" }: any) {
@@ -209,7 +209,7 @@ export default function ParentPage() {
   const [selectedStudent, setSelectedStudent] = useState<any>(null);
 
   // Set selected student once data is loaded
-  useMemo(() => {
+  useEffect(() => {
     if (!selectedStudent && students.length > 0) {
       setSelectedStudent(students[0]);
     }

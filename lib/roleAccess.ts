@@ -20,3 +20,9 @@ export const isIncomeTreasurerRole = (role?: string | null) => {
 /** Halaman pemasukan: admin sistem atau bendahara pemasukan. */
 export const canAccessIncomePage = (role?: string | null) =>
   isSystemAdminRole(role) || isIncomeTreasurerRole(role);
+
+/** Akun orang tua (portal pembayaran anak). */
+export const isParentRole = (role?: string | null) => {
+  const value = norm(role);
+  return value.includes("parent") || value.includes("orang tua");
+};

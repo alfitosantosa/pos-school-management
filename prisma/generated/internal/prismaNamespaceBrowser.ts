@@ -72,6 +72,9 @@ export const ModelName = {
   Payment: 'Payment',
   PaymentTransaction: 'PaymentTransaction',
   AccountBank: 'AccountBank',
+  ParentPaymentRequest: 'ParentPaymentRequest',
+  ParentPaymentRequestItem: 'ParentPaymentRequestItem',
+  ParentPaymentRequestProof: 'ParentPaymentRequestProof',
   CalendarEvent: 'CalendarEvent',
   GradeType: 'GradeType',
   GradeConfiguration: 'GradeConfiguration',
@@ -459,6 +462,53 @@ export const AccountBankScalarFieldEnum = {
 } as const
 
 export type AccountBankScalarFieldEnum = (typeof AccountBankScalarFieldEnum)[keyof typeof AccountBankScalarFieldEnum]
+
+
+export const ParentPaymentRequestScalarFieldEnum = {
+  id: 'id',
+  parentId: 'parentId',
+  studentId: 'studentId',
+  majorId: 'majorId',
+  accountBankId: 'accountBankId',
+  simulatedOrderId: 'simulatedOrderId',
+  channel: 'channel',
+  totalAmount: 'totalAmount',
+  status: 'status',
+  bankRef: 'bankRef',
+  notes: 'notes',
+  submittedAt: 'submittedAt',
+  reviewedBy: 'reviewedBy',
+  reviewedAt: 'reviewedAt',
+  reviewNotes: 'reviewNotes',
+  paymentId: 'paymentId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ParentPaymentRequestScalarFieldEnum = (typeof ParentPaymentRequestScalarFieldEnum)[keyof typeof ParentPaymentRequestScalarFieldEnum]
+
+
+export const ParentPaymentRequestItemScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  paymentItemId: 'paymentItemId',
+  amountSnapshot: 'amountSnapshot'
+} as const
+
+export type ParentPaymentRequestItemScalarFieldEnum = (typeof ParentPaymentRequestItemScalarFieldEnum)[keyof typeof ParentPaymentRequestItemScalarFieldEnum]
+
+
+export const ParentPaymentRequestProofScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  fileUrl: 'fileUrl',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  size: 'size',
+  createdAt: 'createdAt'
+} as const
+
+export type ParentPaymentRequestProofScalarFieldEnum = (typeof ParentPaymentRequestProofScalarFieldEnum)[keyof typeof ParentPaymentRequestProofScalarFieldEnum]
 
 
 export const CalendarEventScalarFieldEnum = {

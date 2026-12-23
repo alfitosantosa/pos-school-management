@@ -31,5 +31,6 @@ export const useGetStudentByIdTahfidzGroup = (id: string) => {
         console.error(error);
       }
     },
+    enabled: !!id,
   });
 };

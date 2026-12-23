@@ -131,6 +131,9 @@ model UserData {
   tahfidzGroup            TahfidzGroup?          @relation("UserTahfidzGroup", fields: [tahfidzGroupId], references: [id])
   user                    User?                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   violations              Violation[]            @relation("StudentViolation")
+  parentPaymentRequests   ParentPaymentRequest[] @relation("ParentPaymentRequestParent")
+  studentPaymentRequests  ParentPaymentRequest[] @relation("ParentPaymentRequestStudent")
+  reviewedPaymentRequests ParentPaymentRequest[] @relation("ParentPaymentRequestReviewer")
 
   @@index([academicYearId])
   @@index([classId])
@@ -193,6 +196,7 @@ model Major {
   expenseBudgets ExpenseBudgetAccount[]
   expenseRequests ExpenseRequest[]
   expenseCaps    ExpenseUnitCap[]
+  parentPaymentRequests ParentPaymentRequest[]
 
   @@map("majors")
 }
@@ -364,6 +368,7 @@ model PaymentItems {
   payment       Payment?    @relation(fields: [paymentId], references: [id])
   PaymentType   PaymentType @relation(fields: [paymentTypeId], references: [id])
   student       UserData    @relation(fields: [studentId], references: [id])
+  parentPaymentRequestItems ParentPaymentRequestItem[]
 
   @@index([paymentId])
   @@index([studentId])
@@ -427,6 +432,7 @@ model Payment {
   createdBy          UserData            @relation("CreatedPayment", fields: [bendaharaId], references: [id])
   major              Major               @relation(fields: [majorId], references: [id])
   student            UserData            @relation("StudentPayment", fields: [studentId], references: [id], onDelete: Cascade)
+  parentPaymentRequest ParentPaymentRequest?
 
   @@index([studentId])
   @@index([majorId])
@@ -464,8 +470,73 @@ model AccountBank {
   createdAt     DateTime  @default(now())
   majors        Major     @relation(fields: [majorId], references: [id])
   payments      Payment[]
+  parentPaymentRequests ParentPaymentRequest[]
 
   @@map("account_bank")
+}
+
+model ParentPaymentRequest {
+  id               String                       @id @default(cuid())
+  parentId         String
+  studentId        String
+  majorId          String
+  accountBankId    String
+  simulatedOrderId String?                      @unique
+  channel          String                       @default("SIM_TRANSFER")
+  totalAmount      Decimal
+  status           String                       @default("awaiting_payment")
+  bankRef          String?
+  notes            String?
+  submittedAt      DateTime?
+  reviewedBy       String?
+  reviewedAt       DateTime?
+  reviewNotes      String?
+  paymentId        String?                      @unique
+  createdAt        DateTime                     @default(now())
+  updatedAt        DateTime                     @updatedAt
+
+  parent      UserData                   @relation("ParentPaymentRequestParent", fields: [parentId], references: [id])
+  student     UserData                   @relation("ParentPaymentRequestStudent", fields: [studentId], references: [id])
+  accountBank AccountBank                @relation(fields: [accountBankId], references: [id])
+  major       Major                      @relation(fields: [majorId], references: [id])
+  payment     Payment?                   @relation(fields: [paymentId], references: [id])
+  reviewer    UserData?                  @relation("ParentPaymentRequestReviewer", fields: [reviewedBy], references: [id])
+  items       ParentPaymentRequestItem[]
+  proofs      ParentPaymentRequestProof[]
+
+  @@index([parentId])
+  @@index([studentId])
+  @@index([majorId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("parent_payment_requests")
+}
+
+model ParentPaymentRequestItem {
+  id             String               @id @default(cuid())
+  requestId      String
+  paymentItemId  String
+  amountSnapshot Decimal
+  request        ParentPaymentRequest  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  paymentItem    PaymentItems         @relation(fields: [paymentItemId], references: [id])
+
+  @@unique([requestId, paymentItemId])
+  @@index([paymentItemId])
+  @@map("parent_payment_request_items")
+}
+
+model ParentPaymentRequestProof {
+  id        String               @id @default(cuid())
+  requestId String
+  fileUrl   String
+  fileName  String
+  mimeType  String
+  size      Int
+  createdAt DateTime             @default(now())
+  request   ParentPaymentRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
+  @@map("parent_payment_request_proofs")
 }
 
 model CalendarEvent {

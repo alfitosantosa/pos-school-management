@@ -70,6 +70,7 @@ export const useGetPaymentTypeById = (id: string) => {
       const res = await apiGet(`/api/paymenttype/${id}`);
       return res.data;
     },
+    enabled: !!id,
   });
 };
 

@@ -4,6 +4,7 @@ import { handlePrismaError } from "@/lib/errorHandlerBackend";
 import {
   canAccessIncomePage,
   isIncomeTreasurerRole,
+  isParentRole,
   isSystemAdminRole,
 } from "@/lib/roleAccess";
 import { NextRequest, NextResponse } from "next/server";
@@ -150,11 +151,56 @@ export async function assertStudentReadable(
     throw new IncomeAuthError("Anda tidak punya akses ke data siswa ini", 403);
 }
 
+export interface ParentActor extends IncomeActor {
+  parentId: string;
+  studentIds: string[];
+}
+
+/** Hanya akun Parent aktif yang boleh memakai portal orang tua. */
+export async function requireParentActor(
+  request: NextRequest,
+): Promise<ParentActor> {
+  const actor = await getIncomeActor(request);
+  if (!isParentRole(actor.role))
+    throw new IncomeAuthError(
+      "Hanya akun orang tua yang bisa mengakses portal ini",
+      403,
+    );
+  const parent = await prisma.userData.findFirst({
+    where: { userId: actor.userId, isActive: true },
+    select: { id: true, studentIds: true },
+  });
+  if (!parent)
+    throw new IncomeAuthError("Akun orang tua tidak ditemukan", 403);
+  return {
+    ...actor,
+    id: parent.id,
+    parentId: parent.id,
+    studentIds: parent.studentIds ?? [],
+  };
+}
+
+export function assertParentStudent(actor: ParentActor, studentId: string) {
+  if (!actor.studentIds.includes(studentId))
+    throw new IncomeAuthError("Anda tidak punya akses ke data siswa ini", 403);
+}
+
 export function incomeError(error: unknown) {
   if (error instanceof IncomeAuthError) {
     return NextResponse.json(
       { success: false, error: error.message, message: error.message },
       { status: error.status },
+    );
+  }
+  if (error instanceof Error && error.name === "APIError") {
+    let status = 400;
+    if ("statusCode" in error && typeof error.statusCode === "number")
+      status = error.statusCode;
+    else if ("status" in error && typeof error.status === "number")
+      status = error.status;
+    return NextResponse.json(
+      { success: false, error: error.message, message: error.message },
+      { status },
     );
   }
   return handlePrismaError(error);
