@@ -12,8 +12,12 @@ import {
   fetchAllPaymentItemsForExport,
   usePaymentsItemsByDatePaginated,
 } from "@/app/(hooks)/hooks/Payments/usePaymentItemsByDate";
-import { useGetPaymentTypeByIdMajor } from "@/app/(hooks)/hooks/Payments/usePaymentType";
+import {
+  useGetPaymentTypeByIdMajor,
+  useGetPaymentTypes,
+} from "@/app/(hooks)/hooks/Payments/usePaymentType";
 import { useGetStudentByIdMajor } from "@/app/(hooks)/hooks/Users/useGetStudentById";
+import { useGetStudents } from "@/app/(hooks)/hooks/Users/useStudents";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import { majorTypes, PaymentTypeTypes, UserDataTypes } from "@/app/(types)";
 import { DatePickerWithRange } from "@/components/date/datePicker";
@@ -321,6 +325,24 @@ function SingleItemDialog({
     [allPaymentTypes, watchedPaymentTypeId],
   );
 
+  const selectedStudentMajorId = React.useMemo(
+    () => allStudents?.find((s) => s.id === watchedStudentId)?.majorId,
+    [allStudents, watchedStudentId],
+  );
+
+  const availablePaymentTypes = React.useMemo(
+    () =>
+      allPaymentTypes
+        .filter((pt) => pt.isActive)
+        .filter(
+          (pt) =>
+            !selectedStudentMajorId ||
+            !pt.majorId ||
+            pt.majorId === selectedStudentMajorId,
+        ),
+    [allPaymentTypes, selectedStudentMajorId],
+  );
+
   // ✅ FIX #5: Wrap callbacks with useCallback to prevent recreation on every render
   const handlePaymentTypeChange = React.useCallback(
     (ptId: string) => {
@@ -513,18 +535,16 @@ function SingleItemDialog({
                     <SelectValue placeholder="Pilih Jenis Tagihan" />
                   </SelectTrigger>
                   <SelectContent className="max-h-60">
-                    {allPaymentTypes
-                      .filter((pt) => pt.isActive)
-                      .map((pt) => (
-                        <SelectItem key={pt.id} value={pt.id}>
-                          {pt.name}
-                          {pt.major && (
-                            <span className="text-muted-foreground ml-1 text-xs">
-                              · {pt.major.name}
-                            </span>
-                          )}
-                        </SelectItem>
-                      ))}
+                    {availablePaymentTypes.map((pt) => (
+                      <SelectItem key={pt.id} value={pt.id}>
+                        {pt.name}
+                        {pt.major && (
+                          <span className="text-muted-foreground ml-1 text-xs">
+                            · {pt.major.name}
+                          </span>
+                        )}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               )}
@@ -864,12 +884,14 @@ async function exportToExcel(
 function BillingDataTable({
   majorData,
   canSelectMajor = false,
+  canManage = false,
 }: {
   majorData: {
     id: string;
     name: string;
   };
   canSelectMajor?: boolean;
+  canManage?: boolean;
 }) {
   const [dateRange, setDateRange] = React.useState<DateRange | undefined>(
     undefined,
@@ -971,12 +993,20 @@ function BillingDataTable({
     }
   }, [pageCount, pagination.pageIndex]);
 
-  const { data: allStudents = [] } = useGetStudentByIdMajor(
+  // Admin "Semua Unit / Major": load across all branches; otherwise scope to one.
+  const showAllMajors = canSelectMajor && majorFilter === "all";
+  const { data: scopedStudents = [] } = useGetStudentByIdMajor(
     effectiveMajorId ?? "",
   );
-  const { data: allPaymentTypes = [] } = useGetPaymentTypeByIdMajor(
+  const { data: allStudentsData = [] } = useGetStudents(showAllMajors);
+  const allStudents = showAllMajors ? allStudentsData : scopedStudents;
+  const { data: scopedPaymentTypes = [] } = useGetPaymentTypeByIdMajor(
     effectiveMajorId ?? "",
   );
+  const { data: allPaymentTypesData = [] } = useGetPaymentTypes(showAllMajors);
+  const allPaymentTypes = showAllMajors
+    ? allPaymentTypesData
+    : scopedPaymentTypes;
   const { data: allClassById = [] } = useGetClassByIdMajor(
     effectiveMajorId ?? "",
   );
@@ -1523,10 +1553,12 @@ function BillingDataTable({
             <FileText className="mr-2 h-4 w-4" />
             {isExporting ? "Mengexport..." : "Export Excel"}
           </Button>
-          <Button onClick={() => setSingleDialogOpen(true)}>
-            <Plus className="mr-2 h-4 w-4" />
-            Tambah Item
-          </Button>
+          {canManage && (
+            <Button onClick={() => setSingleDialogOpen(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              Tambah Item
+            </Button>
+          )}
         </div>
       </div>
 
@@ -1749,13 +1781,15 @@ function BillingDataTable({
       {/* dialog find studnet */}
 
       {/* Dialogs */}
-      <SingleItemDialog
-        open={singleDialogOpen}
-        onOpenChange={setSingleDialogOpen}
-        onSuccess={handleSuccess}
-        allStudents={allStudents}
-        allPaymentTypes={allPaymentTypes}
-      />
+      {canManage && (
+        <SingleItemDialog
+          open={singleDialogOpen}
+          onOpenChange={setSingleDialogOpen}
+          onSuccess={handleSuccess}
+          allStudents={allStudents}
+          allPaymentTypes={allPaymentTypes}
+        />
+      )}
       <SingleItemDialog
         open={editDialogOpen}
         onOpenChange={setEditDialogOpen}
@@ -1819,6 +1853,7 @@ export default function BillingPage() {
     <BillingDataTable
       majorData={majorData as majorTypes}
       canSelectMajor={isSystemAdminRole(userRole)}
+      canManage={isIncomeTreasurerRole(userRole)}
     />
   );
 }

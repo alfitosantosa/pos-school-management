@@ -25,6 +25,7 @@ import {
   assertMajorAccess,
   incomeError,
   requireIncomeActor,
+  requireIncomeTreasurerActor,
   scopedMajorId,
 } from "@/lib/income/access";
 import { NextRequest, NextResponse } from "next/server";
@@ -46,6 +47,7 @@ interface PaymentItemsInput {
 export async function POST(request: NextRequest) {
   try {
     const actor = await requireIncomeActor(request);
+    requireIncomeTreasurerActor(actor);
     const body: PaymentItemsInput[] = await request.json();
 
     // Validate input is array and not empty

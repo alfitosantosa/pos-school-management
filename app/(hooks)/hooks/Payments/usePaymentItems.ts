@@ -59,6 +59,8 @@ export const useDeletePaymentItems = () => {
       queryClient.invalidateQueries({ queryKey: ["paymentItems"] });
       queryClient.invalidateQueries({ queryKey: ["payments-items-by-date"] });
       queryClient.invalidateQueries({ queryKey: ["unpaid-students"] });
+      queryClient.invalidateQueries({ queryKey: ["payments"] });
+      queryClient.invalidateQueries({ queryKey: ["payments-by-date"] });
     },
   });
 };

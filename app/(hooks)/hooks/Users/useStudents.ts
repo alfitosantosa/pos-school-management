@@ -3,7 +3,7 @@ import { UserDataTypes } from "@/app/(types)";
 import { apiGet } from "@/lib/apiClients";
 import { useQuery } from "@tanstack/react-query";
 
-export const useGetStudents = () => {
+export const useGetStudents = (enabled = true) => {
   return useQuery({
     queryKey: ["students"],
     queryFn: async () => {
@@ -14,6 +14,7 @@ export const useGetStudents = () => {
         console.error(error);
       }
     },
+    enabled,
   });
 };
 

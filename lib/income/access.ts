@@ -105,6 +105,15 @@ export function requireIncomeRoleActor(actor: IncomeActor) {
     );
 }
 
+/** Hanya Bendahara Pemasukan yang boleh menambah data pemasukan; Admin hanya melihat. */
+export function requireIncomeTreasurerActor(actor: IncomeActor) {
+  if (!isIncomeTreasurerRole(actor.role))
+    throw new IncomeAuthError(
+      "Hanya Bendahara Pemasukan yang bisa menambah data pemasukan",
+      403,
+    );
+}
+
 /** Siswa/orang tua hanya boleh membaca data miliknya sendiri; staf pemasukan dibatasi branch. */
 export async function assertStudentReadable(
   actor: IncomeActor,

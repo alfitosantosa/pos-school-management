@@ -437,6 +437,19 @@ function PaymentFormDialog({
   const updatePayment = useUpdatePayment();
   const [selectedStudentId, setSelectedStudentId] = React.useState<string>("");
 
+  const selectedStudentMajorId = React.useMemo(
+    () => allStudents.find((s) => s.id === selectedStudentId)?.majorId,
+    [allStudents, selectedStudentId],
+  );
+
+  const availableAccountBanks = React.useMemo(
+    () =>
+      selectedStudentMajorId
+        ? allAccountBanks.filter((b) => b.majorId === selectedStudentMajorId)
+        : allAccountBanks,
+    [allAccountBanks, selectedStudentMajorId],
+  );
+
   const [totalTransfer, setTotalTransfer] = React.useState<number | "">("");
 
   // Reset saat dialog tutup
@@ -720,6 +733,7 @@ function PaymentFormDialog({
                   onValueChange={(value) => {
                     field.onChange(value);
                     setSelectedStudentId(value);
+                    setValue("accountBankId", "");
                   }}
                   disabled={!!editData}
                   placeholder="Pilih Siswa"
@@ -756,7 +770,7 @@ function PaymentFormDialog({
                       <SelectValue placeholder="Pilih Rekening Bank" />
                     </SelectTrigger>
                     <SelectContent>
-                      {allAccountBanks?.map((b) => (
+                      {availableAccountBanks?.map((b) => (
                         <SelectItem key={b.id} value={b.id}>
                           {`${b.accountBank} - ${b.accountName} - ${b.accountNumber}`}
                         </SelectItem>
@@ -1247,6 +1261,7 @@ function PaymentDataTable({
   userDataId,
   userDataMajor,
   canSelectMajor = false,
+  canManage = false,
 }: {
   userDataId?: string;
   userDataMajor: {
@@ -1254,6 +1269,7 @@ function PaymentDataTable({
     name?: string;
   };
   canSelectMajor?: boolean;
+  canManage?: boolean;
 }) {
   // ✅ Memoize initial date range to prevent re-creation
   const initialDateRange = React.useMemo(() => {
@@ -1860,14 +1876,12 @@ function PaymentDataTable({
             <FileText className="mr-2 h-4 w-4" />
             {isExporting ? "Mengexport..." : "Export Excel"}
           </Button>
-          {/* <Button onClick={() => setCreateDialogOpen(true)}>
-            <Plus className="mr-2 h-4 w-4" />
-            Tambah Pembayaran
-          </Button> */}
-          <Button onClick={() => setCreateDialogOpen(true)}>
-            <Plus className="mr-2 h-4 w-4" />
-            Tambah Pembayaran
-          </Button>
+          {canManage && (
+            <Button onClick={() => setCreateDialogOpen(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              Tambah Pembayaran
+            </Button>
+          )}
         </div>
       </div>
 
@@ -2074,15 +2088,17 @@ function PaymentDataTable({
       </div>
 
       {/* Dialogs */}
-      <PaymentFormDialog
-        open={createDialogOpen}
-        onOpenChange={setCreateDialogOpen}
-        onSuccess={handleSuccess}
-        allStudents={allStudents}
-        allAccountBanks={allAccountBanks}
-        userDataId={userDataId}
-        userDataMajorId={majorId}
-      />
+      {canManage && (
+        <PaymentFormDialog
+          open={createDialogOpen}
+          onOpenChange={setCreateDialogOpen}
+          onSuccess={handleSuccess}
+          allStudents={allStudents}
+          allAccountBanks={allAccountBanks}
+          userDataId={userDataId}
+          userDataMajorId={majorId}
+        />
+      )}
       <PaymentFormDialog
         open={editDialogOpen}
         onOpenChange={setEditDialogOpen}
@@ -2134,6 +2150,7 @@ export default function PaymentPage() {
       userDataId={userDataId}
       userDataMajor={userDataMajor}
       canSelectMajor={isSystemAdminRole(userRole)}
+      canManage={isIncomeTreasurerRole(userRole)}
     />
   );
 }

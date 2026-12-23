@@ -4,6 +4,7 @@ import {
   assertMajorAccess,
   incomeError,
   requireIncomeActor,
+  requireIncomeTreasurerActor,
   scopedMajorId,
 } from "@/lib/income/access";
 import { NextRequest, NextResponse } from "next/server";
@@ -11,6 +12,7 @@ import { NextRequest, NextResponse } from "next/server";
 export async function POST(request: NextRequest) {
   try {
     const actor = await requireIncomeActor(request);
+    requireIncomeTreasurerActor(actor);
     const body = (await request.json().catch(() => null)) as Record<
       string,
       unknown

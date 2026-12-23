@@ -17,6 +17,7 @@ import {
   assertMajorAccess,
   incomeError,
   requireIncomeActor,
+  requireIncomeTreasurerActor,
 } from "@/lib/income/access";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -33,6 +34,7 @@ interface PaymentItemsRoutineInput {
 export async function POST(request: NextRequest) {
   try {
     const actor = await requireIncomeActor(request);
+    requireIncomeTreasurerActor(actor);
     const body: PaymentItemsRoutineInput[] = await request.json();
 
     if (!Array.isArray(body) || body.length === 0) {

@@ -5,6 +5,7 @@ import {
   assertMajorAccess,
   incomeError,
   requireIncomeActor,
+  requireIncomeTreasurerActor,
 } from "@/lib/income/access";
 import { NextRequest } from "next/server";
 
@@ -62,6 +63,7 @@ async function assertScoped(actor: IncomeActor, input: RoutineInput) {
 export async function POST(request: NextRequest) {
   try {
     const actor = await requireIncomeActor(request);
+    requireIncomeTreasurerActor(actor);
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== "object")
       throw new IncomeAuthError("Body permintaan tidak valid", 400);

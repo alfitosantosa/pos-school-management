@@ -62,6 +62,11 @@ export const useDeletePayment = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["payments"] });
       queryClient.invalidateQueries({ queryKey: ["payments-by-date"] });
+      queryClient.invalidateQueries({ queryKey: ["paymentItems"] });
+      queryClient.invalidateQueries({
+        queryKey: ["payments-items-by-date"],
+      });
+      queryClient.invalidateQueries({ queryKey: ["unpaid-students"] });
     },
     onError: (error: unknown) => {
       console.error("Error deleting payment:", error);

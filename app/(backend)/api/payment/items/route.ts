@@ -6,6 +6,7 @@ import {
   assertMajorAccess,
   incomeError,
   requireIncomeActor,
+  requireIncomeTreasurerActor,
   scopedMajorId,
 } from "@/lib/income/access";
 import { NextRequest, NextResponse } from "next/server";
@@ -26,6 +27,14 @@ function positive(value: unknown, label: string) {
   return n;
 }
 
+/** Nominal tagihan boleh positif atau negatif (diskon/potongan). */
+function finiteAmount(value: unknown, label: string) {
+  const n = Number(value);
+  if (!Number.isFinite(n))
+    throw new IncomeAuthError(`${label} tidak valid`, 400);
+  return n;
+}
+
 function validateItem(body: Record<string, unknown>) {
   const studentId = text(body.studentId, "Siswa", 100);
   const paymentTypeId = text(body.paymentTypeId, "Jenis tagihan", 100);
@@ -34,7 +43,7 @@ function validateItem(body: Record<string, unknown>) {
   const year = text(body.year, "Tahun", 20);
   const skuType = text(body.skuType, "SKU type", 100);
   const quantity = positive(body.quantity, "Quantity");
-  const amount = positive(body.amount, "Nominal");
+  const amount = finiteAmount(body.amount, "Nominal");
   const subtotal = Math.round(amount * quantity * 100) / 100;
   return {
     studentId,
@@ -85,6 +94,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const actor = await requireIncomeActor(request);
+    requireIncomeTreasurerActor(actor);
     const body = (await request.json().catch(() => null)) as Record<
       string,
       unknown

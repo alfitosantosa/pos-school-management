@@ -4,7 +4,7 @@ import { CACHE_STRATEGIES } from "@/app/client/providers";
 import { apiDelete, apiGet, apiPost, apiPut } from "@/lib/apiClients";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-export const useGetPaymentTypes = () => {
+export const useGetPaymentTypes = (enabled = true) => {
   return useQuery({
     queryKey: ["paymentTypes"],
     queryFn: async () => {
@@ -13,6 +13,7 @@ export const useGetPaymentTypes = () => {
     },
     // ✅ Payment types are static - cache for 1 hour
     ...CACHE_STRATEGIES.static,
+    enabled,
   });
 };
 
