@@ -12,6 +12,7 @@ import Loading from "@/components/loading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DataTablePageSize } from "@/components/ui/data-table-page-size";
 import {
   Dialog,
   DialogContent,
@@ -45,6 +46,13 @@ import { Search } from "lucide-react";
 import { unauthorized } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
+import {
+  type ColumnDef,
+  getCoreRowModel,
+  getPaginationRowModel,
+  type PaginationState,
+  useReactTable,
+} from "@tanstack/react-table";
 
 const FILTERS = [
   { value: "all", label: "Semua" },
@@ -73,6 +81,10 @@ function PaymentVerificationContent({ canManage }: { canManage: boolean }) {
   const approve = useApprovePaymentRequest();
   const reject = useRejectPaymentRequest();
   const cancel = useCancelPaymentRequest();
+  const [pagination, setPagination] = React.useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: 10,
+  });
 
   const filteredRequests = React.useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -93,6 +105,34 @@ function PaymentVerificationContent({ canManage }: { canManage: boolean }) {
       return haystack.includes(needle);
     });
   }, [requests, query]);
+
+  const columns = React.useMemo<ColumnDef<ParentPaymentRequest>[]>(
+    () => [{ id: "request", accessorFn: (request) => request.id }],
+    [],
+  );
+  const table = useReactTable({
+    data: filteredRequests,
+    columns,
+    state: { pagination },
+    onPaginationChange: setPagination,
+    getCoreRowModel: getCoreRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+  });
+  const pagedRequests = table
+    .getRowModel()
+    .rows.map((row) => row.original);
+
+  React.useEffect(() => {
+    const pageCount = Math.max(
+      1,
+      Math.ceil(filteredRequests.length / pagination.pageSize),
+    );
+    if (pagination.pageIndex > pageCount - 1)
+      setPagination((prev) => ({
+        ...prev,
+        pageIndex: pageCount - 1,
+      }));
+  }, [filteredRequests.length, pagination.pageIndex, pagination.pageSize]);
 
   const openRequest = (request: ParentPaymentRequest) => {
     setSelected(request);
@@ -177,9 +217,10 @@ function PaymentVerificationContent({ canManage }: { canManage: boolean }) {
         <div className="w-full sm:w-56">
           <Select
             value={statusFilter ?? "all"}
-            onValueChange={(value) =>
-              setStatusFilter(value === "all" ? undefined : value)
-            }
+            onValueChange={(value) => {
+              setStatusFilter(value === "all" ? undefined : value);
+              setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+            }}
           >
             <SelectTrigger aria-label="Filter status">
               <SelectValue placeholder="Filter status" />
@@ -197,7 +238,10 @@ function PaymentVerificationContent({ canManage }: { canManage: boolean }) {
           <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+            }}
             placeholder="Cari siswa / orang tua / order"
             className="pl-8"
             aria-label="Cari permintaan pembayaran"
@@ -224,7 +268,7 @@ function PaymentVerificationContent({ canManage }: { canManage: boolean }) {
               </p>
             </div>
           ) : (
-            filteredRequests.map((request) => (
+            pagedRequests.map((request) => (
               <button
                 key={request.id}
                 type="button"
@@ -266,6 +310,31 @@ function PaymentVerificationContent({ canManage }: { canManage: boolean }) {
               </button>
             ))
           )}
+
+          <div className="flex items-center justify-between gap-2 pt-2">
+            <div className="flex flex-1 items-center gap-3 text-sm text-muted-foreground">
+              <span>Total {table.getFilteredRowModel().rows.length} permintaan</span>
+              <DataTablePageSize table={table} />
+            </div>
+            <div className="space-x-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.previousPage()}
+                disabled={!table.getCanPreviousPage()}
+              >
+                Sebelumnya
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.nextPage()}
+                disabled={!table.getCanNextPage()}
+              >
+                Selanjutnya
+              </Button>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
