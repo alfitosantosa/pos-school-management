@@ -48,40 +48,40 @@ export async function GET(request: NextRequest) {
       role: { name: { equals: "Student", mode: "insensitive" as const } },
       ...(majorId ? { majorId } : {}),
     };
-    const students = await prisma.userData.findMany({
-      where: studentWhere,
-      select: {
-        id: true,
-        name: true,
-        nisn: true,
-        majorId: true,
-        class: { select: { name: true } },
-        major: { select: { id: true, name: true } },
-      },
-      orderBy: { name: "asc" },
-    });
-    const scopedStudentIds = students.map((student) => student.id);
-
-    const parentWhere = {
-      roleId: role.id,
-      ...(isIncomeTreasurerRole(actor.role)
-        ? { studentIds: { hasSome: scopedStudentIds } }
-        : {}),
-    };
-    const accounts = await prisma.userData.findMany({
-      where: parentWhere,
-      include: {
-        user: {
-          select: {
-            id: true,
-            email: true,
-            banned: true,
-            emailVerified: true,
+    const [students, allAccounts] = await Promise.all([
+      prisma.userData.findMany({
+        where: studentWhere,
+        select: {
+          id: true,
+          name: true,
+          nisn: true,
+          majorId: true,
+          class: { select: { name: true } },
+          major: { select: { id: true, name: true } },
+        },
+        orderBy: { name: "asc" },
+      }),
+      prisma.userData.findMany({
+        where: { roleId: role.id },
+        include: {
+          user: {
+            select: {
+              id: true,
+              email: true,
+              banned: true,
+              emailVerified: true,
+            },
           },
         },
-      },
-      orderBy: { name: "asc" },
-    });
+        orderBy: { name: "asc" },
+      }),
+    ]);
+    const scopedStudentIds = new Set(students.map((student) => student.id));
+    const accounts = isIncomeTreasurerRole(actor.role)
+      ? allAccounts.filter((account) =>
+          (account.studentIds ?? []).some((id) => scopedStudentIds.has(id)),
+        )
+      : allAccounts;
     const allChildIds = [
       ...new Set(accounts.flatMap((account) => account.studentIds ?? [])),
     ];

@@ -15,7 +15,10 @@ export async function POST(
   try {
     const actor = await requireParentActor(request);
     const { id } = await params;
-    await expireStaleParentPaymentRequests({ parentId: actor.parentId });
+    await expireStaleParentPaymentRequests(
+      { parentId: actor.parentId },
+      { force: true },
+    );
     const existing = await prisma.parentPaymentRequest.findFirst({
       where: { id, parentId: actor.parentId },
       select: { id: true, status: true },

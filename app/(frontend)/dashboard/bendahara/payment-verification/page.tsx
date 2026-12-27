@@ -72,12 +72,13 @@ function PaymentVerificationContent({ canManage }: { canManage: boolean }) {
   );
   const [reason, setReason] = React.useState("");
   const [bankRef, setBankRef] = React.useState("");
-  const { data: requestsData, isLoading } =
-    useGetIncomePaymentRequests(statusFilter);
-  const requests = React.useMemo(
-    () => requestsData ?? [],
-    [requestsData],
-  );
+  const { data: requestsData, isLoading } = useGetIncomePaymentRequests();
+  const requests = React.useMemo(() => {
+    const all = requestsData ?? [];
+    return statusFilter
+      ? all.filter((request) => request.status === statusFilter)
+      : all;
+  }, [requestsData, statusFilter]);
   const approve = useApprovePaymentRequest();
   const reject = useRejectPaymentRequest();
   const cancel = useCancelPaymentRequest();

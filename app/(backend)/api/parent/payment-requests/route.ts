@@ -57,7 +57,10 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const actor = await requireParentActor(request);
-    await expireStaleParentPaymentRequests({ parentId: actor.parentId });
+    await expireStaleParentPaymentRequests(
+      { parentId: actor.parentId },
+      { force: true },
+    );
     const body = (await request.json().catch(() => null)) as Record<
       string,
       unknown

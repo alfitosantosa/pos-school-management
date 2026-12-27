@@ -132,6 +132,8 @@ export const useGetParentChildren = () =>
       const res = await apiGet<ParentChild[]>("/api/parent/children");
       return res.data;
     },
+    staleTime: 60_000,
+    gcTime: 10 * 60_000,
   });
 
 export const useGetParentBills = (studentId: string) =>
@@ -146,6 +148,8 @@ export const useGetParentBills = (studentId: string) =>
       return res.data;
     },
     enabled: !!studentId,
+    staleTime: 30_000,
+    gcTime: 10 * 60_000,
   });
 
 export const useGetParentPaymentRequests = () =>
@@ -157,6 +161,8 @@ export const useGetParentPaymentRequests = () =>
       );
       return res.data;
     },
+    staleTime: 30_000,
+    gcTime: 10 * 60_000,
   });
 
 export const useCreateParentPaymentRequest = () => {
@@ -287,16 +293,17 @@ export const useResetParentAccountPassword = () => {
   });
 };
 
-export const useGetIncomePaymentRequests = (status?: string) =>
+export const useGetIncomePaymentRequests = () =>
   useQuery({
-    queryKey: ["incomePaymentRequests", status ?? "all"],
+    queryKey: ["incomePaymentRequests"],
     queryFn: async () => {
       const res = await apiGet<ParentPaymentRequest[]>(
         "/api/income/payment-requests",
-        { params: status ? { status } : undefined },
       );
       return res.data;
     },
+    staleTime: 30_000,
+    gcTime: 10 * 60_000,
   });
 
 export const useApprovePaymentRequest = () => {
