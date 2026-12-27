@@ -9,6 +9,16 @@ import {
 } from "@/app/(hooks)/hooks/Parent/useParentPayment";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import Loading from "@/components/loading";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -72,6 +82,9 @@ function PaymentVerificationContent({ canManage }: { canManage: boolean }) {
   );
   const [reason, setReason] = React.useState("");
   const [bankRef, setBankRef] = React.useState("");
+  const [confirmAction, setConfirmAction] = React.useState<
+    "approve" | "cancel" | null
+  >(null);
   const { data: requestsData, isLoading } = useGetIncomePaymentRequests();
   const requests = React.useMemo(() => {
     const all = requestsData ?? [];
@@ -149,14 +162,6 @@ function PaymentVerificationContent({ canManage }: { canManage: boolean }) {
 
   const handleApprove = async () => {
     if (!selected) return;
-    if (
-      !window.confirm(
-        `Setujui pembayaran ${selected.student?.name ?? "siswa"} sebesar ${rupiah(
-          selected.totalAmount,
-        )}? Sistem akan membuat data pembayaran resmi dan menandai tagihan lunas.`,
-      )
-    )
-      return;
     try {
       await approve.mutateAsync({
         id: selected.id,
@@ -183,14 +188,6 @@ function PaymentVerificationContent({ canManage }: { canManage: boolean }) {
 
   const handleCancel = async () => {
     if (!selected) return;
-    if (
-      !window.confirm(
-        `Batalkan permintaan pembayaran ${selected.student?.name ?? "siswa"} sebesar ${rupiah(
-          selected.totalAmount,
-        )}? Tagihan akan dilepas dan bisa dibayar langsung dari menu Pembayaran.`,
-      )
-    )
-      return;
     try {
       await cancel.mutateAsync(selected.id);
       toast.success("Permintaan pembayaran dibatalkan");
@@ -565,7 +562,7 @@ function PaymentVerificationContent({ canManage }: { canManage: boolean }) {
                 {canManage && selected.status === "awaiting_payment" && (
                   <Button
                     variant="destructive"
-                    onClick={handleCancel}
+                    onClick={() => setConfirmAction("cancel")}
                     disabled={cancel.isPending}
                   >
                     {cancel.isPending
@@ -583,7 +580,7 @@ function PaymentVerificationContent({ canManage }: { canManage: boolean }) {
                       {reject.isPending ? "Menolak..." : "Tolak"}
                     </Button>
                     <Button
-                      onClick={handleApprove}
+                      onClick={() => setConfirmAction("approve")}
                       disabled={approve.isPending}
                     >
                       {approve.isPending ? "Menyetujui..." : "Setujui"}
@@ -595,6 +592,51 @@ function PaymentVerificationContent({ canManage }: { canManage: boolean }) {
           )}
         </DialogContent>
       </Dialog>
+
+      <AlertDialog
+        open={confirmAction !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmAction(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirmAction === "approve"
+                ? "Setujui Pembayaran"
+                : "Batalkan Permintaan Pembayaran"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmAction === "approve"
+                ? `Setujui pembayaran ${selected?.student?.name ?? "siswa"} sebesar ${rupiah(
+                    selected?.totalAmount ?? 0,
+                  )}? Sistem akan membuat data pembayaran resmi dan menandai tagihan lunas.`
+                : `Batalkan permintaan pembayaran ${selected?.student?.name ?? "siswa"} sebesar ${rupiah(
+                    selected?.totalAmount ?? 0,
+                  )}? Tagihan akan dilepas dan bisa dibayar langsung dari menu Pembayaran.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={approve.isPending || cancel.isPending}>
+              Batal
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={approve.isPending || cancel.isPending}
+              className={
+                confirmAction === "cancel"
+                  ? "bg-destructive text-white hover:bg-destructive/90"
+                  : undefined
+              }
+              onClick={() => {
+                if (confirmAction === "approve") void handleApprove();
+                if (confirmAction === "cancel") void handleCancel();
+              }}
+            >
+              {confirmAction === "approve" ? "Setujui" : "Batalkan"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

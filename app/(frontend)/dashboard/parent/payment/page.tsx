@@ -12,6 +12,16 @@ import {
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
 import { useSimulatedPaymentStore } from "@/app/client/stores/simulatedPayment";
 import Loading from "@/components/loading";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -63,6 +73,8 @@ function ParentPaymentContent() {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [proofFile, setProofFile] = React.useState<File | null>(null);
   const [mounted, setMounted] = React.useState(false);
+  const [cancelTarget, setCancelTarget] =
+    React.useState<ParentPaymentRequest | null>(null);
 
   const order = useSimulatedPaymentStore((state) => state.order);
   const createOrder = useSimulatedPaymentStore((state) => state.createOrder);
@@ -216,14 +228,6 @@ function ParentPaymentContent() {
   };
 
   const handleCancelRequest = async (request: ParentPaymentRequest) => {
-    if (
-      !window.confirm(
-        `Batalkan permintaan pembayaran ${request.student?.name ?? "anak"} sebesar ${rupiah(
-          request.totalAmount,
-        )}?`,
-      )
-    )
-      return;
     try {
       await cancelRequest.mutateAsync(request.id);
       if (order?.requestId === request.id) resetOrder();
@@ -670,7 +674,7 @@ function ParentPaymentContent() {
                           size="sm"
                           variant="outline"
                           disabled={cancelRequest.isPending}
-                          onClick={() => void handleCancelRequest(request)}
+                          onClick={() => setCancelTarget(request)}
                         >
                           Batalkan
                         </Button>
@@ -765,6 +769,38 @@ function ParentPaymentContent() {
           )}
         </DialogContent>
       </Dialog>
+
+      <AlertDialog
+        open={cancelTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setCancelTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Batalkan Permintaan Pembayaran</AlertDialogTitle>
+            <AlertDialogDescription>
+              Batalkan permintaan pembayaran{" "}
+              {cancelTarget?.student?.name ?? "anak"} sebesar{" "}
+              {rupiah(cancelTarget?.totalAmount ?? 0)}?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={cancelRequest.isPending}>
+              Batal
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={cancelRequest.isPending}
+              className="bg-destructive text-white hover:bg-destructive/90"
+              onClick={() => {
+                if (cancelTarget) void handleCancelRequest(cancelTarget);
+              }}
+            >
+              {cancelRequest.isPending ? "Membatalkan..." : "Batalkan"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
