@@ -22,6 +22,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useSession } from "@/lib/authClients";
 import { formatRupiah as rupiah } from "@/lib/expense/money";
@@ -40,7 +47,7 @@ import * as React from "react";
 import { toast } from "sonner";
 
 const FILTERS = [
-  { value: undefined, label: "Semua" },
+  { value: "all", label: "Semua" },
   { value: "awaiting_verification", label: "Menunggu Verifikasi" },
   { value: "approved", label: "Disetujui" },
   { value: "rejected", label: "Ditolak" },
@@ -167,17 +174,24 @@ function PaymentVerificationContent({ canManage }: { canManage: boolean }) {
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter status">
-          {FILTERS.map((filter) => (
-            <Button
-              key={filter.label}
-              size="sm"
-              variant={statusFilter === filter.value ? "default" : "outline"}
-              onClick={() => setStatusFilter(filter.value)}
-            >
-              {filter.label}
-            </Button>
-          ))}
+        <div className="w-full sm:w-56">
+          <Select
+            value={statusFilter ?? "all"}
+            onValueChange={(value) =>
+              setStatusFilter(value === "all" ? undefined : value)
+            }
+          >
+            <SelectTrigger aria-label="Filter status">
+              <SelectValue placeholder="Filter status" />
+            </SelectTrigger>
+            <SelectContent>
+              {FILTERS.map((filter) => (
+                <SelectItem key={filter.value} value={filter.value}>
+                  {filter.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <div className="relative w-full sm:w-64">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
