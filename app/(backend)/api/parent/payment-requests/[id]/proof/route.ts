@@ -46,40 +46,51 @@ export async function POST(
       throw error;
     }
 
-    const updated = await prisma.parentPaymentRequest.update({
-      where: { id },
-      data: {
-        status: "awaiting_verification",
-        submittedAt: new Date(),
-        proofs: {
-          create: {
-            fileUrl: stored.url,
-            fileName: stored.fileName,
-            mimeType: stored.mimeType,
-            size: stored.size,
-          },
-        },
-      },
-      include: {
-        student: { select: { id: true, name: true, nisn: true } },
-        accountBank: true,
-        items: {
-          include: {
-            paymentItem: {
-              select: {
-                id: true,
-                name: true,
-                month: true,
-                year: true,
-                subtotal: true,
-                isPaid: true,
-              },
+    const updated = await prisma.$transaction(async (tx) => {
+      const moved = await tx.parentPaymentRequest.updateMany({
+        where: { id, parentId: actor.parentId, status: "awaiting_payment" },
+        data: { status: "awaiting_verification", submittedAt: new Date() },
+      });
+      if (moved.count === 0)
+        throw new IncomeAuthError(
+          "Status permintaan berubah, muat ulang lalu coba lagi",
+          409,
+        );
+      return tx.parentPaymentRequest.update({
+        where: { id },
+        data: {
+          proofs: {
+            create: {
+              fileUrl: stored.url,
+              fileName: stored.fileName,
+              mimeType: stored.mimeType,
+              size: stored.size,
             },
           },
         },
-        proofs: true,
-        payment: { select: { id: true, receiptNumber: true, status: true } },
-      },
+        include: {
+          student: { select: { id: true, name: true, nisn: true } },
+          accountBank: true,
+          items: {
+            include: {
+              paymentItem: {
+                select: {
+                  id: true,
+                  name: true,
+                  month: true,
+                  year: true,
+                  subtotal: true,
+                  isPaid: true,
+                },
+              },
+            },
+          },
+          proofs: true,
+          payment: {
+            select: { id: true, receiptNumber: true, status: true },
+          },
+        },
+      });
     });
     return NextResponse.json(updated);
   } catch (error) {

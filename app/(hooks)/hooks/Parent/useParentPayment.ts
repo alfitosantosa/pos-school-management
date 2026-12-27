@@ -326,6 +326,22 @@ export const useApprovePaymentRequest = () => {
   });
 };
 
+export const useCancelPaymentRequest = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const res = await apiPost(`/api/income/payment-requests/${id}/cancel`);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["incomePaymentRequests"] });
+      queryClient.invalidateQueries({ queryKey: ["parentPaymentRequests"] });
+      queryClient.invalidateQueries({ queryKey: ["parentBills"] });
+      queryClient.invalidateQueries({ queryKey: ["parentChildren"] });
+    },
+  });
+};
+
 export const useRejectPaymentRequest = () => {
   const queryClient = useQueryClient();
   return useMutation({

@@ -2,6 +2,7 @@
 
 import {
   useApprovePaymentRequest,
+  useCancelPaymentRequest,
   useGetIncomePaymentRequests,
   useRejectPaymentRequest,
   type ParentPaymentRequest,
@@ -64,6 +65,7 @@ function PaymentVerificationContent({ canManage }: { canManage: boolean }) {
   );
   const approve = useApprovePaymentRequest();
   const reject = useRejectPaymentRequest();
+  const cancel = useCancelPaymentRequest();
 
   const filteredRequests = React.useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -128,6 +130,27 @@ function PaymentVerificationContent({ canManage }: { canManage: boolean }) {
       closeRequest();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Gagal menolak");
+    }
+  };
+
+  const handleCancel = async () => {
+    if (!selected) return;
+    if (
+      !window.confirm(
+        `Batalkan permintaan pembayaran ${selected.student?.name ?? "siswa"} sebesar ${rupiah(
+          selected.totalAmount,
+        )}? Tagihan akan dilepas dan bisa dibayar langsung dari menu Pembayaran.`,
+      )
+    )
+      return;
+    try {
+      await cancel.mutateAsync(selected.id);
+      toast.success("Permintaan pembayaran dibatalkan");
+      closeRequest();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Gagal membatalkan permintaan",
+      );
     }
   };
 
@@ -407,6 +430,13 @@ function PaymentVerificationContent({ canManage }: { canManage: boolean }) {
                       {selected.payment.receiptNumber}
                     </p>
                   )}
+                  {canManage && selected.status === "awaiting_payment" && (
+                    <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                      Orang tua belum mengunggah bukti transfer. Batalkan
+                      permintaan agar tagihan bisa dibayar langsung dari menu
+                      Pembayaran.
+                    </p>
+                  )}
 
                   {canManage &&
                     selected.status === "awaiting_verification" && (
@@ -448,6 +478,17 @@ function PaymentVerificationContent({ canManage }: { canManage: boolean }) {
                 <Button variant="outline" onClick={closeRequest}>
                   Tutup
                 </Button>
+                {canManage && selected.status === "awaiting_payment" && (
+                  <Button
+                    variant="destructive"
+                    onClick={handleCancel}
+                    disabled={cancel.isPending}
+                  >
+                    {cancel.isPending
+                      ? "Membatalkan..."
+                      : "Batalkan Permintaan"}
+                  </Button>
+                )}
                 {canManage && selected.status === "awaiting_verification" && (
                   <>
                     <Button
