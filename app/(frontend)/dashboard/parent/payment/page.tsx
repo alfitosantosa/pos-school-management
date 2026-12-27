@@ -1,5 +1,6 @@
 "use client";
 
+import { createPDFKwitansi } from "@/app/(action)/createPDF/Invoice/studentInvoice";
 import {
   useCancelParentPaymentRequest,
   useCreateParentPaymentRequest,
@@ -8,6 +9,7 @@ import {
   useGetParentPayments,
   useGetParentPaymentRequests,
   useUploadParentPaymentProof,
+  type ParentPayment,
   type ParentPaymentRequest,
 } from "@/app/(hooks)/hooks/Parent/useParentPayment";
 import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
@@ -59,7 +61,7 @@ import {
   PARENT_PAYMENT_STATUS_STYLE as STATUS_STYLE,
 } from "@/lib/parentPaymentStatus";
 import { isParentRole } from "@/lib/roleAccess";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, FileDown } from "lucide-react";
 import { unauthorized } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
@@ -76,6 +78,9 @@ function ParentPaymentContent() {
   const [mounted, setMounted] = React.useState(false);
   const [cancelTarget, setCancelTarget] =
     React.useState<ParentPaymentRequest | null>(null);
+  const [downloadingId, setDownloadingId] = React.useState<string | null>(
+    null,
+  );
 
   const order = useSimulatedPaymentStore((state) => state.order);
   const createOrder = useSimulatedPaymentStore((state) => state.createOrder);
@@ -228,6 +233,67 @@ function ParentPaymentContent() {
       toast.error(
         error instanceof Error ? error.message : "Gagal membatalkan permintaan",
       );
+    }
+  };
+
+  const handleDownloadReceipt = async (payment: ParentPayment) => {
+    setDownloadingId(payment.id);
+    try {
+      await createPDFKwitansi({
+        id: payment.id,
+        receiptNumber: payment.receiptNumber,
+        amount: Number(payment.amount),
+        status: payment.status,
+        paymentDate: payment.paymentDate,
+        month: payment.month,
+        bankRef: payment.bankRef ?? undefined,
+        notes: payment.notes,
+        student: payment.student
+          ? {
+              name: payment.student.name,
+              nisn: payment.student.nisn ?? undefined,
+              address: payment.student.address ?? undefined,
+              parentPhone: payment.student.parentPhone ?? undefined,
+              email: payment.student.email ?? undefined,
+              class: payment.student.class ?? { name: "-" },
+            }
+          : undefined,
+        major: payment.major
+          ? {
+              name: payment.major.name,
+              code: payment.major.code ?? undefined,
+              phone: payment.major.phone ?? undefined,
+              address: payment.major.address ?? undefined,
+              adminName: payment.major.adminName ?? "",
+              signatureUrl: payment.major.signatureUrl ?? "",
+            }
+          : undefined,
+        accountBank: payment.accountBank
+          ? {
+              accountName: payment.accountBank.accountName,
+              accountBank: payment.accountBank.accountBank,
+              accountNumber: payment.accountBank.accountNumber,
+            }
+          : undefined,
+        createdBy: payment.createdBy ?? undefined,
+        paymentItems: payment.paymentItems.map((item) => ({
+          id: item.id,
+          name: item.name,
+          amount: Number(item.amount),
+          subtotal: Number(item.subtotal),
+          quantity: Number(item.quantity),
+          month: item.month,
+          year: item.year,
+          skuType: item.skuType,
+          isPaid: item.isPaid,
+        })),
+      });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Gagal membuat kwitansi PDF",
+      );
+    } finally {
+      setDownloadingId(null);
     }
   };
 
@@ -627,21 +693,34 @@ function ParentPaymentContent() {
                           </p>
                         )}
                       </div>
-                      <Badge
-                        className={
-                          payment.status === "paid"
-                            ? "bg-emerald-100 text-emerald-800"
+                      <div className="flex shrink-0 flex-col items-end gap-2">
+                        <Badge
+                          className={
+                            payment.status === "paid"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : payment.status === "overdue"
+                                ? "bg-red-100 text-red-800"
+                                : "bg-amber-100 text-amber-800"
+                          }
+                        >
+                          {payment.status === "paid"
+                            ? "Lunas"
                             : payment.status === "overdue"
-                              ? "bg-red-100 text-red-800"
-                              : "bg-amber-100 text-amber-800"
-                        }
-                      >
-                        {payment.status === "paid"
-                          ? "Lunas"
-                          : payment.status === "overdue"
-                            ? "Terlambat"
-                            : "Menunggu"}
-                      </Badge>
+                              ? "Terlambat"
+                              : "Menunggu"}
+                        </Badge>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={downloadingId === payment.id}
+                          onClick={() => void handleDownloadReceipt(payment)}
+                        >
+                          <FileDown className="mr-1.5 h-3.5 w-3.5" />
+                          {downloadingId === payment.id
+                            ? "Menyiapkan..."
+                            : "Kwitansi PDF"}
+                        </Button>
+                      </div>
                     </div>
                     {payment.paymentItems.length > 0 && (
                       <div className="mt-2 space-y-1 text-xs text-muted-foreground">

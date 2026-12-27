@@ -91,18 +91,41 @@ export type ParentPayment = {
   amount: number | string;
   status: string;
   notes?: string | null;
+  bankRef?: string | null;
   paymentDate: string;
   transferDate?: string | null;
   receiptNumber: string;
   month: string;
   createdAt: string;
   accountBank?: ParentBank | null;
+  createdBy?: { name: string } | null;
+  student?: {
+    id: string;
+    name: string;
+    nisn?: string | null;
+    address?: string | null;
+    parentPhone?: string | null;
+    email?: string | null;
+    class?: { name: string } | null;
+  } | null;
+  major?: {
+    id: string;
+    name: string;
+    code?: string | null;
+    phone?: string | null;
+    address?: string | null;
+    adminName?: string | null;
+    signatureUrl?: string | null;
+  } | null;
   paymentItems: Array<{
     id: string;
     name: string;
+    amount: number | string;
+    subtotal: number | string;
+    quantity: number | string;
     month: string;
     year: string;
-    subtotal: number | string;
+    skuType: string;
     isPaid: boolean;
   }>;
 };
