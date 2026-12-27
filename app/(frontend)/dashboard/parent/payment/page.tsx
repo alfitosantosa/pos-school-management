@@ -5,6 +5,7 @@ import {
   useCreateParentPaymentRequest,
   useGetParentBills,
   useGetParentChildren,
+  useGetParentPayments,
   useGetParentPaymentRequests,
   useUploadParentPaymentProof,
   type ParentPaymentRequest,
@@ -98,6 +99,9 @@ function ParentPaymentContent() {
     () => requestsData ?? [],
     [requestsData],
   );
+  const { data: paymentsData, isLoading: loadingPayments } =
+    useGetParentPayments(studentId);
+  const payments = React.useMemo(() => paymentsData ?? [], [paymentsData]);
   const items = React.useMemo(() => billsData?.items ?? [], [billsData]);
   const banks = React.useMemo(
     () => billsData?.accountBanks ?? [],
@@ -572,6 +576,96 @@ function ParentPaymentContent() {
                     </div>
                   </div>
                 </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                Riwayat Pembayaran
+                {selectedChild?.name ? ` — ${selectedChild.name}` : ""}
+              </CardTitle>
+              <CardDescription>
+                Semua pembayaran yang sudah tercatat untuk anak ini, termasuk
+                pembayaran langsung di bendahara.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {loadingPayments ? (
+                <div
+                  className="space-y-2"
+                  role="status"
+                  aria-label="Memuat riwayat pembayaran"
+                >
+                  <div className="h-16 animate-pulse rounded-lg bg-muted" />
+                  <div className="h-16 animate-pulse rounded-lg bg-muted" />
+                </div>
+              ) : payments.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  Belum ada pembayaran tercatat untuk anak ini.
+                </p>
+              ) : (
+                payments.map((payment) => (
+                  <div key={payment.id} className="rounded-lg border p-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="space-y-1">
+                        <p className="font-medium">
+                          {rupiah(payment.amount)} · {payment.receiptNumber}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {new Date(payment.paymentDate).toLocaleDateString(
+                            "id-ID",
+                          )}{" "}
+                          · {payment.month}
+                        </p>
+                        {payment.accountBank && (
+                          <p className="text-xs text-muted-foreground">
+                            {payment.accountBank.accountBank} ·{" "}
+                            {payment.accountBank.accountNumber} a.n.{" "}
+                            {payment.accountBank.accountName}
+                          </p>
+                        )}
+                      </div>
+                      <Badge
+                        className={
+                          payment.status === "paid"
+                            ? "bg-emerald-100 text-emerald-800"
+                            : payment.status === "overdue"
+                              ? "bg-red-100 text-red-800"
+                              : "bg-amber-100 text-amber-800"
+                        }
+                      >
+                        {payment.status === "paid"
+                          ? "Lunas"
+                          : payment.status === "overdue"
+                            ? "Terlambat"
+                            : "Menunggu"}
+                      </Badge>
+                    </div>
+                    {payment.paymentItems.length > 0 && (
+                      <div className="mt-2 space-y-1 text-xs text-muted-foreground">
+                        {payment.paymentItems.map((item) => (
+                          <div
+                            key={item.id}
+                            className="flex justify-between gap-2"
+                          >
+                            <span>
+                              {item.name} ·{" "}
+                              {formatPaymentPeriod(item.month, item.year)}
+                            </span>
+                            <span>{rupiah(item.subtotal)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {payment.notes && (
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        Catatan: {payment.notes}
+                      </p>
+                    )}
+                  </div>
+                ))
               )}
             </CardContent>
           </Card>

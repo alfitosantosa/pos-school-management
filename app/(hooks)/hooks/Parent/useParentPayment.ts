@@ -85,6 +85,28 @@ export type ParentPaymentRequest = {
   payment?: { id: string; receiptNumber: string; status: string } | null;
 };
 
+export type ParentPayment = {
+  id: string;
+  studentId: string;
+  amount: number | string;
+  status: string;
+  notes?: string | null;
+  paymentDate: string;
+  transferDate?: string | null;
+  receiptNumber: string;
+  month: string;
+  createdAt: string;
+  accountBank?: ParentBank | null;
+  paymentItems: Array<{
+    id: string;
+    name: string;
+    month: string;
+    year: string;
+    subtotal: number | string;
+    isPaid: boolean;
+  }>;
+};
+
 export type ParentAccount = {
   id: string;
   userId?: string | null;
@@ -161,6 +183,20 @@ export const useGetParentPaymentRequests = () =>
       );
       return res.data;
     },
+    staleTime: 30_000,
+    gcTime: 10 * 60_000,
+  });
+
+export const useGetParentPayments = (studentId: string) =>
+  useQuery({
+    queryKey: ["parentPayments", studentId],
+    queryFn: async () => {
+      const res = await apiGet<ParentPayment[]>(
+        `/api/parent/children/${studentId}/payments`,
+      );
+      return res.data;
+    },
+    enabled: !!studentId,
     staleTime: 30_000,
     gcTime: 10 * 60_000,
   });
@@ -325,6 +361,7 @@ export const useApprovePaymentRequest = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["incomePaymentRequests"] });
       queryClient.invalidateQueries({ queryKey: ["parentPaymentRequests"] });
+      queryClient.invalidateQueries({ queryKey: ["parentPayments"] });
       queryClient.invalidateQueries({ queryKey: ["payments"] });
       queryClient.invalidateQueries({ queryKey: ["payments-by-date"] });
       queryClient.invalidateQueries({ queryKey: ["paymentItems"] });
