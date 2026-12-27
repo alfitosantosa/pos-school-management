@@ -1,4 +1,5 @@
-import { auth } from "@/lib/auth";
+import { createLocalAccountIssuer } from "@better-auth/core/db";
+import { hashPassword } from "better-auth/crypto";
 import { prisma } from "@/lib/prisma";
 import {
   IncomeAuthError,
@@ -156,21 +157,34 @@ export async function POST(request: NextRequest) {
       throw new IncomeAuthError("Email sudah terdaftar", 400);
 
     const role = await getParentRole();
-    let createdUserId: string | null = null;
-    try {
-      const result = await auth.api.signUpEmail({
-        body: { name, email, password },
-      });
-      createdUserId = result.user.id;
-    } catch (error) {
-      if (error instanceof Error) throw new IncomeAuthError(error.message, 400);
-      throw error;
-    }
+    const hashedPassword = await hashPassword(password);
+    const userId = crypto.randomUUID();
 
-    try {
-      const created = await prisma.userData.create({
+    const created = await prisma.$transaction(async (tx) => {
+      await tx.user.create({
         data: {
-          userId: createdUserId,
+          id: userId,
+          name,
+          email,
+          emailVerified: false,
+          role: "user",
+        },
+      });
+      await tx.account.create({
+        data: {
+          id: crypto.randomUUID(),
+          accountId: userId,
+          providerId: "credential",
+          issuer: createLocalAccountIssuer("credential"),
+          userId,
+          password: hashedPassword,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      });
+      return tx.userData.create({
+        data: {
+          userId,
           roleId: role.id,
           name,
           email,
@@ -184,12 +198,8 @@ export async function POST(request: NextRequest) {
           user: { select: { id: true, email: true, banned: true } },
         },
       });
-      return NextResponse.json(created, { status: 201 });
-    } catch (error) {
-      if (createdUserId)
-        await prisma.user.delete({ where: { id: createdUserId } }).catch(() => {});
-      throw error;
-    }
+    });
+    return NextResponse.json(created, { status: 201 });
   } catch (error) {
     return incomeError(error);
   }
