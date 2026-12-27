@@ -1,6 +1,10 @@
 "use client";
 
-import { flexRender, type Table as TanStackTable } from "@tanstack/react-table";
+import {
+  flexRender,
+  type Row,
+  type Table as TanStackTable,
+} from "@tanstack/react-table";
 import { ChevronDown } from "lucide-react";
 import * as React from "react";
 
@@ -17,11 +21,13 @@ export function MobileDataCards<TData>({
   labels,
   className,
   summaryColumns,
+  renderExpandedRow,
 }: {
   table: TanStackTable<TData>;
   labels?: Record<string, string>;
   className?: string;
   summaryColumns?: string[];
+  renderExpandedRow?: (row: Row<TData>) => React.ReactNode;
 }) {
   const [expandedRows, setExpandedRows] = React.useState<Set<string>>(
     () => new Set(),
@@ -89,26 +95,36 @@ export function MobileDataCards<TData>({
 
               {isExpanded ? (
                 <div className="space-y-2.5 border-t px-3 py-3">
-                  {visibleCells.map((cell) => (
-                    <div
-                      key={cell.id}
-                      className="flex items-start justify-between gap-3 text-sm"
-                    >
-                      <span className="shrink-0 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        {labels?.[cell.column.id] ??
-                          FALLBACK_LABELS[cell.column.id] ??
-                          (typeof cell.column.columnDef.header === "string"
-                            ? cell.column.columnDef.header
-                            : cell.column.id)}
-                      </span>
-                      <div className="min-w-0 text-right break-words">
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext(),
-                        )}
+                  {visibleCells
+                    .filter(
+                      (cell) =>
+                        !(renderExpandedRow && cell.column.id === "expand"),
+                    )
+                    .map((cell) => (
+                      <div
+                        key={cell.id}
+                        className="flex items-start justify-between gap-3 text-sm"
+                      >
+                        <span className="shrink-0 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                          {labels?.[cell.column.id] ??
+                            FALLBACK_LABELS[cell.column.id] ??
+                            (typeof cell.column.columnDef.header === "string"
+                              ? cell.column.columnDef.header
+                              : cell.column.id)}
+                        </span>
+                        <div className="min-w-0 text-right break-words">
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </div>
                       </div>
+                    ))}
+                  {renderExpandedRow ? (
+                    <div className="-mx-3 border-t">
+                      {renderExpandedRow(row)}
                     </div>
-                  ))}
+                  ) : null}
                 </div>
               ) : null}
             </div>

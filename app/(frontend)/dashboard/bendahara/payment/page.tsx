@@ -379,7 +379,24 @@ function ExpandedItemsRow({ items }: { items: PaymentItemData[] }) {
     );
   }
   return (
-    <div className="px-8 py-3 bg-muted/20">
+    <div className="px-3 sm:px-8 py-3 bg-muted/20">
+      <div className="space-y-2 sm:hidden">
+        {items.map((item, i) => (
+          <div key={item.id ?? i} className="rounded-md border bg-background p-2.5 text-sm">
+            <div className="flex items-start justify-between gap-2">
+              <p className="font-medium">{item.name ?? "-"}</p>
+              <p className="shrink-0 font-medium tabular-nums">
+                {formatRupiah(item.subtotal)}
+              </p>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {item.month} / {item.year} · {item.quantity} ×{" "}
+              {formatRupiah(item.amount)}
+            </p>
+          </div>
+        ))}
+      </div>
+      <div className="hidden sm:block overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-xs text-muted-foreground border-b">
@@ -406,6 +423,7 @@ function ExpandedItemsRow({ items }: { items: PaymentItemData[] }) {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
@@ -1911,6 +1929,9 @@ function PaymentDataTable({
           table={table}
           labels={columnLabels}
           className="lg:hidden"
+          renderExpandedRow={(row) => (
+            <ExpandedItemsRow items={row.original.paymentItems ?? []} />
+          )}
         />
         <div className="hidden lg:block">
           <Table>
