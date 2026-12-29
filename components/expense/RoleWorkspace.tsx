@@ -5,7 +5,7 @@ import {
   useExpenseDashboard,
   useExpenseRequests,
   useExpenseSummary,
-} from "@/app/(hooks)/hooks/Expense/useExpense";
+} from "@/hooks/Expense/useExpense";
 import {
   Button,
   Card,

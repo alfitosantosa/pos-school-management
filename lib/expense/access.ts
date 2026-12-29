@@ -1,5 +1,5 @@
-import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { auth } from "@/lib/auth/auth";
+import { prisma } from "@/lib/db/prisma";
 import { NextRequest } from "next/server";
 import {
   EXPENSE_ADMIN_ROLES,

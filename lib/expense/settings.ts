@@ -1,6 +1,6 @@
 import { ExpenseActor, ExpenseAuthError, requireSuper } from "./access";
 import { EXPENSE_CATEGORIES } from "./constants";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/db/prisma";
 
 export interface ExpenseSettingsDto {
   approvalThreshold: number;

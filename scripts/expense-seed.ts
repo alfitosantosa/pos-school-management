@@ -5,8 +5,8 @@
  *   bun run scripts/expense-seed.ts
  */
 import { randomUUID } from "crypto";
-import { auth } from "../lib/auth";
-import { prisma } from "../lib/prisma";
+import { auth } from "../lib/auth/auth";
+import { prisma } from "../lib/db/prisma";
 import { storeUpload } from "../lib/expense/storage";
 import type { ExpenseActor } from "../lib/expense/access";
 import {

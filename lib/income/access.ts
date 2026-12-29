@@ -1,12 +1,12 @@
-import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { handlePrismaError } from "@/lib/errorHandlerBackend";
+import { auth } from "@/lib/auth/auth";
+import { prisma } from "@/lib/db/prisma";
+import { handlePrismaError } from "@/lib/api/errorHandlerBackend";
 import {
   canAccessIncomePage,
   isIncomeTreasurerRole,
   isParentRole,
   isSystemAdminRole,
-} from "@/lib/roleAccess";
+} from "@/lib/auth/roleAccess";
 import { NextRequest, NextResponse } from "next/server";
 
 export interface IncomeActor {

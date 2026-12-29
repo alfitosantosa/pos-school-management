@@ -1,10 +1,10 @@
 import { Prisma } from "@/prisma/generated/client";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/db/prisma";
 import type {
   ExpenseBudgetAccount,
   ExpenseBudgetInput,
   BudgetStatus,
-} from "@/app/(types)/types/expense-types";
+} from "@/types/expense-types";
 import {
   ExpenseActor,
   ExpenseAuthError,

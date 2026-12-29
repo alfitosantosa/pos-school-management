@@ -1,4 +1,4 @@
-import { handlePrismaError } from "@/lib/errorHandlerBackend";
+import { handlePrismaError } from "@/lib/api/errorHandlerBackend";
 import { NextResponse } from "next/server";
 import { ExpenseAuthError } from "./access";
 import { ExpenseFileError } from "./storage";

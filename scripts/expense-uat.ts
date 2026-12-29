@@ -4,7 +4,7 @@
  *
  *   bun run scripts/expense-uat.ts
  */
-import { prisma } from "../lib/prisma";
+import { prisma } from "../lib/db/prisma";
 import type { ExpenseActor } from "../lib/expense/access";
 import {
   createBudgetAccount,

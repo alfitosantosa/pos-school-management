@@ -12,7 +12,7 @@
 - **PostgreSQL** via **Prisma 7** ORM
 - `@prisma/adapter-pg` for direct PG connection
 - `@prisma/extension-accelerate` for edge caching
-- Prisma client imported from `@/lib/prisma`
+- Prisma client imported from `@/lib/db/prisma`
 
 ## Authentication
 

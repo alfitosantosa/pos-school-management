@@ -3,7 +3,7 @@ import type {
   ExpenseStatus,
   LpjStatus,
   ReceiptStatus,
-} from "@/app/(types)/types/expense-types";
+} from "@/types/expense-types";
 
 export const EXPENSE_STATUS_LABEL: Record<ExpenseStatus, string> = {
   DRAFT: "Draf",

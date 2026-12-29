@@ -1,9 +1,9 @@
 "use client";
 
-import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
+import { useGetUserByIdBetterAuth } from "@/hooks/Users/useUsersByIdBetterAuth";
 import { Card, CardTitle } from "@/components/expense/ui";
-import { useSession } from "@/lib/authClients";
-import Loading from "@/components/loading";
+import { useSession } from "@/lib/auth/authClients";
+import Loading from "@/components/common/loading";
 import { RoleWorkspace, type WorkspaceRole } from "./RoleWorkspace";
 
 /** Nama role (PRD §3 + alias lama) → ruang kerja. */

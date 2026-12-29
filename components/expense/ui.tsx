@@ -1,6 +1,6 @@
 "use client";
 
-import { uploadExpenseFile } from "@/app/(hooks)/hooks/Expense/useExpense";
+import { uploadExpenseFile } from "@/hooks/Expense/useExpense";
 import {
   AttachmentKind,
   ExpenseAttachment,
@@ -8,7 +8,7 @@ import {
   ExpenseStatus,
   LpjStatus,
   ReceiptStatus,
-} from "@/app/(types)/types/expense-types";
+} from "@/types/expense-types";
 import {
   EXPENSE_STATUS_LABEL,
   EXPENSE_STATUS_STYLE,
@@ -25,7 +25,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { formatRupiah } from "@/lib/expense/money";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils/utils";
 import { Check, ExternalLink, FileText, Loader2, Upload } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";

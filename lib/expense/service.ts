@@ -9,13 +9,13 @@ import {
   ExpenseSettlementInput,
   ExpenseSummary,
   LpjStatus,
-} from "@/app/(types)/types/expense-types";
+} from "@/types/expense-types";
 import { Prisma } from "@/prisma/generated/client";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/db/prisma";
 import {
   createPaginationResponse,
   extractPaginationParams,
-} from "@/lib/pagination";
+} from "@/lib/api/pagination";
 import {
   canApprove,
   canCrossUnit,

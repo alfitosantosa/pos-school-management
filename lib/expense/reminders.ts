@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/db/prisma";
 import { getExpenseSettings } from "./settings";
 
 /** FR-28: notify treasurers about overdue LPJ once per day and report the overdue count. */

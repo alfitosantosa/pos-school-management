@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { signIn, signUp } from "@/lib/authClients";
+import { signIn, signUp } from "@/lib/auth/authClients";
 import { Loader2, X } from "lucide-react";
 import Image from "next/image";
 import Logo from "@/public/Logo.svg";

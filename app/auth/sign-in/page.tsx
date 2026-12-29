@@ -12,7 +12,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { signIn } from "@/lib/authClients";
+import { signIn } from "@/lib/auth/authClients";
 import { Loader2 } from "lucide-react";
 import Image from "next/image";
 import Logo from "@/public/Logo.svg";

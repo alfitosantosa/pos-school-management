@@ -5,7 +5,7 @@
  *
  *   bun run scripts/expense-role-matrix.ts
  */
-import { prisma } from "../lib/prisma";
+import { prisma } from "../lib/db/prisma";
 import {
   canApprove,
   isDirector,

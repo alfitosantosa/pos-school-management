@@ -3,10 +3,10 @@
 import {
   useExpenseReport,
   useExpenseRequests,
-} from "@/app/(hooks)/hooks/Expense/useExpense";
-import { useGetUserByIdBetterAuth } from "@/app/(hooks)/hooks/Users/useUsersByIdBetterAuth";
-import { useGetMajors } from "@/app/(hooks)/hooks/Majors/useMajors";
-import type { ExpenseRequestRow } from "@/app/(types)/types/expense-types";
+} from "@/hooks/Expense/useExpense";
+import { useGetUserByIdBetterAuth } from "@/hooks/Users/useUsersByIdBetterAuth";
+import { useGetMajors } from "@/hooks/Majors/useMajors";
+import type { ExpenseRequestRow } from "@/types/expense-types";
 import {
   Button,
   Card,
@@ -22,9 +22,9 @@ import {
   EXPENSE_TREASURER_ROLES,
   hasExpenseRole,
 } from "@/lib/expense/constants";
-import { exportExpenseReportToExcel } from "@/app/(action)/createExcel/expense/exportExpense";
-import { exportExpenseReportToPdf } from "@/app/(action)/createPDF/expense/expenseDocuments";
-import { useSession } from "@/lib/authClients";
+import { exportExpenseReportToExcel } from "@/lib/export/excel/exportExpense";
+import { exportExpenseReportToPdf } from "@/lib/export/pdf/expenseDocuments";
+import { useSession } from "@/lib/auth/authClients";
 import { AlertTriangle, FileSpreadsheet, FileText, Search } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";

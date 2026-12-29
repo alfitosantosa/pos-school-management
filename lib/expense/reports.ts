@@ -1,5 +1,5 @@
 import { canCrossUnit, ExpenseActor, visibilityFilter } from "./access";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/db/prisma";
 import { Prisma } from "@/prisma/generated/client";
 import { money } from "./money";
 

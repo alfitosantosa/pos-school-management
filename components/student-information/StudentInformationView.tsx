@@ -1,17 +1,17 @@
 "use client";
 
-import { exportStudentInformationToExcel } from "@/app/(action)/createExcel/students/exportStudentInformation";
-import { exportStudentInformationToPdf } from "@/app/(action)/createPDF/students/studentInformation";
+import { exportStudentInformationToExcel } from "@/lib/export/excel/exportStudentInformation";
+import { exportStudentInformationToPdf } from "@/lib/export/pdf/studentInformation";
 import {
   useGetPaymentByStudentId,
   usePaymentItemsByStudentId,
-} from "@/app/(hooks)/hooks/Payments/usePaymentItems";
+} from "@/hooks/Payments/usePaymentItems";
 import type {
   StudentInfoExportData,
   StudentInfoPayment,
   StudentInfoPaymentItem,
   StudentInfoProfile,
-} from "@/app/(types)/types/student-information";
+} from "@/types/student-information";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

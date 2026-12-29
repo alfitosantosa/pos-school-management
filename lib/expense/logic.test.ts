@@ -3,7 +3,7 @@
 import { describe, expect, test } from "bun:test";
 import { formatRupiah, money, parseRupiahInput } from "./money";
 import { categoryLabel, hasExpenseRole } from "./constants";
-import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/roleAccess";
+import { isIncomeTreasurerRole, isSystemAdminRole } from "@/lib/auth/roleAccess";
 
 describe("expense money helpers", () => {
   test("formats rupiah without decimals", () => {

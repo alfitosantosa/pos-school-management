@@ -10,6 +10,3 @@ node_modules
 *.log
 *.tsbuildinfo
 .DS_Store
-Dockerfile.old
-prd-costexpanse
-auth-info.json

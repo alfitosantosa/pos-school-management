@@ -4,7 +4,7 @@ import {
   ExpenseActor,
   visibilityFilter,
 } from "./access";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/db/prisma";
 import { Prisma } from "@/prisma/generated/client";
 
 const num = (value: Prisma.Decimal | null | undefined) => Number(value ?? 0);
